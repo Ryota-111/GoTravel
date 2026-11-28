@@ -41,22 +41,28 @@ struct ProView: View {
     }
 
     @ViewBuilder private var editorBody: some View {
+        // 上で「できること」を一覧で見せ、押すと下の詳しい説明へ飛ぶ（3.10）
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 24) {
-                header
+                // Travory の青とオレンジの表紙。値段と購入も表紙の中に置く（読み終えなくても買える）
+                hero
 
-                if store.isPurchased {
-                    purchasedNotice
+                overview { feature in
+                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(feature, anchor: .top) }
                 }
+                comparison
 
+                detailHeading
                 // 予約メールの取り込みを先頭に置く（Pro の目玉）
-                featureReservationEmail
-                featurePlaceScreenshot
-                featureBooklet
-                featureThemes
-                featurePhotoSync
-                featurePhotoMapScan
-                featureRecap
+                featureReservationEmail.id(ProFeature.reservation)
+                featurePlaceScreenshot.id(ProFeature.place)
+                featureBooklet.id(ProFeature.booklet)
+                featureRecap.id(ProFeature.digest)
+                featureMemories.id(ProFeature.memories)
+                featurePhotoMapScan.id(ProFeature.photoMap)
+                featurePhotoSync.id(ProFeature.photoSync)
+                featureThemes.id(ProFeature.themes)
                 onceOnlyCard
 
                 if !store.isPurchased {
@@ -66,6 +72,7 @@ struct ProView: View {
                 footnote
             }
             .padding(20)
+        }
         }
         .background(theme.backgroundLight.ignoresSafeArea())
         .navigationTitle("Travory Pro")
@@ -80,46 +87,6 @@ struct ProView: View {
                 dismiss()
             }
         }
-    }
-
-    // MARK: - Header
-
-    private var header: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 34))
-                .foregroundColor(accent)
-                .padding(20)
-                .background(Circle().fill(accent.opacity(0.12)))
-
-            Text(highlighted.map { "「\($0.displayName)」を使う" } ?? "Travory Pro")
-                .font(theme.displayFont(.title2))
-                .foregroundColor(theme.text)
-                .multilineTextAlignment(.center)
-
-            Text(highlighted == nil
-                 ? "予約確認メールを貼り付けるだけで、予約が入ります。追加テーマ19種と写真のiCloud保管も、一度のお支払いで使えるようになります。月額や年額はありません。"
-                 : "一度のお支払いで、予約確認メールの取り込み・追加テーマ19種・写真のiCloud保管が使えるようになります。月額や年額はありません。")
-                .font(.subheadline)
-                .foregroundColor(theme.secondaryText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, 8)
-    }
-
-    private var purchasedNotice: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "checkmark.seal.fill")
-                .foregroundColor(theme.success)
-            Text("ご購入ありがとうございます。すべての機能をお使いいただけます。")
-                .font(.subheadline)
-                .foregroundColor(theme.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .themedCard()
     }
 
     // MARK: - 入っているもの②：テーマ
@@ -202,6 +169,241 @@ struct ProView: View {
         .themedCard()
     }
 
+    // MARK: - 表紙（3.10）
+
+    private var hero: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(LinearGradient(colors: [Self.softBlue, .orange.opacity(0.8)],
+                                                startPoint: .topLeading, endPoint: .bottomTrailing))
+            Text("travel, upgraded")
+                .font(MemoryFont.hand(24))
+                .foregroundColor(.orange.opacity(0.85))
+            Text(highlighted.map { "「\($0.displayName)」を使う" } ?? "Travory Pro")
+                .font(MemoryFont.serif(32, weight: .semibold))
+                .foregroundColor(theme.text)
+                .multilineTextAlignment(.center)
+                .padding(.top, -8)
+            Text("一度の購入で、下の8つがずっと使えます。\n月額や年額はありません。")
+                .font(.subheadline)
+                .foregroundColor(theme.secondaryText)
+                .multilineTextAlignment(.center)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+            if store.isPurchased {
+                Label("ご利用中です。ありがとうございます", systemImage: "checkmark.seal.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(Self.softBlue)
+                    .padding(.top, 8)
+            } else {
+                heroPurchase
+                    .padding(.top, 8)
+                    .padding(.horizontal, 12)
+            }
+        }
+        .padding(.top, 18)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        // 枠は付けず、ページの上がふんわり色づくだけにする（青とオレンジの淡い光）
+        .background(
+            ZStack {
+                RadialGradient(colors: [Self.softBlue.opacity(0.22), .clear],
+                               center: UnitPoint(x: 0.15, y: 0.1), startRadius: 0, endRadius: 260)
+                RadialGradient(colors: [Color.orange.opacity(0.16), .clear],
+                               center: UnitPoint(x: 0.9, y: 0.35), startRadius: 0, endRadius: 240)
+            }
+            .padding(.horizontal, -20)
+            .padding(.top, -120)
+            .allowsHitTesting(false)
+        )
+    }
+
+    /// やさしい青（表紙とボタン）
+    private static let softBlue = Color(red: 0.29, green: 0.56, blue: 0.97)
+
+    /// 表紙の中の購入ボタン（やさしい青の大きなボタンと、購入を復元）
+    @ViewBuilder
+    private var heroPurchase: some View {
+        VStack(spacing: 4) {
+            switch store.loadingState {
+            case .loading:
+                ProgressView().frame(maxWidth: .infinity, minHeight: 52)
+            case .failed:
+                Button("価格を読み込み直す") { Task { await store.loadProduct() } }
+                    .font(.subheadline.bold())
+                    .foregroundColor(Self.softBlue)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            case .loaded:
+                Button {
+                    Task { await store.purchase() }
+                } label: {
+                    Group {
+                        if store.purchaseState == .purchasing {
+                            ProgressView().tint(.white)
+                        } else {
+                            Text(store.displayPrice.map { "\($0) で購入" } ?? "購入")
+                                .font(.headline)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Capsule().fill(Self.softBlue))
+                    .foregroundColor(.white)
+                    .shadow(color: Self.softBlue.opacity(0.3), radius: 10, y: 4)
+                }
+                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
+                Button {
+                    Task { await store.restore() }
+                } label: {
+                    Text(store.purchaseState == .restoring ? "復元しています…" : "購入を復元")
+                        .font(.footnote)
+                        .foregroundColor(theme.secondaryText)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
+            }
+            if case .failed(let message) = store.purchaseState {
+                Text(message)
+                    .font(.caption)
+                    .foregroundColor(theme.error)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: - 一覧（3.10）
+
+    /// Pro でできることの一覧。色付きのアイコンと一言を、まとまりごとに1枚に並べる。押すと下の詳しい説明へ飛ぶ
+    private func overview(onSelect: @escaping (ProFeature) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            ForEach(ProFeature.Group.allCases, id: \.self) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(group.title)
+                            .font(theme.displayFont(.headline))
+                            .foregroundColor(theme.text)
+                        Text(group.english)
+                            .font(MemoryFont.hand(17))
+                            .foregroundColor(.orange)
+                    }
+                    .padding(.leading, 4)
+                    let features = ProFeature.allCases.filter { $0.group == group }
+                    VStack(spacing: 0) {
+                        ForEach(Array(features.enumerated()), id: \.element) { index, feature in
+                            if index > 0 { Divider().padding(.leading, 58) }
+                            Button { onSelect(feature) } label: { row(feature) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                    .themedCard()
+                }
+            }
+        }
+    }
+
+    private func row(_ feature: ProFeature) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: feature.icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.white)
+                .frame(width: 32, height: 32)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(feature.color.gradient))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(feature.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(theme.text)
+                Text(feature.subtitle)
+                    .font(.caption)
+                    .foregroundColor(theme.secondaryText)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(theme.tertiaryText)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("押すと詳しい説明へ移ります")
+    }
+
+    /// 無料と Pro のちがい。買わなくても使えるものを、並べて見せる
+    private var comparison: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("無料と Pro のちがい")
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Text("").frame(width: 76, alignment: .leading)
+                    Text("無料").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Pro").foregroundColor(accent).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.caption.bold())
+                .foregroundColor(theme.secondaryText)
+                .padding(.vertical, 8)
+                ForEach(Array(ProFeature.comparisonRows.enumerated()), id: \.offset) { index, row in
+                    Divider()
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(row.name)
+                            .font(.caption.bold())
+                            .foregroundColor(theme.text)
+                            .frame(width: 76, alignment: .leading)
+                        Text(row.free)
+                            .font(.caption)
+                            .foregroundColor(theme.secondaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(row.pro)
+                            .font(.caption.bold())
+                            .foregroundColor(theme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 9)
+                }
+            }
+            Text("旅行計画・予定・場所の保存・アルバム・共有・やることリスト・費用と割り勘は、買わなくてもすべて使えます。")
+                .font(.caption2)
+                .foregroundColor(theme.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .themedCard()
+    }
+
+    private var detailHeading: some View {
+        sectionTitle("くわしく")
+            .padding(.top, 4)
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(theme.displayFont(.headline))
+            .foregroundColor(theme.text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - 入っているもの：写真コラージュ・旅行ポスター・旅行日記（3.10 で説明を足した）
+
+    private var featureMemories: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            featureHeading(
+                icon: "square.grid.3x3.square",
+                title: "コラージュ・ポスター・日記の、すべてのデザイン",
+                detail: "旅行中に撮った写真から作る写真コラージュ・旅行ポスター・旅行日記で、Pro のデザインが使えます。"
+                      + "作ったものに「Travory」の印も入りません。"
+            )
+            bullet("写真コラージュ：マガジン・ミニマル・チケット・フォトブース・ジャーナル")
+            bullet("旅行ポスター：ヴィンテージ・マガジン表紙・文字の切り抜き・スプリット・デュオトーン")
+            bullet("旅行日記：ジャーナル")
+            bullet("作るのは無料です。コラージュのポラロイド・フィルム・グリッド、ポスターのエディトリアル・フレーム・ポストカード、日記のスクラップブックは、買わなくても使えます。")
+        }
+        .padding(16)
+        .themedCard()
+    }
+
     // MARK: - 入っているもの：旅の振り返り
 
     private var featureRecap: some View {
@@ -214,7 +416,7 @@ struct ProView: View {
             )
             // 色味は言葉では伝わらないので、同じ絵にかけて並べる
             DigestLookShowcase()
-            bullet("色味は「フィルム」「あたたかい」「すっきり」「白黒」。形は縦長に加えて、投稿向けの正方形と、テレビで見る横長。")
+            bullet("色味は「フィルム」「あたたかい」「すっきり」「白黒」「デジカメ」「レトロ」「光もれ」「ヴィンテージ」。形は縦長に加えて、投稿向けの正方形と、テレビで見る横長。")
             bullet("右下と最後の「Travory」の印が入らず、場所の名前の代わりに好きな文字も入れられます。")
             bullet("文字の書体も「明朝」「丸ゴシック」「エレガント」「タイプライター」から選べます。")
             bullet("動画を作るのは無料です。題名と行程の地図のカード、トリミング、1コマの長さも、無料でお使いいただけます。")
@@ -570,4 +772,106 @@ struct ProSheet: View {
                 }
         }
     }
+}
+
+// MARK: - Pro でできること（一覧と、無料とのちがい。3.10）
+
+/// Pro の機能。一覧のタイルと、下の詳しい説明の場所（スクロールの目印）に使う
+enum ProFeature: Hashable, CaseIterable {
+    case reservation, place, booklet
+    case digest, memories, photoMap
+    case photoSync, themes
+
+    enum Group: CaseIterable {
+        case plan, memories, comfort
+        var title: String {
+            switch self {
+            case .plan: return "計画"
+            case .memories: return "思い出"
+            case .comfort: return "安心と見た目"
+            }
+        }
+        var english: String {
+            switch self {
+            case .plan: return "plan"
+            case .memories: return "remember"
+            case .comfort: return "keep & style"
+            }
+        }
+    }
+
+    /// 一覧のアイコンの色
+    var color: Color {
+        switch self {
+        case .reservation: return .blue
+        case .place: return .orange
+        case .booklet: return .green
+        case .digest: return .purple
+        case .memories: return .pink
+        case .photoMap: return .teal
+        case .photoSync: return .cyan
+        case .themes: return .indigo
+        }
+    }
+
+    /// 一覧の小さな説明
+    var subtitle: String {
+        switch self {
+        case .reservation: return "飛行機・宿・お店の予約を読み取って入力"
+        case .place: return "Instagram や TikTok の投稿から地図へ"
+        case .booklet: return "印刷したり、家族に送ったり"
+        case .digest: return "デジカメ・レトロなど8種、正方形と横長も"
+        case .memories: return "コラージュ・ポスター・日記、印なし"
+        case .photoMap: return "写真の場所から、日本全国フォトマップへ"
+        case .photoSync: return "機種変更しても写真が残る"
+        case .themes: return "色も書体も変わる19種と、アイコン"
+        }
+    }
+
+    var group: Group {
+        switch self {
+        case .reservation, .place, .booklet: return .plan
+        case .digest, .memories, .photoMap: return .memories
+        case .photoSync, .themes: return .comfort
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .reservation: return "envelope.open.fill"
+        case .place: return "text.viewfinder"
+        case .booklet: return "book.closed.fill"
+        case .digest: return "film.stack"
+        case .memories: return "square.grid.3x3.square"
+        case .photoMap: return "sparkle.magnifyingglass"
+        case .photoSync: return "icloud.and.arrow.up.fill"
+        case .themes: return "paintpalette.fill"
+        }
+    }
+
+    /// タイルの一言
+    var title: String {
+        switch self {
+        case .reservation: return "予約メールから自動で入力"
+        case .place: return "スクショから行きたい場所を保存"
+        case .booklet: return "旅のしおりを冊子（PDF）に"
+        case .digest: return "旅の動画を、好きな色味と形で"
+        case .memories: return "思い出のデザインが全部使える"
+        case .photoMap: return "行った県を自動で地図に"
+        case .photoSync: return "写真を iCloud にも保管"
+        case .themes: return "テーマとアイコンを着せ替え"
+        }
+    }
+
+    /// 無料と Pro のちがいの表
+    static let comparisonRows: [(name: String, free: String, pro: String)] = [
+        ("予約", "手で入力", "メール・スクショから自動入力"),
+        ("行きたい場所", "地図で探す・リンクから保存", "SNSのスクショから保存"),
+        ("旅のしおり", "なし", "PDFの冊子に"),
+        ("ダイジェスト", "縦長・そのままの色で作れる", "色味8種・正方形と横長・書体・印なし"),
+        ("コラージュなど", "基本のデザイン（印あり）", "すべてのデザイン・印なし"),
+        ("フォトマップ", "県ごとに写真を入れる", "カメラロールから自動追加"),
+        ("写真の保管", "この端末の中", "iCloudにも保管"),
+        ("テーマ", "標準の3種", "19種と、アプリのアイコン"),
+    ]
 }
