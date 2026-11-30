@@ -418,7 +418,7 @@ struct AddScheduleItemView: View {
                 .onAppear(perform: preselectTripCurrency)
 
                 // 費用のメモ（「2人分」「駐車場代込み」など）。金額の横に出す
-                TextField("費用のメモ（例：2人分・駐車場代込み）", text: $costNote)
+                TextField("費用のメモ（例：2人分・〇〇カード・手数料込み）", text: $costNote)
                     .font(.subheadline)
                     .foregroundColor(textColor)
                     .padding(14)
@@ -611,8 +611,8 @@ struct AddScheduleItemView: View {
             }
         }
 
-        // 外貨のレートは旅行ごとに1つ。この予定で入れたレートに、同じ通貨の費用をすべて揃える
-        if let foreign = newItem.foreignCost, let rate = foreign.rate {
+        // 外貨のレートは旅行ごとに1つ（支払いだけのレートにしたものは除く）。この予定で入れたレートに、同じ通貨の費用をすべて揃える
+        if let foreign = newItem.foreignCost, let rate = foreign.rate, !foreign.hasCustomRate {
             updatedPlan.setExchangeRate(rate, for: foreign.currencyCode)
         }
         // 移動に予約番号を入れたら、予約としても残す（予約の一覧に入り、この予定とつながる）

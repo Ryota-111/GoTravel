@@ -581,7 +581,8 @@ struct BudgetSummaryView: View {
                               budget: item.actualCost != nil && item.cost != item.actualCost ? item.cost : nil,
                               foreignText: Self.foreignText(item.foreignCost),
                               missingRate: item.foreignCost != nil && item.foreignCost?.rate == nil,
-                              note: item.costNote, paidBy: item.paidBy ?? fallback, splitWith: item.splitWith,
+                              note: item.costNote ?? item.reservationId.flatMap { id in
+                                  currentPlan.reservations.first { $0.id == id }?.costNote }, paidBy: item.paidBy ?? fallback, splitWith: item.splitWith,
                               splitAmounts: item.splitAmounts)
                 }
             rows += expenses.filter { currentPlan.dayNumber(of: $0.date) == day.dayNumber }.map(expenseRow)
@@ -595,7 +596,7 @@ struct BudgetSummaryView: View {
                       amount: reservation.cost, isActual: false, budget: nil,
                       foreignText: Self.foreignText(reservation.foreignCost),
                       missingRate: reservation.foreignCost != nil && reservation.foreignCost?.rate == nil,
-                      note: nil, paidBy: reservation.paidBy ?? fallback, splitWith: reservation.splitWith,
+                      note: reservation.costNote, paidBy: reservation.paidBy ?? fallback, splitWith: reservation.splitWith,
                       splitAmounts: reservation.splitAmounts)
         }
         if !reservations.isEmpty {
@@ -612,7 +613,7 @@ struct BudgetSummaryView: View {
     private func expenseRow(_ expense: TripExpense) -> LedgerRow {
         LedgerRow(id: expense.id, target: .expense(expense), title: expense.title.isEmpty ? "支出" : expense.title,
                   amount: expense.amount, isActual: true, budget: nil, foreignText: nil, missingRate: false,
-                  note: nil,
+                  note: expense.note,
                   paidBy: expense.paidBy ?? TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId),
                   splitWith: expense.splitWith, splitAmounts: expense.splitAmounts)
     }
@@ -842,7 +843,10 @@ struct BudgetSummaryView: View {
     /// 外貨の元の金額の書き方。実績があれば実績、無ければ予算
     private static func foreignText(_ foreign: ForeignCost?) -> String? {
         guard let foreign, let amount = foreign.actualAmount ?? foreign.amount else { return nil }
-        return CurrencyCatalog.format(amount, code: foreign.currencyCode)
+        let text = CurrencyCatalog.format(amount, code: foreign.currencyCode)
+        // この支払いだけのレートなら、そのレートも書く（4.0）
+        guard foreign.hasCustomRate, let rate = foreign.rate else { return text }
+        return "\(text)（1\(foreign.currencyCode)=\(CurrencyCatalog.editingText(rate))）"
     }
 
     /// この旅行の通貨での書き方（"¥12,000" / "€95.50"。3.1）
@@ -898,6 +902,8 @@ private struct CostSplitEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var amountText = ""
+    /// 支出のメモ（4.0）
+    @State private var note = ""
     @State private var date = Date()
     @State private var payer: String?
     @State private var sharers: Set<String> = []
@@ -983,6 +989,7 @@ private struct CostSplitEditor: View {
                                 .focused($amountFocused)
                         }
                         DatePicker("日", selection: $date, displayedComponents: .date)
+                        TextField("メモ（例：〇〇カード・現金・手数料込み）", text: $note)
                     } footer: {
                         Text("予定にしない買い物や立て替えを入れます。日程には出ません。")
                     }
@@ -1145,6 +1152,7 @@ private struct CostSplitEditor: View {
         case .expense(let expense):
             title = expense.title
             amountText = CurrencyCatalog.editingText(expense.amount)
+            note = expense.note ?? ""
             date = expense.date
             payer = expense.paidBy
             sharers = Set(expense.splitWith ?? [])
@@ -1168,6 +1176,10 @@ private struct CostSplitEditor: View {
         let splitWith = SharedMembers.normalizedParticipants(sharers, members: members)
         // 均等なら持たない。金額を決めた人がいなければ均等と同じ
         let splitAmounts: [String: Double]? = byAmount && !fixedAmounts.isEmpty ? fixedAmounts : nil
+        let trimmedNote: String? = {
+            let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? nil : text
+        }()
         switch target {
         case .scheduleItem, .reservation:
             onSave(.assignment(target, paidBy: payer, splitWith: splitWith, splitAmounts: splitAmounts))
@@ -1179,12 +1191,13 @@ private struct CostSplitEditor: View {
             updated.paidBy = payer
             updated.splitWith = splitWith
             updated.splitAmounts = splitAmounts
+            updated.note = trimmedNote
             onSave(.expense(updated))
         case .newExpense:
             guard let amount else { return }
             onSave(.expense(TripExpense(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                         amount: amount, date: date, paidBy: payer, splitWith: splitWith,
-                                        splitAmounts: splitAmounts)))
+                                        splitAmounts: splitAmounts, note: trimmedNote)))
         }
         dismiss()
     }

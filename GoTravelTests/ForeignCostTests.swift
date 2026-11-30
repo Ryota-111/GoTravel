@@ -105,4 +105,61 @@ struct ForeignCostTests {
         #expect(CurrencyCatalog.format(15000, code: "KRW").contains("15,000"))
         #expect(CurrencyCatalog.format(9.5, code: "EUR").contains("9.50"))
     }
+
+    // MARK: 支払いだけのレート・メモ（4.0、ご要望から）
+
+    @Test("支払いだけのレートにした費用は、旅行のレートを変えてもそのまま。旅行のレートにも数えない")
+    func customRateIsKept() {
+        var trip = plan(items: [
+            ScheduleItem(time: date(6, 12), title: "ランチ", cost: 2000,
+                         foreignCost: ForeignCost(currencyCode: "HKD", rate: 20, amount: 100)),
+            ScheduleItem(time: date(6, 18), title: "カードで買い物", cost: 1950,
+                         foreignCost: ForeignCost(currencyCode: "HKD", rate: 19.5, amount: 100, customRate: true)),
+        ])
+        #expect(trip.exchangeRate(for: "HKD") == 20)
+        trip.setExchangeRate(21, for: "HKD")
+        let items = trip.daySchedules[0].scheduleItems
+        #expect(items[0].cost == 2100)
+        #expect(items[1].cost == 1950)               // この支払いだけのレートのまま
+        #expect(items[1].foreignCost?.rate == 19.5)
+        #expect(trip.exchangeRate(for: "HKD") == 21)
+    }
+
+    @Test("支払いだけのレートしか無い通貨は、旅行のレートは未入力のまま")
+    func customRateOnly() {
+        let trip = plan(items: [ScheduleItem(time: date(6, 12), title: "両替所",
+                                             foreignCost: ForeignCost(currencyCode: "HKD", rate: 19.8, amount: 50, customRate: true))])
+        #expect(trip.exchangeRates.keys.contains("HKD"))
+        #expect(trip.exchangeRate(for: "HKD") == nil)
+    }
+
+    @Test("入力欄：支払いだけのレートは保存して、また入力欄に戻る")
+    func costInputCustomRate() {
+        var input = CostInput()
+        input.currencyCode = "HKD"
+        input.amountText = "100"
+        input.rateText = "19.5"
+        input.customRate = true
+        let foreign = input.result.foreign
+        #expect(foreign?.hasCustomRate == true)
+        #expect(input.result.cost == 1950)
+        #expect(CostInput(cost: 1950, foreign: foreign).customRate)
+        input.customRate = false
+        #expect(input.result.foreign?.customRate == nil)
+    }
+
+    @Test("予約と支出のメモは保存して読み戻せる。前の版のデータ（メモなし）も読める")
+    func memosRoundTrip() throws {
+        var reservation = Reservation(kind: .hotel, title: "ホテル", cost: 30000)
+        reservation.costNote = "〇〇カード"
+        let decoded = try JSONDecoder().decode(Reservation.self, from: JSONEncoder().encode(reservation))
+        #expect(decoded.costNote == "〇〇カード")
+
+        let expense = TripExpense(title: "タクシー", amount: 1500, date: date(6, 12), note: "現金")
+        let back = try JSONDecoder().decode(TripExpense.self, from: JSONEncoder().encode(expense))
+        #expect(back.note == "現金")
+
+        let old = #"{"id":"x","title":"水","amount":120,"date":0}"#
+        #expect(try JSONDecoder().decode(TripExpense.self, from: Data(old.utf8)).note == nil)
+    }
 }

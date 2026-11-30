@@ -12,6 +12,8 @@ struct CostInput: Equatable {
     var amountText = ""
     /// 実際に使った金額（選んだ通貨で）。予約では使わない
     var actualText = ""
+    /// この支払いだけのレートにするか（4.0）。オフなら旅行のレートにそろえる
+    var customRate = false
 
     var isForeign: Bool { currencyCode != baseCurrency }
 
@@ -33,6 +35,7 @@ struct CostInput: Equatable {
             rateText = CurrencyCatalog.editingText(foreign.rate)
             amountText = CurrencyCatalog.editingText(foreign.amount)
             actualText = CurrencyCatalog.editingText(foreign.actualAmount)
+            customRate = foreign.hasCustomRate
         } else {
             amountText = CurrencyCatalog.editingText(cost)
             actualText = CurrencyCatalog.editingText(actualCost)
@@ -47,7 +50,8 @@ struct CostInput: Equatable {
     var result: (cost: Double?, actualCost: Double?, foreign: ForeignCost?) {
         guard isForeign else { return (amount, actualAmount, nil) }
         guard amount != nil || actualAmount != nil else { return (nil, nil, nil) }
-        let foreign = ForeignCost(currencyCode: currencyCode, rate: rate, amount: amount, actualAmount: actualAmount)
+        let foreign = ForeignCost(currencyCode: currencyCode, rate: rate, amount: amount, actualAmount: actualAmount,
+                                  customRate: customRate ? true : nil)
         return (foreign.baseAmount(in: baseCurrency), foreign.baseActualAmount(in: baseCurrency), foreign)
     }
 }
@@ -55,7 +59,8 @@ struct CostInput: Equatable {
 /// 費用の入力欄（通貨の選択・金額・外貨ならレート）。
 ///
 /// 外貨を選ぶと「1 USD = ○ 円」の欄が出る。同じ旅行で前に入れたレートがあれば最初から入れておく
-/// （旅行ごとのレート。保存すると同じ旅行の同じ通貨はすべてこのレートに揃う）
+/// （旅行ごとのレート。保存すると同じ旅行の同じ通貨はすべてこのレートに揃う）。
+/// 「この支払いだけ別のレート」をオンにすると、その支払いだけ別のレートで計算する（4.0。ご要望から）
 struct CurrencyCostFields: View {
     @Binding var input: CostInput
     /// 実際に使った金額の欄も出すか（予定では出す、予約では出さない）
@@ -163,6 +168,7 @@ struct CurrencyCostFields: View {
     /// 通貨を変えたら、この旅行で前に使ったレートを入れておく
     private func select(_ code: String) {
         input.currencyCode = code
+        input.customRate = false
         if code != baseCurrency, let rate = tripRates[code] ?? nil {
             input.rateText = CurrencyCatalog.editingText(rate)
         } else if code == baseCurrency {
@@ -188,11 +194,33 @@ struct CurrencyCostFields: View {
             .background(fieldBackground)
             .cornerRadius(AppRadius.medium)
 
+            // カードや払った日でレートが違うときに（4.0。ご要望から）
+            Toggle(isOn: Binding(get: { input.customRate }, set: { on in
+                input.customRate = on
+                // 戻したときは、旅行のレートに戻す
+                if !on, let trip = tripRates[input.currencyCode] ?? nil {
+                    input.rateText = CurrencyCatalog.editingText(trip)
+                }
+            })) {
+                Text("この支払いだけ別のレート")
+                    .font(.subheadline)
+                    .foregroundColor(textColor)
+            }
+            .tint(accent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+
             Text(conversionNote)
                 .font(.caption)
                 .foregroundColor(secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// 旅行のレート（「1 HKD = 20円」）。まだ無ければ nil
+    private var tripRateText: String? {
+        guard let rate = tripRates[input.currencyCode] ?? nil else { return nil }
+        return "1 \(input.currencyCode) = \(CurrencyCatalog.editingText(rate))\(CurrencyCatalog.unitLabel(of: baseCurrency))"
     }
 
     private var baseName: String { CurrencyCatalog.shortName(of: baseCurrency) }
@@ -206,6 +234,11 @@ struct CurrencyCostFields: View {
         if let base = result.cost { parts.append("予算 約\(CurrencyCatalog.money(base, code: baseCurrency))") }
         if showsActual, let base = result.actualCost { parts.append("実績 約\(CurrencyCatalog.money(base, code: baseCurrency))") }
         let converted = parts.isEmpty ? "" : parts.joined(separator: "・") + "。"
+        if input.customRate {
+            let trip = tripRateText.map { "旅行のレート（\($0)）は変わりません。" } ?? ""
+            return converted + "この支払いだけ、このレートで\(baseName)に直します。" + trip
+        }
         return converted + "この旅行の \(input.currencyCode) は、すべてこのレートで\(baseName)に直します。"
+            + "カードや払った日でレートが違う支払いは、上の「この支払いだけ別のレート」をオンにしてください。"
     }
 }

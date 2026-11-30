@@ -22,6 +22,11 @@ struct ForeignCost: Codable, Equatable {
     var amount: Double?
     /// 実際に使った金額（外貨）。予約では使わない
     var actualAmount: Double?
+    /// この支払いだけのレートか（4.0。ご要望から）。true なら、旅行のレートを変えてもこのレートのまま。
+    /// カードや払った日でレートが違うときに使う。nil・false なら旅行のレートにそろえる
+    var customRate: Bool?
+
+    var hasCustomRate: Bool { customRate == true }
 
     /// 外貨を旅行の通貨（ふだんは円）に直す。端数はその通貨の最小の単位で四捨五入する
     /// （円なら1円、ユーロなら1セント）
@@ -123,11 +128,14 @@ enum CurrencyCatalog {
 
 extension TravelPlan {
 
-    /// この旅行で使っている外貨と、そのレート（レート未入力なら nil）
+    /// この旅行で使っている外貨と、そのレート（レート未入力なら nil）。
+    /// 支払いだけのレート（`customRate`）は、旅行のレートには数えない
     var exchangeRates: [String: Double?] {
         var result: [String: Double?] = [:]
         for foreign in allForeignCosts {
-            if let rate = foreign.rate {
+            if foreign.hasCustomRate {
+                if result[foreign.currencyCode] == nil { result[foreign.currencyCode] = .some(nil) }
+            } else if let rate = foreign.rate {
                 result[foreign.currencyCode] = rate
             } else if result[foreign.currencyCode] == nil {
                 result[foreign.currencyCode] = .some(nil)
@@ -144,12 +152,13 @@ extension TravelPlan {
     /// 同じ通貨の費用を、全部このレートで円に直し直す。
     ///
     /// 「旅行ごとのレート」はここで揃える。1件の予定でレートを直したときも、
-    /// 予算の画面でレートを直したときも、同じ旅行の同じ通貨はすべて同じレートになる
+    /// 予算の画面でレートを直したときも、同じ旅行の同じ通貨はすべて同じレートになる。
+    /// ただし、支払いだけのレートにしたもの（`customRate`）はそのまま（4.0）
     mutating func setExchangeRate(_ rate: Double?, for code: String) {
         for day in daySchedules.indices {
             for index in daySchedules[day].scheduleItems.indices {
                 guard var foreign = daySchedules[day].scheduleItems[index].foreignCost,
-                      foreign.currencyCode == code else { continue }
+                      foreign.currencyCode == code, !foreign.hasCustomRate else { continue }
                 foreign.rate = rate
                 daySchedules[day].scheduleItems[index].foreignCost = foreign
                 daySchedules[day].scheduleItems[index].cost = foreign.baseAmount(in: currencyCode)
@@ -157,7 +166,8 @@ extension TravelPlan {
             }
         }
         for index in reservations.indices {
-            guard var foreign = reservations[index].foreignCost, foreign.currencyCode == code else { continue }
+            guard var foreign = reservations[index].foreignCost, foreign.currencyCode == code,
+                  !foreign.hasCustomRate else { continue }
             foreign.rate = rate
             reservations[index].foreignCost = foreign
             reservations[index].cost = foreign.baseAmount(in: currencyCode)

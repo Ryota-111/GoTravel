@@ -78,6 +78,8 @@ struct TripExpense: Codable, Equatable, Identifiable {
     var splitAmounts: [String: Double]?
     /// 精算の受け渡し（`paidBy` が `splitWith` の1人に払った）。費用の合計には入れない
     var isSettlement: Bool?
+    /// メモ（「〇〇カードで支払い」「現金」「手数料込み」など。4.0、ご要望から）
+    var note: String?
 
     var settles: Bool { isSettlement == true }
 
