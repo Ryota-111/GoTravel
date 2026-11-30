@@ -19,11 +19,14 @@ final class PreviewRecordingTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory!, withIntermediateDirectories: true)
     }
 
-    private func launch() -> XCUIApplication {
-        let extra = (ProcessInfo.processInfo.environment["TOUR_ARGS"] ?? "").split(separator: " ").map(String.init)
+    /// 撮るアプリのバージョン（`TOUR_VERSION`）。「新機能のお知らせ」を見たことにして、録画の途中で出ないようにする
+    private static var appVersion: String { ProcessInfo.processInfo.environment["TOUR_VERSION"] ?? "3.9" }
+
+    private func launch(_ more: [String] = []) -> XCUIApplication {
+        let extra = (ProcessInfo.processInfo.environment["TOUR_ARGS"] ?? "").split(separator: " ").map(String.init) + more
         let app = XCUIApplication()
         app.launchArguments = ["-TravoryEmptyDataMode", "-TravoryDemoData", "-appleSignInUserId", "demo",
-                               "-hasCompletedOnboarding", "YES", "-lastShownWhatsNewVersion", "3.8",
+                               "-hasCompletedOnboarding", "YES", "-lastShownWhatsNewVersion", Self.appVersion,
                                "-TabSwipePromptState", "done", "-TravoryInitialTab", "0",
                                "-calendarShareTipDismissed", "YES", "-TravoryProPreview", "YES",
                                // 撮っている途中に App Store の評価のお願いが出ないように（最後に頼んだのが先の日付）
@@ -92,7 +95,16 @@ final class PreviewRecordingTests: XCTestCase {
     private func openMemory(_ app: XCUIApplication, kind: String) {
         openTab(app, "思い出")
         sleep(2)
-        tap(app, kind, wait: 2)
+        // 入口のカード（4.0）。アルバムの「＋」の中に同じ名前の「〜を作る」があるので、それは外して探す。
+        // 右にはみ出ていたら、カードの帯を左へ送ってから押す
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label ENDSWITH 'を作る')", kind)).firstMatch
+        if card.waitForExistence(timeout: 5) {
+            if !app.windows.firstMatch.frame.contains(card.frame) { card.swipeLeft(); sleep(1) }
+            card.tap()
+            sleep(2)
+        } else {
+            tap(app, kind, wait: 2)
+        }
         tap(app, "沖縄 3泊4日", wait: 1)
         allowPhotos(app)
         _ = app.buttons["書き出す"].waitForExistence(timeout: 30)
@@ -129,6 +141,11 @@ final class PreviewRecordingTests: XCTestCase {
         sleep(2)
         // 旅のダイジェストの「沖縄 3泊4日」のカード
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS '沖縄 3泊4日'")).firstMatch
+        // 見出しを押してしまってあるときは、見出しを押して出す（4.0）
+        if !card.waitForExistence(timeout: 2) {
+            let header = app.buttons.matching(NSPredicate(format: "label == '旅のダイジェスト'")).firstMatch
+            if header.exists { header.tap(); sleep(2) }
+        }
         if card.waitForExistence(timeout: 5) { card.tap() } else { tap(app, "沖縄 3泊4日") }
         allowPhotos(app)
         sleep(4)
@@ -263,5 +280,187 @@ final class PreviewRecordingTests: XCTestCase {
         tap(app, "書き出す", wait: 1)
         tap(app, "全ページを写真に保存", wait: 6)
         mark("diary", "end")
+    }
+
+    // MARK: - SNS の紹介画像（スクリーンショット）
+
+    /// 画面をそのまま PNG で `TOUR_DIR/<名前>.png` に保存する
+    private func shot(_ name: String) {
+        guard let directory else { return }
+        let data = XCUIScreen.main.screenshot().pngRepresentation
+        try? data.write(to: directory.appendingPathComponent("\(name).png"))
+    }
+
+    /// 沖縄を2人で共有している見本（`-TravoryDemoShared`）で、紹介に使う画面を順に撮る
+    @MainActor
+    func testCarousel() {
+        let app = launch(["-TravoryDemoShared"])
+        let window = app.windows.firstMatch
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS '沖縄 3泊4日'")).firstMatch
+        if trip.waitForExistence(timeout: 5) {
+            trip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            tap(app, "沖縄 3泊4日")
+        }
+        sleep(4)
+        shot("01_schedule")
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        sleep(2)
+        shot("01_schedule_b")
+
+        for (name, tab, wait) in [("02_map", "地図", UInt32(5)), ("03_reservations", "予約確認", 3), ("04_packing", "リスト", 3)] {
+            tap(app, tab, wait: 0)
+            sleep(wait)
+            shot(name)
+        }
+        tap(app, "お土産", wait: 2)
+        shot("05_souvenirs")
+
+        tap(app, "費用", wait: 3)
+        shot("06_budget_a")
+        for k in ["b", "c", "d"] {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+            sleep(2)
+            shot("06_budget_\(k)")
+        }
+
+        // 旅のダイジェスト：色味の一覧
+        let back = app.buttons.matching(NSPredicate(format: "label == '戻る' OR label == 'Back'")).firstMatch
+        if back.waitForExistence(timeout: 2) { back.tap() } else { window.swipeRight() }
+        sleep(2)
+        openTab(app, "思い出")
+        sleep(2)
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS '沖縄 3泊4日'")).firstMatch
+        if !card.waitForExistence(timeout: 2) {
+            let header = app.buttons.matching(NSPredicate(format: "label == '旅のダイジェスト'")).firstMatch
+            if header.exists { header.tap(); sleep(2) }
+        }
+        if card.waitForExistence(timeout: 5) { card.tap() } else { tap(app, "沖縄 3泊4日") }
+        allowPhotos(app)
+        sleep(4)
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.38)).tap()
+        sleep(4)
+        shot("07_digest_editor")
+        tap(app, "色味", wait: 4)
+        shot("07_digest_looks")
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        sleep(2)
+        shot("07_digest_looks_b")
+    }
+
+    /// 予約メールを貼り付けて読み取る（Pro。見本の架空のホテル）。貼ったところと、読み取った直後の確認を撮る
+    @MainActor
+    func testReservationRead() {
+        let app = launch(["-TravoryDemoShared"])
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS '沖縄 3泊4日'")).firstMatch
+        if trip.waitForExistence(timeout: 5) {
+            trip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            tap(app, "沖縄 3泊4日")
+        }
+        sleep(3)
+        tap(app, "予約確認", wait: 2)
+        tap(app, "予約を追加", wait: 2)
+        tap(app, "予約メール・画像から取り込む", wait: 2)
+        let editor = app.textViews.firstMatch
+        if editor.waitForExistence(timeout: 5) {
+            editor.tap()
+            sleep(1)
+            editor.typeText("ご予約ありがとうございます。\nホテル名：ホテル ミナモ恩納\nチェックイン：2026年12月1日（火）15:00\nチェックアウト：2026年12月3日（木）11:00\n予約番号：MN-482913\nお支払い金額：42,000円")
+            sleep(1)
+        }
+        // キーボードを閉じる（上の説明の文を押す）
+        let title = app.navigationBars.staticTexts["予約を取り込む"]
+        if title.exists { title.tap() }
+        sleep(1)
+        if app.keyboards.count > 0 { app.scrollViews.firstMatch.swipeDown(); sleep(1) }
+        if app.keyboards.count > 0 { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22)).tap() }
+        sleep(2)
+        shot("08_import_pasted")
+        // 「写真から読み取る」などと取り違えないよう、名前がちょうど「読み取る」のボタンを押す
+        let read = app.buttons.matching(NSPredicate(format: "label == '読み取る'")).firstMatch
+        if read.waitForExistence(timeout: 3) { read.tap() }
+        sleep(10)
+        shot("09_import_result")
+        app.swipeUp()
+        sleep(1)
+        shot("09_import_result_b")
+    }
+
+    /// 旅行日記の時刻を押して直す（4.0）。押したところ・時刻を選ぶ画面・時刻を出さなくしたところを撮る
+    @MainActor
+    func testDiaryTime() {
+        let app = launch()
+        openMemory(app, kind: "旅行日記")
+        shot("diary_0")
+        let time = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES '^[0-9]{1,2}:[0-9]{2}$'")).firstMatch
+        if time.waitForExistence(timeout: 5) { time.tap() }
+        sleep(2)
+        shot("diary_1_sheet")
+        tap(app, "時刻を出さない", wait: 2)
+        shot("diary_2_hidden")
+        let placeholder = app.descendants(matching: .any).matching(NSPredicate(format: "label == '時刻'")).firstMatch
+        if placeholder.waitForExistence(timeout: 3) { placeholder.tap() }
+        sleep(2)
+        shot("diary_2b_sheet_empty")
+        if app.pickerWheels.count > 0 { app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "6") }
+        sleep(1)
+        tap(app, "決定", wait: 2)
+        shot("diary_3_set")
+    }
+
+    /// 場所保存の詳細（4.0：Google マップで見る・経路案内）
+    @MainActor
+    func testPlaceDetail() {
+        let app = launch()
+        openTab(app, "場所保存")
+        sleep(2)
+        shot("place_0")
+        let list = app.buttons.matching(NSPredicate(format: "label CONTAINS 'リスト'")).firstMatch
+        if list.exists { list.tap(); sleep(2) }
+        tap(app, "首里城公園", wait: 3)
+        shot("place_1_detail")
+        app.swipeUp()
+        sleep(1)
+        shot("place_2_scrolled")
+    }
+
+    /// 旅程の文章から予定を取り込む（4.0）。追加画面の入口・貼ったところ・選ぶ画面・入ったあとの日程を撮る
+    @MainActor
+    func testItineraryImport() {
+        let app = launch()
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS '京都 紅葉めぐり'")).firstMatch
+        if trip.waitForExistence(timeout: 5) {
+            trip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            tap(app, "京都 紅葉めぐり")
+        }
+        sleep(3)
+        let add = app.buttons.matching(NSPredicate(format: "label == '追加'")).firstMatch
+        if add.waitForExistence(timeout: 3) { add.tap() }
+        sleep(2)
+        shot("it_0_add")
+        tap(app, "旅程の文章から取り込む", wait: 2)
+        _ = app.navigationBars["旅程の文章から取り込む"].waitForExistence(timeout: 5)
+        sleep(1)
+        let editor = app.textViews.allElementsBoundByIndex.last { $0.isHittable } ?? app.textViews.firstMatch
+        if editor.exists {
+            editor.tap()
+            sleep(1)
+            editor.typeText("### 1日目\n- **9:00** 清水寺：朝の空いている時間に\n- **11:30** 二年坂・三年坂を散策\n- **13:00** 湯豆腐ランチ\n\n### 2日目\n- 9:00〜10:30 伏見稲荷大社\n  千本鳥居は奥まで歩くと約2時間\n- 12:00 錦市場で食べ歩き")
+        }
+        tap(app, "完了", wait: 1)
+        shot("it_1_pasted")
+        let read = app.buttons.matching(NSPredicate(format: "label == '読み取る'")).firstMatch
+        if read.waitForExistence(timeout: 3) { read.tap() }
+        sleep(3)
+        shot("it_2_preview")
+        let go = app.buttons.matching(NSPredicate(format: "label ENDSWITH '件を日程に入れる'")).firstMatch
+        if go.waitForExistence(timeout: 3) { go.tap() }
+        sleep(3)
+        shot("it_3_schedule")
     }
 }
