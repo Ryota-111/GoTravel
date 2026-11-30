@@ -25,6 +25,8 @@ struct DiaryEditorView: View {
     /// 写真を選んでいる項目
     @State private var choosingPhoto: DiaryEntryTarget?
     @State private var addingTo: DiaryHeadlineTarget?
+    /// 時刻を直している項目（4.0）
+    @State private var editingTime: DiaryEntryTarget?
     @State private var showsPro = false
     @State private var confirmsRebuild = false
     @State private var share: MemoryShareItems?
@@ -65,6 +67,10 @@ struct DiaryEditorView: View {
                       let i = project.pages[page].entries.firstIndex(where: { $0.id == id }) else { return }
                 project.pages[page].entries[i].photo = nil
             }
+        }
+        context.onTapEntryTime = { page, id in
+            dismissKeyboard()
+            editingTime = DiaryEntryTarget(pageIndex: page, entryId: id)
         }
         context.onDeleteEntry = { page, id in
             withAnimation {
@@ -136,6 +142,14 @@ struct DiaryEditorView: View {
                 Task { await model.loadImages() }
             }
         }
+        .sheet(item: $editingTime) { target in
+            let page = model.project.pages[safe: target.pageIndex]
+            let entry = page?.entries.first { $0.id == target.entryId }
+            DiaryTimeSheet(day: page?.date ?? Date(), time: entry?.time, photoTime: entry?.photo?.date) { newTime in
+                setTime(newTime, for: target)
+            }
+            .presentationDetents([.height(380)])
+        }
         .sheet(isPresented: $showsPro) { ProSheet(highlighted: nil) }
         .sheet(item: $share) { item in ShareSheet(items: item.items) }
         .confirmationDialog("写真と一言を選び直しますか？", isPresented: $confirmsRebuild, titleVisibility: .visible) {
@@ -172,7 +186,7 @@ struct DiaryEditorView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
-            Text("一言を押すとそのまま書けます。写真を押すと選び直せ、長押しで外す・消すができます")
+            Text("一言を押すとそのまま書けます。時刻や写真を押すと直せ、写真の長押しで外す・消すができます")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
@@ -231,6 +245,21 @@ struct DiaryEditorView: View {
         .padding(.vertical, 8)
     }
 
+    /// 項目の時刻を直す（nil は時刻を出さない）。時刻を入れたときは、時刻の順に並べ直す
+    private func setTime(_ time: Date?, for target: DiaryEntryTarget) {
+        withAnimation {
+            model.update { project in
+                guard project.pages.indices.contains(target.pageIndex),
+                      let i = project.pages[target.pageIndex].entries.firstIndex(where: { $0.id == target.entryId })
+                else { return }
+                project.pages[target.pageIndex].entries[i].time = time
+                if time != nil {
+                    project.pages[target.pageIndex].entries.sort { ($0.time ?? .distantFuture) < ($1.time ?? .distantFuture) }
+                }
+            }
+        }
+    }
+
     /// そのページの日に撮った写真・動画
     private func candidates(onPage index: Int) -> [TripPhotoCandidate] {
         guard model.project.pages.indices.contains(index) else { return model.candidates }
@@ -258,6 +287,60 @@ struct DiaryEditorView: View {
     private func show(_ text: String) {
         withAnimation { toast = text }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { withAnimation { toast = nil } }
+    }
+}
+
+/// 日記の項目の時刻を選ぶ（4.0、ご要望から）。日付はそのページの日のまま、時と分だけを選ぶ
+private struct DiaryTimeSheet: View {
+    let day: Date
+    let time: Date?
+    /// 時刻を出していない項目で、はじめに出す時刻（写真の撮影時刻。無ければ 12:00）
+    let photoTime: Date?
+    let onDone: (Date?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection = Date()
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                DatePicker("時刻", selection: $selection, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .environment(\.locale, Locale(identifier: "ja_JP"))
+                Button(role: .destructive) {
+                    onDone(nil)
+                    dismiss()
+                } label: {
+                    Text("時刻を出さない")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .disabled(time == nil)
+            }
+            .padding(.horizontal, 20)
+            .navigationTitle("時刻")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("決定") {
+                        onDone(Self.combine(day: day, time: selection))
+                        dismiss()
+                    }
+                    .bold()
+                }
+            }
+        }
+        .onAppear {
+            selection = time ?? photoTime.map { Self.combine(day: day, time: $0) }
+                ?? Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+        }
+    }
+
+    /// ページの日の、選んだ時と分
+    static func combine(day: Date, time: Date) -> Date {
+        let calendar = Calendar.current
+        let parts = calendar.dateComponents([.hour, .minute], from: time)
+        return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: day) ?? day
     }
 }
 

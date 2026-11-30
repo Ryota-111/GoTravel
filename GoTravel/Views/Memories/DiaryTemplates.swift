@@ -24,6 +24,37 @@ enum DiaryFormat {
     }
 }
 
+/// 項目の時刻（4.0）。編集中は押すと直せる。
+///
+/// 時刻は写真の撮影日時から入れるが、SNS から保存した写真やスクリーンショットでは「保存した日時」に
+/// なってしまい、旅の時刻と合わない（ご要望から）。時刻を出さない項目は、編集中だけ薄く「時刻」と出して押せるようにする
+struct DiaryTimeText: View {
+    let context: MemoryCanvasContext
+    let pageIndex: Int
+    let entry: DiaryEntry
+    let font: Font
+
+    var body: some View {
+        if context.interactive {
+            Group {
+                if entry.time == nil {
+                    Text("時刻").opacity(0.3)
+                } else {
+                    Text(DiaryFormat.timeText(entry.time))
+                }
+            }
+            .font(font)
+            .contentShape(Rectangle())
+            .onTapGesture { context.onTapEntryTime?(pageIndex, entry.id) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("押すと時刻を直せます")
+        } else {
+            Text(DiaryFormat.timeText(entry.time))
+                .font(font)
+        }
+    }
+}
+
 /// 編集中は打ち込める欄、書き出すときは文字（3.8。日記を、そのページの上で直せるように）
 struct DiaryInlineText: View {
     let text: Binding<String>?
@@ -140,8 +171,7 @@ struct ScrapbookDiaryTemplate: View {
                     .placed(x: left ? 0.06 : 0.53, y: y + row * 0.01, width: 0.41, height: row * 0.98, in: size,
                             rotation: left ? -3 : 3)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(DiaryFormat.timeText(entry.time))
-                        .font(MemoryFont.hand(56 * t))
+                    DiaryTimeText(context: context, pageIndex: pageIndex, entry: entry, font: MemoryFont.hand(56 * t))
                     DiaryInlineText(text: context.entryText?(pageIndex, entry.id), value: entry.text,
                                     placeholder: "一言を書く", font: MemoryFont.japaneseHand(42 * t))
                     Path { path in
@@ -215,8 +245,7 @@ struct JournalDiaryTemplate: View {
                     .frame(width: 26 * t, height: 26 * t)
                     .position(x: size.width * 0.107, y: size.height * (y + row * 0.08))
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(DiaryFormat.timeText(entry.time))
-                        .font(MemoryFont.mono(32 * t))
+                    DiaryTimeText(context: context, pageIndex: pageIndex, entry: entry, font: MemoryFont.mono(32 * t))
                     DiaryInlineText(text: context.entryText?(pageIndex, entry.id), value: entry.text,
                                     placeholder: "一言を書く", font: MemoryFont.sans(38 * t), lineLimit: 4)
                 }
