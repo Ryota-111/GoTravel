@@ -75,7 +75,8 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
 
 /// 色味。全部のコマを同じ色味にそろえる（題名のカードの背景も）
 nonisolated enum DigestLook: String, CaseIterable, Identifiable {
-    case natural, film, warm, crisp, mono, digicam, retro, lightLeak, dusty
+    // 無料の色味（そのまま・デジカメ）を先に並べる
+    case natural, digicam, film, warm, crisp, mono, retro, lightLeak, dusty, cinema
 
     static let storageKey = "tripDigestLook"
 
@@ -92,12 +93,13 @@ nonisolated enum DigestLook: String, CaseIterable, Identifiable {
         case .retro: return "レトロ"
         case .lightLeak: return "光もれ"
         case .dusty: return "ヴィンテージ"
+        case .cinema: return "シネマ"
         }
     }
 
 
-    /// Pro の色味（「そのまま」以外）
-    var isPro: Bool { self != .natural }
+    /// Pro の色味。「そのまま」と「デジカメ」は無料（4.0。デジカメは特別に無料にし、代わりに Pro にシネマを足した）
+    var isPro: Bool { self != .natural && self != .digicam }
 
     static var current: DigestLook {
         UserDefaults.standard.string(forKey: storageKey).flatMap(DigestLook.init(rawValue:)) ?? .natural
