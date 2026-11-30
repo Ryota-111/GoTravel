@@ -41,7 +41,7 @@ struct ProView: View {
     }
 
     @ViewBuilder private var editorBody: some View {
-        // 上で「できること」を一覧で見せ、押すと下の詳しい説明へ飛ぶ（3.10）
+        // 上で「できること」を一覧で見せ、押すと下の詳しい説明へ飛ぶ（4.0）
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 24) {
@@ -169,7 +169,7 @@ struct ProView: View {
         .themedCard()
     }
 
-    // MARK: - 表紙（3.10）
+    // MARK: - 表紙（4.0）
 
     private var hero: some View {
         VStack(spacing: 12) {
@@ -272,7 +272,7 @@ struct ProView: View {
         }
     }
 
-    // MARK: - 一覧（3.10）
+    // MARK: - 一覧（4.0）
 
     /// Pro でできることの一覧。色付きのアイコンと一言を、まとまりごとに1枚に並べる。押すと下の詳しい説明へ飛ぶ
     private func overview(onSelect: @escaping (ProFeature) -> Void) -> some View {
@@ -385,7 +385,7 @@ struct ProView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - 入っているもの：写真コラージュ・旅行ポスター・旅行日記（3.10 で説明を足した）
+    // MARK: - 入っているもの：写真コラージュ・旅行ポスター・旅行日記（4.0 で説明を足した）
 
     private var featureMemories: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -774,7 +774,7 @@ struct ProSheet: View {
     }
 }
 
-// MARK: - Pro でできること（一覧と、無料とのちがい。3.10）
+// MARK: - Pro でできること（一覧と、無料とのちがい。4.0）
 
 /// Pro の機能。一覧のタイルと、下の詳しい説明の場所（スクロールの目印）に使う
 enum ProFeature: Hashable, CaseIterable {

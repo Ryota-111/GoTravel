@@ -64,7 +64,7 @@ enum TripDigest {
     ///     旅行全体の動画にも入る。足した写真は、撮った時間のコマの候補からは外す
     ///   - excludedHours: 外した時間（`hourKey`）。その時間に撮った写真からはコマを作らない（足した写真は入る）
     ///   - order: 並べ替えたコマの並べる位置（`DigestClipEdit.sortTime`）。その日の中で、撮った時刻の代わりに使う
-    ///   - usesAll: 写真を自分で選んで作るとき（3.10）。1時間に1つに絞らず、選んだ写真を全部使い、
+    ///   - usesAll: 写真を自分で選んで作るとき（4.0）。1時間に1つに絞らず、選んだ写真を全部使い、
     ///     日に分けずに1本として並べる（並べ替えも日をまたいでできる）
     static func clips(plan: TravelPlan, sources: [Source], scope: Scope, pinned: Set<String> = [],
                       captions: [String: String] = [:], added: [Added] = [],

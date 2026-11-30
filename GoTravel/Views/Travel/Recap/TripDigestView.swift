@@ -50,7 +50,7 @@ struct TripDigestView: View {
     @AppStorage("tripDigestTextPosition") private var textPosition = TripDigestComposer.TextPosition.bottomLeft.rawValue
     /// 残した動画が変わった合図（作り終わったら数を進め、下の札を読み直す）
     @State private var libraryVersion = 0
-    /// 見出しの下の「自由に作る」から、期間か写真を選んでいる（3.10）
+    /// 見出しの下の「自由に作る」から、期間か写真を選んでいる（4.0）
     @State private var settingUpFree = false
     /// 「自由に作る」で決めたもの。決める画面を閉じてから、その動画に切り替える
     @State private var createdFree: FreeMemory?
@@ -68,7 +68,7 @@ struct TripDigestView: View {
     /// カードに並べる範囲（コマが1つも無い日は出さない）。
     /// 旅行の期間の写真が1枚も無いときは、全部の日を写真なしで出す（「＋ 足す」で写真を入れられるように）
     private var scopes: [TripDigest.Scope] {
-        // 写真を自分で選んだときは、日に分けず1本だけ（3.10）
+        // 写真を自分で選んだときは、日に分けず1本だけ（4.0）
         if usesAll { return [.trip] }
         let all = [TripDigest.Scope.trip] + (1...max(plan.dayCount, 1)).map { TripDigest.Scope.day($0) }
         let withClips = all.filter { !clips(for: $0).isEmpty }
@@ -81,7 +81,7 @@ struct TripDigestView: View {
                          order: edits.compactMapValues(\.sortTime), usesAll: usesAll)
     }
 
-    /// 写真を自分で選んで作るか（旅行計画なしの「自由に作る」で写真を選んだとき。3.10）
+    /// 写真を自分で選んで作るか（旅行計画なしの「自由に作る」で写真を選んだとき。4.0）
     private var usesAll: Bool { FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil }
 
     private var selectedScope: TripDigest.Scope? {
@@ -99,7 +99,7 @@ struct TripDigestView: View {
                 case .ready:
                     if usesAll {
                         // 写真を自分で選んだときは、動画は1本だけなので、範囲を選ぶ画面を飛ばして
-                        // 写真と仕上がりを決める画面をすぐ出す（3.10）
+                        // 写真と仕上がりを決める画面をすぐ出す（4.0）
                         DigestReviewView(plan: plan, scope: .trip, sources: sources, assets: $assets,
                                          excluded: $excluded, pinned: $pinned, captions: $captions, added: $added,
                                          excludedHours: $excludedHours, edits: $edits)
@@ -195,7 +195,7 @@ struct TripDigestView: View {
                 Text("旅行全体か、1日分かを選んでください")
                     .font(.footnote)
                     .foregroundColor(.secondary)
-                // 旅行を選ばずに、期間か写真を選んで作る（3.10）
+                // 旅行を選ばずに、期間か写真を選んで作る（4.0）
                 Button { settingUpFree = true } label: { freeButtonLabel }
                     .buttonStyle(.plain)
                     .padding(.top, 4)
@@ -313,7 +313,7 @@ struct TripDigestView: View {
     private func load() async {
         phase = .loading
         // 1枚ずつ外す仕組みはやめた（外すのは時間ごと）。前に外した写真が見えないまま残らないように空にする。
-        // ただし写真を自分で選んだときは、全部を使うので1枚ずつ外す（3.10）
+        // ただし写真を自分で選んだときは、全部を使うので1枚ずつ外す（4.0）
         excluded = FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil ? TripDigestExclusions.load(planId: plan.id) : []
         pinned = TripDigestExclusions.loadPinned(planId: plan.id)
         captions = TripDigestExclusions.loadCaptions(planId: plan.id)
@@ -772,7 +772,7 @@ private struct DigestReviewView: View {
                          order: edits.compactMapValues(\.sortTime), usesAll: usesAll)
     }
 
-    /// 写真を自分で選んで作るか（3.10）。選んだ写真を全部使い、日に分けずに1本に並べる
+    /// 写真を自分で選んで作るか（4.0）。選んだ写真を全部使い、日に分けずに1本に並べる
     private var usesAll: Bool { FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil }
 
     /// 写真を自分で選んだときの、外した写真（押すと戻す）
@@ -1161,7 +1161,7 @@ private struct DigestReviewView: View {
         }
     }
 
-    /// 写真を自分で選んだときの、外した写真。押すと戻す（3.10）
+    /// 写真を自分で選んだときの、外した写真。押すと戻す（4.0）
     private var excludedPickedSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {

@@ -11,7 +11,7 @@ struct FreeMemorySetupView: View {
     /// 何を作るか（「写真コラージュ」「旅のダイジェスト」など。ボタンと説明に使う）
     let purpose: String
     /// 上に作るものの見本（写真3枚と名前）を出すか。ダイジェストは動画なので、写真を並べた見本は出さない
-    /// （次の画面の上で、実際の見本が流れる。3.10）
+    /// （次の画面の上で、実際の見本が流れる。4.0）
     var showsPreview: Bool = true
     let onCreate: (FreeMemory) -> Void
 

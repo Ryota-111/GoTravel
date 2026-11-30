@@ -88,7 +88,7 @@ struct DigestReorderTests {
         #expect(TripDigest.duration(of: list, lengths: ["b": 6]) == seconds + 6)
     }
 
-    @Test("写真を自分で選んだときは、1時間に1つに絞らず全部を使い、日に分けずに1本に並べる（3.10）")
+    @Test("写真を自分で選んだときは、1時間に1つに絞らず全部を使い、日に分けずに1本に並べる（4.0）")
     func usesAllPicked() {
         let plan = TravelBookletTests.sampleTrip()
         let calendar = Calendar.current
