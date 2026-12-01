@@ -1812,6 +1812,8 @@ private struct DigestFramePreview: View {
     @State private var image: UIImage?
     /// 文字の書体（3.5）。変わったら文字を描き直す
     @AppStorage(DigestFont.storageKey) private var fontValue = DigestFont.standard.rawValue
+    /// 時刻を出すか（3.9.1）。変わったら文字を描き直す
+    @AppStorage(TripDigestComposer.TextPosition.showsTimeKey) private var showsTime = true
     @State private var overlay: UIImage?
     /// 書きはじめる前の、画面の中の位置（キーボードで隠れるかを決める）
     @State private var restingFrame: CGRect = .zero
@@ -1892,7 +1894,7 @@ private struct DigestFramePreview: View {
             .task(id: "\(source.map { ObjectIdentifier($0) }.debugDescription)|\(edit.hashValue)|\(look.rawValue)|\(TripDigestComposer.aspectRatio)") {
                 renderImage()
             }
-            .task(id: "\(clip.sourceId)|\(clip.placeName ?? "")|\(position.rawValue)|\(watermark)|\(title ?? "")|\(isEditing)|\(TripDigestComposer.aspectRatio)|\(fontValue)") {
+            .task(id: "\(clip.sourceId)|\(clip.placeName ?? "")|\(position.rawValue)|\(watermark)|\(title ?? "")|\(isEditing)|\(TripDigestComposer.aspectRatio)|\(fontValue)|\(showsTime)") {
                 renderOverlay()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
@@ -2047,6 +2049,8 @@ struct DigestTextPositionPicker: View {
     @AppStorage(DigestShape.storageKey) private var shape = DigestShape.vertical.rawValue
     /// 文字の書体が変わったら描き直す（3.5）
     @AppStorage(DigestFont.storageKey) private var font = DigestFont.standard.rawValue
+    /// 時刻を出すか（3.9.1）
+    @AppStorage(TripDigestComposer.TextPosition.showsTimeKey) private var showsTime = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -2106,7 +2110,7 @@ struct DigestTextPositionPicker: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .task(id: "\(sample?.sourceId ?? "")|\(sample?.placeName ?? "")|\(proStore.isPurchased)|\(shape)|\(font)") { renderOverlays() }
+        .task(id: "\(sample?.sourceId ?? "")|\(sample?.placeName ?? "")|\(proStore.isPurchased)|\(shape)|\(font)|\(showsTime)") { renderOverlays() }
     }
 
     /// 3つの位置の文字を、動画と同じ部品で描く（縮めて持つ）
@@ -2249,6 +2253,7 @@ private struct DigestLivePreview: View {
     @AppStorage(DigestPace.storageKey) private var paceValue = DigestPace.standard
     @AppStorage(DigestFinish.openingKey) private var opening = true
     @AppStorage(DigestFont.storageKey) private var fontValue = DigestFont.standard.rawValue
+    @AppStorage(TripDigestComposer.TextPosition.showsTimeKey) private var showsTime = true
     @State private var index = 0
     @State private var paused = false
 
@@ -2273,7 +2278,7 @@ private struct DigestLivePreview: View {
                                        subtitle: DigestMaker.subtitle(plan: plan, scope: scope),
                                        position: TripDigestComposer.TextPosition(rawValue: textPosition) ?? .bottomLeft,
                                        watermark: !proStore.isPurchased, isActive: true)
-                        .id("\(clip.id)|\(shapeValue)|\(fontValue)")
+                        .id("\(clip.id)|\(shapeValue)|\(fontValue)|\(showsTime)")
                         .transition(.opacity)
                         .onTapGesture { onOpen(clip) }
                 } else {
