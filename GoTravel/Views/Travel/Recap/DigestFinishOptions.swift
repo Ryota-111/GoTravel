@@ -83,6 +83,7 @@ struct DigestFinishOptions: View {
     /// どの設定を出すか（3.9。色味・文字・仕上げ・音楽に分けた）
     var part: DigestEditTab = .finish
     @AppStorage("tripDigestTextPosition") private var textPositionValue = TripDigestComposer.TextPosition.bottomLeft.rawValue
+    @AppStorage(TripDigestComposer.TextPosition.showsTimeKey) private var showsTime = true
 
     @AppStorage(DigestFinish.openingKey) private var opening = true
     @AppStorage(DigestFinish.mapKey) private var map = true
@@ -150,8 +151,16 @@ struct DigestFinishOptions: View {
             DigestTextPositionPicker(selection: $textPositionValue, sample: sample, assets: assets)
             switch TripDigestComposer.TextPosition(rawValue: textPositionValue) ?? .bottomLeft {
             case .cameraDate: note("昔のカメラのように、右下に撮った日付と時刻をオレンジで写し込みます。場所の名前は出ません。")
-            case .hidden: note("日付も場所の名前も出しません。写真だけを流します。")
-            default: note("その日の何日目と時刻、近くの予定の場所の名前を出します。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。")
+            case .hidden: note("日付も場所の名前も、入れた文字も出しません。写真だけを流します。時刻だけ消したいときは、左下・真ん中・右上を選んで「時刻を出す」を切ってください。")
+            default:
+                // 時刻だけ消して、場所の名前や入れた文字は残す（3.9.1。ご要望から）
+                Toggle(isOn: $showsTime) {
+                    Text("時刻を出す")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .tint(.accentColor)
+                note(showsTime ? "その日の何日目と時刻、近くの予定の場所の名前を出します。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。"
+                     : "場所の名前だけを出します（何日目と時刻は出しません）。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。")
             }
             // 文字の書体（3.5。Pro）。その書体で書いた「旅」と名前を並べる
             choiceRow("書体") {

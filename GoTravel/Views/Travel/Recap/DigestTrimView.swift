@@ -53,8 +53,8 @@ struct DigestTrimView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(isVideo ? "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。"
-                 : "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。")
+            Text(isVideo ? "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。"
+                 : "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。")
                 .font(.footnote)
                 .foregroundColor(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
@@ -89,6 +89,16 @@ struct DigestTrimView: View {
                 }
                 .disabled(edit.isUntrimmed)
             }
+            ToolbarItem(placement: .bottomBar) {
+                // 横に撮った写真が縦に入っているときなどに（3.9.1。ご要望から）
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { rotate() }
+                } label: {
+                    Label("回転", systemImage: "rotate.right")
+                }
+                .disabled(source == nil)
+                .accessibilityLabel("右に90度回す")
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("決める") {
                     onDone(edit)
@@ -103,12 +113,30 @@ struct DigestTrimView: View {
 
     // MARK: 枠
 
+    /// 枠に出す絵（回したもの）
+    private var shown: UIImage? { source.map { Self.rotated($0, turns: edit.turns) } }
+
+    /// 絵を右回りに turns 回、90° ずつ回して見せる（絵の中身は作り直さず、向きだけ変える）
+    static func rotated(_ image: UIImage, turns: Int) -> UIImage {
+        guard turns != 0, let cg = image.cgImage, image.imageOrientation == .up else { return image }
+        let orientations: [UIImage.Orientation] = [.up, .right, .down, .left]
+        return UIImage(cgImage: cg, scale: image.scale, orientation: orientations[turns])
+    }
+
+    /// 90° 右に回す。回すと縦横が変わるので、見せる位置は真ん中に戻し、枠に収まるようにする
+    private func rotate() {
+        let next = edit.rotatedRight()
+        guard let source else { edit = next; return }
+        let canvas = TripDigestComposer.renderSize
+        edit = next.clamped(source: next.rotatedSize(source.size), canvas: canvas)
+    }
+
     private var cropFrame: some View {
         Color(white: 0.12)
             .aspectRatio(TripDigestComposer.aspectRatio, contentMode: .fit)
             .overlay {
                 GeometryReader { geo in
-                    if let source {
+                    if let source = shown {
                         let canvas = geo.size
                         let size = DigestClipEdit.filledSize(of: source.size, in: canvas, zoom: edit.zoom)
                         let origin = DigestClipEdit.origin(of: source.size, in: canvas, zoom: edit.zoom,
@@ -375,8 +403,19 @@ struct DigestTrimView: View {
         source = styled(UIImage(cgImage: frame))
     }
 
+    /// 向きを持つ絵（上が上でないもの）を、上が上の絵に描き直す
+    static func upright(_ image: UIImage) -> UIImage {
+        guard image.imageOrientation != .up else { return image }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+    }
+
     /// 選んでいる色味をかけて見せる
     private func styled(_ image: UIImage) -> UIImage {
+        let image = Self.upright(image)
         guard look != .natural, let cg = image.cgImage else { return image }
         let input = CIImage(cgImage: cg)
         let output = look.apply(to: input)

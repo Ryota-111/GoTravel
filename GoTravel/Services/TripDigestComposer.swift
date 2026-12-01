@@ -41,6 +41,11 @@ enum TripDigestComposer {
         /// 場所の名前を出すか（自分で入れた文字も、ここに出る）
         var showsPlace: Bool { self == .bottomLeft || self == .center || self == .topRight }
 
+        /// 「Day 2   14:05」の行を出すか（3.9.1。ご要望から）。左下・真ん中・右上のときに使う。
+        /// 切っても、場所の名前と自分で入れた文字は出る（「なし」は文字を全部出さない）
+        static let showsTimeKey = "tripDigestShowsTime"
+        static var showsTime: Bool { UserDefaults.standard.object(forKey: showsTimeKey) as? Bool ?? true }
+
         /// 地図のカードの文字の位置。日付だけ・文字なしのときは左下に出す（地図には日時が無いため）
         var forMapCard: TextPosition { showsPlace ? self : .bottomLeft }
 
@@ -385,11 +390,21 @@ enum TripDigestComposer {
 
     nonisolated static func frameImage(_ source: CIImage, edit: DigestClipEdit, look: DigestLook,
                                        motion: Double, canvas: CGSize) -> CIImage {
-        let filled = fill(standardRange(source), zoom: edit.zoom * motion,
+        let filled = fill(rotated(standardRange(source), turns: edit.turns), zoom: edit.zoom * motion,
                           focus: CGPoint(x: edit.focusX, y: edit.focusY), canvas: canvas)
         // 色味には画面の大きさで切ってから渡す（光もれ・ほこりは絵の大きさから位置を決める）
         let rect = CGRect(origin: .zero, size: canvas)
         return look.apply(to: filled.composited(over: .black).cropped(to: rect)).cropped(to: rect)
+    }
+
+    /// 右回りに turns 回、90° ずつ回す（3.9.1）。位置は `fill` が左下に寄せ直す
+    nonisolated static func rotated(_ image: CIImage, turns: Int) -> CIImage {
+        switch turns {
+        case 1: return image.oriented(.right)
+        case 2: return image.oriented(.down)
+        case 3: return image.oriented(.left)
+        default: return image
+        }
     }
 
     /// HDR の絵（iPhone で撮った動画など）を、ふつうの明るさの範囲に収める（3.9）。
@@ -531,7 +546,8 @@ enum TripDigestComposer {
     static func overlayImage(for clip: TripDigest.Clip, title: String?, subtitle: String,
                              position: TextPosition = .bottomLeft, watermark: Bool = false) -> CIImage? {
         let stamp = position == .cameraDate ? TextPosition.cameraStamp(date: clip.date, time: clip.timeText) : nil
-        return overlayImage(caption: "Day \(clip.dayNumber)   \(clip.timeText)", headline: clip.placeName,
+        let caption = TextPosition.showsTime ? "Day \(clip.dayNumber)   \(clip.timeText)" : ""
+        return overlayImage(caption: caption, headline: clip.placeName,
                             title: title, subtitle: subtitle, position: position, watermark: watermark, stamp: stamp)
     }
 
@@ -616,12 +632,16 @@ enum TripDigestComposer {
                     bottom -= draw(place, size: 64, weight: .bold, align: .left, width: width,
                                    origin: CGPoint(x: margin, y: bottom), fromBottom: true) + 8
                 }
-                draw(timeText, size: 44, weight: .semibold, align: .left, width: width,
-                     origin: CGPoint(x: margin, y: bottom), fromBottom: true)
+                if !timeText.isEmpty {
+                    draw(timeText, size: 44, weight: .semibold, align: .left, width: width,
+                         origin: CGPoint(x: margin, y: bottom), fromBottom: true)
+                }
             case .topRight:
                 var top: CGFloat = 170
-                top += draw(timeText, size: 44, weight: .semibold, align: .right, width: width,
-                            origin: CGPoint(x: margin, y: top)) + 8
+                if !timeText.isEmpty {
+                    top += draw(timeText, size: 44, weight: .semibold, align: .right, width: width,
+                                origin: CGPoint(x: margin, y: top)) + 8
+                }
                 if let place = headline {
                     draw(place, size: 64, weight: .bold, align: .right, width: width,
                          origin: CGPoint(x: margin, y: top))
@@ -629,8 +649,10 @@ enum TripDigestComposer {
             case .center:
                 // 最初のコマは題名の下に置く
                 var top: CGFloat = centerTop.map { H * $0 } ?? (title == nil ? H * 0.44 : H * 0.56)
-                top += draw(timeText, size: 44, weight: .semibold, align: .center, width: width,
-                            origin: CGPoint(x: margin, y: top)) + 8
+                if !timeText.isEmpty {
+                    top += draw(timeText, size: 44, weight: .semibold, align: .center, width: width,
+                                origin: CGPoint(x: margin, y: top)) + 8
+                }
                 if let place = headline {
                     draw(place, size: 64, weight: .bold, align: .center, width: width,
                          origin: CGPoint(x: margin, y: top))

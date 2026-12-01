@@ -23,6 +23,9 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     var videoLength: Double?
     /// 並べる位置（1970年からの秒）。並べ替えたコマだけ持ち、撮った時刻の代わりにこれで並べる（3.9。ご要望から）
     var sortTime: Double?
+    /// 右回りに何回 90° 回すか（3.9.1。ご要望から）。nil なら回さない。
+    /// 回してからトリミングする（`focusX` などは回したあとの絵の上の位置）
+    var quarterTurns: Int?
 
     static let maxZoom: Double = 3
     /// 動画1コマの長さの範囲（秒）
@@ -31,9 +34,27 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     /// トリミングしていない
     var isUncropped: Bool { zoom <= 1.0001 && abs(focusX - 0.5) < 0.0001 && abs(focusY - 0.5) < 0.0001 }
     /// 見え方（トリミングと動画の範囲）を変えていない。並べ替えは含めない
-    var isUntrimmed: Bool { isUncropped && videoStart == nil && videoLength == nil }
+    var isUntrimmed: Bool { isUncropped && videoStart == nil && videoLength == nil && turns == 0 }
     /// 何も変えていない（覚えておく必要がない）
     var isDefault: Bool { isUntrimmed && sortTime == nil }
+
+    /// 右回りに回す回数（0〜3）
+    var turns: Int { ((quarterTurns ?? 0) % 4 + 4) % 4 }
+
+    /// もう 90° 右に回したもの。回すと絵の縦横が変わるので、見せる位置は真ん中に戻す（大きさはそのまま）
+    func rotatedRight() -> DigestClipEdit {
+        var edit = self
+        let next = (turns + 1) % 4
+        edit.quarterTurns = next == 0 ? nil : next
+        edit.focusX = 0.5
+        edit.focusY = 0.5
+        return edit
+    }
+
+    /// 回したあとの絵の大きさ
+    func rotatedSize(_ size: CGSize) -> CGSize {
+        turns % 2 == 1 ? CGSize(width: size.height, height: size.width) : size
+    }
 
     /// 写真（大きさ source）を画面（canvas）いっぱいに広げて、zoom 倍したときの大きさ
     static func filledSize(of source: CGSize, in canvas: CGSize, zoom: Double) -> CGSize {
