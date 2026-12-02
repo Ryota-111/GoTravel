@@ -674,7 +674,7 @@ private struct DigestCoverCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("旅行全体")
                     .font(.system(size: 34, weight: .bold))
-                Text(plan.dayCount > 1 ? "\(plan.dayCount)日間をまとめて1本に" : "1日をまとめて1本に")
+                Text(plan.dayCount > 1 ? String(localized: "\(plan.dayCount)日間をまとめて1本に") : String(localized: "1日をまとめて1本に"))
                     .font(.subheadline.weight(.semibold))
                 Text("\(TravelPlanTextExporter.dateString(plan.startDate)) 〜 \(TravelPlanTextExporter.dateString(plan.endDate))")
                     .font(.caption)
@@ -1016,7 +1016,7 @@ private struct DigestReviewView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(.accentColor)
-                .accessibilityLabel(day == 0 ? "順番を並べ替える" : "Day \(day)の順番を並べ替える")
+                .accessibilityLabel(day == 0 ? String(localized: "順番を並べ替える") : String(localized: "Day \(day)の順番を並べ替える"))
             }
             PhotosPicker(selection: Binding(get: { picking },
                                             set: { pickingDay = day; picking = $0 }),
@@ -1029,7 +1029,7 @@ private struct DigestReviewView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().stroke(Color.accentColor.opacity(0.5), lineWidth: 1))
             }
-            .accessibilityLabel(day == 0 ? "写真を足す" : "Day \(day)に写真を足す")
+            .accessibilityLabel(day == 0 ? String(localized: "写真を足す") : String(localized: "Day \(day)に写真を足す"))
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
@@ -1780,7 +1780,7 @@ private struct DigestReorderSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle(day == 0 ? "流す順番" : "Day \(day)の順番")
+            .navigationTitle(day == 0 ? String(localized: "流す順番") : String(localized: "Day \(day)の順番"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -2195,7 +2195,7 @@ private struct DigestSwapView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 6))
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel(source.id == current ? "今のコマ" : "この写真にする")
+                                .accessibilityLabel(source.id == current ? String(localized: "今のコマ") : String(localized: "この写真にする"))
                             }
                         }
                     } header: {
@@ -2302,7 +2302,7 @@ private struct DigestLivePreview: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(paused ? String(localized: "見本を流す") : String(localized: "見本を止める"))
-                Text(clips.isEmpty ? String(localized: "見本") : "\(index % clips.count + 1) / \(clips.count)コマ・押すと大きく見られます")
+                Text(clips.isEmpty ? String(localized: "見本") : String(localized: "\(index % clips.count + 1) / \(clips.count)コマ・押すと大きく見られます"))
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .monospacedDigit()

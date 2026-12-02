@@ -503,7 +503,7 @@ struct PlacesListView: View {
     }
 
     private var emptyTitle: String {
-        if vm.places.contains(where: listMode.includes) { return "選んだカテゴリ・県の場所はありません" }
+        if vm.places.contains(where: listMode.includes) { return String(localized: "選んだカテゴリ・県の場所はありません") }
         switch listMode {
         case .wish: return String(localized: "行きたい場所はまだありません")
         case .visited: return String(localized: "行った場所はまだありません")
@@ -511,7 +511,7 @@ struct PlacesListView: View {
     }
 
     private var emptyMessage: String {
-        if vm.places.contains(where: listMode.includes) { return "別のカテゴリや県を選ぶか、場所を追加しましょう" }
+        if vm.places.contains(where: listMode.includes) { return String(localized: "別のカテゴリや県を選ぶか、場所を追加しましょう") }
         switch listMode {
         case .wish:
             return String(localized: "Google マップや食べログで見つけた場所は「共有」から Travory へ、Instagram・TikTok はスクリーンショットを「＋」から入れられます")

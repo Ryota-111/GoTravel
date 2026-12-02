@@ -80,7 +80,7 @@ enum CurrencyCatalog {
 
     /// 金額の欄のうしろに置く呼び名。円は「円」、ほかは "EUR" のようにコードで
     static func unitLabel(of code: String) -> String {
-        code == yen ? "円" : code
+        code == yen ? String(localized: "円") : code
     }
 
     /// 小数の桁（円・ウォンは 0、ユーロ・ドルは 2）

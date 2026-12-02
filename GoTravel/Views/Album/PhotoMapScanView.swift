@@ -64,7 +64,7 @@ enum PhotoPrefectureScan {
     /// 「2019年」「2019〜2023年」
     static func yearsText(_ years: [Int]) -> String {
         guard let first = years.first, let last = years.last else { return "" }
-        return first == last ? "\(first)年" : "\(first)〜\(last)年"
+        return first == last ? String(localized: "\(first, format: .number.grouping(.never))年") : String(localized: "\(first, format: .number.grouping(.never))〜\(last, format: .number.grouping(.never))年")
     }
 }
 
@@ -286,7 +286,7 @@ private struct PhotoMapScanPrefectureView: View {
                 } label: {
                     HStack {
                         if isAdding { ProgressView().tint(.white) }
-                        Text(isAdding ? "入れています…" : "\(selected.count)枚をフォトマップに入れる")
+                        Text(isAdding ? String(localized: "入れています…") : String(localized: "\(selected.count)枚をフォトマップに入れる"))
                     }
                     .font(.headline)
                     .foregroundColor(.white)
@@ -346,7 +346,7 @@ private struct PhotoMapScanPrefectureView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(order == nil ? "写真を選ぶ" : "\(order! + 1)番目に選んだ写真")
+        .accessibilityLabel(order == nil ? String(localized: "写真を選ぶ") : String(localized: "\(order! + 1)番目に選んだ写真"))
     }
 
     /// 選んだ写真を読み込み、選んだ順にフォトマップへ入れる（先頭が代表になる）

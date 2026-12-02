@@ -485,8 +485,8 @@ struct PlanDetailView: View {
         let minutes = Int(target.timeIntervalSince(Date()) / 60)
         guard minutes > 0 else { return nil }
 
-        if minutes < 60 { return "あと\(minutes)分" }
-        return "あと\(minutes / 60)時間\(minutes % 60)分"
+        if minutes < 60 { return String(localized: "あと\(minutes)分") }
+        return String(localized: "あと\(minutes / 60)時間\(minutes % 60)分")
     }
 
     // MARK: - 内容
@@ -615,7 +615,7 @@ struct PlanDetailView: View {
             quickAction(
                 icon: "link",
                 title: String(localized: "リンク"),
-                subtitle: (plan.linkURL?.isEmpty == false) ? "1件" : "なし",
+                subtitle: (plan.linkURL?.isEmpty == false) ? String(localized: "1件") : String(localized: "なし"),
                 isEnabled: plan.linkURL?.isEmpty == false,
                 isOn: false
             ) {
@@ -709,7 +709,7 @@ struct PlanDetailView: View {
             settingsRow(
                 icon: "link",
                 title: String(localized: "リンク"),
-                value: (plan.linkURL?.isEmpty == false) ? "設定済み" : "未設定",
+                value: (plan.linkURL?.isEmpty == false) ? String(localized: "設定済み") : String(localized: "未設定"),
                 isSet: plan.linkURL?.isEmpty == false,
                 action: {
                     if let raw = plan.linkURL, let url = URL(string: raw) {
@@ -735,7 +735,7 @@ struct PlanDetailView: View {
         switch reminders.count {
         case 0:  return String(localized: "なし")
         case 1:  return reminders[0].displayName
-        default: return "\(reminders.count)件"
+        default: return String(localized: "\(reminders.count)件")
         }
     }
 
@@ -1426,11 +1426,11 @@ struct PlanDetailView: View {
 
         if today < start {
             let days = calendar.dayDifference(from: today, to: start)
-            return days == 1 ? "明日" : "あと\(days)日"
+            return days == 1 ? String(localized: "明日") : String(localized: "あと\(days)日")
         }
         if today <= end {
             return plan.isMultiDay
-                ? "\(calendar.dayDifference(from: start, to: today) + 1)日目"
+                ? String(localized: "\(calendar.dayDifference(from: start, to: today) + 1)日目")
                 : String(localized: "今日")
         }
         return String(localized: "終了")
@@ -1467,7 +1467,7 @@ struct PlanDetailView: View {
     private var routeSubtitle: String? {
         let places = routeDestinations
         guard let first = places.first else { return nil }
-        return places.count > 1 ? "\(first.name) ほか\(places.count - 1)件" : first.name
+        return places.count > 1 ? String(localized: "\(first.name) ほか\(places.count - 1)件") : first.name
     }
 
     /// 案内できる行き先。タイムスケジュールに出てくる順（＝回る順）を優先し、
@@ -1540,9 +1540,9 @@ struct PlanDetailView: View {
         guard let next = nextAnniversaryDate else { return String(localized: "今日") }
         let days = calendar.dayDifference(from: today, to: next)
 
-        if days == 0 { return "今日" }
-        if days == 1 { return "明日" }
-        return "あと\(days)日"
+        if days == 0 { return String(localized: "今日") }
+        if days == 1 { return String(localized: "明日") }
+        return String(localized: "あと\(days)日")
     }
 
     private var nextAnniversaryDate: Date? {
@@ -2146,7 +2146,7 @@ struct PlanDetailView: View {
         }
 
         if !schedulePlan.places.isEmpty {
-            parts.append("\(schedulePlan.places.count)か所")
+            parts.append(String(localized: "\(schedulePlan.places.count)か所"))
         }
 
         return parts.joined(separator: " · ")
@@ -2301,7 +2301,7 @@ struct PlanDetailView: View {
     // MARK: - Image Storage Functions
     private func saveImageLocally(_ image: UIImage, completion: @escaping (Result<String, Error>) -> Void) {
         guard let imageData = image.storedPhotoData() else {
-            completion(.failure(NSError(domain: "PlanDetailView", code: -1, userInfo: [NSLocalizedDescriptionKey: "画像データの変換に失敗しました"])))
+            completion(.failure(NSError(domain: "PlanDetailView", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "画像データの変換に失敗しました")])))
             return
         }
 

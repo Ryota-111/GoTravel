@@ -56,11 +56,11 @@ struct TravoryExport: Codable {
     var summary: String {
         var parts: [String] = []
         let active = travelPlans.filter { $0.deletedAt == nil }.count
-        if active > 0 { parts.append("旅行計画 \(active)件") }
-        if !plans.isEmpty { parts.append("予定 \(plans.count)件") }
-        if !places.isEmpty { parts.append("保存した場所 \(places.count)件") }
-        if !albums.isEmpty { parts.append("アルバム \(albums.count)件") }
-        if !imagePaths.isEmpty { parts.append("写真 \(imagePaths.count)枚") }
+        if active > 0 { parts.append(String(localized: "旅行計画 \(active)件")) }
+        if !plans.isEmpty { parts.append(String(localized: "予定 \(plans.count)件")) }
+        if !places.isEmpty { parts.append(String(localized: "保存した場所 \(places.count)件")) }
+        if !albums.isEmpty { parts.append(String(localized: "アルバム \(albums.count)件")) }
+        if !imagePaths.isEmpty { parts.append(String(localized: "写真 \(imagePaths.count)枚")) }
         return parts.isEmpty ? String(localized: "データはありません") : parts.joined(separator: "・")
     }
 

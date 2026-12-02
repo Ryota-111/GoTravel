@@ -123,10 +123,10 @@ struct PlanHistoryPickerView: View {
             pieces.append(DateFormatter.japaneseTime.string(from: time))
         }
         if plan.isMultiDay {
-            pieces.append("\(plan.dayCount - 1)泊\(plan.dayCount)日")
+            pieces.append(String(localized: "\(plan.dayCount - 1)泊\(plan.dayCount)日"))
         }
         if !plan.scheduleItems.isEmpty {
-            pieces.append("予定\(plan.scheduleItems.count)件")
+            pieces.append(String(localized: "予定\(plan.scheduleItems.count)件"))
         }
 
         let tags = tagManager.tags(for: plan.tagIDs).map(\.name)

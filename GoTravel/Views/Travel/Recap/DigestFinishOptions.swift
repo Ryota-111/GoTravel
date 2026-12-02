@@ -167,7 +167,7 @@ struct DigestFinishOptions: View {
             choiceRow(String(localized: "書体")) {
                 ForEach(DigestFont.allCases) { candidate in
                     chip(selected: font == candidate.rawValue,
-                         accessibility: "文字の書体：\(candidate.name)\(candidate.isPro && !proStore.isPurchased ? "（Pro）" : "")") {
+                         accessibility: String(localized: "文字の書体：\(candidate.name)") + (candidate.isPro && !proStore.isPurchased ? String(localized: "（Pro）") : "")) {
                         font = candidate.rawValue
                     } label: {
                         HStack(spacing: 5) {
@@ -225,7 +225,7 @@ struct DigestFinishOptions: View {
                 .padding(.top, 6)
             choiceRow(String(localized: "形")) {
                 ForEach(DigestShape.allCases) { candidate in
-                    chip(selected: shape == candidate.rawValue, accessibility: "画面の形：\(candidate.name)") {
+                    chip(selected: shape == candidate.rawValue, accessibility: String(localized: "画面の形：\(candidate.name)")) {
                         shape = candidate.rawValue
                     } label: {
                         HStack(spacing: 5) {
@@ -244,7 +244,7 @@ struct DigestFinishOptions: View {
             }
             choiceRow(String(localized: "1コマ")) {
                 ForEach(DigestPace.choices, id: \.self) { seconds in
-                    chip(selected: pace == seconds, accessibility: "1コマの長さ：\(DigestPace.text(seconds))") {
+                    chip(selected: pace == seconds, accessibility: String(localized: "1コマの長さ：\(DigestPace.text(seconds))")) {
                         pace = seconds
                     } label: {
                         Text(DigestPace.text(seconds))

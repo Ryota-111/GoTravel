@@ -14,9 +14,9 @@ enum SharedMembers {
         if let name = names[userId]?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
             return name
         }
-        if userId == myUserId { return "自分" }
+        if userId == myUserId { return String(localized: "自分") }
         let index = (members.firstIndex(of: userId) ?? members.count) + 1
-        return "メンバー\(index)"
+        return String(localized: "メンバー\(index)")
     }
 
     /// 選んだ人を保存する形にする。**誰も選んでいない・全員を選んだなら nil（全員）。**

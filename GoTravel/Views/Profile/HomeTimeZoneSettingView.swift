@@ -49,7 +49,7 @@ struct HomeTimeZoneSettingView: View {
             Section {
                 ForEach(suggestions, id: \.identifier) { zone in
                     row(zone, note: zone.identifier == TimeZone.current.identifier
-                        && zone.identifier != ScheduleClock.legacyTimeZone.identifier ? "この iPhone の時間帯" : nil)
+                        && zone.identifier != ScheduleClock.legacyTimeZone.identifier ? String(localized: "この iPhone の時間帯") : nil)
                 }
             }
 

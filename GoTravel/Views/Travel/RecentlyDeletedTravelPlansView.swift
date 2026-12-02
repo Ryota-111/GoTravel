@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 最近削除した旅行計画。30日間はここから戻せる。
@@ -119,7 +120,7 @@ struct RecentlyDeletedTravelPlansView: View {
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .lineLimit(1)
 
-                Text(item.daysUntilPurge == 0 ? "今日中に完全に削除されます" : "あと\(item.daysUntilPurge)日で完全に削除されます")
+                Text(item.daysUntilPurge == 0 ? String(localized: "今日中に完全に削除されます") : String(localized: "あと\(item.daysUntilPurge)日で完全に削除されます"))
                     .font(.caption2)
                     .foregroundColor(item.daysUntilPurge <= 3
                                      ? themeManager.currentTheme.error

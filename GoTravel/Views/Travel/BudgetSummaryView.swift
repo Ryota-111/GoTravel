@@ -445,7 +445,7 @@ struct BudgetSummaryView: View {
         }
         lines += ["", String(localized: "ひとりずつ（払った額／負担する額）")]
         lines += balances.map { "\(name($0.member))　\(money($0.paid))／\(money($0.share))" }
-        lines += ["", "割り勘した金額の合計 \(money(entries.map(\.amount).reduce(0, +)))"]
+        lines += ["", String(localized: "割り勘した金額の合計 \(money(entries.map(\.amount).reduce(0, +)))")]
         return lines.joined(separator: "\n")
     }
 
@@ -716,15 +716,17 @@ struct BudgetSummaryView: View {
     }
 
     private func splitText(paidBy: String?, splitWith: [String]?, splitAmounts: [String: Double]? = nil) -> String {
-        let payer = paidBy.flatMap { members.contains($0) ? "\(name($0))払い" : nil } ?? "払った人が未定"
+        let payer = paidBy.flatMap { members.contains($0) ? String(localized: "\(name($0))払い") : nil } ?? String(localized: "払った人が未定")
         if let splitAmounts, !splitAmounts.isEmpty { return String(localized: "\(payer)・金額を決めて割り勘") }
         let sharers = TripSplitLedger.sharers(of: splitWith, members: members)
-        if sharers.count == members.count { return "\(payer)・全員" }
+        if sharers.count == members.count { return String(localized: "\(payer)・全員") }
         let excluded = members.filter { !sharers.contains($0) }
         if excluded.count < sharers.count {
-            return "\(payer)・\(excluded.map(name).joined(separator: "・"))をのぞく"
+            let names = excluded.map(name).joined(separator: "・")
+            return String(localized: "\(payer)・\(names)をのぞく")
         }
-        return "\(payer)・\(sharers.map(name).joined(separator: "・"))で割り勘"
+        let names = sharers.map(name).joined(separator: "・")
+        return String(localized: "\(payer)・\(names)で割り勘")
     }
 
     private var thinRule: some View {
@@ -1068,7 +1070,7 @@ private struct CostSplitEditor: View {
                     }
                 }
             }
-            .navigationTitle(isExpense ? (existingExpense == nil ? "支出を足す" : "支出") : "割り勘")
+            .navigationTitle(isExpense ? (existingExpense == nil ? String(localized: "支出を足す") : String(localized: "支出")) : String(localized: "割り勘"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }

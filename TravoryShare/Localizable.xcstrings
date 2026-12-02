@@ -2,55 +2,174 @@
   "sourceLanguage" : "ja",
   "strings" : {
     "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An itinerary made with ChatGPT or similar. Create a new trip or add it to an existing one"
+          }
+        }
+      }
     },
     "Travory に送りました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent to Travory"
+          }
+        }
+      }
     },
     "Travory に送る" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Travory"
+          }
+        }
+      }
     },
     "Travory を開くと、どの旅行の予約か選んで取り込めます。保存する前に内容を確かめられます。" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travory to choose which trip the booking is for and import it. You can check the details before saving."
+          }
+        }
+      }
     },
     "Travory を開くと、新しい旅行計画を作るか、どの旅行に入れるかを選べます。入れる前に予定を確かめられます。" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travory to create a new trip or choose which trip to add to. You can check the plans before adding."
+          }
+        }
+      }
     },
     "Travory を開くと、見つかった場所を選んで「行きたい場所」に保存できます。" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travory to choose places found and save them to your Wish List."
+          }
+        }
+      }
     },
     "キャンセル" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
     },
     "予約として送る" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send as Booking"
+          }
+        }
+      }
     },
     "予約確認メール、予約画面のスクショ、PDF" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Booking emails, booking screenshots, PDFs"
+          }
+        }
+      }
     },
     "何として送りますか？" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send as what?"
+          }
+        }
+      }
     },
     "地図や店のリンク、予約確認メールの本文、スクリーンショット、PDF（20MB まで）を共有してください。" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a map or shop link, booking confirmation email text, a screenshot, or a PDF (up to 20 MB)."
+          }
+        }
+      }
     },
     "地図・お店のリンク、Instagram・TikTok のスクショ" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map and shop links, Instagram and TikTok screenshots"
+          }
+        }
+      }
     },
     "旅程として送る" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send as Itinerary"
+          }
+        }
+      }
     },
     "行きたい場所として送る" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send as Wish List Place"
+          }
+        }
+      }
     },
     "送っています…" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        }
+      }
     },
     "送れる本文や画像がありませんでした" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to send (no text or images found)"
+          }
+        }
+      }
     },
     "閉じる" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

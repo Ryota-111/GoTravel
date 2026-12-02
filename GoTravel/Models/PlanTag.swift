@@ -53,7 +53,7 @@ struct PlanTag: Identifiable, Codable, Equatable {
     /// タグが1つも無い人に見せる作成候補。
     /// 何を入れる欄なのかは、空欄と説明文よりも実例のほうが早く伝わる。
     /// あくまで候補なので、押されるまでタグとしては作らない
-    static let starterSuggestions: [String] = ["仕事", "遊び", "家族", "健康"]
+    static let starterSuggestions: [String] = [String(localized: "仕事"), String(localized: "遊び"), String(localized: "家族"), String(localized: "健康")]
 }
 
 /// タグは Core Data（CloudKit 自動同期）で管理する。

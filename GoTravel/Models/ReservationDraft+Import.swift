@@ -64,7 +64,7 @@ extension ReservationDraft {
             reservation.timeZoneIdentifier = startZone.identifier
         }
         if kind.usesRoute, let arrival, reservation.date != nil {
-            if arrival.hour == nil { missingTime.append("到着") }
+            if arrival.hour == nil { missingTime.append(String(localized: "到着")) }
             reservation.arrivalDate = Self.date(from: arrival, defaultHour: 12, in: arrivalZone)
             reservation.arrivalTimeZoneIdentifier = arrivalZone.identifier
         }

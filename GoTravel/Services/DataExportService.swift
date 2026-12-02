@@ -164,10 +164,10 @@ enum DataExportService {
         var images = 0
 
         var message: String {
-            var parts = ["\(added)件を足しました"]
-            if replaced > 0 { parts.append("\(replaced)件をファイルの内容にしました") }
-            if kept > 0 { parts.append("すでにあった\(kept)件はそのままにしました") }
-            if images > 0 { parts.append("写真を\(images)枚戻しました") }
+            var parts = [String(localized: "\(added)件を足しました")]
+            if replaced > 0 { parts.append(String(localized: "\(replaced)件をファイルの内容にしました")) }
+            if kept > 0 { parts.append(String(localized: "すでにあった\(kept)件はそのままにしました")) }
+            if images > 0 { parts.append(String(localized: "写真を\(images)枚戻しました")) }
             return parts.joined(separator: "。") + "。"
         }
     }

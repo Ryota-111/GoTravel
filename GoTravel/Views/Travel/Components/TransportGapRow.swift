@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 予定と予定の間の移動手段（3.2）
@@ -104,8 +105,8 @@ struct TransportGapRow: View {
         let minutes = Int((interval / 60).rounded())
         guard minutes > 0, minutes < 24 * 60 else { return nil }
         let hours = minutes / 60, rest = minutes % 60
-        if hours == 0 { return "\(rest)分" }
-        return rest == 0 ? "\(hours)時間" : "\(hours)時間\(rest)分"
+        if hours == 0 { return String(localized: "\(rest)分") }
+        return rest == 0 ? String(localized: "\(hours)時間") : String(localized: "\(hours)時間\(rest)分")
     }
 }
 

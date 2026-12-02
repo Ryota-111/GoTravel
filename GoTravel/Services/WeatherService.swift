@@ -448,7 +448,7 @@ enum WeatherError: LocalizedError {
         case .locationNotAvailable:
             return String(localized: "この場所の天気データは利用できません。別の場所を試してください。")
         case .dateTooFarInFuture:
-            return "旅行開始日が先のため、天気予報はまだ利用できません。出発の\(WeatherService.availableDaysBefore)日前になったら確認できます。"
+            return String(localized: "旅行開始日が先のため、天気予報はまだ利用できません。出発の\(WeatherService.availableDaysBefore)日前になったら確認できます。")
         case .dateTooFarInPast:
             return String(localized: "指定された日付が古すぎます。過去90日以内の日付を指定してください。")
         case .invalidCoordinates:

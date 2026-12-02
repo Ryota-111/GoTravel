@@ -106,7 +106,7 @@ struct AlbumDetailView: View {
             )
         }
         .confirmationDialog(
-            selectedPhotos.count == 1 ? "この写真を削除しますか？" : "\(selectedPhotos.count)枚の写真を削除しますか？",
+            selectedPhotos.count == 1 ? String(localized: "この写真を削除しますか？") : String(localized: "\(selectedPhotos.count)枚の写真を削除しますか？"),
             isPresented: $showDeleteConfirmation,
             titleVisibility: .visible
         ) {
@@ -126,7 +126,7 @@ struct AlbumDetailView: View {
         } message: {
             Text(photos.isEmpty
                  ? String(localized: "これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。")
-                 : "このアルバムの写真\(photos.count)枚と、これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。")
+                 : String(localized: "このアルバムの写真\(photos.count)枚と、これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。"))
         }
         .confirmationDialog("写真の共有をやめますか？", isPresented: $confirmsStopSharing, titleVisibility: .visible) {
             Button("共有をやめる", role: .destructive) { setSharing(false) }
@@ -142,7 +142,7 @@ struct AlbumDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 if isSelectionMode {
-                    Button(selectedPhotos.count == photos.count ? "すべて解除" : "すべて選択") {
+                    Button(selectedPhotos.count == photos.count ? String(localized: "すべて解除") : String(localized: "すべて選択")) {
                         toggleSelectAll()
                     }
                     .font(.subheadline.weight(.semibold))
@@ -189,8 +189,8 @@ struct AlbumDetailView: View {
             if !isSelectionMode {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        chip(icon: "photo.on.rectangle.angled", text: "\(photos.count)枚")
-                        chip(icon: "calendar", text: "\(formatDate(currentAlbum?.updatedAt ?? album.updatedAt)) 更新")
+                        chip(icon: "photo.on.rectangle.angled", text: String(localized: "\(photos.count)枚"))
+                        chip(icon: "calendar", text: String(localized: "\(formatDate(currentAlbum?.updatedAt ?? album.updatedAt)) 更新"))
                         sharingChip
                     }
                 }
@@ -306,7 +306,7 @@ struct AlbumDetailView: View {
     // MARK: - Selection
 
     private var selectionTitle: String {
-        selectedPhotos.isEmpty ? "写真を選択" : "\(selectedPhotos.count)枚を選択中"
+        selectedPhotos.isEmpty ? String(localized: "写真を選択") : String(localized: "\(selectedPhotos.count)枚を選択中")
     }
 
     private var selectionToolbar: some View {

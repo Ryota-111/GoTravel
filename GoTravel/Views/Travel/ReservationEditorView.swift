@@ -446,7 +446,7 @@ struct ReservationEditorView: View {
     private var itineraryPreviewText: String {
         guard let plan else { return "" }
         return itineraryPreview.compactMap { item in
-            plan.dayNumber(forDate: item.time, in: item.timeZone).map { "「\(item.title)」（\($0)日目）" }
+            plan.dayNumber(forDate: item.time, in: item.timeZone).map { String(localized: "「\(item.title)」（\($0)日目）") }
         }.joined(separator: String(localized: "と"))
     }
 
@@ -481,7 +481,7 @@ struct ReservationEditorView: View {
                 Text(addsToItinerary
                      ? String(localized: "タイムスケジュールに、\(itineraryPreviewText)が並びます。")
                        + String(localized: "行程の名前や場所・メモは日程タブで書き換えられ、予約を直しても残ります。予約を消すと、この予定も一緒に消えます。")
-                     : "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。")
+                     : String(localized: "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。"))
                     .font(.system(size: 12))
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -884,7 +884,7 @@ struct ReservationEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: $hasDate) {
                 // 宿泊ならチェックイン、レンタカーなら受け取り。期間の始まりになる
-                Text(kind == .hotel || kind == .rentalCar || kind == .parking ? "\(kind.startLabel)を設定する" : "日時を設定する")
+                Text(kind == .hotel || kind == .rentalCar || kind == .parking ? String(localized: "\(kind.startLabel)を設定する") : String(localized: "日時を設定する"))
                     .font(.subheadline)
                     .foregroundColor(textColor)
             }
@@ -1003,7 +1003,7 @@ struct ReservationEditorView: View {
         draft.endDate = endDate
         draft.timeZoneIdentifier = dateZone.identifier
         guard let count = draft.periodCount else { return nil }
-        return kind == .hotel ? "\(count)泊" : "\(count)日間"
+        return kind == .hotel ? String(localized: "\(count)泊") : String(localized: "\(count)日間")
     }
 
     private var numberField: some View {

@@ -63,7 +63,7 @@ struct ParticipantPicker: View {
                                              names: viewModel.memberNames(for: plan.id),
                                              members: members,
                                              myUserId: authVM.userId)
-        return member == authVM.userId && name != "自分" ? "\(name)（自分）" : name
+        return member == authVM.userId && name != String(localized: "自分") ? String(localized: "\(name)（自分）") : name
     }
 
     private func toggle(_ member: String) {

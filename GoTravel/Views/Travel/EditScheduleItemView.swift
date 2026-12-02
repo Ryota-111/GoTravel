@@ -801,7 +801,7 @@ struct EditScheduleItemView: View {
                 methodOptionButton(
                     icon: "clock.arrow.circlepath",
                     title: String(localized: "検索履歴から"),
-                    subtitle: locationHistory.history.isEmpty ? "履歴はまだありません" : "最近選んだ\(locationHistory.history.count)件の場所",
+                    subtitle: locationHistory.history.isEmpty ? String(localized: "履歴はまだありません") : String(localized: "最近選んだ\(locationHistory.history.count)件の場所"),
                     color: travelColor,
                     disabled: locationHistory.history.isEmpty
                 ) {

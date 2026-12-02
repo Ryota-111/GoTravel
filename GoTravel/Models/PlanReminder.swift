@@ -135,11 +135,11 @@ extension PlanReminder {
     func notificationTitle(for plan: Plan) -> String {
         switch self {
         case .oneWeekBefore:
-            return plan.planType == .anniversary ? "記念日が1週間後です" : "予定が1週間後です"
+            return plan.planType == .anniversary ? String(localized: "記念日が1週間後です") : String(localized: "予定が1週間後です")
         case .eveningBefore:
-            return plan.planType == .outing ? "おでかけが明日です" : "予定が明日です"
+            return plan.planType == .outing ? String(localized: "おでかけが明日です") : String(localized: "予定が明日です")
         case .morningOfDay:
-            return plan.planType == .anniversary ? "今日は記念日です" : "今日の予定"
+            return plan.planType == .anniversary ? String(localized: "今日は記念日です") : String(localized: "今日の予定")
         case .oneHourBefore:
             return String(localized: "予定が1時間後です")
         case .thirtyMinutesBefore:

@@ -44,7 +44,7 @@ struct ProPlanPicker: View {
                 Button {
                     Task { await store.restore() }
                 } label: {
-                    Text(store.purchaseState == .restoring ? "復元しています…" : "購入を復元")
+                    Text(store.purchaseState == .restoring ? String(localized: "復元しています…") : String(localized: "購入を復元"))
                         .font(.footnote)
                         .foregroundColor(theme.secondaryText)
                         .frame(maxWidth: .infinity, minHeight: 36)

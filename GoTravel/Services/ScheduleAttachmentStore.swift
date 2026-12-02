@@ -86,7 +86,7 @@ final class ScheduleAttachmentStore: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .tooMany: return "1つの予定に添付できるのは\(ScheduleAttachmentStore.maxPerItem)個までです"
+            case .tooMany: return String(localized: "1つの予定に添付できるのは\(ScheduleAttachmentStore.maxPerItem)個までです")
             case .tooLarge: return String(localized: "20MB より大きいファイルは添付できません")
             case .unreadable: return String(localized: "ファイルを読み込めませんでした")
             }

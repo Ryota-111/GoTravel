@@ -337,7 +337,7 @@ private struct ShareView: View {
             }
             Spacer()
             Button(action: close) {
-                Text(state.result == .saving || state.result == .choosing ? "キャンセル" : "閉じる")
+                Text(state.result == .saving || state.result == .choosing ? String(localized: "キャンセル") : String(localized: "閉じる"))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)

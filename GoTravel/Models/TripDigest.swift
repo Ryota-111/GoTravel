@@ -252,7 +252,7 @@ enum TripDigest {
     /// ファイル名（「沖縄旅行 Day2.mp4」「沖縄旅行.mp4」）
     static func fileName(plan: TravelPlan, scope: Scope) -> String {
         let title = plan.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let safe = (title.isEmpty ? "旅行" : title).replacingOccurrences(of: "/", with: "-")
+        let safe = (title.isEmpty ? String(localized: "旅行") : title).replacingOccurrences(of: "/", with: "-")
         switch scope {
         case .day(let n): return "\(safe) Day\(n).mp4"
         case .trip: return "\(safe).mp4"

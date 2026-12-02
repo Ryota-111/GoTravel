@@ -439,7 +439,7 @@ struct TravelPlanExtrasShareCard: View {
             }
 
             if includesPacking && !plan.items(of: .packing).isEmpty {
-                section(title: "持ち物（\(plan.items(of: .packing).count)件）") {
+                section(title: String(localized: "持ち物（\(plan.items(of: .packing).count)件）")) {
                     // 2列にして縦に伸びすぎないようにする
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
                                         GridItem(.flexible(), alignment: .leading)],

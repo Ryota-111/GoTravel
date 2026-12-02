@@ -95,7 +95,7 @@ struct ScheduleMoveFields: View {
             }
         }
         .fullScreenCover(item: $searching) { target in
-            MapPlaceSearchView(title: target == .from ? "出発地を探す" : "到着地を探す",
+            MapPlaceSearchView(title: target == .from ? String(localized: "出発地を探す") : String(localized: "到着地を探す"),
                                startRegion: searchRegion, accent: tint) { picked in
                 let place = MovePlace(name: picked.name, address: picked.address,
                                       latitude: picked.latitude, longitude: picked.longitude)
@@ -178,7 +178,7 @@ struct ScheduleMoveFields: View {
                     .foregroundColor(tint)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(target == .from ? "出発地を地図で探す" : "到着地を地図で探す")
+            .accessibilityLabel(target == .from ? String(localized: "出発地を地図で探す") : String(localized: "到着地を地図で探す"))
         }
         .padding(14)
         .background(fieldBackground)
@@ -309,11 +309,11 @@ struct UndecidedTimeFields: View {
 
     private var positionMenu: some View {
         Menu {
-            Button { anchorID = nil } label: { choiceLabel("いちばん前", selected: anchorID == nil) }
+            Button { anchorID = nil } label: { choiceLabel(String(localized: "いちばん前"), selected: anchorID == nil) }
             if !dayItems.isEmpty { Divider() }
             ForEach(dayItems) { item in
                 Button { anchorID = item.id } label: {
-                    choiceLabel("\(item.timeText)　\(item.title) のあと", selected: anchorID == item.id)
+                    choiceLabel(String(localized: "\(item.timeText)　\(item.title) のあと"), selected: anchorID == item.id)
                 }
             }
         } label: {
@@ -340,7 +340,7 @@ struct UndecidedTimeFields: View {
     }
 
     private var positionText: String {
-        guard let anchorID, let anchor = dayItems.first(where: { $0.id == anchorID }) else { return "いちばん前" }
+        guard let anchorID, let anchor = dayItems.first(where: { $0.id == anchorID }) else { return String(localized: "いちばん前") }
         return String(localized: "\(anchor.title) のあと")
     }
 

@@ -91,7 +91,7 @@ struct ExportOptionsView: View {
 
     private var exportButtonTitle: String {
         guard canExport else { return String(localized: "入れるものを選んでください") }
-        return format == .text ? "テキストを書き出す" : "\(pageCount)枚を書き出す"
+        return format == .text ? String(localized: "テキストを書き出す") : String(localized: "\(pageCount)枚を書き出す")
     }
 
     var body: some View {
@@ -127,7 +127,7 @@ struct ExportOptionsView: View {
 
     private var options: some View {
         VStack(spacing: 0) {
-            toggleRow("日程", detail: "\(plan.dayCount)日間・\(scheduleItemCount)件", isOn: $includesSchedule)
+            toggleRow(String(localized: "日程"), detail: String(localized: "\(plan.dayCount)日間・\(scheduleItemCount)件"), isOn: $includesSchedule)
 
             // 分け方は画像だけの話。テキストは1つにまとまる
             if format == .image && includesSchedule && daysWithItems.count > 1 {
@@ -151,7 +151,7 @@ struct ExportOptionsView: View {
 
             Divider().padding(.leading, 14)
 
-            toggleRow("予約", detail: "\(plan.reservations.count)件", isOn: $includesReservations)
+            toggleRow(String(localized: "予約"), detail: String(localized: "\(plan.reservations.count)件"), isOn: $includesReservations)
                 .disabled(plan.reservations.isEmpty)
                 .opacity(plan.reservations.isEmpty ? 0.5 : 1)
 
@@ -176,7 +176,7 @@ struct ExportOptionsView: View {
 
             Divider().padding(.leading, 14)
 
-            toggleRow("持ち物リスト", detail: "\(plan.items(of: .packing).count)件", isOn: $includesPacking)
+            toggleRow(String(localized: "持ち物リスト"), detail: String(localized: "\(plan.items(of: .packing).count)件"), isOn: $includesPacking)
                 .disabled(plan.items(of: .packing).isEmpty)
                 .opacity(plan.items(of: .packing).isEmpty ? 0.5 : 1)
         }

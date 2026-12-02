@@ -85,7 +85,7 @@ struct CurrencyCostFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            amountRow(icon: baseCurrency == CurrencyCatalog.yen ? "yensign.circle" : "banknote", placeholder: showsActual ? "予算" : "費用",
+            amountRow(icon: baseCurrency == CurrencyCatalog.yen ? "yensign.circle" : "banknote", placeholder: showsActual ? String(localized: "予算") : String(localized: "費用"),
                       text: $input.amountText, iconColor: accent.opacity(0.7), showsPicker: true)
 
             if showsActual {

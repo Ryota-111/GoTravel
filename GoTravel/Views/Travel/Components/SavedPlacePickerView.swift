@@ -77,16 +77,16 @@ struct SavedPlacePickerView: View {
                 }
             }
             .searchable(text: $searchText, prompt: String(localized: "保存した場所を検索"))
-            .navigationTitle(multiSelect == nil ? "保存した場所" : "行きたい場所に追加")
+            .navigationTitle(multiSelect == nil ? String(localized: "保存した場所") : String(localized: "行きたい場所に追加"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(multiSelect == nil ? "閉じる" : "キャンセル") { dismiss() }
+                    Button(multiSelect == nil ? String(localized: "閉じる") : String(localized: "キャンセル")) { dismiss() }
                         .foregroundColor(accentColor)
                 }
                 if let multiSelect {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(picked.isEmpty ? "追加" : "追加（\(picked.count)）") {
+                        Button(picked.isEmpty ? String(localized: "追加") : String(localized: "追加（\(picked.count)）")) {
                             multiSelect(picked)
                             dismiss()
                         }

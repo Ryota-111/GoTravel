@@ -335,10 +335,10 @@ struct TipProductRow: View {
 
     private var label: String {
         switch product.id {
-        case _ where product.id.hasSuffix(".small"):   return "コーヒー1杯"
-        case _ where product.id.hasSuffix(".medium"):  return "ジュース1本"
-        case _ where product.id.hasSuffix(".large"):   return "ランチ半分"
-        case _ where product.id.hasSuffix(".xlarge"):  return "ランチ1食"
+        case _ where product.id.hasSuffix(".small"):   return String(localized: "コーヒー1杯")
+        case _ where product.id.hasSuffix(".medium"):  return String(localized: "ジュース1本")
+        case _ where product.id.hasSuffix(".large"):   return String(localized: "ランチ半分")
+        case _ where product.id.hasSuffix(".xlarge"):  return String(localized: "ランチ1食")
         default: return product.displayName
         }
     }

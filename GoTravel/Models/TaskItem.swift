@@ -14,7 +14,7 @@ struct TaskItem: Identifiable, Codable {
         case medium = "中"
         case low = "低"
 
-        var displayName: String { rawValue }
+        var displayName: String { rawValue.localizedForDisplay }
 
         var color: Color {
             switch self {

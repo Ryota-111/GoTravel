@@ -196,7 +196,7 @@ struct DiaryEditorView: View {
                 MemoryToolButton(title: String(localized: "項目を足す"), systemImage: "plus.square.on.square") {
                     guard model.project.pages.indices.contains(page) else { return }
                     if model.project.pages[page].entries.count >= DiaryFormat.maxEntries {
-                        show("1ページに入るのは\(DiaryFormat.maxEntries)つまでです")
+                        show(String(localized: "1ページに入るのは\(DiaryFormat.maxEntries)つまでです"))
                     } else {
                         addingTo = DiaryHeadlineTarget(pageIndex: page)
                     }
@@ -276,7 +276,7 @@ struct DiaryEditorView: View {
         let files = model.renderFiles(showsWatermark: showsWatermark)
         let saved = await TripPhotoLibrary.save(files: files)
         isExporting = false
-        show(saved ? "\(files.count)ページを写真に保存しました" : "保存できませんでした。設定で写真への追加を許可してください")
+        show(saved ? String(localized: "\(files.count)ページを写真に保存しました") : String(localized: "保存できませんでした。設定で写真への追加を許可してください"))
     }
 
     private func prepareShare() {

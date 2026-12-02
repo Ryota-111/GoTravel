@@ -149,7 +149,7 @@ private struct BackupPlanDetailView: View {
                     withAnimation(.easeInOut(duration: 0.2)) { tab = item }
                 } label: {
                     VStack(spacing: 6) {
-                        Text(item.rawValue)
+                        Text(item.rawValue.localizedForDisplay)
                             .font(.system(size: 16, weight: tab == item ? .bold : .regular))
                             .foregroundColor(tab == item ? palette.text : palette.subText)
                         Capsule()
@@ -350,7 +350,7 @@ private struct BackupPlanDetailView: View {
                                 .foregroundColor(palette.text)
                         }
                         Spacer()
-                        Label(copiedId == reservation.id ? "コピーしました" : "コピー",
+                        Label(copiedId == reservation.id ? String(localized: "コピーしました") : String(localized: "コピー"),
                               systemImage: copiedId == reservation.id ? "checkmark" : "doc.on.doc")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(palette.accent)

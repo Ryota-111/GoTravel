@@ -15,13 +15,13 @@ enum ScheduleSpotSaver {
 
         /// 知らせる一言
         func message(kind: ScheduleSpotSaveKind) -> String {
-            let place = kind == .wish ? "「行きたい」" : "「行った」"
-            if added + markedVisited == 0 { return "もう場所保存に入っています" }
+            let place = kind == .wish ? String(localized: "「行きたい」") : String(localized: "「行った」")
+            if added + markedVisited == 0 { return String(localized: "もう場所保存に入っています") }
             if added + markedVisited + alreadySaved == 1 {
-                return markedVisited == 1 ? "場所保存で「行った」に変えました" : "場所保存の\(place)に入れました"
+                return markedVisited == 1 ? String(localized: "場所保存で「行った」に変えました") : String(localized: "場所保存の\(place)に入れました")
             }
-            var text = "\(added + markedVisited)件を場所保存の\(place)に入れました"
-            if alreadySaved > 0 { text += "（\(alreadySaved)件は入っていました）" }
+            var text = String(localized: "\(added + markedVisited)件を場所保存の\(place)に入れました")
+            if alreadySaved > 0 { text += String(localized: "（\(alreadySaved)件は入っていました）") }
             return text
         }
     }

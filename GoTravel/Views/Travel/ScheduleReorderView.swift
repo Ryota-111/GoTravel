@@ -45,7 +45,7 @@ struct ScheduleReorderView: View {
                 if originalDays.count > 1 {
                     Section {
                         Picker("並び替えるもの", selection: $mode) {
-                            ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(Mode.allCases) { Text($0.rawValue.localizedForDisplay).tag($0) }
                         }
                         .pickerStyle(.segmented)
                         .listRowBackground(Color.clear)

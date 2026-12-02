@@ -215,7 +215,7 @@ struct EditTravelPlanBasicInfoView: View {
                 }
                 Spacer()
                 Button(action: { showImagePicker = true }) {
-                    Label(selectedImage == nil ? "写真を追加" : "写真を変更", systemImage: "camera.fill")
+                    Label(selectedImage == nil ? String(localized: "写真を追加") : String(localized: "写真を変更"), systemImage: "camera.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
@@ -429,7 +429,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var leavingRangeMessage: String {
         let dayList = daysLeavingRange.map { "Day \($0.dayNumber)" }.joined(separator: "・")
         let count = daySLeavingItemCount
-        return "\(dayList) に入れた予定\(count)件が旅行期間の外になるため、表示されなくなります。\n\n予定は消えません。日数を元に戻せばまた表示されます。"
+        return String(localized: "\(dayList) に入れた予定\(count)件が旅行期間の外になるため、表示されなくなります。\n\n予定は消えません。日数を元に戻せばまた表示されます。")
     }
 
     private var daySLeavingItemCount: Int {

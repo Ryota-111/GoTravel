@@ -34,11 +34,11 @@ final class PackingPresetManager: NSObject, ObservableObject {
     /// 初回に入れておく候補。
     /// 空のリストに何を書けばいいか分からないと、そこで手が止まる
     static let defaults: [PackingItem.Kind: [String]] = [
-        .packing: ["充電器", "モバイルバッテリー", "常備薬", "歯ブラシ",
+        .packing: [String(localized: "充電器"), String(localized: "モバイルバッテリー"), String(localized: "常備薬"), String(localized: "歯ブラシ"),
                    String(localized: "着替え"), String(localized: "洗面用具"), String(localized: "傘"), String(localized: "身分証"), String(localized: "現金")],
         // 3.4 までは「家族へ」「職場へ」のような相手が入っていた。相手は別の欄になったので、物の名前にした（3.5）
-        .souvenir: ["お菓子", "ご当地限定", "名産品", "地酒", "雑貨", "キーホルダー"],
-        .wish: ["名物を食べる", "温泉に入る", "景色を見に行く",
+        .souvenir: [String(localized: "お菓子"), String(localized: "ご当地限定"), String(localized: "名産品"), String(localized: "地酒"), String(localized: "雑貨"), String(localized: "キーホルダー")],
+        .wish: [String(localized: "名物を食べる"), String(localized: "温泉に入る"), String(localized: "景色を見に行く"),
                 String(localized: "写真を撮る"), String(localized: "地元の店をのぞく"), String(localized: "何もしない時間")]
     ]
 

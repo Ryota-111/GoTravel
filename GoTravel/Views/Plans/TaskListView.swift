@@ -354,7 +354,7 @@ struct TaskEditView: View {
                     .clipShape(Circle())
             }
             Spacer()
-            Text(task == nil ? "タスクを追加" : "タスクを編集")
+            Text(task == nil ? String(localized: "タスクを追加") : String(localized: "タスクを編集"))
                 .font(.headline)
                 .foregroundColor(accentColor)
             Spacer()
@@ -476,7 +476,7 @@ struct TaskEditView: View {
         Button(action: saveTask) {
             HStack(spacing: 6) {
                 Image(systemName: task == nil ? "plus.circle.fill" : "checkmark.circle.fill")
-                Text(task == nil ? "タスクを追加" : "変更を保存")
+                Text(task == nil ? String(localized: "タスクを追加") : String(localized: "変更を保存"))
             }
             .font(.headline.weight(.bold))
             .foregroundColor(.white)

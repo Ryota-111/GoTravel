@@ -375,7 +375,7 @@ struct AddTravelPlanView: View {
 
                 if startDate <= endDate {
                     let nights = Calendar.current.dayDifference(from: startDate, to: endDate)
-                    Text(nights == 0 ? "日帰り" : "\(nights)泊\(nights + 1)日")
+                    Text(nights == 0 ? String(localized: "日帰り") : String(localized: "\(nights)泊\(nights + 1)日"))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(filledTripColor)
                         .padding(.horizontal, 20)

@@ -180,7 +180,7 @@ struct PlaceImportView: View {
     private var results: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(isReading ? String(localized: "場所を探しています…")
-                 : (candidates.isEmpty ? (screenshotAccess == .locked ? "名前で探して保存できます" : "場所が見つかりませんでした")
+                 : (candidates.isEmpty ? (screenshotAccess == .locked ? String(localized: "名前で探して保存できます") : String(localized: "場所が見つかりませんでした"))
                                        : String(localized: "見つかった場所")))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(secondaryText)
@@ -295,7 +295,7 @@ struct PlaceImportView: View {
                 Image(systemName: "sparkles")
                     .foregroundColor(accent)
                 Text(remaining > 0
-                     ? "スクリーンショットからの読み取りは Pro の機能です。お試しで、あと\(remaining)回使えます。Pro なら何枚でも使えます。"
+                     ? String(localized: "スクリーンショットからの読み取りは Pro の機能です。お試しで、あと\(remaining)回使えます。Pro なら何枚でも使えます。")
                      : String(localized: "スクリーンショットからの読み取りは Pro の機能です。今回でお試しは終わりです。Pro なら何枚でも使えます。"))
                     .font(.caption)
                     .foregroundColor(secondaryText)
@@ -439,7 +439,7 @@ struct SharedPlaceInboxView: View {
     var body: some View {
         if let current {
             PlaceImportView(sources: [Self.source(of: current)].compactMap { $0 },
-                            nextTitle: items.count > 1 ? "次へ（あと\(items.count - 1)件）" : "完了",
+                            nextTitle: items.count > 1 ? String(localized: "次へ（あと\(items.count - 1)件）") : String(localized: "完了"),
                             onNext: { finish(current) },
                             onDiscard: { finish(current) },
                             trialItem: current.url.lastPathComponent)

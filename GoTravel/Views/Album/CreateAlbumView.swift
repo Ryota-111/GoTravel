@@ -272,7 +272,7 @@ struct CreateAlbumView: View {
                 .scaleEffect(isSelected ? 1.08 : 1.0)
                 .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
 
-                Text(type == .japan ? "フォトマップ" : type.title)
+                Text(type == .japan ? String(localized: "フォトマップ") : type.title)
                     .font(.caption.weight(.medium))
                     .foregroundColor(isSelected ? type.defaultCoverColor : accentColor.opacity(0.6))
                     .lineLimit(1)

@@ -318,7 +318,7 @@ struct ProfileView: View {
         NavigationLink(destination: RecentlyDeletedTravelPlansView().environmentObject(travelPlanViewModel)) {
             ProfileMenuRow(icon: "trash.fill", color: .gray, title: String(localized: "最近削除した旅行計画"),
                            value: travelPlanViewModel.recentlyDeleted.isEmpty
-                               ? nil : "\(travelPlanViewModel.recentlyDeleted.count)件")
+                               ? nil : String(localized: "\(travelPlanViewModel.recentlyDeleted.count)件"))
         }
     }
 

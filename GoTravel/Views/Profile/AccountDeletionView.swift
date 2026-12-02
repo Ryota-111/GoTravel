@@ -15,14 +15,14 @@ enum AccountDeletionBackup {
         var sections: [String] = [String(localized: "Travory の控え（\(TravelPlanTextExporter.dateString(now))）")]
 
         if !travelPlans.isEmpty {
-            sections.append("■ 旅行計画（\(travelPlans.count)件）")
+            sections.append(String(localized: "■ 旅行計画（\(travelPlans.count)件）"))
             for plan in travelPlans.sorted(by: { $0.startDate > $1.startDate }) {
                 sections.append(TravelPlanTextExporter.fullItinerary(for: plan, includesConfirmationNumbers: true))
             }
         }
 
         if !plans.isEmpty {
-            var lines = ["■ 予定（\(plans.count)件）"]
+            var lines = [String(localized: "■ 予定（\(plans.count)件）")]
             for plan in plans.sorted(by: { $0.startDate > $1.startDate }) {
                 var line = "・\(TravelPlanTextExporter.dateString(plan.startDate))"
                 if let time = plan.timeRangeText { line += " \(time)" }
@@ -34,7 +34,7 @@ enum AccountDeletionBackup {
         }
 
         if !places.isEmpty {
-            var lines = ["■ 保存した場所（\(places.count)件）"]
+            var lines = [String(localized: "■ 保存した場所（\(places.count)件）")]
             for place in places.sorted(by: { ($0.visitedAt ?? $0.createdAt) > ($1.visitedAt ?? $1.createdAt) }) {
                 var line = "・\(place.title)"
                 if let address = place.address, !address.isEmpty { line += "（\(address)）" }
@@ -99,7 +99,7 @@ struct AccountDeletionView: View {
                 Text("アカウントを削除すると、この iPhone と iCloud から、次のデータがすべて消えます。ほかの iPhone や iPad からも消えます。")
                     .font(.subheadline)
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(["旅行計画（最近削除した旅行計画も）", "予定・記念日・予定のカテゴリ（カレンダー）", "保存した場所・カテゴリー",
+                    ForEach([String(localized: "旅行計画（最近削除した旅行計画も）"), String(localized: "予定・記念日・予定のカテゴリ（カレンダー）"), String(localized: "保存した場所・カテゴリー"),
                              String(localized: "アルバム・写真"), String(localized: "持ち物の候補・やることリスト")], id: \.self) { item in
                         Label(item, systemImage: "minus.circle")
                             .font(.subheadline)

@@ -569,11 +569,12 @@ struct TravelPlanMapView: View {
     private func pinAccessibilityLabel(_ group: PinGroup) -> String {
         if let only = group.items.first, group.isSingle {
             guard only.isOnRoute else {
-                return "\(participantLabels[only.item.id] ?? "")の予定 \(only.item.title)"
+                let who = participantLabels[only.item.id] ?? ""
+                return String(localized: "\(who)の予定 \(only.item.title)")
             }
-            return "\(only.order)番目 \(only.item.title)"
+            return String(localized: "\(only.order)番目 \(only.item.title)")
         }
-        return "\(group.displayTitle) \(group.items.count)件の予定"
+        return String(localized: "\(group.displayTitle) \(group.items.count)件の予定")
     }
 
     // MARK: - Top Bar

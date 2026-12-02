@@ -86,7 +86,7 @@ struct VisitedPrefecturesEditor: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(prefecture.name).foregroundColor(.primary)
                     if let years {
-                        Text(years.isEmpty ? "年は分からない" : years.sorted().map { "\($0)年" }.joined(separator: "・"))
+                        Text(years.isEmpty ? "年は分からない" : years.sorted().map { String(localized: "\($0, format: .number.grouping(.never))年") }.joined(separator: "・"))
                             .font(.caption)
                             .foregroundColor(.accentColor)
                     }
@@ -98,7 +98,7 @@ struct VisitedPrefecturesEditor: View {
             }
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(years == nil ? "\(prefecture.name)、行った年を足す"
+        .accessibilityLabel(years == nil ? String(localized: "\(prefecture.name)、行った年を足す")
                                          : String(localized: "\(prefecture.name)、行った年を変える"))
     }
 }

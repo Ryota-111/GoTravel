@@ -103,7 +103,13 @@ struct CalendarView: View {
         cal.firstWeekday = 2  // 2 = 月曜日始まり (1 = 日曜日, 2 = 月曜日)
         return cal
     }()
-    private let daysOfWeek = ["月", "火", "水", "木", "金", "土", "日"]
+    /// 月曜はじまりの曜日。日本語は「月 火 水…」、英語は「Mon Tue Wed…」
+    private let daysOfWeek: [String] = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLanguage.locale
+        let symbols = calendar.shortStandaloneWeekdaySymbols
+        return Array(symbols[1...]) + [symbols[0]]
+    }()
 
     var body: some View {
         NavigationView {
@@ -719,7 +725,7 @@ struct CalendarView: View {
             return String(localized: "最終日 - \(dateRangeString(plan.startDate, plan.endDate))")
         } else {
             let dayNumber = calendar.dayDifference(from: plan.startDate, to: selectedDate)
-            return "\(dayNumber + 1)日目 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "\(dayNumber + 1)日目 - \(dateRangeString(plan.startDate, plan.endDate))")
         }
     }
 
@@ -736,7 +742,7 @@ struct CalendarView: View {
             return String(localized: "\(travelPlan.destination) - 最終日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         } else {
             let dayNumber = calendar.dayDifference(from: travelPlan.startDate, to: selectedDate)
-            return "\(travelPlan.destination) - \(dayNumber + 1)日目 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - \(dayNumber + 1)日目 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         }
     }
 
@@ -949,7 +955,7 @@ struct CalendarView: View {
         }
         .accessibilityLabel("カレンダーの表示")
         .accessibilityValue(displayStyle.title)
-        .accessibilityHint(displayStyle == .dots ? "押すと、予定の名前で見ます" : "押すと、点で見ます")
+        .accessibilityHint(displayStyle == .dots ? String(localized: "押すと、予定の名前で見ます") : String(localized: "押すと、点で見ます"))
     }
 
     /// タイルの高さ。予定の名前を3行まで入れる
@@ -1151,7 +1157,7 @@ struct CalendarView: View {
     /// 「10回目の結婚記念日」。開始年からの経過で数える
     private func anniversaryCountText(for plan: Plan) -> String {
         let years = calendar.component(.year, from: selectedDate) - calendar.component(.year, from: plan.startDate)
-        return years > 0 ? "\(years + 1)回目" : "1回目"
+        return years > 0 ? String(localized: "\(years + 1)回目") : String(localized: "1回目")
     }
 
     // MARK: - Helper Methods

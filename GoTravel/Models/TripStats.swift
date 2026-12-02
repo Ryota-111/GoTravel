@@ -226,7 +226,7 @@ enum TripStats {
         }
         for (prefecture, years) in visitedPrefectures {
             if case .year(let year) = period, !years.contains(year) { continue }
-            let when = years.isEmpty ? "年は分からない" : years.sorted().map { "\($0)年" }.joined(separator: "・")
+            let when = years.isEmpty ? String(localized: "年は分からない") : years.sorted().map { String(localized: "\($0, format: .number.grouping(.never))年") }.joined(separator: "・")
             result[prefecture, default: []].append(String(localized: "自分で足した（\(when)）"))
         }
         return (result, unresolved)

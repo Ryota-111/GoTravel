@@ -21,9 +21,9 @@ struct FreeMemorySetupView: View {
     private enum Source: CaseIterable, Identifiable {
         case period, pick
         var id: Self { self }
-        var title: String { self == .period ? "期間で選ぶ" : "写真を選ぶ" }
+        var title: String { self == .period ? String(localized: "期間で選ぶ") : String(localized: "写真を選ぶ") }
         var english: String { self == .period ? "by dates" : "by photos" }
-        var caption: String { self == .period ? "その間に撮った写真から\n自動でえらぶ" : "使いたい写真を\n自分でえらぶ" }
+        var caption: String { self == .period ? String(localized: "その間に撮った写真から\n自動でえらぶ") : String(localized: "使いたい写真を\n自分でえらぶ") }
         var icon: String { self == .period ? "calendar" : "photo.on.rectangle.angled" }
     }
 
@@ -208,7 +208,7 @@ struct FreeMemorySetupView: View {
         if !name.isEmpty { return name }
         let trimmedPlace = place.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedPlace.isEmpty { return trimmedPlace }
-        return "\(Calendar.current.component(.month, from: rangeStart))月の思い出"
+        return String(localized: "\(Calendar.current.component(.month, from: rangeStart))月の思い出")
     }
 
     private var previewCaption: String {
@@ -383,10 +383,10 @@ struct FreeMemorySetupView: View {
     }
 
     private var periodMessage: String {
-        if periodDays > FreeMemory.maxDays { return "期間は\(FreeMemory.maxDays)日までにしてください" }
+        if periodDays > FreeMemory.maxDays { return String(localized: "期間は\(FreeMemory.maxDays)日までにしてください") }
         guard let period else { return String(localized: "写真を数えています…") }
-        if period.count == 0 { return "この期間に撮った写真がありません" }
-        return "\(periodDays)日間に撮った \(period.count)枚から、よく撮れたものを選びます"
+        if period.count == 0 { return String(localized: "この期間に撮った写真がありません") }
+        return String(localized: "\(periodDays)日間に撮った \(period.count)枚から、よく撮れたものを選びます")
     }
 
     private func refreshPeriod() {
@@ -517,9 +517,9 @@ struct FreeMemorySetupView: View {
     private var pickedProblem: Bool { picked == nil || pickedDays > FreeMemory.maxDays }
 
     private var pickedMessage: String {
-        guard picked != nil else { return "写真を読めませんでした。もう一度選んでください" }
-        if pickedDays > FreeMemory.maxDays { return "撮った日が\(FreeMemory.maxDays)日に収まるように選んでください" }
-        return "\(pickedIds.count)枚・\(pickedDays)日間"
+        guard picked != nil else { return String(localized: "写真を読めませんでした。もう一度選んでください") }
+        if pickedDays > FreeMemory.maxDays { return String(localized: "撮った日が\(FreeMemory.maxDays)日に収まるように選んでください") }
+        return String(localized: "\(pickedIds.count)枚・\(pickedDays)日間")
     }
 
     // MARK: - 写真の小さな絵

@@ -221,7 +221,7 @@ struct TravelPlanDetailView: View {
     }
 
     private var saveSpotsDialogTitle: String {
-        "日程のスポット\(currentPlan?.scheduleSpots.count ?? 0)か所を場所保存に入れます"
+        String(localized: "日程のスポット\(currentPlan?.scheduleSpots.count ?? 0)か所を場所保存に入れます")
     }
 
     private var tripDuration: Int {
@@ -968,7 +968,7 @@ struct TravelPlanDetailView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: plan.usesYen ? "yensign.circle" : "banknote")
                                     .font(.system(size: 11))
-                                Text(item.actualCost == nil ? plan.money(cost) : "予算 \(plan.money(cost))")
+                                Text(item.actualCost == nil ? plan.money(cost) : String(localized: "予算 \(plan.money(cost))"))
                                     .font(.system(size: 12))
                             }
                             .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -1103,9 +1103,9 @@ struct TravelPlanDetailView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    memberChip("全員", isSelected: memberFilter == nil) { memberFilter = nil }
+                    memberChip(String(localized: "全員"), isSelected: memberFilter == nil) { memberFilter = nil }
                     if let me, plan.sharedWith.contains(me) {
-                        memberChip("自分", isSelected: memberFilter == me) { memberFilter = me }
+                        memberChip(String(localized: "自分"), isSelected: memberFilter == me) { memberFilter = me }
                     }
                     ForEach(others, id: \.self) { member in
                         let name = SharedMembers.displayName(of: member, names: names,
@@ -1178,7 +1178,7 @@ struct TravelPlanDetailView: View {
             Button {
                 showBulkItemDeleteConfirmation = true
             } label: {
-                Label(selectedCount == 0 ? "削除" : "\(selectedCount)件を削除", systemImage: "trash")
+                Label(selectedCount == 0 ? String(localized: "削除") : String(localized: "\(selectedCount)件を削除"), systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(selectedCount == 0
@@ -1208,7 +1208,7 @@ struct TravelPlanDetailView: View {
             selectedItemIDs = []
             isSelectingItems = false
         }
-        showToast("\(ids.count)件の予定を削除しました")
+        showToast(String(localized: "\(ids.count)件の予定を削除しました"))
     }
 
     // MARK: - その日の一番上に出すもの
@@ -1266,7 +1266,7 @@ struct TravelPlanDetailView: View {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) { showsAllDayPins.toggle() }
                     } label: {
-                        Text(showsAllDayPins ? "たたむ" : "ほか\(pins.count - Self.visibleDayPinLimit)件")
+                        Text(showsAllDayPins ? String(localized: "たたむ") : String(localized: "ほか\(pins.count - Self.visibleDayPinLimit)件"))
                             .font(.caption.weight(.semibold))
                             .foregroundColor(scheduleAccentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2028,7 +2028,7 @@ struct TravelPlanDetailView: View {
                         withAnimation(.easeInOut(duration: 0.2)) { selectedTab = tab }
                     } label: {
                         VStack(spacing: 6) {
-                            Text(tab.rawValue)
+                            Text(tab.rawValue.localizedForDisplay)
                                 .font(.system(size: 15, weight: selectedTab == tab ? .bold : .regular))
                                 .foregroundColor(selectedTab == tab ? scheduleAccentColor : themeManager.currentTheme.secondaryText)
 
@@ -2877,7 +2877,7 @@ struct TravelPlanDetailView: View {
 
     private func formatTotalCost(plan: TravelPlan) -> String {
         let total = plan.totalPlannedCost
-        return total == 0 ? "まだ金額が登録されていません" : "合計: \(plan.money(total))"
+        return total == 0 ? String(localized: "まだ金額が登録されていません") : String(localized: "合計: \(plan.money(total))")
     }
 
     private func formatDateWithWeekday(_ date: Date) -> String {
@@ -2906,7 +2906,7 @@ struct TravelPlanDetailView: View {
         let currentYear = calendar.component(.year, from: Date())
         let startYear = calendar.component(.year, from: plan.startDate)
 
-        formatter.dateFormat = startYear == currentYear ? "M/d (E)" : "yyyy/M/d (E)"
+        formatter.dateFormat = startYear == currentYear ? AppLanguage.dateFormat("M/d (E)", template: "MdE") : AppLanguage.dateFormat("yyyy/M/d (E)", template: "yMdE")
         let start = formatter.string(from: plan.startDate)
 
         guard !calendar.isDate(plan.startDate, inSameDayAs: plan.endDate) else { return start }
@@ -2924,7 +2924,7 @@ struct TravelPlanDetailView: View {
 
         if today < start {
             let days = calendar.dayDifference(from: today, to: start)
-            return ("旅行まで", days == 1 ? "明日" : "\(days)日")
+            return (String(localized: "旅行まで"), days == 1 ? String(localized: "明日") : String(localized: "\(days)日"))
         }
         if today <= end {
             let elapsed = calendar.dayDifference(from: start, to: today)
@@ -2990,7 +2990,7 @@ struct TravelPlanDetailView: View {
         if tripDuration == 1 {
             return String(localized: "1日")
         } else {
-            return "\(tripDuration)日間"
+            return String(localized: "\(tripDuration)日間")
         }
     }
 
@@ -3153,7 +3153,7 @@ struct TravelPlanDetailView: View {
     ///
     /// 天気が見られるようになる日の案内。予報の範囲に合わせる（以前は1日ずれて「10日前」と出ていた）
     private static var notYetAvailableText: String {
-        "出発の\(WeatherService.availableDaysBefore)日前になると天気が表示されます"
+        String(localized: "出発の\(WeatherService.availableDaysBefore)日前になると天気が表示されます")
     }
 
     /// 以前はどんな失敗でも「10日前になると天気が表示されます」と出していたため、

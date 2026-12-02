@@ -39,7 +39,7 @@ struct ReservationOnDay: Identifiable, Equatable {
     var icon: String { reservation.kind.icon }
 
     /// 宿は「泊」、それ以外は「日」で数える
-    private var unit: String { reservation.kind == .hotel ? "泊" : "日" }
+    private var unit: String { reservation.kind == .hotel ? String(localized: "泊") : String(localized: "日") }
 
     /// 「チェックイン 15:00・1泊目 / 全3泊」「返却 17:00」のような添え書き
     var detail: String {
@@ -47,9 +47,9 @@ struct ReservationOnDay: Identifiable, Equatable {
         switch phase {
         case .start(let time, let total):
             guard let total, total > 0 else { return "\(kind.startLabel) \(time)" }
-            return "\(kind.startLabel) \(time)・1\(unit)目 / 全\(total)\(unit)"
+            return String(localized: "\(kind.startLabel) \(time)・1\(unit)目 / 全\(total)\(unit)")
         case .middle(let index, let total):
-            return "\(index)\(unit)目 / 全\(total)\(unit)"
+            return String(localized: "\(index)\(unit)目 / 全\(total)\(unit)")
         case .end(let time):
             return "\(kind.endLabel) \(time)"
         }
@@ -88,11 +88,12 @@ extension Reservation {
     /// 期間があれば「10月6日(火) 15:00 〜 10月9日(金) 11:00・3泊」
     var dateLineText: String? {
         guard let date else { return nil }
-        let format = String(localized: "M月d日(E) HH:mm")
+        let format = AppLanguage.dateFormat("M月d日(E) HH:mm", template: "MMMdEHHmm")
         let start = ScheduleClock.text(date, format: format, in: dateTimeZone)
         guard let end = endDate, let count = periodCount else { return start }
-        let unit = kind == .hotel ? "泊" : "日間"
-        return "\(start) 〜 \(ScheduleClock.text(end, format: format, in: dateTimeZone))・\(count)\(unit)"
+        let unit = kind == .hotel ? String(localized: "泊") : String(localized: "日間")
+        let endText = ScheduleClock.text(end, format: format, in: dateTimeZone)
+        return String(localized: "\(start) 〜 \(endText)・\(count)\(unit)")
     }
 }
 

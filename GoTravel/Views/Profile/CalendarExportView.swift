@@ -88,7 +88,7 @@ struct CalendarExportSheet: View {
                         Button {
                             Task { await export() }
                         } label: {
-                            Label(isLinked ? "この内容で追加し直す" : "カレンダーに追加（\(drafts.count)件）",
+                            Label(isLinked ? String(localized: "この内容で追加し直す") : String(localized: "カレンダーに追加（\(drafts.count)件）"),
                                   systemImage: "calendar.badge.plus")
                                 .fontWeight(.semibold)
                         }
@@ -283,11 +283,11 @@ struct CalendarExportSettingsView: View {
                     }
                 }
             } footer: {
-                Text(linkedCount > 0 ? "いま追加しているもの：\(linkedCount)件" : "")
+                Text(linkedCount > 0 ? String(localized: "いま追加しているもの：\(linkedCount)件") : "")
             }
         }
         .tint(themeManager.currentTheme.actionFill)
-        .navigationTitle("\(DeviceWord.name) のカレンダー")
+        .navigationTitle(String(localized: "\(DeviceWord.name) のカレンダー"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             service.refreshAuthorization()
@@ -316,7 +316,7 @@ struct CalendarExportSettingsView: View {
             do { try service.export(plan) } catch { failed += 1 }
         }
         calendarId = service.selectedCalendar?.calendarIdentifier
-        message = failed == 0 ? "カレンダーに追加しました" : "\(failed)件、追加できませんでした"
+        message = failed == 0 ? String(localized: "カレンダーに追加しました") : String(localized: "\(failed)件、追加できませんでした")
     }
 
     /// 表示をオンにするときは、まず許可をもらう。断られたら戻す

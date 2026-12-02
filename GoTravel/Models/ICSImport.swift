@@ -395,10 +395,10 @@ enum ICSImportRule {
 
         let label: String
         switch freq {
-        case "DAILY": label = interval == 1 ? "毎日" : "\(interval)日ごと"
-        case "WEEKLY": label = interval == 1 ? (manyDays ? "毎週（何曜日か）" : "毎週") : "\(interval)週ごと"
-        case "MONTHLY": label = interval == 1 ? "毎月" : "\(interval)か月ごと"
-        case "YEARLY": label = interval == 1 ? "毎年" : "\(interval)年ごと"
+        case "DAILY": label = interval == 1 ? String(localized: "毎日") : String(localized: "\(interval)日ごと")
+        case "WEEKLY": label = interval == 1 ? (manyDays ? String(localized: "毎週（何曜日か）") : String(localized: "毎週")) : String(localized: "\(interval)週ごと")
+        case "MONTHLY": label = interval == 1 ? String(localized: "毎月") : String(localized: "\(interval)か月ごと")
+        case "YEARLY": label = interval == 1 ? String(localized: "毎年") : String(localized: "\(interval)年ごと")
         default: label = String(localized: "この")
         }
         guard interval == 1, !manyDays else { return RRule(recurrence: nil, label: label, until: until, count: count) }

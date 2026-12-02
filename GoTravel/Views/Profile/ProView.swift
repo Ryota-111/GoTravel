@@ -423,7 +423,7 @@ struct ProView: View {
                       + String(localized: "お客様ご自身のiCloudにも保管します。")
             )
 
-            bullet("**機種変更やアプリの入れ直しでも写真が残ります。** これまで写真は端末の中だけにあり、端末を変えると記録は残っても写真が消えていました。")
+            bullet(String(localized: "**機種変更やアプリの入れ直しでも写真が残ります。** これまで写真は端末の中だけにあり、端末を変えると記録は残っても写真が消えていました。"))
             bullet(String(localized: "同じApple Accountの端末どうしで、同じ写真が見られます。"))
             bullet(String(localized: "預け先はお客様のiCloudです。開発者が見ることはできません。"))
             bullet(String(localized: "ご購入いただいた時点で、それまでに保存した写真もまとめてお預かりします。"))
@@ -445,7 +445,7 @@ struct ProView: View {
             bullet(String(localized: "場所保存の「＋」→「スクリーンショットから」で、5枚までまとめて読めます。写真アプリの共有メニューから「Travory」を選んでも送れます。"))
             bullet(String(localized: "違う場所が出たときは、読み取った言葉を押して探し直せます。店名が写っていない投稿や、文字が小さい画像では見つからないことがあります。"))
             bullet(String(localized: "画像はこの iPhone の中だけで読み取り、どこにも送りません。"))
-            bullet("買う前に\(PlaceScreenshotTrial.limit)回まで試せます。地図で探す・Google マップなどのリンクを共有して保存するのは、これまでどおり無料です。")
+            bullet(String(localized: "買う前に\(PlaceScreenshotTrial.limit)回まで試せます。地図で探す・Google マップなどのリンクを共有して保存するのは、これまでどおり無料です。"))
         }
         .padding(16)
         .themedCard()

@@ -79,7 +79,7 @@ struct SharedImportInboxView: View {
                     }
                 }
             }
-            .navigationTitle(items.count > 1 ? "共有された予約（あと\(items.count)件）" : "共有された予約")
+            .navigationTitle(items.count > 1 ? String(localized: "共有された予約（あと\(items.count)件）") : String(localized: "共有された予約"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {

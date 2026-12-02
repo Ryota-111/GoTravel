@@ -207,7 +207,7 @@ struct EnjoyWorldView: View {
                     second: 0,
                     of: next.startDate
                 ) ?? t
-                formatter.dateFormat = String(localized: "M月d日 HH:mm")
+                formatter.dateFormat = AppLanguage.dateFormat("M月d日 HH:mm", template: "MMMdHHmm")
                 return "\(next.title) \(formatter.string(from: todayAtPlanTime))"
             } else {
                 formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
@@ -340,10 +340,10 @@ struct EnjoyWorldView: View {
                 }
             } message: { plan in
                 Text(plan.isShared
-                     ? "「\(plan.title)」を削除しますか？共有は終了します。\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。"
-                     : "「\(plan.title)」を削除しますか？\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。")
+                     ? String(localized: "「\(plan.title)」を削除しますか？共有は終了します。\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。")
+                     : String(localized: "「\(plan.title)」を削除しますか？\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。"))
             }
-            .alert("\(selectedVisiblePlans.count)件の予定を削除しますか？", isPresented: $showBulkPlanDeleteConfirmation) {
+            .alert(String(localized: "\(selectedVisiblePlans.count)件の予定を削除しますか？"), isPresented: $showBulkPlanDeleteConfirmation) {
                 Button("削除", role: .destructive) { deleteSelectedPlans() }
                 Button("キャンセル", role: .cancel) {}
             } message: {
@@ -466,7 +466,7 @@ struct EnjoyWorldView: View {
                         }
                     }
                 }
-                .accessibilityLabel(taskManager.pendingCount > 0 ? "タスクリスト、未完了\(taskManager.pendingCount)件" : "タスクリスト")
+                .accessibilityLabel(taskManager.pendingCount > 0 ? String(localized: "タスクリスト、未完了\(taskManager.pendingCount)件") : String(localized: "タスクリスト"))
 
                 Button(action: { navigateToProfile = true }) {
                     ZStack {
@@ -1143,7 +1143,7 @@ struct EnjoyWorldView: View {
             Button {
                 showBulkPlanDeleteConfirmation = true
             } label: {
-                Label(selectedCount == 0 ? "削除" : "\(selectedCount)件を削除", systemImage: "trash")
+                Label(selectedCount == 0 ? String(localized: "削除") : String(localized: "\(selectedCount)件を削除"), systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(selectedCount == 0
@@ -1333,7 +1333,7 @@ extension EnjoyWorldView {
 
         var id: String { rawValue }
 
-        var displayName: String { rawValue }
+        var displayName: String { rawValue.localizedForDisplay }
     }
 
     /// 予定一覧の絞り込み。タグ1つか、全部か、タグの付いていないものか。

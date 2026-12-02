@@ -174,7 +174,7 @@ struct PlanCategoryListSheet: View {
     private func sharingText(_ category: PlanCategory) -> String? {
         guard category.isShared else { return nil }
         let count = max(category.sharedWith.count, 1)
-        let role = authVM.userId.map { category.isOwner(userId: $0) } == true ? "共有中" : "参加中"
-        return "\(role)・\(count)人"
+        let role = authVM.userId.map { category.isOwner(userId: $0) } == true ? String(localized: "共有中") : String(localized: "参加中")
+        return String(localized: "\(role)・\(count)人")
     }
 }

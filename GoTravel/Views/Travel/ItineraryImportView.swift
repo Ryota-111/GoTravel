@@ -217,7 +217,7 @@ struct ItineraryImportView: View {
         } label: {
             HStack(spacing: 8) {
                 if isReading { ProgressView().tint(.white) }
-                Text(isPreview ? "\(selectableCount)件を日程に入れる" : (isReading ? "読み取っています…" : "読み取る"))
+                Text(isPreview ? String(localized: "\(selectableCount)件を日程に入れる") : (isReading ? String(localized: "読み取っています…") : String(localized: "読み取る")))
             }
             .font(.system(size: 16, weight: .semibold))
             .foregroundColor(ThemePreset.readableText(on: accent))

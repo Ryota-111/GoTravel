@@ -123,7 +123,7 @@ extension TravelPlan {
 extension CurrencyCatalog {
     /// 文の中での呼び名。円は「円」、ほかは「ユーロ」「米ドル」
     static func shortName(of code: String) -> String {
-        code == yen ? "円" : name(of: code)
+        code == yen ? String(localized: "円") : name(of: code)
     }
 
     /// 新しい旅行の通貨。前に作った旅行で円以外を選んでいれば、それを引き継ぐ

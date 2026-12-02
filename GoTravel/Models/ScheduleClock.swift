@@ -124,8 +124,8 @@ enum ScheduleClock {
     static func durationText(_ interval: TimeInterval) -> String {
         let minutes = max(0, Int((interval / 60).rounded()))
         let (h, m) = (minutes / 60, minutes % 60)
-        if h == 0 { return "\(m)分" }
-        return m == 0 ? "\(h)時間" : "\(h)時間\(m)分"
+        if h == 0 { return String(localized: "\(m)分") }
+        return m == 0 ? String(localized: "\(h)時間") : String(localized: "\(h)時間\(m)分")
     }
 
     /// 日本との時差の説明（"日本より8時間遅い"）。時差が無ければ nil
@@ -133,7 +133,7 @@ enum ScheduleClock {
         let diff = timeZone.secondsFromGMT(for: date) - legacyTimeZone.secondsFromGMT(for: date)
         guard diff != 0 else { return nil }
         let hours = Double(abs(diff)) / 3600
-        let amount = hours == hours.rounded() ? "\(Int(hours))時間" : String(format: "%.1f時間", hours)
+        let amount = hours == hours.rounded() ? String(localized: "\(Int(hours))時間") : String(localized: "\(hours, format: .number.precision(.fractionLength(1)).grouping(.never))時間")
         return diff < 0 ? String(localized: "日本より\(amount)遅い") : String(localized: "日本より\(amount)早い")
     }
 }
@@ -208,7 +208,7 @@ extension ScheduleItem {
         switch offset {
         case 0: return text
         case 1: return String(localized: "翌 \(text)")
-        case 2...: return "\(offset)日後 \(text)"
+        case 2...: return String(localized: "\(offset)日後 \(text)")
         default: return String(localized: "前日 \(text)")
         }
     }

@@ -151,7 +151,7 @@ struct PlanCategoryEditorView: View {
                 }
             }
             .tint(color)
-            .navigationTitle(editing == nil && createdId == nil ? (sharesOnCreate ? "共有カレンダーを作る" : "カテゴリを追加") : "カテゴリを編集")
+            .navigationTitle(editing == nil && createdId == nil ? (sharesOnCreate ? String(localized: "共有カレンダーを作る") : String(localized: "カテゴリを追加")) : String(localized: "カテゴリを編集"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -162,7 +162,7 @@ struct PlanCategoryEditorView: View {
                         Button("完了") { dismiss() }
                             .fontWeight(.semibold)
                     } else {
-                        Button(editing == nil ? "追加" : "保存") { save() }
+                        Button(editing == nil ? String(localized: "追加") : String(localized: "保存")) { save() }
                             .fontWeight(.semibold)
                             .disabled(trimmed.isEmpty)
                     }

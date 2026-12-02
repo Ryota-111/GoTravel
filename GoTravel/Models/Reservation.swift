@@ -312,7 +312,7 @@ extension Reservation.Kind {
     }
 
     /// 乗り場の欄の呼び方と例。飛行機はターミナル、ほかはのりば・番線（`terminal` に入れる）
-    var terminalLabel: String { self == .flight ? "ターミナル" : "のりば・番線" }
+    var terminalLabel: String { self == .flight ? String(localized: "ターミナル") : String(localized: "のりば・番線") }
     var terminalPlaceholder: String {
         switch self {
         case .flight: return String(localized: "例：第2")

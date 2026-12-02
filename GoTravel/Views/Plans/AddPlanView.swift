@@ -702,7 +702,7 @@ struct AddPlanView: View {
     /// その場で返す
     private var nightsText: String {
         let nights = Calendar.current.dayDifference(from: startDate, to: endDate)
-        return nights <= 0 ? "日帰りの予定です" : "\(nights)泊\(nights + 1)日の日程になります"
+        return nights <= 0 ? String(localized: "日帰りの予定です") : String(localized: "\(nights)泊\(nights + 1)日の日程になります")
     }
 
     private var dailyDateTimeStep: some View {
@@ -941,8 +941,8 @@ struct AddPlanView: View {
         VStack(alignment: .leading, spacing: 20) {
             stepHeading(
                 String(localized: "場所"),
-                question: selectedPlanType == .outing ? "行きたい場所は\nありますか？" : "行く場所は\nありますか？",
-                sub: selectedPlanType == .outing ? "いくつでも追加できます。" : "あとから追加もできます。"
+                question: selectedPlanType == .outing ? String(localized: "行きたい場所は\nありますか？") : String(localized: "行く場所は\nありますか？"),
+                sub: selectedPlanType == .outing ? String(localized: "いくつでも追加できます。") : String(localized: "あとから追加もできます。")
             )
 
             ScrollView {

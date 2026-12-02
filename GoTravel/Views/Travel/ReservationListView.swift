@@ -347,15 +347,15 @@ struct ReservationListView: View {
         let minutes = Int(end.timeIntervalSince(start) / 60)
         let hours = minutes / 60
         let rest = minutes % 60
-        if hours == 0 { return "\(rest)分" }
-        return rest == 0 ? "\(hours)時間" : "\(hours)時間\(rest)分"
+        if hours == 0 { return String(localized: "\(rest)分") }
+        return rest == 0 ? String(localized: "\(hours)時間") : String(localized: "\(hours)時間\(rest)分")
     }
 
     /// 便名・座席・ターミナルなど、短い情報をまとめて出す
     private func detailChips(_ reservation: Reservation) -> [(String, String)] {
         var chips: [(String, String)] = []
         if let number = reservation.transportNumber, !number.isEmpty {
-            chips.append((reservation.kind == .train ? "列車" : reservation.kind == .flight ? "便名" : "便", number))
+            chips.append((reservation.kind == .train ? String(localized: "列車") : reservation.kind == .flight ? String(localized: "便名") : String(localized: "便"), number))
         }
         if let seat = reservation.seat, !seat.isEmpty {
             chips.append((String(localized: "座席"), seat))

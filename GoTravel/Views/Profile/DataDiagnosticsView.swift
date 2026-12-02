@@ -196,18 +196,18 @@ struct DataDiagnosticsView: View {
                 .foregroundColor(textColor)
 
             detailGroup(String(localized: "この端末"), rows: [
-                ("旅行計画", "\(local.travelPlans)件"),
-                ("最近削除した旅行計画", "\(local.trashedTravelPlans)件"),
-                ("予定", "\(local.plans)件"),
-                ("保存した場所", "\(local.places)件")
+                ("旅行計画", String(localized: "\(local.travelPlans, format: .number.grouping(.never))件")),
+                ("最近削除した旅行計画", String(localized: "\(local.trashedTravelPlans, format: .number.grouping(.never))件")),
+                ("予定", String(localized: "\(local.plans, format: .number.grouping(.never))件")),
+                ("保存した場所", String(localized: "\(local.places, format: .number.grouping(.never))件"))
             ] + (local.otherUserTravelPlanCount > 0
-                 ? [("別のアカウントの旅行計画", "\(local.otherUserTravelPlanCount)件")] : []))
+                 ? [("別のアカウントの旅行計画", String(localized: "\(local.otherUserTravelPlanCount, format: .number.grouping(.never))件"))] : []))
 
             detailGroup("iCloud", rows: cloudRows(report))
 
             if let count = report.backupCount, let savedAt = report.backupSavedAt {
                 detailGroup(String(localized: "前回の控え"), rows: [
-                    ("旅行計画", "\(count)件"),
+                    ("旅行計画", String(localized: "\(count, format: .number.grouping(.never))件")),
                     (String(localized: "保存した日時"), savedAt.formatted(.dateTime.month().day().hour().minute()))
                 ])
             }
@@ -221,10 +221,10 @@ struct DataDiagnosticsView: View {
         switch report.cloud {
         case .counted(let counts):
             return account + [
-                    ("旅行計画", "\(counts.travelPlans)件"),
-                    ("最近削除した旅行計画", "\(counts.trashedTravelPlans)件"),
-                    ("予定", "\(counts.plans)件"),
-                    ("保存した場所", "\(counts.places)件")]
+                    ("旅行計画", String(localized: "\(counts.travelPlans, format: .number.grouping(.never))件")),
+                    ("最近削除した旅行計画", String(localized: "\(counts.trashedTravelPlans, format: .number.grouping(.never))件")),
+                    ("予定", String(localized: "\(counts.plans, format: .number.grouping(.never))件")),
+                    ("保存した場所", String(localized: "\(counts.places, format: .number.grouping(.never))件"))]
         case .zoneMissing:
             return account + [(String(localized: "Travoryのデータ"), String(localized: "ありません"))]
         case .zoneDeleted:
@@ -340,12 +340,12 @@ extension DataDiagnostics.Verdict {
 
     var title: String {
         switch self {
-        case .fine(let count): return "旅行計画はこの端末にあります（\(count)件）"
+        case .fine(let count): return String(localized: "旅行計画はこの端末にあります（\(count, format: .number.grouping(.never))件）")
         case .partiallyLoaded: return String(localized: "iCloudから読み込んでいる途中です")
-        case .inTrash(let count): return "最近削除した旅行計画に\(count)件あります"
-        case .otherUser(let count): return "別のアカウントの旅行計画が\(count)件あります"
+        case .inTrash(let count): return String(localized: "最近削除した旅行計画に\(count, format: .number.grouping(.never))件あります")
+        case .otherUser(let count): return String(localized: "別のアカウントの旅行計画が\(count, format: .number.grouping(.never))件あります")
         case .iCloudUnavailable: return String(localized: "iCloudにつながっていません")
-        case .cloudHasData(let count): return "iCloudに旅行計画が\(count)件残っています"
+        case .cloudHasData(let count): return String(localized: "iCloudに旅行計画が\(count, format: .number.grouping(.never))件残っています")
         case .cloudDeleted: return String(localized: "iCloudのTravoryのデータが削除されています")
         case .cloudEmpty: return String(localized: "iCloudに旅行計画が見つかりません")
         case .unknown: return String(localized: "iCloudの中を確かめられませんでした")
@@ -357,7 +357,7 @@ extension DataDiagnostics.Verdict {
         case .fine:
             return String(localized: "一覧に出ていないときは、旅行計画の上の絞り込み（すべて・進行中など）をお確かめください。")
         case .partiallyLoaded(let local, let cloud):
-            return "この端末に\(local)件、iCloudに\(cloud)件あります。通信できる場所で Travory を開いたまま、数分お待ちください。しばらくしても増えないときは、この結果を開発者に送ってください。"
+            return String(localized: "この端末に\(local, format: .number.grouping(.never))件、iCloudに\(cloud, format: .number.grouping(.never))件あります。通信できる場所で Travory を開いたまま、数分お待ちください。しばらくしても増えないときは、この結果を開発者に送ってください。")
         case .inTrash:
             return String(localized: "削除した旅行計画は、30日間は「プロフィール」→「最近削除した旅行計画」から戻せます。")
         case .otherUser:

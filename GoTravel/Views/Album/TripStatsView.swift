@@ -227,8 +227,8 @@ struct TripStatsView: View {
             VStack(spacing: 10) {
                 if s.countries.count > 1 { detail(String(localized: "国と地域"), "\(s.countries.count)") }
                 detail(String(localized: "使った金額"), TravelPlanTextExporter.currency(s.spend, code: s.spendCurrency))
-                detail("保存した場所", "\(s.placeCount)か所")
-                detail("おでかけ", "\(s.outingCount)回")
+                detail(String(localized: "保存した場所"), String(localized: "\(s.placeCount)か所"))
+                detail(String(localized: "おでかけ"), String(localized: "\(s.outingCount)回"))
             }
         }
         .padding(.top, 28)
@@ -386,15 +386,15 @@ struct TripStatsView: View {
 
     private func valueText(of row: TripStats.YearRow) -> String {
         switch metric {
-        case .trips: return "\(row.trips)回"
-        case .days: return "\(row.days)日"
+        case .trips: return String(localized: "\(row.trips)回")
+        case .days: return String(localized: "\(row.days)日")
         case .spend:
             // 円は短く「12万」。ほかの通貨はそのまま（「€1,250」）
             let currency = summary.spendCurrency
             guard currency == CurrencyCatalog.yen else {
                 return CurrencyCatalog.money(row.spend.rounded(), code: currency)
             }
-            return row.spend >= 10_000 ? "\(Int((row.spend / 10_000).rounded()))万" : "¥\(Int(row.spend))"
+            return row.spend >= 10_000 ? String(localized: "\(Int((row.spend / 10_000).rounded()), format: .number.grouping(.never))万") : "¥\(Int(row.spend))"
         }
     }
 
@@ -417,7 +417,7 @@ struct TripStatsView: View {
                     best(String(localized: "よく行く県"), top.prefecture.name, "\(top.trips) TRIPS", photo: nil)
                 }
                 if !s.busyMonths.isEmpty {
-                    best("よく出かける月", s.busyMonths.map { "\($0)月" }.joined(separator: "・"), nil, photo: nil)
+                    best(String(localized: "よく出かける月"), s.busyMonths.map { String(localized: "\($0)月") }.joined(separator: "・"), nil, photo: nil)
                 }
             }
             .padding(.bottom, 24)
@@ -487,7 +487,7 @@ struct TripStatsView: View {
     private var shareButton: some View {
         Button { sharing = true } label: {
             HStack {
-                Text(period == .all ? "これまでの旅をカードにして送る" : "\(periodTitle)の旅をカードにして送る")
+                Text(period == .all ? String(localized: "これまでの旅をカードにして送る") : String(localized: "\(periodTitle)の旅をカードにして送る"))
                 Spacer()
                 Image(systemName: "arrow.up.right")
             }

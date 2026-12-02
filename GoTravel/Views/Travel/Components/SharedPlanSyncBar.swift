@@ -158,7 +158,7 @@ struct SharedPlanSyncBar: View {
 
     private var memberText: String {
         let count = max(plan.sharedWith.count, 1)
-        return count > 1 ? "\(count)人で共有中" : "共有中"
+        return count > 1 ? String(localized: "\(count)人で共有中") : String(localized: "共有中")
     }
 
     private var message: String {

@@ -640,7 +640,7 @@ struct PackingListView: View {
             }
 
             Button(action: addSelectedPresets) {
-                Text(selectedPresets.isEmpty ? "追加するものを選んでください" : "\(selectedPresets.count)件を追加")
+                Text(selectedPresets.isEmpty ? String(localized: "追加するものを選んでください") : String(localized: "\(selectedPresets.count)件を追加"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(selectedPresets.isEmpty
                                      ? themeManager.currentTheme.secondaryText

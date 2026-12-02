@@ -69,7 +69,7 @@ struct SharedItineraryInboxView: View {
                     }
                 }
             }
-            .navigationTitle(items.count > 1 ? "共有された旅程（あと\(items.count)件）" : "共有された旅程")
+            .navigationTitle(items.count > 1 ? String(localized: "共有された旅程（あと\(items.count)件）") : String(localized: "共有された旅程"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {

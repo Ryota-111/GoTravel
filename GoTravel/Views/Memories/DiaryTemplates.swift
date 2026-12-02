@@ -94,7 +94,7 @@ struct DiaryPhotoActions: ViewModifier {
                 .onTapGesture { context.onTapEntryPhoto?(pageIndex, entry.id) }
                 .contextMenu {
                     Button { context.onTapEntryPhoto?(pageIndex, entry.id) } label: {
-                        Label(entry.photo == nil ? "写真を入れる" : "写真を変える", systemImage: "photo")
+                        Label(entry.photo == nil ? String(localized: "写真を入れる") : String(localized: "写真を変える"), systemImage: "photo")
                     }
                     if entry.photo != nil {
                         Button { context.onRemoveEntryPhoto?(pageIndex, entry.id) } label: {

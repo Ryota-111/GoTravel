@@ -25,7 +25,7 @@ final class SavePlaceViewModel: ObservableObject {
 
     func save(userId: String, completion: @escaping (Result<Void, Error>) -> Void) {
         guard let coord = coordinate else {
-            completion(.failure(NSError(domain: "Save", code: -1, userInfo: [NSLocalizedDescriptionKey: "座標がありません"])))
+            completion(.failure(NSError(domain: "Save", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "座標がありません")])))
             return
         }
         isSaving = true

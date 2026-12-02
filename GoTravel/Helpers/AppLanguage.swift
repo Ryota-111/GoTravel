@@ -31,3 +31,11 @@ enum AppLanguage {
         return DateFormatter.dateFormat(fromTemplate: template, options: 0, locale: locale) ?? japanese
     }
 }
+
+extension String {
+    /// 保存している日本語の値（テーマ名などの rawValue）を、画面に出すときだけ訳す。
+    /// 値そのものは iCloud にこの日本語で入っているので変えない。訳は Localizable.xcstrings に手で入れてある
+    nonisolated var localizedForDisplay: String {
+        String(localized: String.LocalizationValue(self))
+    }
+}

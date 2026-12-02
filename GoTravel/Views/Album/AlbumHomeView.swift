@@ -288,7 +288,7 @@ struct AlbumHomeView: View {
 
             if isSelectionMode {
                 Button(action: toggleSelectAll) {
-                    Text(selectedAlbumIds.count == deletableAlbums.count ? "すべて解除" : "すべて選択")
+                    Text(selectedAlbumIds.count == deletableAlbums.count ? String(localized: "すべて解除") : String(localized: "すべて選択"))
                         .font(.caption.weight(.semibold))
                         .foregroundColor(mainColor)
                         .padding(.horizontal, 12)
@@ -299,8 +299,8 @@ struct AlbumHomeView: View {
             } else {
                 if !albumManager.albums.isEmpty {
                     HStack(spacing: 8) {
-                        statChip(icon: "rectangle.stack.fill", text: "\(albumManager.albums.count)個のアルバム")
-                        statChip(icon: "photo.on.rectangle.angled", text: "\(totalPhotoCount)枚")
+                        statChip(icon: "rectangle.stack.fill", text: String(localized: "\(albumManager.albums.count)個のアルバム"))
+                        statChip(icon: "photo.on.rectangle.angled", text: String(localized: "\(totalPhotoCount)枚"))
                     }
                 }
             }
@@ -485,13 +485,13 @@ struct AlbumHomeView: View {
 
     // MARK: - Selection
     private var selectionTitle: String {
-        selectedAlbumIds.isEmpty ? "アルバムを選択" : "\(selectedAlbumIds.count)個を選択中"
+        selectedAlbumIds.isEmpty ? String(localized: "アルバムを選択") : String(localized: "\(selectedAlbumIds.count)個を選択中")
     }
 
     private var deleteConfirmTitle: String {
         selectedAlbumIds.count == 1
             ? String(localized: "このアルバムを削除しますか？")
-            : "\(selectedAlbumIds.count)個のアルバムを削除しますか？"
+            : String(localized: "\(selectedAlbumIds.count)個のアルバムを削除しますか？")
     }
 
     private var selectionToolbar: some View {
@@ -967,7 +967,7 @@ struct AlbumCard: View {
             }
 
             HStack(spacing: 6) {
-                Text(photoCount == 0 ? "写真なし" : "\(photoCount)枚")
+                Text(photoCount == 0 ? String(localized: "写真なし") : String(localized: "\(photoCount)枚"))
                     .font(.caption2)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
 

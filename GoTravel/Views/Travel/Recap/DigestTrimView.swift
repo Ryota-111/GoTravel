@@ -287,7 +287,7 @@ struct DigestTrimView: View {
             .offset(x: x - 18)
             .gesture(rangeDrag(width: width, part: part))
             .accessibilityElement()
-            .accessibilityLabel(part == .start ? "使いはじめ" : "使い終わり")
+            .accessibilityLabel(part == .start ? String(localized: "使いはじめ") : String(localized: "使い終わり"))
             .accessibilityValue(Self.timeText(part == .start ? start : start + length))
             .accessibilityAdjustableAction { direction in
                 let step = direction == .increment ? 0.5 : -0.5

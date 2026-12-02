@@ -65,7 +65,7 @@ struct ThemePreset {
         case neonNight = "ネオン夜市"
 
 
-        var displayName: String { rawValue }
+        var displayName: String { rawValue.localizedForDisplay }
 
         /// 追加テーマかどうか。既存の3つは無料のまま据え置く。
         var isPremium: Bool {

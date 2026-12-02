@@ -369,7 +369,7 @@ struct ReservationEmailImportView: View {
         }
         // 往復の航空券などは、メールの金額が全部の合計になっている
         if results.count > 1, results[0].reservation.cost != nil || results[0].reservation.foreignCost != nil {
-            results[0].notes.append("金額はメールの合計です。ほかの\(results.count - 1)件の分も含まれています")
+            results[0].notes.append(String(localized: "金額はメールの合計です。ほかの\(results.count - 1)件の分も含まれています"))
         }
         onImport(results)
         dismiss()

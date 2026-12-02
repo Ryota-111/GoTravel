@@ -336,7 +336,7 @@ struct PlanEventCardView: View {
         if !isSingleDay {
             parts.append(String(localized: "\(DateFormatter.japaneseDate.string(from: plan.endDate))まで"))
             let days = Calendar.current.dayDifference(from: plan.startDate, to: plan.endDate) + 1
-            parts.append("\(days)日間")
+            parts.append(String(localized: "\(days)日間"))
         }
 
         if let timeText = plan.timeRangeText {
@@ -347,7 +347,7 @@ struct PlanEventCardView: View {
         }
 
         if !plan.places.isEmpty {
-            parts.append("\(plan.places.count)件の場所")
+            parts.append(String(localized: "\(plan.places.count)件の場所"))
         }
 
         if plan.recurrence != .none {
@@ -411,7 +411,7 @@ struct PlanEventCardView: View {
         Self.weekdayFormatter.string(from: tileDate)
     }
 
-    private static let monthFormatter = japaneseFormatter(String(localized: "M月"))
+    private static let monthFormatter = japaneseFormatter(AppLanguage.dateFormat("M月", template: "MMM"))
     private static let dayFormatter = japaneseFormatter("d")
     private static let weekdayFormatter = japaneseFormatter("E")
 

@@ -177,7 +177,7 @@ enum DigestPace {
 
     /// 「1.5秒」「2秒」
     static func text(_ seconds: Double) -> String {
-        seconds == seconds.rounded() ? "\(Int(seconds))秒" : String(format: "%.1f秒", seconds)
+        seconds == seconds.rounded() ? String(localized: "\(Int(seconds))秒") : String(localized: "\(seconds, format: .number.precision(.fractionLength(1)).grouping(.never))秒")
     }
 }
 

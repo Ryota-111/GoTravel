@@ -239,7 +239,7 @@ enum SouvenirGrouping {
     }
 
     /// 相手の候補のはじめの分。まだ誰も書いていなくても、押すだけで選べるように
-    static let starterRecipients = ["家族", "職場", "友人", "自分用"]
+    static let starterRecipients = [String(localized: "家族"), String(localized: "職場"), String(localized: "友人"), String(localized: "自分用")]
 
     /// 追加の欄に出す相手の候補。書いたことのある相手を先に、まだ使っていないはじめの候補をあとに
     static func suggestedRecipients(_ items: [PackingItem]) -> [String] {

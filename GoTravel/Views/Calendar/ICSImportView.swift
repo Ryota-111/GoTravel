@@ -228,8 +228,8 @@ struct ICSImportView: View {
             }
         }
         var parts: [String] = []
-        if added > 0 { parts.append("\(added)件を入れました") }
-        if updated > 0 { parts.append("\(updated)件を新しい内容にしました") }
+        if added > 0 { parts.append(String(localized: "\(added)件を入れました")) }
+        if updated > 0 { parts.append(String(localized: "\(updated)件を新しい内容にしました")) }
         result = parts.joined(separator: "。") + "。"
     }
 }

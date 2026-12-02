@@ -289,7 +289,7 @@ struct LocalTimeZoneChooser: View {
     }
 
     private func otherClockText(in zone: TimeZone) -> String {
-        ScheduleClock.text(time, format: showsDate ? String(localized: "M月d日 HH:mm") : "HH:mm", in: zone)
+        ScheduleClock.text(time, format: showsDate ? AppLanguage.dateFormat("M月d日 HH:mm", template: "MMMdHHmm") : "HH:mm", in: zone)
     }
 
     private var caption: String {
@@ -380,8 +380,8 @@ struct ScheduleEndTimeField: View {
                                            endZone: endZone?.wrappedValue)
         let days = ScheduleClock.dateDifference(from: startTime, in: timeZone, to: arrival, in: effectiveEndZone)
         guard days >= 1 else { return nil }
-        let day = days == 1 ? "翌日" : "\(days)日後"
-        let verb = label == "到着" ? "着きます" : "終わります"
+        let day = days == 1 ? String(localized: "翌日") : String(localized: "\(days)日後")
+        let verb = label == String(localized: "到着") ? String(localized: "着きます") : String(localized: "終わります")
         return String(localized: "\(day)の \(ScheduleClock.timeText(arrival, in: effectiveEndZone)) に\(verb)。着く日の予定表のいちばん上にも出ます")
     }
 
