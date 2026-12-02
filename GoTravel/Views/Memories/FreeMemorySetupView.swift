@@ -10,6 +10,9 @@ import PhotosUI
 struct FreeMemorySetupView: View {
     /// 何を作るか（「写真コラージュ」「旅のダイジェスト」など。ボタンと説明に使う）
     let purpose: String
+    /// 上に作るものの見本（写真3枚と名前）を出すか。ダイジェストは動画なので、写真を並べた見本は出さない
+    /// （次の画面の上で、実際の見本が流れる。4.0）
+    var showsPreview: Bool = true
     let onCreate: (FreeMemory) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -49,7 +52,7 @@ struct FreeMemorySetupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 heading
-                preview
+                if showsPreview { preview }
                 nameFields
                 sourceCards
                 if source == .period { periodPanel } else { pickPanel }

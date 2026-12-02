@@ -87,4 +87,27 @@ struct DigestReorderTests {
         #expect(TripDigest.duration(of: list) == 2 * seconds)
         #expect(TripDigest.duration(of: list, lengths: ["b": 6]) == seconds + 6)
     }
+
+    @Test("写真を自分で選んだときは、1時間に1つに絞らず全部を使い、日に分けずに1本に並べる（4.0）")
+    func usesAllPicked() {
+        let plan = TravelBookletTests.sampleTrip()
+        let calendar = Calendar.current
+        let day1 = calendar.startOfDay(for: plan.date(forDay: 1)), day2 = calendar.startOfDay(for: plan.date(forDay: 2))
+        let sources = [
+            TripDigest.Source(id: "a", date: day1.addingTimeInterval(10 * 3600), isVideo: false, duration: 0),
+            TripDigest.Source(id: "b", date: day1.addingTimeInterval(10 * 3600 + 600), isVideo: false, duration: 0),
+            TripDigest.Source(id: "c", date: day2.addingTimeInterval(9 * 3600), isVideo: false, duration: 0),
+        ]
+        // ふつうは1時間に1つ
+        #expect(TripDigest.clips(plan: plan, sources: sources, scope: .trip).map(\.sourceId) == ["a", "c"])
+        // 選んだ写真は全部
+        let all = TripDigest.clips(plan: plan, sources: sources, scope: .trip, usesAll: true)
+        #expect(all.map(\.sourceId) == ["a", "b", "c"])
+        // 日をまたいで並べ替えられる。日と時刻は早い順のまま、写真だけが入れ替わる
+        let changes = TripDigest.reorder(all, from: 2, to: 0, order: [:])
+        let moved = TripDigest.clips(plan: plan, sources: sources, scope: .trip, order: changes, usesAll: true)
+        #expect(moved.map(\.sourceId) == ["c", "a", "b"])
+        #expect(moved.map(\.dayNumber) == [1, 1, 2])
+        #expect(moved.first?.timeText == "10:00")
+    }
 }

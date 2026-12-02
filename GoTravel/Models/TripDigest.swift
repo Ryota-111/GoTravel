@@ -64,9 +64,12 @@ enum TripDigest {
     ///     旅行全体の動画にも入る。足した写真は、撮った時間のコマの候補からは外す
     ///   - excludedHours: 外した時間（`hourKey`）。その時間に撮った写真からはコマを作らない（足した写真は入る）
     ///   - order: 並べ替えたコマの並べる位置（`DigestClipEdit.sortTime`）。その日の中で、撮った時刻の代わりに使う
+    ///   - usesAll: 写真を自分で選んで作るとき（4.0）。1時間に1つに絞らず、選んだ写真を全部使い、
+    ///     日に分けずに1本として並べる（並べ替えも日をまたいでできる）
     static func clips(plan: TravelPlan, sources: [Source], scope: Scope, pinned: Set<String> = [],
                       captions: [String: String] = [:], added: [Added] = [],
                       excludedHours: Set<String> = [], order: [String: Double] = [:],
+                      usesAll: Bool = false,
                       calendar: Calendar = .current) -> [Clip] {
         let days: [Int]
         switch scope {
@@ -75,12 +78,14 @@ enum TripDigest {
         }
         let limit = scope == .trip ? maxClipsPerDayInTrip : maxClipsPerDay
         let addedIds = Set(added.map(\.sourceId))
-        return days.flatMap { dayNumber in
+        let perDay: [[Clip]] = days.map { dayNumber in
             let dayStart = calendar.startOfDay(for: plan.date(forDay: dayNumber))
             guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return [Clip]() }
             let ofDay = sources.filter { $0.date >= dayStart && $0.date < dayEnd && !addedIds.contains($0.id)
                 && !excludedHours.contains(hourKey($0.date, calendar: calendar)) }
-            let picked = pickHourly(ofDay, limit: limit, pinned: pinned, calendar: calendar).map { source in
+            let chosen = usesAll ? ofDay.sorted { $0.date < $1.date }
+                : pickHourly(ofDay, limit: limit, pinned: pinned, calendar: calendar)
+            let picked = chosen.map { source in
                 Clip(sourceId: source.id, dayNumber: dayNumber, date: source.date,
                      timeText: timeText(source.date, calendar: calendar),
                      placeName: caption(captions[source.id]) ?? placeName(near: source, plan: plan, dayNumber: dayNumber))
@@ -92,21 +97,29 @@ enum TripDigest {
                                                                               dayNumber: dayNumber),
                      isAdded: true)
             }
-            // 同じ時刻なら、撮ったコマのあとに足したコマ（「このあとに足す」で差し込んだ順）
-            let all = Array((picked + mine).enumerated())
-            let byTime = all.sorted { lhs, rhs in
-                lhs.element.date != rhs.element.date ? lhs.element.date < rhs.element.date : lhs.offset < rhs.offset
-            }
-            let ordered = all.sorted { lhs, rhs in
-                let l = sortTime(lhs.element, order: order), r = sortTime(rhs.element, order: order)
-                return l != r ? l < r : lhs.offset < rhs.offset
-            }
-            // 並べ替えても、出す時刻は早い順のまま（写真だけが入れ替わる）。並べ替えていなければ同じ
-            return zip(ordered, byTime).map { slot, time in
-                var clip = slot.element
-                clip.timeText = time.element.timeText
-                return clip
-            }
+            return picked + mine
+        }
+        // 写真を自分で選んだときは、日をまたいで1本に並べる。ふつうは日ごとに並べる
+        let groups = usesAll ? [perDay.flatMap { $0 }] : perDay
+        return groups.flatMap { arrange($0, order: order) }
+    }
+
+    /// まとまり（1日、または選んだ写真全部）の中で並べる。同じ時刻なら、撮ったコマのあとに足したコマ
+    /// （「このあとに足す」で差し込んだ順）。並べ替えても、出す日と時刻は早い順のまま（写真だけが入れ替わる）
+    private static func arrange(_ clips: [Clip], order: [String: Double]) -> [Clip] {
+        let all = Array(clips.enumerated())
+        let byTime = all.sorted { lhs, rhs in
+            lhs.element.date != rhs.element.date ? lhs.element.date < rhs.element.date : lhs.offset < rhs.offset
+        }
+        let ordered = all.sorted { lhs, rhs in
+            let l = sortTime(lhs.element, order: order), r = sortTime(rhs.element, order: order)
+            return l != r ? l < r : lhs.offset < rhs.offset
+        }
+        return zip(ordered, byTime).map { slot, time in
+            var clip = slot.element
+            clip.timeText = time.element.timeText
+            clip.dayNumber = time.element.dayNumber
+            return clip
         }
     }
 

@@ -25,6 +25,8 @@ struct MainTabView: View {
     @State private var shownSharedImports: Set<URL> = []
     /// 共有メニューから「行きたい場所として送る」で届いたもの（3.5）
     @State private var sharedPlaces: SharedImportsPresentation?
+    /// 共有メニューから「旅程として送る」で届いたもの（4.0）
+    @State private var sharedItineraries: SharedImportsPresentation?
     @StateObject private var plansViewModel = PlansViewModel()
     @StateObject private var travelPlanViewModel = TravelPlanViewModel()
     @ObservedObject private var icsInbox = ICSImportInbox.shared
@@ -184,8 +186,13 @@ struct MainTabView: View {
                 .environmentObject(travelPlanViewModel)
                 .environmentObject(authVM)
         }
-        .sheet(item: $sharedPlaces) { presentation in
+        .sheet(item: $sharedPlaces, onDismiss: checkSharedImports) { presentation in
             SharedPlaceInboxView(items: presentation.items)
+                .environmentObject(authVM)
+        }
+        .sheet(item: $sharedItineraries, onDismiss: checkSharedImports) { presentation in
+            SharedItineraryInboxView(items: presentation.items)
+                .environmentObject(travelPlanViewModel)
                 .environmentObject(authVM)
         }
         // 招待のリンクから開かれたら、コードを入れた参加の画面を出す（3.8）
@@ -198,7 +205,8 @@ struct MainTabView: View {
 
     /// 共有メニューから送られたものがあれば、どの旅行に入れるか聞く
     private func checkSharedImports() {
-        guard whatsNew == nil, sharedImports == nil, sharedPlaces == nil, authVM.userId != nil else { return }
+        guard whatsNew == nil, sharedImports == nil, sharedPlaces == nil, sharedItineraries == nil,
+              authVM.userId != nil else { return }
         let items = SharedImportInbox.pendingItems()
         if items.contains(where: { !shownSharedImports.contains($0.url) }) {
             shownSharedImports.formUnion(items.map(\.url))
@@ -210,6 +218,13 @@ struct MainTabView: View {
         if places.contains(where: { !shownSharedImports.contains($0.url) }) {
             shownSharedImports.formUnion(places.map(\.url))
             sharedPlaces = SharedImportsPresentation(items: places)
+            return
+        }
+        // 旅程として送られたもの（4.0）
+        let itineraries = SharedImportInbox.pendingItems(in: SharedImportInbox.itineraryFolderName)
+        if itineraries.contains(where: { !shownSharedImports.contains($0.url) }) {
+            shownSharedImports.formUnion(itineraries.map(\.url))
+            sharedItineraries = SharedImportsPresentation(items: itineraries)
         }
     }
 

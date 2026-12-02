@@ -23,6 +23,8 @@ struct PlaceDetailView: View {
     @State private var alertMessage = ""
     /// ネット検索の結果を出すシート。アプリの中で開いて、戻ってこられるようにする
     @State private var webSearchURL: URL?
+    /// 経路案内の行き先（4.0）。設定で選んだ地図アプリで開く
+    @State private var routeDestination: MapDestination?
 
     // 編集用の一時変数
     @State private var editedTitle: String = ""
@@ -108,6 +110,7 @@ struct PlaceDetailView: View {
         .sheet(item: $webSearchURL) { url in
             SafariView(url: url)
         }
+        .mapNavigation($routeDestination)
         .alert("エラー", isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -146,6 +149,15 @@ struct PlaceDetailView: View {
                 webSearchButton
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
+
+                // Google マップでその場所のページを見る・経路案内（4.0）。
+                // 「保存場所の地図を Google マップにしてほしい」とご要望をいただいた。
+                // アプリの中の地図は Apple のままにして、口コミや営業時間は Google マップで見られるようにする
+                if hasCoordinate {
+                    mapAppButtons
+                        .padding(.horizontal, 24)
+                        .padding(.top, 8)
+                }
 
                 // 旅行の「行きたい場所」に足す（3.1）。これからの旅行の地図に ☆ で出る
                 addToTripButton
@@ -750,6 +762,54 @@ struct PlaceDetailView: View {
         formatter.locale = Locale(identifier: "ja_JP")
         formatter.dateFormat = "M/d"
         return formatter.string(from: date)
+    }
+
+    /// 座標がある場所か（手で作った場所などは 0,0 のことがある）
+    private var hasCoordinate: Bool { place.latitude != 0 || place.longitude != 0 }
+
+    private var mapDestination: MapDestination {
+        MapDestination(name: place.title, coordinate: place.coordinate)
+    }
+
+    /// Google マップで見る・経路案内（4.0）
+    private var mapAppButtons: some View {
+        let tint = ThemePreset.readableTint(themeManager.currentTheme.actionFill,
+                                            on: themeManager.currentTheme.backgroundLight)
+        return HStack(spacing: 8) {
+            Button {
+                if let url = MapNavigator.googlePlaceURL(for: mapDestination,
+                                                         appInstalled: MapNavigator.isGoogleMapsInstalled) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                mapAppLabel("Google マップで見る", systemImage: "mappin.and.ellipse", tint: tint)
+            }
+            Button {
+                routeDestination = mapDestination
+            } label: {
+                mapAppLabel("経路案内", systemImage: "arrow.triangle.turn.up.right.diamond", tint: tint)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func mapAppLabel(_ title: String, systemImage: String, tint: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .foregroundColor(tint)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: themeManager.currentTheme.radius(.medium), style: .continuous)
+                .stroke(tint.opacity(0.35), lineWidth: 1)
+        )
+        .contentShape(Rectangle())
     }
 
     private var webSearchButton: some View {

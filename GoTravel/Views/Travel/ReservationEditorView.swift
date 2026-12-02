@@ -63,6 +63,8 @@ struct ReservationEditorView: View {
     @State private var didApplyInitialImports = false
     /// 費用。外貨でも入れられる（`CurrencyCostFields`）
     @State private var costInput = CostInput()
+    /// 費用のメモ（4.0）
+    @State private var costNote = ""
 
     private var plan: TravelPlan? {
         viewModel.travelPlans.first(where: { $0.id == planId })
@@ -275,6 +277,7 @@ struct ReservationEditorView: View {
         }
         costInput = CostInput(cost: reservation.cost, foreign: reservation.foreignCost,
                               base: plan?.currencyCode ?? CurrencyCatalog.yen)
+        costNote = reservation.costNote ?? ""
     }
 
     /// 予約確認メールから入れる。種類を選んでから押すと、その種類として読む
@@ -1042,6 +1045,14 @@ struct ReservationEditorView: View {
                 fieldBackground: cardFill
             )
 
+            // 費用のメモ（どのカードで払ったか・現金か・手数料込みか など。4.0）
+            TextField("費用のメモ（例：〇〇カード・現金・手数料込み）", text: $costNote)
+                .font(.subheadline)
+                .foregroundColor(textColor)
+                .padding(14)
+                .background(cardFill)
+                .cornerRadius(AppRadius.medium)
+
             Text("予算の画面の合計に入ります。行程にも追加すると、行程の予定の金額として並びます。")
                 .font(.caption2)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -1136,6 +1147,8 @@ struct ReservationEditorView: View {
         let costs = costInput.result
         edited.cost = costs.cost
         edited.foreignCost = costs.foreign
+        let trimmedCostNote = costNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        edited.costNote = trimmedCostNote.isEmpty ? nil : trimmedCostNote
 
         // 直す前の予約。行程の側で名前やメモを書き換えたかどうかを見分けるのに使う
         let previous = plan.reservations.first { $0.id == edited.id }
@@ -1145,8 +1158,8 @@ struct ReservationEditorView: View {
             plan.reservations.append(edited)
         }
 
-        // 外貨のレートは旅行ごとに1つ。この予約で入れたレートに、同じ通貨の費用をすべて揃える
-        if let foreign = edited.foreignCost, let rate = foreign.rate {
+        // 外貨のレートは旅行ごとに1つ（支払いだけのレートにしたものは除く）。この予約で入れたレートに、同じ通貨の費用をすべて揃える
+        if let foreign = edited.foreignCost, let rate = foreign.rate, !foreign.hasCustomRate {
             plan.setExchangeRate(rate, for: foreign.currencyCode)
         }
         // 「予定から持ってくる」で選んだ予定は、新しく作らずにこの予約につなぐ（3.4）

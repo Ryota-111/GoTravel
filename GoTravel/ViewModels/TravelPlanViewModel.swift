@@ -642,6 +642,14 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
 
     @MainActor
     private func syncSharedPlan(planId: String, userId: String) async {
+        #if DEBUG
+        // 見本データ（`DemoDataSeeder` の `-TravoryDemoShared`）の共有はサーバーに無い。
+        // 取りに行くと「この共有は解除されました」と出るので、そろっていることにする
+        if CoreDataManager.isEmptyDataMode, planId.hasPrefix("demo-") {
+            syncStates[planId] = .upToDate
+            return
+        }
+        #endif
         syncStates[planId] = .syncing
         do {
             guard let remote = try await CloudKitService.shared

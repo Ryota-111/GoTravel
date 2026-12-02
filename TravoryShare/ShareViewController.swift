@@ -12,6 +12,7 @@ import Combine
 /// どちらとして送るかは、ここで選んでもらう（予約と場所は、アプリで続ける画面が違うため）
 /// 3.6 から PDF も受け取る。Gmail アプリはメール1通を「印刷 → 共有」で PDF にしか出せないため。
 /// PDF は予約としてだけ送る（選ぶ画面は出さない）。中の文字はアプリで読む（拡張は使えるメモリが少ない）
+/// 4.0 から、ChatGPT などで作った旅程の文章を「旅程」としても送れる（新しい旅行を作るか、今ある旅行に予定を入れる）。
 /// どの旅行の予約なのかはここでは分からず、読み取った内容も保存前に確かめて
 /// もらいたいので、続きは次にアプリを開いたときに聞く（アプリの `SharedImportInbox`）
 final class ShareViewController: UIViewController {
@@ -80,6 +81,9 @@ final class ShareViewController: UIViewController {
             return
         }
         state.suggestsPlace = Self.looksLikePlace(texts)
+        // 旅程は文章だけ（画像や PDF があれば、予約か場所）
+        state.allowsItinerary = images.isEmpty && pdfs.isEmpty && !texts.isEmpty
+        state.suggestsItinerary = state.allowsItinerary && Self.looksLikeItinerary(texts)
         state.result = .choosing
         state.onChoose = { [weak self] kind in self?.save(as: kind) }
     }
@@ -91,12 +95,21 @@ final class ShareViewController: UIViewController {
                 "hotpepper.jp", "instagram.com", "tiktok.com"].contains { joined.contains($0) }
     }
 
+    /// 時刻から始まる行が2つ以上ある文章なら、旅程らしい（「9:00 首里城」「10:30〜 …」「9時 …」）
+    private static func looksLikeItinerary(_ texts: [String]) -> Bool {
+        let regex = try! NSRegularExpression(pattern: #"^\s*(?:[-*・•#]+\s*)*(?:\*\*)?\s*(?:午前|午後)?\s*[0-9０-９]{1,2}\s*(?:[:：][0-9０-９]{2}|時)"#,
+                                             options: [.anchorsMatchLines])
+        let joined = texts.joined(separator: "\n")
+        return regex.numberOfMatches(in: joined, range: NSRange(joined.startIndex..., in: joined)) >= 2
+    }
+
     private func save(as kind: ShareInboxWriter.Kind) {
         var saved = false
         for text in texts where ShareInboxWriter.save(text: text, kind: kind) { saved = true }
-        for data in images where ShareInboxWriter.save(imageData: data, kind: kind) { saved = true }
+        // 旅程は文章だけを送る
+        for data in images where kind != .itinerary && ShareInboxWriter.save(imageData: data, kind: kind) { saved = true }
         // PDF はいつも予約の箱へ
-        for url in pdfs where ShareInboxWriter.save(pdfAt: url) { saved = true }
+        for url in pdfs where kind != .itinerary && ShareInboxWriter.save(pdfAt: url) { saved = true }
         state.savedKind = kind
         state.result = saved ? .saved : .nothing
         if saved { openApp() }
@@ -206,11 +219,14 @@ enum ShareInboxWriter {
     enum Kind {
         case reservation
         case place
+        /// ChatGPT などで作った旅程の文章（4.0）
+        case itinerary
 
         var folderName: String {
             switch self {
             case .reservation: return "SharedImportInbox"
             case .place: return "SharedPlaceInbox"
+            case .itinerary: return "SharedItineraryInbox"
             }
         }
     }
@@ -266,6 +282,10 @@ final class ShareState: ObservableObject {
     @Published var result: Result = .saving
     /// 地図・店のリンクなど、場所らしいものか（場所のボタンを先に出す）
     @Published var suggestsPlace = false
+    /// 時刻から始まる行が並んだ文章か（旅程のボタンを先に出す。4.0）
+    @Published var suggestsItinerary = false
+    /// 旅程として送れるか（文章だけのとき）
+    @Published var allowsItinerary = true
     @Published var savedKind: ShareInboxWriter.Kind = .reservation
     var onChoose: ((ShareInboxWriter.Kind) -> Void)?
 }
@@ -290,13 +310,7 @@ private struct ShareView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 VStack(spacing: 10) {
-                    if state.suggestsPlace {
-                        choice(.place)
-                        choice(.reservation)
-                    } else {
-                        choice(.reservation)
-                        choice(.place)
-                    }
+                    ForEach(order, id: \.self) { kind in choice(kind) }
                 }
                 .padding(.top, 8)
             case .saved:
@@ -305,9 +319,7 @@ private struct ShareView: View {
                     .foregroundStyle(.green)
                 Text("Travory に送りました")
                     .font(.headline)
-                Text(state.savedKind == .place
-                     ? "Travory を開くと、見つかった場所を選んで「行きたい場所」に保存できます。"
-                     : "Travory を開くと、どの旅行の予約か選んで取り込めます。保存する前に内容を確かめられます。")
+                Text(savedMessage)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -335,18 +347,35 @@ private struct ShareView: View {
         .background(Color(.systemBackground))
     }
 
+    /// 出す順番。それらしいものを先に
+    private var order: [ShareInboxWriter.Kind] {
+        var kinds: [ShareInboxWriter.Kind] = state.suggestsPlace ? [.place, .reservation] : [.reservation, .place]
+        if state.allowsItinerary {
+            if state.suggestsItinerary { kinds.insert(.itinerary, at: 0) } else { kinds.append(.itinerary) }
+        }
+        return kinds
+    }
+
+    private var savedMessage: String {
+        switch state.savedKind {
+        case .place: return "Travory を開くと、見つかった場所を選んで「行きたい場所」に保存できます。"
+        case .reservation: return "Travory を開くと、どの旅行の予約か選んで取り込めます。保存する前に内容を確かめられます。"
+        case .itinerary: return "Travory を開くと、新しい旅行計画を作るか、どの旅行に入れるかを選べます。入れる前に予定を確かめられます。"
+        }
+    }
+
     private func choice(_ kind: ShareInboxWriter.Kind) -> some View {
         Button {
             state.onChoose?(kind)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: kind == .place ? "mappin.and.ellipse" : "ticket")
+                Image(systemName: kind.icon)
                     .font(.title3)
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(kind == .place ? "行きたい場所として送る" : "予約として送る")
+                    Text(kind.title)
                         .font(.headline)
-                    Text(kind == .place ? "地図・お店のリンク、Instagram・TikTok のスクショ" : "予約確認メール、予約画面のスクショ、PDF")
+                    Text(kind.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -357,5 +386,31 @@ private struct ShareView: View {
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+}
+
+private extension ShareInboxWriter.Kind {
+    var icon: String {
+        switch self {
+        case .place: return "mappin.and.ellipse"
+        case .reservation: return "ticket"
+        case .itinerary: return "list.bullet.rectangle"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .place: return "行きたい場所として送る"
+        case .reservation: return "予約として送る"
+        case .itinerary: return "旅程として送る"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .place: return "地図・お店のリンク、Instagram・TikTok のスクショ"
+        case .reservation: return "予約確認メール、予約画面のスクショ、PDF"
+        case .itinerary: return "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる"
+        }
     }
 }

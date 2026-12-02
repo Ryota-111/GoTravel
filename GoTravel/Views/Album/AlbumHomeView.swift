@@ -164,7 +164,7 @@ struct AlbumHomeView: View {
             createdFreeDigest = nil
         }) {
             NavigationStack {
-                FreeMemorySetupView(purpose: "旅のダイジェスト") { memory in
+                FreeMemorySetupView(purpose: "旅のダイジェスト", showsPreview: false) { memory in
                     freeMemories = FreeMemoryStore.all()
                     createdFreeDigest = memory
                     settingUpFreeDigest = false
@@ -628,7 +628,8 @@ struct AlbumHomeView: View {
             case .poster: makerKind = .poster
             case .diary: makerKind = .diary
             case .digest:
-                // いちばん新しい旅行で開く（上の名前から、ほかの旅行にも切り替えられる）。
+                // いちばん新しい旅行で開く（上の名前から、ほかの旅行にも切り替えられる。
+                // 「どの動画を作りますか？」の最後のカードから、自由にも作れる）。
                 // 作れる旅行が無ければ、旅行計画なしで作る画面を出す
                 if let latest = digestCandidates.first {
                     digestPlan = latest

@@ -53,6 +53,12 @@ struct AddScheduleItemView: View {
     // Location
     @StateObject private var locationHistory = LocationHistoryManager.shared
     @State private var showLocationMethodSheet = false
+    /// 旅程の文章から取り込む（4.0）。入れた件数（入れたら、この画面も閉じる）
+    @State private var showsItineraryImport = false
+    @State private var importedCount = 0
+    /// 読み取りは Travory Pro（予約メールの読み取りと同じ）。買えたらそのまま取り込みを開く
+    @ObservedObject private var proStore = ProStore.shared
+    @State private var showsItineraryPro = false
     @State private var showLocationPicker = false
     @State private var showHistoryPicker = false
     @State private var showSavedPlacePicker = false
@@ -121,6 +127,8 @@ struct AddScheduleItemView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
+                        importFromTextButton
+                            .padding(.bottom, 12)
                         ScheduleEntryKindPicker(isMove: $isMove.animation(.easeInOut(duration: 0.2)), tint: travelColor)
                             .padding(.bottom, 4)
                         titleSection
@@ -145,6 +153,19 @@ struct AddScheduleItemView: View {
         }
         .sheet(isPresented: $showHistoryPicker) {
             locationHistoryPickerView
+        }
+        .sheet(isPresented: $showsItineraryImport, onDismiss: {
+            // 取り込んだら、予定を1つ足す画面も閉じる（日程に戻って入った予定を見られるように）
+            if importedCount > 0 { presentationMode.wrappedValue.dismiss() }
+        }) {
+            ItineraryImportView(plan: plan, defaultDay: dayNumber) { count in importedCount = count }
+                .environmentObject(viewModel)
+                .environmentObject(authVM)
+        }
+        .sheet(isPresented: $showsItineraryPro, onDismiss: {
+            if proStore.isPurchased { showsItineraryImport = true }
+        }) {
+            ProSheet(highlighted: nil, dismissesOnPurchase: true)
         }
         .onAppear(perform: applyPrefill)
         .onAppear {
@@ -196,6 +217,37 @@ struct AddScheduleItemView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
         .background(travelColor.opacity(0.15))
+    }
+
+    // MARK: - 旅程の文章から取り込む（4.0）
+
+    /// ChatGPT などで作った旅程の文章から、まとめて予定を入れる。
+    /// 「ChatGPT で組んだ予定を反映できるようにしてほしい」とご要望をいただいた
+    private var importFromTextButton: some View {
+        Button {
+            if proStore.isPurchased { showsItineraryImport = true } else { showsItineraryPro = true }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "text.badge.plus")
+                    .font(.system(size: 16))
+                VStack(alignment: .leading, spacing: 2) {
+                    // 買っていない人には、押す前に Pro の機能だと分かるようにする
+                    Text(proStore.isPurchased ? "旅程の文章から取り込む" : "旅程の文章から取り込む（Pro）")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text("ChatGPT などで作った予定表を貼ると、日ごとの予定にまとめて入れます")
+                        .font(.caption2)
+                        .foregroundColor(themeManager.currentTheme.secondaryText)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(themeManager.currentTheme.secondaryText)
+            }
+            .foregroundColor(themeManager.currentTheme.tintedLabel(on: fieldBg))
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(travelColor.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Title Section
@@ -418,7 +470,7 @@ struct AddScheduleItemView: View {
                 .onAppear(perform: preselectTripCurrency)
 
                 // 費用のメモ（「2人分」「駐車場代込み」など）。金額の横に出す
-                TextField("費用のメモ（例：2人分・駐車場代込み）", text: $costNote)
+                TextField("費用のメモ（例：2人分・〇〇カード・手数料込み）", text: $costNote)
                     .font(.subheadline)
                     .foregroundColor(textColor)
                     .padding(14)
@@ -611,8 +663,8 @@ struct AddScheduleItemView: View {
             }
         }
 
-        // 外貨のレートは旅行ごとに1つ。この予定で入れたレートに、同じ通貨の費用をすべて揃える
-        if let foreign = newItem.foreignCost, let rate = foreign.rate {
+        // 外貨のレートは旅行ごとに1つ（支払いだけのレートにしたものは除く）。この予定で入れたレートに、同じ通貨の費用をすべて揃える
+        if let foreign = newItem.foreignCost, let rate = foreign.rate, !foreign.hasCustomRate {
             updatedPlan.setExchangeRate(rate, for: foreign.currencyCode)
         }
         // 移動に予約番号を入れたら、予約としても残す（予約の一覧に入り、この予定とつながる）

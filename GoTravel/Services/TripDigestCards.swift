@@ -362,6 +362,8 @@ extension DigestLook {
             return Self.lightLeak(image)
         case .dusty:
             return Self.dusty(image)
+        case .cinema:
+            return Self.cinema(image)
         }
     }
 
@@ -456,6 +458,20 @@ extension DigestLook {
             result = dust.transformed(by: CGAffineTransform(translationX: extent.minX, y: extent.minY)).composited(over: result)
         }
         return result.cropped(to: extent)
+    }
+
+    /// シネマ：暗いところは青緑、明るいところはオレンジに寄せた、映画のような色（4.0）
+    nonisolated private static func cinema(_ image: CIImage) -> CIImage {
+        let extent = image.extent
+        var base = curve(image, [0.03, 0.22, 0.5, 0.78, 0.97])
+        base = controls(base, saturation: 0.9, contrast: 1.08)
+        let teal = channels(base, r: 0.86, g: 1.0, b: 1.08, bias: (0, 0.01, 0.02))
+        let orange = channels(base, r: 1.08, g: 1.0, b: 0.84)
+        // 明るさで混ぜる（明るいところほどオレンジ）
+        let mask = base.applyingFilter("CIPhotoEffectMono")
+        let result = orange.applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: teal, kCIInputMaskImageKey: mask])
+        return vignette(result, intensity: 0.5, radius: 1.6).cropped(to: extent)
     }
 
     nonisolated private static let dustLock = NSLock()

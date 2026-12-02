@@ -135,7 +135,11 @@ enum DemoDataSeeder {
                 ScheduleItem(time: time(day(45), 10), title: "ロマンスカーで箱根へ", location: "新宿駅", cost: 2470),
                 ScheduleItem(time: time(day(45), 15), title: "旅館にチェックイン", location: "強羅", cost: 38000)
             ])])
-        for plan in [okinawa, kyoto, sapporo, osaka, hakone] { _ = TravelPlanEntity.create(from: plan, context: context) }
+        // 起動引数 `-TravoryDemoShared` のときは、沖縄を「ゆい」と2人で共有している旅行にする
+        // （SNS の紹介画像用。2人で編集・持ち物の「みんなの」と「自分の」・割り勘と精算を見せる）
+        let okinawaPlan = ProcessInfo.processInfo.arguments.contains("-TravoryDemoShared")
+            ? sharedOkinawa(okinawa, userId: userId, date: day(0)) : okinawa
+        for plan in [okinawaPlan, kyoto, sapporo, osaka, hakone] { _ = TravelPlanEntity.create(from: plan, context: context) }
         // 旅の思い出は、起動のたびにはじめから作る（前に撮ったときの文字やテンプレートが残らないように）
         for plan in [okinawa, kyoto, sapporo, osaka, hakone] {
             for kind in MemoryKind.allCases { MemoryStore.delete(planId: plan.id ?? "", kind: kind) }
@@ -218,6 +222,64 @@ enum DemoDataSeeder {
 
         CoreDataManager.shared.saveContext()
         seedAlbums(userId: userId, context: context)
+    }
+
+    /// 沖縄の見本を、2人（わたし・ゆい）で共有している旅行にする
+    private static func sharedOkinawa(_ base: TravelPlan, userId: String, date: Date) -> TravelPlan {
+        let friend = "demo-friend-yui"
+        var plan = base
+        plan.isShared = true
+        plan.shareCode = "OKNW26"
+        plan.sharedWith = [userId, friend]
+        plan.ownerId = userId
+        plan.lastEditedBy = friend
+        SharedMemberNameStore.save([userId: "わたし", friend: "ゆい"], planId: base.id ?? "demo-okinawa")
+
+        // 持ち物：みんなで分け合う物（だれが持っていくか）と、自分だけの物
+        plan.packingItems = [
+            PackingItem(name: "日焼け止め", isChecked: true, assigneeId: friend),
+            PackingItem(name: "モバイルバッテリー", assigneeId: userId),
+            PackingItem(name: "レジャーシート", assigneeId: friend),
+            PackingItem(name: "虫よけスプレー"),
+            PackingItem(name: "水着", isChecked: true, ownerId: userId),
+            PackingItem(name: "サングラス", isChecked: true, ownerId: userId),
+            PackingItem(name: "免許証", ownerId: userId),
+            PackingItem(name: "ラッシュガード", ownerId: userId),
+            PackingItem(name: "サンダル", ownerId: userId),
+            PackingItem(name: "紅いもタルト", kind: .souvenir, recipient: "職場", ownerId: userId),
+            PackingItem(name: "ちんすこう", kind: .souvenir, recipient: "職場", ownerId: userId),
+            PackingItem(name: "泡盛", kind: .souvenir, recipient: "父", ownerId: userId),
+            PackingItem(name: "シーサーの置物", kind: .souvenir, recipient: "母", ownerId: userId),
+            PackingItem(name: "ジンベエザメを見る", isChecked: true, kind: .wish),
+            PackingItem(name: "青の洞窟でシュノーケリング", kind: .wish),
+            PackingItem(name: "ブルーシールのアイス", kind: .wish)
+        ]
+
+        // 割り勘：だれが払ったか（決めていない人は全員で割る）
+        let payers: [String: String] = ["羽田空港を出発": userId, "レンタカーを借りる": friend,
+                                        "ホテルにチェックイン": userId,
+                                        "国際通りで沖縄そば": friend, "海を見ながら夕食": userId,
+                                        "美ら海水族館": friend, "シュノーケリング": userId,
+                                        "首里城": friend, "居酒屋で泡盛": friend]
+        for d in plan.daySchedules.indices {
+            for i in plan.daySchedules[d].scheduleItems.indices {
+                if let payer = payers[plan.daySchedules[d].scheduleItems[i].title] {
+                    plan.daySchedules[d].scheduleItems[i].paidBy = payer
+                }
+            }
+        }
+        for i in plan.reservations.indices {
+            switch plan.reservations[i].id {
+            case "demo-okinawa-hotel": plan.reservations[i].paidBy = userId
+            case "demo-okinawa-car": plan.reservations[i].paidBy = friend
+            default: plan.reservations[i].paidBy = userId
+            }
+        }
+        plan.split.expenses = [
+            TripExpense(title: "レンタカーのガソリン", amount: 3200, date: date, paidBy: friend),
+            TripExpense(title: "ブルーシールのアイス", amount: 1100, date: date, paidBy: userId)
+        ]
+        return plan
     }
 
     /// 見本の写真（`-TravoryDemoPhotosDir` のフォルダの `<名前>.jpg`）

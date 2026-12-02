@@ -27,6 +27,8 @@ struct MemoryCanvasContext {
     var onTapEntryPhoto: ((Int, String) -> Void)? = nil
     var onRemoveEntryPhoto: ((Int, String) -> Void)? = nil
     var onDeleteEntry: ((Int, String) -> Void)? = nil
+    /// 日記：項目の時刻を押したとき（時刻を直す。4.0、ご要望から）
+    var onTapEntryTime: ((Int, String) -> Void)? = nil
 
     /// i 番目の写真（足りなければ nil）
     func photo(_ index: Int) -> MemoryPhoto? {

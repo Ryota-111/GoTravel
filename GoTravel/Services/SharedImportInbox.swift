@@ -15,6 +15,8 @@ enum SharedImportInbox {
     static let folderName = "SharedImportInbox"
     /// 「行きたい場所として送る」を選んだもの（3.5）。予約とは別の箱に置く。置き方の決まりは同じ
     static let placeFolderName = "SharedPlaceInbox"
+    /// 「旅程として送る」を選んだもの（4.0）。ChatGPT などで作った旅程の文章。置き方の決まりは同じ（本文だけ）
+    static let itineraryFolderName = "SharedItineraryInbox"
 
     /// 1週間たっても取り込まれなかったものは捨てる（送ったことを忘れた予約が、いつまでも出続けないように）
     static let expiry: TimeInterval = 7 * 24 * 60 * 60

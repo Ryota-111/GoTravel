@@ -1938,4 +1938,9 @@ enum TravoryLinks {
     static let threads = URL(string: "https://www.threads.com/@travory.rf")!
     /// 公式サイト（2026-11 に公開。Cloudflare Pages）
     static let website = URL(string: "https://travory-web.pages.dev/")!
+    /// 利用規約（4.0。月額・年額を出すため）。Apple の標準の利用規約（EULA）を使う
+    static let termsOfUse = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    /// プライバシーポリシー（4.0。月額・年額を出すため、購入画面に置く）。
+    /// App Store Connect の「プライバシーポリシー URL」と同じものにする
+    static let privacyPolicy: URL? = URL(string: "https://ryota-111.github.io/Travory_PrivacyPolicy/")
 }

@@ -197,6 +197,8 @@ struct Reservation: Identifiable, Codable, Equatable {
 
     /// 外貨で入れたときの元の金額とレート。`cost` はこれを円に直したもの（`ForeignCost.swift`）
     var foreignCost: ForeignCost?
+    /// 費用のメモ（「〇〇カードで支払い」「現金」「手数料込み」など。4.0、ご要望から）。予算の画面で金額の横に出す
+    var costNote: String?
 
     // MARK: - 場所（地図で選んだもの）
     //
@@ -230,7 +232,7 @@ struct Reservation: Identifiable, Codable, Equatable {
         case title, date, confirmationNumber, note, linkURL
         case transportNumber, departurePlace, arrivalPlace, arrivalDate, seat, terminal
         case timeZoneIdentifier, arrivalTimeZoneIdentifier, endDate, pinsDuringPeriod
-        case cost, foreignCost, location, departureLocation, arrivalLocation
+        case cost, foreignCost, costNote, location, departureLocation, arrivalLocation
         case paidBy, splitWith, splitAmounts
         case itineraryAsMove
     }

@@ -50,6 +50,12 @@ struct TripDigestView: View {
     @AppStorage("tripDigestTextPosition") private var textPosition = TripDigestComposer.TextPosition.bottomLeft.rawValue
     /// 残した動画が変わった合図（作り終わったら数を進め、下の札を読み直す）
     @State private var libraryVersion = 0
+    /// 見出しの下の「自由に作る」から、期間か写真を選んでいる（4.0）
+    @State private var settingUpFree = false
+    /// 「自由に作る」で決めたもの。決める画面を閉じてから、その動画に切り替える
+    @State private var createdFree: FreeMemory?
+    /// この画面で自由に作ったもの（上の旅行名のメニューにも出す）
+    @State private var addedPlans: [TravelPlan] = []
 
     struct DigestResult: Identifiable, Hashable {
         let url: URL
@@ -62,6 +68,8 @@ struct TripDigestView: View {
     /// カードに並べる範囲（コマが1つも無い日は出さない）。
     /// 旅行の期間の写真が1枚も無いときは、全部の日を写真なしで出す（「＋ 足す」で写真を入れられるように）
     private var scopes: [TripDigest.Scope] {
+        // 写真を自分で選んだときは、日に分けず1本だけ（4.0）
+        if usesAll { return [.trip] }
         let all = [TripDigest.Scope.trip] + (1...max(plan.dayCount, 1)).map { TripDigest.Scope.day($0) }
         let withClips = all.filter { !clips(for: $0).isEmpty }
         return withClips.isEmpty ? all : withClips
@@ -70,8 +78,11 @@ struct TripDigestView: View {
     private func clips(for scope: TripDigest.Scope) -> [TripDigest.Clip] {
         TripDigest.clips(plan: plan, sources: usable, scope: scope, pinned: pinned,
                          captions: proStore.isPurchased ? captions : [:], added: added, excludedHours: excludedHours,
-                         order: edits.compactMapValues(\.sortTime))
+                         order: edits.compactMapValues(\.sortTime), usesAll: usesAll)
     }
+
+    /// 写真を自分で選んで作るか（旅行計画なしの「自由に作る」で写真を選んだとき。4.0）
+    private var usesAll: Bool { FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil }
 
     private var selectedScope: TripDigest.Scope? {
         scopes.first { $0.id == selected } ?? scopes.first
@@ -86,7 +97,16 @@ struct TripDigestView: View {
                 case .noAccess:
                     noAccessView
                 case .ready:
-                    carousel
+                    if usesAll {
+                        // 写真を自分で選んだときは、動画は1本だけなので、範囲を選ぶ画面を飛ばして
+                        // 写真と仕上がりを決める画面をすぐ出す（4.0）
+                        DigestReviewView(plan: plan, scope: .trip, sources: sources, assets: $assets,
+                                         excluded: $excluded, pinned: $pinned, captions: $captions, added: $added,
+                                         excludedHours: $excludedHours, edits: $edits)
+                            .id(plan.id)
+                    } else {
+                        carousel
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -110,6 +130,24 @@ struct TripDigestView: View {
             .onChange(of: reviewing) { _, _ in libraryVersion += 1 }
             .task(id: plan.id) { await load() }
             .modifier(savesChoices)
+            .sheet(isPresented: $settingUpFree, onDismiss: {
+                // 決める画面が閉じてから切り替える（作った自由な思い出の動画を、旅行全体のカードから始める）
+                if let createdFree {
+                    if !(addedPlans + otherPlans).contains(where: { $0.id == createdFree.id }) {
+                        addedPlans.insert(createdFree.plan, at: 0)
+                    }
+                    plan = createdFree.plan
+                    selected = TripDigest.Scope.trip.id
+                }
+                createdFree = nil
+            }) {
+                NavigationStack {
+                    FreeMemorySetupView(purpose: "旅のダイジェスト", showsPreview: false) { memory in
+                        createdFree = memory
+                        settingUpFree = false
+                    }
+                }
+            }
         }
     }
 
@@ -122,9 +160,10 @@ struct TripDigestView: View {
 
     @ViewBuilder
     private var titleMenu: some View {
-        if otherPlans.count > 1 {
+        let menuPlans = addedPlans + otherPlans
+        if menuPlans.count > 1 {
             Menu {
-                ForEach(otherPlans) { other in
+                ForEach(menuPlans) { other in
                     Button {
                         plan = other
                         selected = TripDigest.Scope.trip.id
@@ -156,6 +195,11 @@ struct TripDigestView: View {
                 Text("旅行全体か、1日分かを選んでください")
                     .font(.footnote)
                     .foregroundColor(.secondary)
+                // 旅行を選ばずに、期間か写真を選んで作る（4.0）
+                Button { settingUpFree = true } label: { freeButtonLabel }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
+                .accessibilityHint("期間か写真を選んで、旅行計画なしでダイジェストを作ります")
             }
             .padding(.bottom, 14)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -187,6 +231,31 @@ struct TripDigestView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 20)
         }
+    }
+
+    /// 「自由に作る」の入口。枠や背景は付けず、見出しになじむ文字だけにする（ボタンらしさを出しすぎない）。
+    /// 手書きの英語とオレンジは、＋のメニューと同じ Travory の飾り
+    private var freeButtonLabel: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.orange)
+            Text("make your own")
+                .font(MemoryFont.hand(21))
+                .foregroundColor(.orange)
+            Text("旅行を選ばずに自由に作る")
+                .font(.subheadline.weight(.medium))
+                .foregroundColor(.secondary)
+                .underline(color: .secondary.opacity(0.4))
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.secondary.opacity(0.7))
+        }
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("旅行を選ばずに自由に作る")
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: 下：選んでいるカードの札（作った動画があれば、押すとすぐ見られる）
@@ -243,8 +312,9 @@ struct TripDigestView: View {
 
     private func load() async {
         phase = .loading
-        // 1枚ずつ外す仕組みはやめた（外すのは時間ごと）。前に外した写真が見えないまま残らないように空にする
-        excluded = []
+        // 1枚ずつ外す仕組みはやめた（外すのは時間ごと）。前に外した写真が見えないまま残らないように空にする。
+        // ただし写真を自分で選んだときは、全部を使うので1枚ずつ外す（4.0）
+        excluded = FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil ? TripDigestExclusions.load(planId: plan.id) : []
         pinned = TripDigestExclusions.loadPinned(planId: plan.id)
         captions = TripDigestExclusions.loadCaptions(planId: plan.id)
         added = TripDigestExclusions.loadAdded(planId: plan.id)
@@ -699,7 +769,29 @@ private struct DigestReviewView: View {
     private var clips: [TripDigest.Clip] {
         TripDigest.clips(plan: plan, sources: sources.filter { !excluded.contains($0.id) }, scope: scope, pinned: pinned,
                          captions: proStore.isPurchased ? captions : [:], added: added, excludedHours: excludedHours,
-                         order: edits.compactMapValues(\.sortTime))
+                         order: edits.compactMapValues(\.sortTime), usesAll: usesAll)
+    }
+
+    /// 写真を自分で選んで作るか（4.0）。選んだ写真を全部使い、日に分けずに1本に並べる
+    private var usesAll: Bool { FreeMemoryStore.pickedAssetIds(planId: plan.id) != nil }
+
+    /// 写真を自分で選んだときの、外した写真（押すと戻す）
+    private var excludedPicked: [TripDigest.Clip] {
+        guard usesAll else { return [] }
+        let calendar = Calendar.current
+        return sources.filter { excluded.contains($0.id) }.sorted { $0.date < $1.date }.map { source in
+            TripDigest.Clip(sourceId: source.id, dayNumber: dayNumber(of: source.date) ?? 1, date: source.date,
+                            timeText: TripDigest.timeText(source.date, calendar: calendar), placeName: nil)
+        }
+    }
+
+    /// その日時が旅行の何日目か（期間の外なら nil）
+    private func dayNumber(of date: Date) -> Int? {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: plan.startDate)
+        guard let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day,
+              days >= 0, days < max(plan.dayCount, 1) else { return nil }
+        return days + 1
     }
 
     /// 動画の長さを決めたコマ（id → 秒）。「約◯秒」に使う
@@ -733,6 +825,8 @@ private struct DigestReviewView: View {
     /// 日ごとのまとまり
     /// コマが無い日も出す（見出しの「＋ 足す」から写真を入れられるように）
     private var days: [(day: Int, clips: [TripDigest.Clip])] {
+        // 写真を自分で選んだときは、日に分けず1つのまとまり（day 0）にする
+        if usesAll { return [(0, clips)] }
         let grouped = Dictionary(grouping: clips, by: \.dayNumber)
         let numbers: [Int]
         switch scope {
@@ -780,7 +874,9 @@ private struct DigestReviewView: View {
     /// 写真：日ごとのコマの一覧（押すと大きく見て、外す・選び直す・文字を変える）
     private var photoList: some View {
             LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
-                Text("写真を押すと大きく見られ、外したり、その日の別の写真に選び直したり、出す文字や時刻を変えたりできます。「＋ 足す」で、あとからもらった写真も入れられます。「並べ替え」で、流す順番を変えられます。")
+                Text(usesAll
+                     ? "選んだ写真を全部、撮った順に流します。写真を押すと大きく見られ、外したり、出す文字や時刻を変えたりできます。「並べ替え」で流す順番を、「＋ 足す」で写真を足せます。"
+                     : "写真を押すと大きく見られ、外したり、その日の別の写真に選び直したり、出す文字や時刻を変えたりできます。「＋ 足す」で、あとからもらった写真も入れられます。「並べ替え」で、流す順番を変えられます。")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 4)
@@ -801,6 +897,9 @@ private struct DigestReviewView: View {
                     } header: {
                         dayHeader(group.day, count: group.clips.count)
                     }
+                }
+                if !excludedPicked.isEmpty {
+                    excludedPickedSection
                 }
                 if !excludedHourEntries.isEmpty {
                     excludedHoursSection
@@ -887,13 +986,19 @@ private struct DigestReviewView: View {
     }
 
     private func dayHeader(_ day: Int, count: Int) -> some View {
-        let date = plan.date(forDay: day)
+        let date = plan.date(forDay: max(day, 1))
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("DAY \(day)")
-                .font(.system(size: 13, weight: .bold).width(.expanded))
-            Text(TravelPlanTextExporter.dateString(date))
-                .font(.footnote)
-                .foregroundColor(DigestDateStyle.color(date, default: .secondary))
+            if day == 0 {
+                // 写真を自分で選んだとき（日に分けない）
+                Text("選んだ写真")
+                    .font(.system(size: 13, weight: .bold))
+            } else {
+                Text("DAY \(day)")
+                    .font(.system(size: 13, weight: .bold).width(.expanded))
+                Text(TravelPlanTextExporter.dateString(date))
+                    .font(.footnote)
+                    .foregroundColor(DigestDateStyle.color(date, default: .secondary))
+            }
             Spacer()
             Text("\(count)コマ").font(.caption).foregroundColor(.secondary)
             if count > 1 {
@@ -910,7 +1015,7 @@ private struct DigestReviewView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(.accentColor)
-                .accessibilityLabel("Day \(day)の順番を並べ替える")
+                .accessibilityLabel(day == 0 ? "順番を並べ替える" : "Day \(day)の順番を並べ替える")
             }
             PhotosPicker(selection: Binding(get: { picking },
                                             set: { pickingDay = day; picking = $0 }),
@@ -923,7 +1028,7 @@ private struct DigestReviewView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().stroke(Color.accentColor.opacity(0.5), lineWidth: 1))
             }
-            .accessibilityLabel("Day \(day)に写真を足す")
+            .accessibilityLabel(day == 0 ? "写真を足す" : "Day \(day)に写真を足す")
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
@@ -1045,12 +1150,34 @@ private struct DigestReviewView: View {
     /// 外す。撮った時間のコマは、その時間をまるごと外す（同じ時間の別の写真が代わりに入らない）。
     /// 足したコマは、足したものから消す
     private func exclude(_ clip: TripDigest.Clip) {
-        if clip.isAdded {
+        if usesAll && !clip.isAdded {
+            // 写真を自分で選んだときは、その1枚だけを外す（同じ時間のほかの写真は残す）
+            excluded.insert(clip.sourceId)
+        } else if clip.isAdded {
             added.removeAll { $0.sourceId == clip.sourceId }
         } else {
             excludedHours.insert(TripDigest.hourKey(clip.date))
             pinned.remove(clip.sourceId)
         }
+    }
+
+    /// 写真を自分で選んだときの、外した写真。押すと戻す（4.0）
+    private var excludedPickedSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("外した写真（\(excludedPicked.count)）")
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Button("すべて戻す") {
+                    withAnimation { excluded.subtract(excludedPicked.map(\.sourceId)) }
+                }
+                .font(.footnote)
+            }
+            ForEach(excludedPicked) { clip in
+                row(clip, excludedStyle: true)
+            }
+        }
+        .padding(.top, 16)
     }
 
     /// 外した時間：代表の写真と時刻。押すと、その時間をまるごと戻す
@@ -1136,7 +1263,9 @@ private struct DigestReviewView: View {
                                            isVideo: asset.mediaType == .video, duration: asset.duration,
                                            latitude: asset.location?.coordinate.latitude,
                                            longitude: asset.location?.coordinate.longitude)
-            if let date = TripDigest.addedDate(for: source, plan: plan, dayNumber: day) {
+            // 写真を自分で選んだとき（日に分けない）は、撮った日のコマにする
+            let targetDay = day == 0 ? (dayNumber(of: source.date) ?? clip?.dayNumber ?? 1) : day
+            if let date = TripDigest.addedDate(for: source, plan: plan, dayNumber: targetDay) {
                 insertAdded(id, date: date)
             } else if let base = cursor {
                 // 差し込んだコマのすぐあと（何枚か選んだら、選んだ順に）
@@ -1147,7 +1276,7 @@ private struct DigestReviewView: View {
                 unknown.append(id)
             }
         }
-        if !unknown.isEmpty { pendingAdd = PendingAdd(day: day, ids: unknown) }
+        if !unknown.isEmpty { pendingAdd = PendingAdd(day: day == 0 ? (clip?.dayNumber ?? 1) : day, ids: unknown) }
         // 並べ替えたコマのあとに足したときは、時刻ではなく、そのコマのすぐあとに並べる
         if let clip, let anchor = edits[clip.sourceId]?.sortTime {
             for (offset, id) in ids.filter({ fetched[$0] != nil && !unknown.contains($0) }).enumerated() {
@@ -1169,6 +1298,10 @@ private struct DigestReviewView: View {
                 let date = added[index].date
                 added.remove(at: index)
                 insertAdded(id, date: date)
+            } else if usesAll {
+                // 写真を自分で選んだときは、その1枚だけを外して、選んだ写真を同じ時刻に足す
+                excluded.insert(clip.sourceId)
+                insertAdded(id, date: clip.date)
             } else {
                 // その時間を外し、選んだ写真を同じ時刻に足す（「外した時間」から戻せば、もとのコマも戻る）
                 excludedHours.insert(TripDigest.hourKey(clip.date))
@@ -1646,7 +1779,7 @@ private struct DigestReorderSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Day \(day)の順番")
+            .navigationTitle(day == 0 ? "流す順番" : "Day \(day)の順番")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
