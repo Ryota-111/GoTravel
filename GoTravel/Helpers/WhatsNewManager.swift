@@ -95,6 +95,25 @@ struct WhatsNew: Identifiable {
 
     private static let all: [WhatsNew] = [
         WhatsNew(
+            version: "4.0",
+            items: [
+                Item(icon: "doc.text", title: "ChatGPT などで作った旅程を、日程に入れられます",
+                     detail: "予定の追加画面の「旅程の文章から取り込む」に貼ると、「1日目」「9:00 首里城」などの書き方から日ごとの予定に分けます。入れる予定を選んでから日程に入れます。文章はこの端末の中だけで読み取ります（Pro）。ご要望をいただいて追加しました。"),
+                Item(icon: "square.and.arrow.up", title: "共有メニューから、旅程を送れます",
+                     detail: "ChatGPT などのアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。旅行の名前や日数も、文章から下書きします（Pro）。"),
+                Item(icon: "crown", title: "Travory Pro を年額・月額でも使えます",
+                     detail: "年額600円（1週間無料で試せます）、月額300円、買い切り980円から選べます。前に買い切りを購入された方は、そのままお使いいただけます。"),
+                Item(icon: "map", title: "保存した場所を Google マップで見られます",
+                     detail: "場所保存の詳細から、Google マップで口コミや営業時間を見たり、設定で選んだ地図アプリで経路案内をしたりできます。ご要望をいただいて追加しました。"),
+                Item(icon: "clock", title: "旅行日記の時刻を直せます",
+                     detail: "日記の時刻を押すと、時と分を選んで直せます。「時刻を出さない」も選べます。ご要望をいただいて追加しました。"),
+                Item(icon: "yensign.circle", title: "支払いごとにレートを決められます",
+                     detail: "外貨の費用で、カードや払った日によって違うレートを、支払いごとに入れられます。予約と支出には「〇〇カード」「現金」などのメモも書けます。ご要望をいただいて追加しました。"),
+                Item(icon: "film.stack", title: "旅のダイジェストを選んだ写真だけで作れます",
+                     detail: "旅行を選ばずに、写真を選んで1本の動画にできます。色味の「デジカメ」が無料になり、映画のような「シネマ」が増えました（Pro）。"),
+            ]
+        ),
+        WhatsNew(
             version: "3.9",
             items: [
                 Item(icon: "mappin.and.ellipse", title: "日程の場所を、場所保存にそのまま入れられます",

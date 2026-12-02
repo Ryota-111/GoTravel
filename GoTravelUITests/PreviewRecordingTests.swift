@@ -20,7 +20,7 @@ final class PreviewRecordingTests: XCTestCase {
     }
 
     /// 撮るアプリのバージョン（`TOUR_VERSION`）。「新機能のお知らせ」を見たことにして、録画の途中で出ないようにする
-    private static var appVersion: String { ProcessInfo.processInfo.environment["TOUR_VERSION"] ?? "3.9" }
+    private static var appVersion: String { ProcessInfo.processInfo.environment["TOUR_VERSION"] ?? "4.0" }
 
     private func launch(_ more: [String] = [], pro: Bool = true) -> XCUIApplication {
         let extra = (ProcessInfo.processInfo.environment["TOUR_ARGS"] ?? "").split(separator: " ").map(String.init) + more
