@@ -1,5 +1,11 @@
 import Foundation
 
+/// 予定の場所の座標（取り込むときに、場所の名前を地図で探したもの）
+struct PlaceCoordinate: Equatable {
+    var latitude: Double
+    var longitude: Double
+}
+
 /// 旅程の文章から読んだ予定を、旅行の日程に入れる（4.0）
 enum ItineraryImport {
 
@@ -40,7 +46,8 @@ enum ItineraryImport {
     /// 選んだ予定を日程に足した旅行を返す。
     /// 時刻はその日の時計（`timeZone(dayNumber)`）で、終わりの時刻が始まりより前なら入れない
     static func apply(_ days: [ItineraryDraftDay], dayNumbers: [Int?], selected: Set<String>,
-                      to plan: TravelPlan, timeZone: (Int) -> TimeZone) -> (plan: TravelPlan, added: Int) {
+                      to plan: TravelPlan, coordinates: [String: PlaceCoordinate] = [:],
+                      timeZone: (Int) -> TimeZone) -> (plan: TravelPlan, added: Int) {
         var updated = plan
         var added = 0
         for (day, number) in zip(days, dayNumbers) {
@@ -57,7 +64,10 @@ enum ItineraryImport {
                 guard let start = at(item.hour, item.minute) else { continue }
                 var end: Date?
                 if let h = item.endHour, let m = item.endMinute, let e = at(h, m), e > start { end = e }
-                newItems.append(ScheduleItem(time: start, title: item.title, notes: item.notes,
+                // 「場所：」があれば場所に。地図で見つかった座標も入れる（見つからなければ名前だけ）
+                let point = coordinates[item.id]
+                newItems.append(ScheduleItem(time: start, title: item.title, location: item.location, notes: item.notes,
+                                             latitude: point?.latitude, longitude: point?.longitude,
                                              timeZoneIdentifier: zone.identifier, endTime: end))
             }
             guard !newItems.isEmpty else { continue }

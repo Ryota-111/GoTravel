@@ -20,6 +20,8 @@ struct ItineraryDraftItem: Equatable, Identifiable {
     var endMinute: Int?
     var title: String
     var notes: String?
+    /// 「場所：首里城公園」と書いてあれば、その場所の名前（4.0。取り込むときに地図で探して座標も入れる）
+    var location: String?
 }
 
 /// ChatGPT などで作った旅程の文章を、決まった形で読む（4.0、ご要望から）。
@@ -48,9 +50,12 @@ enum ItineraryTextParser {
             if let current, !current.items.isEmpty { days.append(current) }
         }
 
-        for raw in normalized(text).components(separatedBy: .newlines) {
+        for raw in normalized(codeBlockBody(of: text) ?? text).components(separatedBy: .newlines) {
             let line = stripDecorations(raw)
-            guard !line.isEmpty else { continue }
+            // 空いた行のあとは、前の予定のメモにしない（説明は予定のすぐ下に続けて書かれる。
+            // 空けたあとに続くのは、まとめや、AI のアプリの地図・ボタンの文字など）
+            if line.isEmpty { noteLines = maxNoteLines; continue }
+            guard !isCopyLeftover(line) else { continue }
 
             if let header = dayHeader(line) {
                 flush()
@@ -62,6 +67,14 @@ enum ItineraryTextParser {
                 if current == nil { current = ItineraryDraftDay() }
                 current?.items.append(item)
                 noteLines = 0
+                continue
+            }
+            // 予定の下の「場所：首里城公園」は、直前の予定の場所にする
+            if var day = current, var last = day.items.last, last.location == nil, noteLines < maxNoteLines,
+               let place = placeName(in: line) {
+                last.location = place
+                day.items[day.items.count - 1] = last
+                current = day
                 continue
             }
             // 予定の下の説明。直前の予定のメモにする（長くなりすぎないよう3行まで）
@@ -95,9 +108,51 @@ enum ItineraryTextParser {
         return s
     }
 
-    /// 行の頭と終わりの飾り（箇条書きの印・太字・見出しの #）を外す
+    /// 「```」で囲まれた部分（AI にコードブロックで返してもらったとき）。日の見出しか予定が入っていれば、その中だけを読む。
+    /// 囲みの外の前置き・まとめや、アプリの画面の文字（「Canvas」「4.1」など）を読まないため
+    static func codeBlockBody(of text: String) -> String? {
+        let parts = text.components(separatedBy: "```")
+        guard parts.count >= 3 else { return nil }
+        // 奇数番目が囲みの中。最初の行（```text の text）は言語の名前なので外す
+        let inside = stride(from: 1, to: parts.count - 1, by: 2).map { index -> String in
+            let block = parts[index]
+            guard let newline = block.firstIndex(of: "\n") else { return block }
+            let first = block[..<newline].trimmingCharacters(in: .whitespaces)
+            return first.contains(" ") || first.count > 12 ? block : String(block[block.index(after: newline)...])
+        }.joined(separator: "\n")
+        let lines = normalized(inside).components(separatedBy: .newlines).map(stripDecorations)
+        return lines.contains { dayHeader($0) != nil || item($0) != nil } ? inside : nil
+    }
+
+    /// AI のアプリからコピーしたときに混ざる、画面の文字（「Canvas」「4.1」「GPT-4o」「コピーする」など）。予定のメモにしない
+    static func isCopyLeftover(_ line: String) -> Bool {
+        let lower = line.lowercased()
+        if ["canvas", "copy", "copy code", "edit", "share", "コピーする", "コピー", "編集", "共有", "コード"].contains(lower) { return true }
+        // 数字と点だけ（「4.1」「4.3」）、モデルの名前（「GPT-4o」「o3」「Claude Sonnet 4.5」など）
+        if lower.hasPrefix("use "), lower.contains("map") { return true }  // 「Use two fingers to move the map」
+        // 地図の場所の札「Tsukiji Outer Market4.1•Wholesale market」（評価の数字と「•」）
+        if line.range(of: #"\d\.\d\s*[•·]"#, options: .regularExpression) != nil { return true }
+        let patterns = [#"^[\d.\s]+$"#, #"^(chat)?gpt[\w.\-\s]*$"#, #"^o\d[\w.\-]*$"#, #"^claude[\w.\-\s]*$"#, #"^gemini[\w.\-\s]*$"#]
+        return patterns.contains { lower.range(of: $0, options: .regularExpression) != nil }
+    }
+
+    /// 貼った文章の、行の終わりの「\」を外す（入力欄に見せる文章もきれいにするため）
+    static func cleanedPaste(_ text: String) -> String {
+        text.components(separatedBy: "\n").map { line -> String in
+            var s = line
+            while s.trimmingCharacters(in: .whitespaces).hasSuffix("\\") {
+                s = String(s.trimmingCharacters(in: .whitespaces).dropLast())
+                    .replacingOccurrences(of: #"\s+$"#, with: "", options: .regularExpression)
+            }
+            return s
+        }.joined(separator: "\n")
+    }
+
+    /// 行の頭と終わりの飾り（箇条書きの印・太字・見出しの #・行末の改行の印「\」）を外す
     static func stripDecorations(_ raw: String) -> String {
         var s = raw.trimmingCharacters(in: .whitespaces)
+        // Markdown の改行の印。ChatGPT などからコピーすると行の終わりに「\」が残る
+        while s.hasSuffix("\\") { s = String(s.dropLast()).trimmingCharacters(in: .whitespaces) }
         s = s.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "")
         let leading = try! NSRegularExpression(pattern: #"^(?:#{1,6}\s*|[-*+・•●○◆◇■□▶▷►→]\s*|\d{1,2}[.)]\s+|[①-⑳]\s*)+"#)
         s = leading.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "")
@@ -187,6 +242,14 @@ enum ItineraryTextParser {
         }
 
         var rest = (group(11) ?? "").trimmingCharacters(in: .whitespaces)
+        // 「首里城|場所:首里城公園|説明」の「場所:」の区切りを先に抜き出す（「:」で名前とメモに分けないように）
+        var location: String?
+        let segments = rest.components(separatedBy: "|")
+        if segments.count > 1, let index = segments.indices.dropFirst().first(where: { placeName(in: segments[$0]) != nil }) {
+            location = placeName(in: segments[index])
+            rest = segments.enumerated().filter { $0.offset != index }.map(\.element)
+                .map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "|")
+        }
         guard !rest.isEmpty else { return nil }
         var notes: String?
         // 「首里城見学：琉球王国の…」「首里城 - 琉球王国の…」は、前を名前、後ろをメモに
@@ -212,6 +275,16 @@ enum ItineraryTextParser {
             rest = String(rest.prefix(maxTitleLength))
         }
         return ItineraryDraftItem(hour: hour, minute: minute, endHour: endHour, endMinute: endMinute,
-                                  title: rest, notes: notes)
+                                  title: rest, notes: notes, location: location)
+    }
+
+    /// 「場所:首里城公園」「場所 : 首里城公園」の場所の名前。違う書き方なら nil
+    static func placeName(in text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("場所") else { return nil }
+        let after = trimmed.dropFirst(2).trimmingCharacters(in: .whitespaces)
+        guard after.hasPrefix(":") else { return nil }
+        let name = after.dropFirst().trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : String(name.prefix(maxTitleLength))
     }
 }
