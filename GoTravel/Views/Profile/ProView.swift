@@ -19,6 +19,8 @@ struct ProView: View {
     var dismissesOnPurchase = false
 
     @ObservedObject private var store = ProStore.shared
+    /// 月額・年額の管理（App Store の画面）を出しているか（4.0）
+    @State private var showsManageSubscriptions = false
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.dismiss) private var dismiss
 
@@ -185,7 +187,7 @@ struct ProView: View {
                 .foregroundColor(theme.text)
                 .multilineTextAlignment(.center)
                 .padding(.top, -8)
-            Text("一度の購入で、下の8つがずっと使えます。\n月額や年額はありません。")
+            Text(store.isPurchased ? "下の8つが使えます。" : "下の8つが使えます。\n年額・月額・買い切りから選べます。")
                 .font(.subheadline)
                 .foregroundColor(theme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -196,6 +198,7 @@ struct ProView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(Self.softBlue)
                     .padding(.top, 8)
+                subscriptionStatus
             } else {
                 heroPurchase
                     .padding(.top, 8)
@@ -222,54 +225,36 @@ struct ProView: View {
     /// やさしい青（表紙とボタン）
     private static let softBlue = Color(red: 0.29, green: 0.56, blue: 0.97)
 
-    /// 表紙の中の購入ボタン（やさしい青の大きなボタンと、購入を復元）
-    @ViewBuilder
+    /// 表紙の中の買うところ（年額・月額・買い切りを選んで買う。やさしい青）
     private var heroPurchase: some View {
-        VStack(spacing: 4) {
-            switch store.loadingState {
-            case .loading:
-                ProgressView().frame(maxWidth: .infinity, minHeight: 52)
-            case .failed:
-                Button("価格を読み込み直す") { Task { await store.loadProduct() } }
-                    .font(.subheadline.bold())
-                    .foregroundColor(Self.softBlue)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-            case .loaded:
-                Button {
-                    Task { await store.purchase() }
-                } label: {
-                    Group {
-                        if store.purchaseState == .purchasing {
-                            ProgressView().tint(.white)
-                        } else {
-                            Text(store.displayPrice.map { "\($0) で購入" } ?? "購入")
-                                .font(.headline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(Self.softBlue))
-                    .foregroundColor(.white)
-                    .shadow(color: Self.softBlue.opacity(0.3), radius: 10, y: 4)
-                }
-                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
-                Button {
-                    Task { await store.restore() }
-                } label: {
-                    Text(store.purchaseState == .restoring ? "復元しています…" : "購入を復元")
-                        .font(.footnote)
+        ProPlanPicker(accent: Self.softBlue)
+    }
+
+    /// 月額・年額で使っている人に、次の更新日と、解約や変更をするところを出す（4.0）
+    @ViewBuilder
+    private var subscriptionStatus: some View {
+        if let plan = store.activePlan, plan.isSubscription {
+            VStack(spacing: 6) {
+                if let date = store.renewalDate {
+                    Text(store.willExpire
+                         ? "\(plan.name)・\(Self.dayText(date))まで使えます（自動更新はオフ）"
+                         : "\(plan.name)・次の更新日は\(Self.dayText(date))")
+                        .font(.caption)
                         .foregroundColor(theme.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
+                Button("サブスクリプションを管理") { showsManageSubscriptions = true }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(Self.softBlue)
             }
-            if case .failed(let message) = store.purchaseState {
-                Text(message)
-                    .font(.caption)
-                    .foregroundColor(theme.error)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
         }
+    }
+
+    private static func dayText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = "yyyy年M月d日"
+        return formatter.string(from: date)
     }
 
     // MARK: - 一覧（4.0）
@@ -597,13 +582,18 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 14) {
             benefitRow(
                 icon: "checkmark.circle",
-                title: "買い切りです",
-                detail: "月額・年額の支払いはありません。一度だけです。"
+                title: "年額・月額・買い切りから選べます",
+                detail: "年額は1週間無料で試せます。年額と月額はいつでも解約でき、買い切りは一度だけのお支払いでずっと使えます。前に買い切りを購入された方は、そのままお使いいただけます。"
             )
             benefitRow(
                 icon: "iphone",
                 title: "同じApple Accountの端末で使えます",
                 detail: "買い直しは不要です。機種を変えたら「購入を復元」から戻せます。"
+            )
+            benefitRow(
+                icon: "arrow.uturn.backward.circle",
+                title: "年額・月額をやめても、記録は消えません",
+                detail: "旅行計画や作った思い出はそのまま残ります。Pro の機能が使えなくなり、テーマは標準に戻ります。"
             )
             benefitRow(
                 icon: "lock.open",
@@ -671,72 +661,8 @@ struct ProView: View {
 
     // MARK: - Purchase
 
-    @ViewBuilder
     private var purchaseArea: some View {
-        VStack(spacing: 12) {
-            switch store.loadingState {
-            case .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 54)
-
-            case .failed(let message):
-                VStack(spacing: 10) {
-                    Text("価格を読み込めませんでした")
-                        .font(.subheadline.bold())
-                        .foregroundColor(theme.text)
-                    Text(message)
-                        .font(.caption)
-                        .foregroundColor(theme.secondaryText)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("もう一度読み込む") {
-                        Task { await store.loadProduct() }
-                    }
-                    .font(.subheadline.bold())
-                    .foregroundColor(accent)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(16)
-
-            case .loaded:
-                Button {
-                    Task { await store.purchase() }
-                } label: {
-                    HStack(spacing: 8) {
-                        if store.purchaseState == .purchasing {
-                            ProgressView().tint(onAccent)
-                        } else {
-                            Text(store.displayPrice.map { "\($0) で購入" } ?? "購入")
-                                .font(.headline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(
-                        RoundedRectangle(cornerRadius: theme.radius(.large)).fill(accent)
-                    )
-                    .foregroundColor(onAccent)
-                }
-                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
-
-                Button {
-                    Task { await store.restore() }
-                } label: {
-                    Text(store.purchaseState == .restoring ? "復元しています…" : "購入を復元")
-                        .font(.subheadline)
-                        .foregroundColor(theme.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
-            }
-
-            if case .failed(let message) = store.purchaseState {
-                Text(message)
-                    .font(.caption)
-                    .foregroundColor(theme.error)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
+        ProPlanPicker(accent: accent)
     }
 
     private var footnote: some View {

@@ -2,16 +2,65 @@ import StoreKit
 import SwiftUI
 import Combine
 
-/// 追加テーマの買い切り購入を管理する。
-/// TipStore（投げ銭・消耗型）とは別物で、こちらは非消耗型の所有判定を持つ。
+/// Travory Pro の購入を管理する。
+/// TipStore（投げ銭・消耗型）とは別物で、こちらは Pro を使えるかの判定を持つ。
+///
+/// 4.0 から、買い切りに加えて月額・年額（自動更新のサブスクリプション）も選べる。
+/// どれか1つでも持っていれば Pro。前に買い切りを買った人は、これまでどおりずっと Pro
 @MainActor
 final class ProStore: ObservableObject {
     static let shared = ProStore()
 
-    /// App Store Connect に登録する非消耗型の商品ID
-    static let productId = "com.gmail.taismryotasis.Travory.pro.themes"
+    /// 買い方
+    enum Plan: String, CaseIterable, Identifiable {
+        case yearly, monthly, lifetime
 
-    @Published private(set) var product: Product?
+        var id: String { rawValue }
+
+        /// App Store Connect に登録する商品ID。買い切りは 3.0 からの商品（名前は昔のテーマ用のまま）
+        var productId: String {
+            switch self {
+            case .yearly: return "com.gmail.taismryotasis.Travory.pro.yearly"
+            case .monthly: return "com.gmail.taismryotasis.Travory.pro.monthly"
+            case .lifetime: return "com.gmail.taismryotasis.Travory.pro.themes"
+            }
+        }
+
+        var name: String {
+            switch self {
+            case .yearly: return "年額"
+            case .monthly: return "月額"
+            case .lifetime: return "買い切り"
+            }
+        }
+
+        /// 自動で更新されるか
+        var isSubscription: Bool { self != .lifetime }
+
+        init?(productId: String) {
+            guard let plan = Plan.allCases.first(where: { $0.productId == productId }) else { return nil }
+            self = plan
+        }
+    }
+
+    /// 買い切りの商品ID（前からの呼び名）
+    static let productId = Plan.lifetime.productId
+    /// 月額・年額の入っているグループ（App Store Connect の「サブスクリプショングループ」）
+    static let subscriptionGroupName = "Travory Pro"
+
+    /// 読み込めた商品（買い方ごと）
+    @Published private(set) var products: [Plan: Product] = [:]
+    /// いま使っている買い方。買い切りと月額・年額の両方を持っていれば買い切り
+    @Published private(set) var activePlan: Plan?
+    /// 月額・年額の次の更新日（解約していれば、使える最後の日）
+    @Published private(set) var renewalDate: Date?
+    /// 月額・年額を解約していて、次の更新日で終わるか
+    @Published private(set) var willExpire = false
+    /// 無料で試せるか（年額の1週間。前にこのグループで試した・買ったことがあると使えない）
+    @Published private(set) var isEligibleForTrial = false
+
+    /// 買い切りの商品（前からの呼び名）
+    var product: Product? { products[.lifetime] }
 
     /// 購入済みか。
     ///
@@ -44,8 +93,10 @@ final class ProStore: ObservableObject {
         case failed(String)
     }
 
-    /// 表示用の価格。読み込めていないときは nil
+    /// 買い切りの表示用の価格。読み込めていないときは nil
     var displayPrice: String? { product?.displayPrice }
+
+    private var activeObserver: NSObjectProtocol?
 
     private init() {
         Task {
@@ -53,6 +104,11 @@ final class ProStore: ObservableObject {
             await loadProduct()
         }
         updatesTask = Task { await listenForTransactionUpdates() }
+        // 月額・年額は期限が来ると終わる（知らせは来ない）。アプリに戻るたびに確かめ直す
+        activeObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                                                object: nil, queue: .main) { _ in
+            Task { @MainActor in await ProStore.shared.refreshEntitlements() }
+        }
     }
 
     deinit {
@@ -73,9 +129,19 @@ final class ProStore: ObservableObject {
     func loadProduct() async {
         loadingState = .loading
         do {
-            let fetched = try await Product.products(for: [Self.productId])
-            product = fetched.first
-            loadingState = fetched.isEmpty
+            let fetched = try await Product.products(for: Plan.allCases.map(\.productId))
+            var loaded: [Plan: Product] = [:]
+            for product in fetched {
+                if let plan = Plan(productId: product.id) { loaded[plan] = product }
+            }
+            products = loaded
+            if let yearly = loaded[.yearly], let subscription = yearly.subscription,
+               subscription.introductoryOffer != nil {
+                isEligibleForTrial = await subscription.isEligibleForIntroOffer
+            } else {
+                isEligibleForTrial = false
+            }
+            loadingState = loaded.isEmpty
                 ? .failed("商品が見つかりません。App Store Connect の商品IDを確認してください。")
                 : .loaded
         } catch {
@@ -87,13 +153,21 @@ final class ProStore: ObservableObject {
     /// 所有しているかを調べ直し、テーマ側にも反映する
     func refreshEntitlements() async {
         var owned = false
+        var plans: Set<Plan> = []
+        var subscriptionEnd: Date?
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result,
-               transaction.productID == Self.productId,
-               transaction.revocationDate == nil {
-                owned = true
-            }
+            guard case .verified(let transaction) = result,
+                  let plan = Plan(productId: transaction.productID),
+                  transaction.revocationDate == nil else { continue }
+            // 月額・年額は、期限の切れたものも返ることがあるので確かめる
+            if let expiration = transaction.expirationDate, expiration < Date() { continue }
+            owned = true
+            plans.insert(plan)
+            if plan.isSubscription { subscriptionEnd = transaction.expirationDate }
         }
+        activePlan = plans.contains(.lifetime) ? .lifetime : (plans.contains(.yearly) ? .yearly : plans.first)
+        renewalDate = activePlan?.isSubscription == true ? subscriptionEnd : nil
+        willExpire = await subscriptionWillExpire()
         #if DEBUG
         // 開発用のビルドだけ、起動引数 `-TravoryProPreview YES` で Pro として動かす（App Store の動画・画面を撮るため）
         if UserDefaults.standard.bool(forKey: "TravoryProPreview") { owned = true }
@@ -106,9 +180,25 @@ final class ProStore: ObservableObject {
         PhotoSyncService.shared.setEnabled(owned)
     }
 
+    /// 月額・年額の自動更新を止めているか
+    private func subscriptionWillExpire() async -> Bool {
+        guard let subscription = products[.yearly]?.subscription ?? products[.monthly]?.subscription,
+              let statuses = try? await subscription.status else { return false }
+        for status in statuses where status.state == .subscribed || status.state == .inGracePeriod {
+            if case .verified(let info) = status.renewalInfo { return !info.willAutoRenew }
+        }
+        return false
+    }
+
     // MARK: - Purchase
+
+    /// 買い切りを買う（前からの呼び名）
     func purchase() async {
-        guard let product else {
+        await purchase(.lifetime)
+    }
+
+    func purchase(_ plan: Plan) async {
+        guard let product = products[plan] else {
             purchaseState = .failed("商品を読み込めていません")
             return
         }
@@ -122,6 +212,7 @@ final class ProStore: ObservableObject {
                 case .verified(let transaction):
                     await transaction.finish()
                     await refreshEntitlements()
+                    if plan == .yearly { isEligibleForTrial = false }
                     purchaseState = .success
                 case .unverified:
                     purchaseState = .failed("購入の検証に失敗しました")

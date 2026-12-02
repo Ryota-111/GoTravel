@@ -22,13 +22,13 @@ final class PreviewRecordingTests: XCTestCase {
     /// 撮るアプリのバージョン（`TOUR_VERSION`）。「新機能のお知らせ」を見たことにして、録画の途中で出ないようにする
     private static var appVersion: String { ProcessInfo.processInfo.environment["TOUR_VERSION"] ?? "3.9" }
 
-    private func launch(_ more: [String] = []) -> XCUIApplication {
+    private func launch(_ more: [String] = [], pro: Bool = true) -> XCUIApplication {
         let extra = (ProcessInfo.processInfo.environment["TOUR_ARGS"] ?? "").split(separator: " ").map(String.init) + more
         let app = XCUIApplication()
         app.launchArguments = ["-TravoryEmptyDataMode", "-TravoryDemoData", "-appleSignInUserId", "demo",
                                "-hasCompletedOnboarding", "YES", "-lastShownWhatsNewVersion", Self.appVersion,
                                "-TabSwipePromptState", "done", "-TravoryInitialTab", "0",
-                               "-calendarShareTipDismissed", "YES", "-TravoryProPreview", "YES",
+                               "-calendarShareTipDismissed", "YES", "-TravoryProPreview", pro ? "YES" : "NO",
                                // 撮っている途中に App Store の評価のお願いが出ないように（最後に頼んだのが先の日付）
                                "-ReviewLastRequestedAt", "<date>2099-01-01T00:00:00Z</date>"] + extra
         app.launch()
@@ -410,6 +410,20 @@ final class PreviewRecordingTests: XCTestCase {
         sleep(1)
         tap(app, "決定", wait: 2)
         shot("diary_3_set")
+    }
+
+    /// Pro の買い方（4.0。年額・月額・買い切り）。買っていない人の Pro の画面を撮る
+    @MainActor
+    func testProPlans() {
+        let app = launch(pro: false)
+        openTab(app, "プロフィール")
+        tap(app, "Travory Pro", wait: 4)
+        shot("pro_0_top")
+        app.swipeUp()
+        sleep(1)
+        shot("pro_1_scrolled")
+        tap(app, "月額", wait: 1)
+        shot("pro_2_monthly")
     }
 
     /// 場所保存の詳細（4.0：Google マップで見る・経路案内）
