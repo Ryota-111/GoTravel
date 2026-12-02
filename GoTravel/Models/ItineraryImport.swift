@@ -72,4 +72,39 @@ enum ItineraryImport {
         }
         return (updated, added)
     }
+
+    // MARK: - 共有メニューから、新しい旅行を作るとき（4.0）
+
+    /// 旅行の名前の候補。文章の最初の見出し（日の見出しや予定でない行）。無ければ nil
+    static func suggestedTitle(from text: String) -> String? {
+        for raw in ItineraryTextParser.normalized(text).components(separatedBy: .newlines) {
+            let line = ItineraryTextParser.stripDecorations(raw)
+            guard !line.isEmpty else { continue }
+            if ItineraryTextParser.dayHeader(line) != nil || ItineraryTextParser.item(line) != nil { return nil }
+            // 「もちろんです！」などの前置きは名前にしない
+            if line.hasSuffix("！") || line.hasSuffix("!") || line.hasSuffix("。") || line.count > 30 { continue }
+            return line
+        }
+        return nil
+    }
+
+    /// 旅行の日数の候補（「3日目」まであれば3、見出しの数、どちらか大きい方。少なくとも1）
+    static func suggestedDayCount(for days: [ItineraryDraftDay]) -> Int {
+        max(days.compactMap(\.dayNumber).max() ?? 0, days.count, 1)
+    }
+
+    /// 出発日の候補。最初の日に「12/1」などの日付があれば、今日から見て次に来るその日（30日より前に過ぎていれば来年）
+    static func suggestedStartDate(for days: [ItineraryDraftDay], today: Date = Date(),
+                                   calendar: Calendar = .current) -> Date? {
+        guard let first = days.first(where: { $0.month != nil }), let month = first.month, let day = first.day else { return nil }
+        let offset = (first.dayNumber ?? (days.firstIndex(of: first).map { $0 + 1 } ?? 1)) - 1
+        let year = calendar.component(.year, from: today)
+        for y in [year, year + 1] {
+            if let date = calendar.date(from: DateComponents(year: y, month: month, day: day)),
+               date >= calendar.date(byAdding: .day, value: -30, to: calendar.startOfDay(for: today))! {
+                return calendar.date(byAdding: .day, value: -offset, to: date)
+            }
+        }
+        return nil
+    }
 }

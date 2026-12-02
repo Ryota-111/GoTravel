@@ -124,3 +124,28 @@ struct ItineraryImportTests {
         #expect(item?.timeZoneIdentifier == "Asia/Tokyo")
     }
 }
+
+/// 共有メニューから新しい旅行を作るときの候補（4.0）
+struct ItineraryNewPlanTests {
+
+    @Test func titleFromFirstHeading() {
+        let text = "もちろんです！\n## 沖縄2泊3日モデルコース\n### 1日目\n9:00 到着"
+        #expect(ItineraryImport.suggestedTitle(from: text) == "沖縄2泊3日モデルコース")
+        #expect(ItineraryImport.suggestedTitle(from: "1日目\n9:00 到着") == nil)
+    }
+
+    @Test func dayCount() {
+        let days = ItineraryTextParser.parse("1日目\n9:00 A\n3日目\n9:00 B")
+        #expect(ItineraryImport.suggestedDayCount(for: days) == 3)
+    }
+
+    @Test func startDateFromHeader() {
+        let calendar = Calendar.current
+        let today = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!
+        // 2日目に 1/16 とあれば、出発は 1/15（年をまたいで来年）
+        let days = ItineraryTextParser.parse("1日目\n9:00 A\n2日目（1/16）\n9:00 B")
+        let start = ItineraryImport.suggestedStartDate(for: days, today: today, calendar: calendar)
+        #expect(start == calendar.date(from: DateComponents(year: 2027, month: 1, day: 15)))
+        #expect(ItineraryImport.suggestedStartDate(for: ItineraryTextParser.parse("9:00 A"), today: today) == nil)
+    }
+}

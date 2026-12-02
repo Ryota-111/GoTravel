@@ -463,4 +463,41 @@ final class PreviewRecordingTests: XCTestCase {
         sleep(3)
         shot("it_3_schedule")
     }
+
+    /// 共有メニューから「旅程として送る」で届いた旅程（4.0）。
+    /// 受け取り箱（App Group の SharedItineraryInbox）に文章を置いてから動かす。新しい旅行を作るまでを撮る
+    @MainActor
+    func testSharedItinerary() {
+        let app = launch()
+        _ = app.navigationBars["共有された旅程"].waitForExistence(timeout: 10)
+        sleep(1)
+        shot("sh_0_inbox")
+        tap(app, "新しい旅行計画を作る", wait: 2)
+        sleep(1)
+        shot("sh_1_form")
+        let destination = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS '行き先'")).firstMatch
+        if destination.waitForExistence(timeout: 3) {
+            destination.tap()
+            destination.typeText("福岡")
+        }
+        let next = app.buttons.matching(NSPredicate(format: "label == '次へ'")).firstMatch
+        if next.waitForExistence(timeout: 3) { next.tap() }
+        sleep(4)
+        shot("sh_2_preview")
+        let go = app.buttons.matching(NSPredicate(format: "label ENDSWITH '件を日程に入れる'")).firstMatch
+        if go.waitForExistence(timeout: 3) { go.tap() }
+        sleep(3)
+        shot("sh_3_after")
+        // 新しい旅行は横に並んだカードの先にある。「今後の旅行」で絞ってから、見えるまで送って開く
+        tap(app, "今後の旅行", wait: 2)
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS '福岡'")).firstMatch
+        for _ in 0..<4 where !(trip.exists && trip.isHittable) {
+            app.scrollViews.firstMatch.swipeLeft()
+            sleep(1)
+        }
+        shot("sh_3b_list")
+        if trip.exists { trip.tap() }
+        sleep(3)
+        shot("sh_4_trip")
+    }
 }

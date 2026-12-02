@@ -8,6 +8,11 @@ struct ItineraryImportView: View {
     let plan: TravelPlan
     /// 文章に日の見出しが無いときに入れる日（予定の追加画面で開いていた日）
     let defaultDay: Int
+    /// 共有メニューから送られた文章（4.0）。あれば開いてすぐ読み取る
+    var initialText: String? = nil
+    /// まだ保存していない新しい旅行か（共有メニューから「新しい旅行計画を作る」を選んだとき）。
+    /// 予定を入れた旅行をまとめて作る（先に空の旅行を作ると、保存が終わる前に予定を足すことになるため）
+    var isNewPlan = false
     /// 入れ終わったとき（入れた件数）
     let onDone: (Int) -> Void
 
@@ -30,7 +35,7 @@ struct ItineraryImportView: View {
     private var theme: ThemePreset { themeManager.currentTheme }
     private var accent: Color { theme.actionFill }
     private var cardFill: Color { colorScheme == .dark ? theme.secondaryBackgroundDark : theme.secondaryBackgroundLight }
-    private var latestPlan: TravelPlan { viewModel.travelPlans.first { $0.id == plan.id } ?? plan }
+    private var latestPlan: TravelPlan { isNewPlan ? plan : (viewModel.travelPlans.first { $0.id == plan.id } ?? plan) }
     private var isPreview: Bool { !days.isEmpty }
     private var selectableCount: Int {
         zip(days, dayNumbers).filter { $0.1 != nil }.flatMap { $0.0.items }.filter { selected.contains($0.id) }.count
@@ -48,7 +53,7 @@ struct ItineraryImportView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { bottomButton }
-            .navigationTitle(isPreview ? "取り込む予定を選ぶ" : "旅程の文章から取り込む")
+            .navigationTitle(isPreview ? (isNewPlan ? "\(plan.title)に入れる予定" : "取り込む予定を選ぶ") : "旅程の文章から取り込む")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -64,6 +69,10 @@ struct ItineraryImportView: View {
                 }
             }
             .task {
+                if let initialText, text.isEmpty {
+                    text = initialText
+                    await read()
+                }
                 if let zone = await DestinationTimeZoneService.shared.timeZone(for: plan),
                    ScheduleClock.isForeign(zone, at: plan.startDate) {
                     destinationZone = zone
@@ -250,7 +259,11 @@ struct ItineraryImportView: View {
             base.dayTimeZone(number) ?? destinationZone ?? .current
         }
         guard result.added > 0 else { return }
-        viewModel.update(result.plan, userId: userId)
+        if isNewPlan {
+            viewModel.add(result.plan, userId: userId)
+        } else {
+            viewModel.update(result.plan, userId: userId)
+        }
         onDone(result.added)
         dismiss()
     }
