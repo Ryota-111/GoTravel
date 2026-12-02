@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -116,7 +117,7 @@ struct TripMemoView: View {
 
     private func memoSection(isPrivate: Bool) -> some View {
         let list = (reordering ?? memos).filter { $0.isPrivate == isPrivate }
-        let title = isPrivate ? "自分だけのメモ" : "みんなのメモ"
+        let title = isPrivate ? String(localized: "自分だけのメモ") : String(localized: "みんなのメモ")
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: isPrivate ? "lock.fill" : "person.2.fill")
@@ -145,8 +146,8 @@ struct TripMemoView: View {
 
             if list.isEmpty {
                 Text(isPrivate
-                     ? "まだありません。メモを書く画面で「自分だけ」を選ぶと、ここに入ります"
-                     : "まだありません。メモを書く画面で「みんなで見る」を選ぶと、ここに入ります")
+                     ? String(localized: "まだありません。メモを書く画面で「自分だけ」を選ぶと、ここに入ります")
+                     : String(localized: "まだありません。メモを書く画面で「みんなで見る」を選ぶと、ここに入ります"))
                     .font(.caption)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -264,7 +265,7 @@ struct TripMemoView: View {
                     Image(systemName: memo.isPrivate ? "lock.fill" : "person.2.fill")
                         .font(.system(size: 11))
                         .foregroundColor(themeManager.currentTheme.secondaryText)
-                        .accessibilityLabel(memo.isPrivate ? "自分だけ" : "みんなで見る")
+                        .accessibilityLabel(memo.isPrivate ? String(localized: "自分だけ") : String(localized: "みんなで見る"))
                 }
             }
             if !memo.bodyBelowTitle.isEmpty {
@@ -375,8 +376,8 @@ struct TripMemoEditor: View {
                         .pickerStyle(.segmented)
                     } footer: {
                         Text(memo.isPrivate
-                             ? "このメモは、共有している人には見えません。"
-                             : "このメモは、共有している全員が見て書けます。")
+                             ? String(localized: "このメモは、共有している人には見えません。")
+                             : String(localized: "このメモは、共有している全員が見て書けます。"))
                     }
                 }
                 if !isNew {
@@ -386,7 +387,7 @@ struct TripMemoEditor: View {
                 }
             }
             .tint(themeManager.currentTheme.actionFill)
-            .navigationTitle(isNew ? "新しいメモ" : "メモ")
+            .navigationTitle(isNew ? String(localized: "新しいメモ") : String(localized: "メモ"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

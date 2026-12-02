@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -183,7 +184,7 @@ struct PlanDetailView: View {
         }
         // 地図で探す。地図に出ている施設を押しても、長押しでピンを立てても選べる（`MapPlaceSearchView`）
         .fullScreenCover(isPresented: $showAddPlaceInEdit) {
-            MapPlaceSearchView(title: "地図から検索", startRegion: TravelPlan.japanRegion, accent: planColor) { picked in
+            MapPlaceSearchView(title: String(localized: "地図から検索"), startRegion: TravelPlan.japanRegion, accent: planColor) { picked in
                 let item = MKMapItem(placemark: MKPlacemark(coordinate: picked.coordinate))
                 item.name = picked.name
                 addPlaceFromMapResult(item, address: picked.address)
@@ -346,7 +347,7 @@ struct PlanDetailView: View {
         }
         // 時間未定の予定は「から」に使わない
         if let first = plan.scheduleItems.filter({ !$0.hasUndecidedTime }).min(by: { $0.time < $1.time }) {
-            text += " · " + DateFormatter.japaneseTime.string(from: first.time) + " から"
+            text += " · " + DateFormatter.japaneseTime.string(from: first.time) + String(localized: " から")
         }
         return text
     }
@@ -370,7 +371,7 @@ struct PlanDetailView: View {
                     // 終わりは主役ではないので、開始時刻の右に小さく添える
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         // 時刻の無い日常の予定は「時間未定」（3.5。前は「終日」）
-                        Text(plan.time.map { DateFormatter.japaneseTime.string(from: $0) } ?? "時間未定")
+                        Text(plan.time.map { DateFormatter.japaneseTime.string(from: $0) } ?? String(localized: "時間未定"))
                             .font(.system(size: 44, weight: .heavy, design: .rounded))
                             .foregroundColor(planColor)
                             .monospacedDigit()
@@ -603,7 +604,7 @@ struct PlanDetailView: View {
         HStack(spacing: 10) {
             quickAction(
                 icon: "arrow.triangle.turn.up.right.diamond.fill",
-                title: "経路案内",
+                title: String(localized: "経路案内"),
                 subtitle: routeSubtitle,
                 isEnabled: !routeDestinations.isEmpty,
                 isOn: false
@@ -613,7 +614,7 @@ struct PlanDetailView: View {
 
             quickAction(
                 icon: "link",
-                title: "リンク",
+                title: String(localized: "リンク"),
                 subtitle: (plan.linkURL?.isEmpty == false) ? "1件" : "なし",
                 isEnabled: plan.linkURL?.isEmpty == false,
                 isOn: false
@@ -624,7 +625,7 @@ struct PlanDetailView: View {
 
             quickAction(
                 icon: plan.hasReminders ? "bell.fill" : "bell.slash",
-                title: "通知",
+                title: String(localized: "通知"),
                 subtitle: reminderSummary,
                 isEnabled: true,
                 isOn: plan.hasReminders
@@ -687,7 +688,7 @@ struct PlanDetailView: View {
         VStack(spacing: 0) {
             settingsRow(
                 icon: "bell",
-                title: "通知",
+                title: String(localized: "通知"),
                 value: reminderSummary,
                 isSet: plan.hasReminders,
                 action: { showNotificationSettings = true }
@@ -697,7 +698,7 @@ struct PlanDetailView: View {
 
             settingsRow(
                 icon: "repeat",
-                title: "繰り返し",
+                title: String(localized: "繰り返し"),
                 value: plan.recurrence.displayName,
                 isSet: plan.recurrence != .none,
                 action: enterEditMode
@@ -707,7 +708,7 @@ struct PlanDetailView: View {
 
             settingsRow(
                 icon: "link",
-                title: "リンク",
+                title: String(localized: "リンク"),
                 value: (plan.linkURL?.isEmpty == false) ? "設定済み" : "未設定",
                 isSet: plan.linkURL?.isEmpty == false,
                 action: {
@@ -732,7 +733,7 @@ struct PlanDetailView: View {
         let reminders = plan.effectiveReminders
 
         switch reminders.count {
-        case 0:  return "なし"
+        case 0:  return String(localized: "なし")
         case 1:  return reminders[0].displayName
         default: return "\(reminders.count)件"
         }
@@ -954,7 +955,7 @@ struct PlanDetailView: View {
                 // 写真
                 editSection {
                     VStack(alignment: .leading, spacing: 10) {
-                        editSectionLabel("写真", icon: "photo")
+                        editSectionLabel(String(localized: "写真"), icon: "photo")
                         photoEditRow
                         // 未購入のときだけ出る
                         DeviceOnlyPhotoNote()
@@ -964,7 +965,7 @@ struct PlanDetailView: View {
                 // タイトル
                 editSection {
                     VStack(alignment: .leading, spacing: 10) {
-                        editSectionLabel("プラン名", icon: "pencil")
+                        editSectionLabel(String(localized: "プラン名"), icon: "pencil")
                         TextField("例：東京観光", text: $editedTitle)
                             .font(.body)
                             .foregroundColor(editTextColor)
@@ -990,10 +991,10 @@ struct PlanDetailView: View {
                         VStack(spacing: 8) {
                             if editedPlanType == .anniversary {
                                 // 記念日は日付だけ。時刻も期間も持たない
-                                editDateRow("日付", icon: "calendar", date: $editedStartDate)
+                                editDateRow(String(localized: "日付"), icon: "calendar", date: $editedStartDate)
                             } else if editedPlanType == .outing {
-                                editDateRow("開始日", icon: "airplane.departure", date: $editedStartDate)
-                                editDateRow("終了日", icon: "calendar.badge.checkmark", date: $editedEndDate)
+                                editDateRow(String(localized: "開始日"), icon: "airplane.departure", date: $editedStartDate)
+                                editDateRow(String(localized: "終了日"), icon: "calendar.badge.checkmark", date: $editedEndDate)
                                 if editedEndDate < editedStartDate {
                                     Label("終了日は開始日以降にしてください", systemImage: "exclamationmark.triangle.fill")
                                         .font(.caption)
@@ -1001,21 +1002,21 @@ struct PlanDetailView: View {
                                         .padding(.top, 2)
                                 }
                             } else {
-                                editDateRow("日付", icon: "calendar", date: $editedStartDate)
+                                editDateRow(String(localized: "日付"), icon: "calendar", date: $editedStartDate)
                                 if editedTime != nil {
-                                    editTimeRow("始まり", time: $editedTime)
+                                    editTimeRow(String(localized: "始まり"), time: $editedTime)
 
                                     // 終わりは始まりがあって初めて意味を持つ
                                     if editedEndTime != nil {
-                                        editTimeRow("終わり", time: $editedEndTime)
+                                        editTimeRow(String(localized: "終わり"), time: $editedEndTime)
                                     } else {
-                                        editAddTimeRow("終わりの時間を追加") {
+                                        editAddTimeRow(String(localized: "終わりの時間を追加")) {
                                             let base = editedTime ?? Date()
                                             editedEndTime = Calendar.current.date(byAdding: .hour, value: 1, to: base) ?? base
                                         }
                                     }
                                 } else {
-                                    editAddTimeRow("時刻を設定") { editedTime = Date() }
+                                    editAddTimeRow(String(localized: "時刻を設定")) { editedTime = Date() }
                                 }
                             }
                         }
@@ -1026,7 +1027,7 @@ struct PlanDetailView: View {
                 if editedPlanType == .daily {
                     editSection {
                         VStack(alignment: .leading, spacing: 10) {
-                            editSectionLabel("繰り返し", icon: "repeat")
+                            editSectionLabel(String(localized: "繰り返し"), icon: "repeat")
                             HStack(spacing: 8) {
                                 ForEach([PlanRecurrence.none, .weekly, .monthly], id: \.self) { rule in
                                     Button {
@@ -1058,12 +1059,12 @@ struct PlanDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         // カテゴリ（カレンダー）。作っている人だけに出る（3.0）
                         if !PlanCategoryManager.shared.categories.isEmpty {
-                            editSectionLabel("カテゴリ", icon: "calendar")
+                            editSectionLabel(String(localized: "カテゴリ"), icon: "calendar")
                             PlanCategoryPicker(categoryId: $editedCategoryId, tagIDs: $editedTagIDs, accentColor: editTextColor)
                                 .padding(.bottom, 8)
                         }
 
-                        editSectionLabel("タグ", icon: "number")
+                        editSectionLabel(String(localized: "タグ"), icon: "number")
 
                         PlanTagPicker(selectedIDs: $editedTagIDs, accentColor: editTextColor, categoryId: editedCategoryId)
                     }
@@ -1072,7 +1073,7 @@ struct PlanDetailView: View {
                 // 予定内容
                 editSection {
                     VStack(alignment: .leading, spacing: 10) {
-                        editSectionLabel("予定内容", icon: "text.alignleft")
+                        editSectionLabel(String(localized: "予定内容"), icon: "text.alignleft")
                         ZStack(alignment: .topLeading) {
                             if editedDescription.isEmpty {
                                 Text("この予定について...")
@@ -1098,7 +1099,7 @@ struct PlanDetailView: View {
                 if editedPlanType == .daily {
                     editSection {
                         VStack(alignment: .leading, spacing: 10) {
-                            editSectionLabel("関連リンク（任意）", icon: "link")
+                            editSectionLabel(String(localized: "関連リンク（任意）"), icon: "link")
                             HStack(spacing: 12) {
                                 Image(systemName: "link")
                                     .foregroundColor(planColor.opacity(0.7))
@@ -1119,7 +1120,7 @@ struct PlanDetailView: View {
                 if editedPlanType != .anniversary {
                 editSection {
                     VStack(alignment: .leading, spacing: 10) {
-                        editSectionLabel("訪問場所", icon: "mappin.circle.fill")
+                        editSectionLabel(String(localized: "訪問場所"), icon: "mappin.circle.fill")
 
                         if editedPlaces.isEmpty {
                             HStack {
@@ -1183,7 +1184,7 @@ struct PlanDetailView: View {
                 // 作るときにどの項目を聞くかの区別でしかなく、後から変えるものではないので末尾に置く
                 editSection {
                     VStack(alignment: .leading, spacing: 12) {
-                        editSectionLabel("プランタイプ", icon: "tag.fill")
+                        editSectionLabel(String(localized: "プランタイプ"), icon: "tag.fill")
                         HStack(spacing: 10) {
                             editTypeButton(type: .outing, icon: PlanType.outing.icon, label: PlanType.outing.displayName)
                             editTypeButton(type: .daily,  icon: PlanType.daily.icon,  label: PlanType.daily.displayName)
@@ -1430,9 +1431,9 @@ struct PlanDetailView: View {
         if today <= end {
             return plan.isMultiDay
                 ? "\(calendar.dayDifference(from: start, to: today) + 1)日目"
-                : "今日"
+                : String(localized: "今日")
         }
-        return "終了"
+        return String(localized: "終了")
     }
 
     private var isPlanFinished: Bool {
@@ -1536,7 +1537,7 @@ struct PlanDetailView: View {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
 
-        guard let next = nextAnniversaryDate else { return "今日" }
+        guard let next = nextAnniversaryDate else { return String(localized: "今日") }
         let days = calendar.dayDifference(from: today, to: next)
 
         if days == 0 { return "今日" }
@@ -2172,9 +2173,9 @@ struct PlanDetailView: View {
 
     private var editDateSectionLabel: String {
         switch editedPlanType {
-        case .outing:      return "日程"
-        case .daily:       return "日付・時刻"
-        case .anniversary: return "日付"
+        case .outing:      return String(localized: "日程")
+        case .daily:       return String(localized: "日付・時刻")
+        case .anniversary: return String(localized: "日付")
         }
     }
 
@@ -2292,7 +2293,7 @@ struct PlanDetailView: View {
     private func handleSaveError(_ error: Error) {
         DispatchQueue.main.async {
             isSaving = false
-            alertMessage = "保存に失敗しました: \(error.localizedDescription)"
+            alertMessage = String(localized: "保存に失敗しました: \(error.localizedDescription)")
             showAlert = true
         }
     }
@@ -2388,7 +2389,7 @@ struct PlanDetailView: View {
 
     private func addPlaceFromMapResult(_ result: MKMapItem, address: String? = nil) {
         let place = PlannedPlace(
-            name: result.name ?? "名称不明",
+            name: result.name ?? String(localized: "名称不明"),
             latitude: result.placemark.coordinate.latitude,
             longitude: result.placemark.coordinate.longitude,
             // 地図で選んだ住所だけを使う。緯度・経度から作り直した場所の「住所」は国名になる

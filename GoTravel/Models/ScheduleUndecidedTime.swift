@@ -26,7 +26,7 @@ extension ScheduleItem {
 enum ScheduleUndecided {
 
     /// 画面に出す「時刻」
-    static let label = "未定"
+    static let label = String(localized: "未定")
 
     /// 並べる比較の続き。**分まで同じとき**だけ呼ぶ。
     /// 時刻のある予定を先に、未定どうしは位置の秒の順

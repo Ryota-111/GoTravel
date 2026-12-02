@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 書き出す前に、何を入れるかを選ぶ。画像とテキストで共通。
@@ -12,8 +13,8 @@ struct ExportOptionsView: View {
 
         var title: String {
             switch self {
-            case .image: return "画像で送る"
-            case .text: return "テキストで送る"
+            case .image: return String(localized: "画像で送る")
+            case .text: return String(localized: "テキストで送る")
             }
         }
 
@@ -25,8 +26,8 @@ struct ExportOptionsView: View {
 
         var confirmationCaution: String {
             switch self {
-            case .image: return "画像に残るので、渡す相手にご注意ください"
-            case .text: return "渡す相手にご注意ください"
+            case .image: return String(localized: "画像に残るので、渡す相手にご注意ください")
+            case .text: return String(localized: "渡す相手にご注意ください")
             }
         }
     }
@@ -89,7 +90,7 @@ struct ExportOptionsView: View {
     }
 
     private var exportButtonTitle: String {
-        guard canExport else { return "入れるものを選んでください" }
+        guard canExport else { return String(localized: "入れるものを選んでください") }
         return format == .text ? "テキストを書き出す" : "\(pageCount)枚を書き出す"
     }
 

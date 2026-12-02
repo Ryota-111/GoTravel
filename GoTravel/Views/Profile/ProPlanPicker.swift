@@ -1,3 +1,4 @@
+import Foundation
 import StoreKit
 import SwiftUI
 
@@ -84,10 +85,10 @@ struct ProPlanPicker: View {
                             .font(.headline)
                             .foregroundColor(theme.text)
                         if plan == .yearly {
-                            tag("おすすめ", filled: true)
+                            tag(String(localized: "おすすめ"), filled: true)
                         }
                         if plan == .yearly && store.isEligibleForTrial {
-                            tag("1週間無料", filled: false)
+                            tag(String(localized: "1週間無料"), filled: false)
                         }
                     }
                     Text(Self.planDetail(plan, product: product))
@@ -149,14 +150,14 @@ struct ProPlanPicker: View {
     }
 
     private var buyTitle: String {
-        guard let product = store.products[selected] else { return "購入" }
+        guard let product = store.products[selected] else { return String(localized: "購入") }
         switch selected {
         case .yearly:
-            return store.isEligibleForTrial ? "1週間無料で試す" : "\(product.displayPrice)／年で始める"
+            return store.isEligibleForTrial ? String(localized: "1週間無料で試す") : String(localized: "\(product.displayPrice)／年で始める")
         case .monthly:
-            return "\(product.displayPrice)／月で始める"
+            return String(localized: "\(product.displayPrice)／月で始める")
         case .lifetime:
-            return "\(product.displayPrice)で購入"
+            return String(localized: "\(product.displayPrice)で購入")
         }
     }
 
@@ -187,8 +188,8 @@ struct ProPlanPicker: View {
     /// 行の右に出す値段（「600円／年」）
     static func priceText(_ plan: ProStore.Plan, product: Product) -> String {
         switch plan {
-        case .yearly: return "\(product.displayPrice)／年"
-        case .monthly: return "\(product.displayPrice)／月"
+        case .yearly: return String(localized: "\(product.displayPrice)／年")
+        case .monthly: return String(localized: "\(product.displayPrice)／月")
         case .lifetime: return product.displayPrice
         }
     }
@@ -199,27 +200,27 @@ struct ProPlanPicker: View {
         case .yearly:
             // 通貨の決まりの桁で出す（円は整数、ドルはセントまで。整数に丸めるとドルで「約$0」になっていた）
             let perMonth = (product.price / 12).formatted(product.priceFormatStyle)
-            return "1か月あたり約\(perMonth)。いつでも解約できます"
+            return String(localized: "1か月あたり約\(perMonth)。いつでも解約できます")
         case .monthly:
-            return "旅行の多い時期だけでも。いつでも解約できます"
+            return String(localized: "旅行の多い時期だけでも。いつでも解約できます")
         case .lifetime:
-            return "一度だけのお支払いで、ずっと使えます"
+            return String(localized: "一度だけのお支払いで、ずっと使えます")
         }
     }
 
     /// 買うボタンの下の、自動更新の説明
     static func renewalNote(_ plan: ProStore.Plan, trial: Bool, price: String?) -> String {
-        let cancel = "解約は、設定アプリの「Apple Account」→「サブスクリプション」からいつでもできます。"
+        let cancel = String(localized: "解約は、設定アプリの「Apple Account」→「サブスクリプション」からいつでもできます。")
         switch plan {
         case .lifetime:
-            return "買い切りは一度だけのお支払いです。自動で更新されることはありません。"
+            return String(localized: "買い切りは一度だけのお支払いです。自動で更新されることはありません。")
         case .yearly:
-            let price = price.map { "\($0)／年" } ?? "年額"
-            let head = trial ? "1週間の無料期間のあと、\(price)が請求されます。無料期間中に解約すれば、お支払いはありません。" : ""
-            return head + "期間が終わる24時間前までに解約しない限り、1年ごとに自動で更新され、\(price)が Apple Account に請求されます。" + cancel
+            let price = price.map { String(localized: "\($0)／年") } ?? String(localized: "年額")
+            let head = trial ? String(localized: "1週間の無料期間のあと、\(price)が請求されます。無料期間中に解約すれば、お支払いはありません。") : ""
+            return head + String(localized: "期間が終わる24時間前までに解約しない限り、1年ごとに自動で更新され、\(price)が Apple Account に請求されます。") + cancel
         case .monthly:
-            let price = price.map { "\($0)／月" } ?? "月額"
-            return "期間が終わる24時間前までに解約しない限り、1か月ごとに自動で更新され、\(price)が Apple Account に請求されます。" + cancel
+            let price = price.map { String(localized: "\($0)／月") } ?? String(localized: "月額")
+            return String(localized: "期間が終わる24時間前までに解約しない限り、1か月ごとに自動で更新され、\(price)が Apple Account に請求されます。") + cancel
         }
     }
 }

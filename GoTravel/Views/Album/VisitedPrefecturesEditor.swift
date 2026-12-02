@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 旅の記録の「＋ 行った県を足す」。アプリを使う前に行った県を、地方ごとの一覧から足す（3.1）。
@@ -98,7 +99,7 @@ struct VisitedPrefecturesEditor: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel(years == nil ? "\(prefecture.name)、行った年を足す"
-                                         : "\(prefecture.name)、行った年を変える")
+                                         : String(localized: "\(prefecture.name)、行った年を変える"))
     }
 }
 
@@ -123,7 +124,7 @@ struct VisitedPrefectureScanList: View {
         Group {
             switch scanner.phase {
             case .loading:
-                ProgressView("写真を読んでいます")
+                ProgressView(String(localized: "写真を読んでいます"))
             case .noAccess:
                 VStack(spacing: 14) {
                     Text("写真の場所から県を探すため、写真へのアクセスを許可してください。")
@@ -193,7 +194,7 @@ struct VisitedPrefectureScanList: View {
                     store.add(candidate.prefecture, years: Set(candidate.years))
                 }
             } label: {
-                Label(recorded ? "行った" : "足す", systemImage: recorded ? "checkmark" : "plus")
+                Label(recorded ? String(localized: "行った") : String(localized: "足す"), systemImage: recorded ? "checkmark" : "plus")
                     .font(.caption.weight(.semibold))
                     .foregroundColor(recorded ? .white : .accentColor)
                     .padding(.horizontal, 10)
@@ -202,8 +203,8 @@ struct VisitedPrefectureScanList: View {
                     .overlay(Capsule().stroke(Color.accentColor.opacity(0.5), lineWidth: recorded ? 0 : 1))
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(recorded ? "\(candidate.prefecture.name)の「行った」を取り消す"
-                                         : "\(candidate.prefecture.name)を行った県に足す")
+            .accessibilityLabel(recorded ? String(localized: "\(candidate.prefecture.name)の「行った」を取り消す")
+                                         : String(localized: "\(candidate.prefecture.name)を行った県に足す"))
         }
     }
 }

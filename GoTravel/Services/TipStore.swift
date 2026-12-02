@@ -1,3 +1,4 @@
+import Foundation
 import StoreKit
 import SwiftUI
 import Combine
@@ -61,7 +62,7 @@ class TipStore: ObservableObject {
             let fetched = try await Product.products(for: productIds)
             products = fetched.sorted { $0.price < $1.price }
             loadingState = fetched.isEmpty
-                ? .failed("商品が見つかりません。スキームのStoreKit設定を確認してください。")
+                ? .failed(String(localized: "商品が見つかりません。スキームのStoreKit設定を確認してください。"))
                 : .loaded
         } catch {
             loadingState = .failed(error.localizedDescription)
@@ -80,7 +81,7 @@ class TipStore: ObservableObject {
                     await transaction.finish()
                     purchaseState = .success
                 case .unverified:
-                    purchaseState = .failed("購入の検証に失敗しました")
+                    purchaseState = .failed(String(localized: "購入の検証に失敗しました"))
                 }
             case .userCancelled:
                 purchaseState = .idle
@@ -90,7 +91,7 @@ class TipStore: ObservableObject {
                 purchaseState = .idle
             }
         } catch {
-            purchaseState = .failed("購入に失敗しました")
+            purchaseState = .failed(String(localized: "購入に失敗しました"))
         }
     }
 

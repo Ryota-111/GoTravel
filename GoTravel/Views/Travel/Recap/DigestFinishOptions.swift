@@ -1,3 +1,4 @@
+import Foundation
 import AVFoundation
 import Combine
 import Photos
@@ -30,12 +31,12 @@ struct DigestFinish {
     static var proFeatures: [String] {
         var names: [String] = []
         let look = DigestLook.current
-        if look.isPro { names.append("「\(look.name)」の色味") }
+        if look.isPro { names.append(String(localized: "「\(look.name)」の色味")) }
         let shape = DigestShape.current
-        if shape.isPro { names.append("\(shape.name)の形") }
-        if let track = current.music, TripDigestMusic.isPro(track) { names.append("「\(track.name)」の曲") }
+        if shape.isPro { names.append(String(localized: "\(shape.name)の形")) }
+        if let track = current.music, TripDigestMusic.isPro(track) { names.append(String(localized: "「\(track.name)」の曲")) }
         let font = DigestFont.current
-        if font.isPro { names.append("「\(font.name)」の書体") }
+        if font.isPro { names.append(String(localized: "「\(font.name)」の書体")) }
         return names
     }
 
@@ -138,9 +139,9 @@ struct DigestFinishOptions: View {
 
     private var lookSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            heading("色味")
+            heading(String(localized: "色味"))
             lookRow
-            note("全部のコマを同じ色味にそろえます。「デジカメ」を選ぶと、文字は「カメラの日付」になります（「文字」で変えられます）。")
+            note(String(localized: "全部のコマを同じ色味にそろえます。「デジカメ」を選ぶと、文字は「カメラの日付」になります（「文字」で変えられます）。"))
         }
     }
 
@@ -150,8 +151,8 @@ struct DigestFinishOptions: View {
         VStack(alignment: .leading, spacing: 12) {
             DigestTextPositionPicker(selection: $textPositionValue, sample: sample, assets: assets)
             switch TripDigestComposer.TextPosition(rawValue: textPositionValue) ?? .bottomLeft {
-            case .cameraDate: note("昔のカメラのように、右下に撮った日付と時刻をオレンジで写し込みます。場所の名前は出ません。")
-            case .hidden: note("日付も場所の名前も、入れた文字も出しません。写真だけを流します。時刻だけ消したいときは、左下・真ん中・右上を選んで「時刻を出す」を切ってください。")
+            case .cameraDate: note(String(localized: "昔のカメラのように、右下に撮った日付と時刻をオレンジで写し込みます。場所の名前は出ません。"))
+            case .hidden: note(String(localized: "日付も場所の名前も、入れた文字も出しません。写真だけを流します。時刻だけ消したいときは、左下・真ん中・右上を選んで「時刻を出す」を切ってください。"))
             default:
                 // 時刻だけ消して、場所の名前や入れた文字は残す（3.9.1。ご要望から）
                 Toggle(isOn: $showsTime) {
@@ -159,11 +160,11 @@ struct DigestFinishOptions: View {
                         .font(.subheadline.weight(.semibold))
                 }
                 .tint(.accentColor)
-                note(showsTime ? "その日の何日目と時刻、近くの予定の場所の名前を出します。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。"
-                     : "場所の名前だけを出します（何日目と時刻は出しません）。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。")
+                note(showsTime ? String(localized: "その日の何日目と時刻、近くの予定の場所の名前を出します。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。")
+                     : String(localized: "場所の名前だけを出します（何日目と時刻は出しません）。写真を押すと、場所の名前を好きな文字に変えられます（Pro）。"))
             }
             // 文字の書体（3.5。Pro）。その書体で書いた「旅」と名前を並べる
-            choiceRow("書体") {
+            choiceRow(String(localized: "書体")) {
                 ForEach(DigestFont.allCases) { candidate in
                     chip(selected: font == candidate.rawValue,
                          accessibility: "文字の書体：\(candidate.name)\(candidate.isPro && !proStore.isPurchased ? "（Pro）" : "")") {
@@ -187,9 +188,9 @@ struct DigestFinishOptions: View {
 
     private var finishSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            heading("最初と最後のカード")
+            heading(String(localized: "最初と最後のカード"))
             HStack(alignment: .top, spacing: 14) {
-                tile(name: "題名", isOn: $opening) {
+                tile(name: String(localized: "題名"), isOn: $opening) {
                     ZStack {
                         AssetImage(asset: sample.flatMap { assets[$0.sourceId] }, target: CGSize(width: 300, height: 540))
                             .blur(radius: 6)
@@ -200,7 +201,7 @@ struct DigestFinishOptions: View {
                     }
                 }
                 if !stops.isEmpty {
-                    tile(name: "行程の地図", isOn: $map) {
+                    tile(name: String(localized: "行程の地図"), isOn: $map) {
                         ZStack {
                             Color(white: 0.12)
                             if let mapPreview {
@@ -220,9 +221,9 @@ struct DigestFinishOptions: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            heading("形と長さ")
+            heading(String(localized: "形と長さ"))
                 .padding(.top, 6)
-            choiceRow("形") {
+            choiceRow(String(localized: "形")) {
                 ForEach(DigestShape.allCases) { candidate in
                     chip(selected: shape == candidate.rawValue, accessibility: "画面の形：\(candidate.name)") {
                         shape = candidate.rawValue
@@ -241,7 +242,7 @@ struct DigestFinishOptions: View {
                     }
                 }
             }
-            choiceRow("1コマ") {
+            choiceRow(String(localized: "1コマ")) {
                 ForEach(DigestPace.choices, id: \.self) { seconds in
                     chip(selected: pace == seconds, accessibility: "1コマの長さ：\(DigestPace.text(seconds))") {
                         pace = seconds
@@ -250,7 +251,7 @@ struct DigestFinishOptions: View {
                     }
                 }
             }
-            heading("音")
+            heading(String(localized: "音"))
                 .padding(.top, 6)
             // 曲がアプリに入っていれば曲も選ぶ。入っていなければ、動画の音を入れるかだけ（3.9。「音楽」のタブはやめた）
             if TripDigestMusic.tracks.isEmpty {
@@ -258,10 +259,10 @@ struct DigestFinishOptions: View {
                     Label("動画の音を入れる", systemImage: keepsSound ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .font(.subheadline)
                 }
-                note("動画のコマで録れた音を、そのまま入れるかを選べます。写真のコマは音なしです。")
+                note(String(localized: "動画のコマで録れた音を、そのまま入れるかを選べます。写真のコマは音なしです。"))
             } else {
                 soundRow
-                note("曲を押すと少し流れます。右のスピーカーで、動画のコマの音を残すか消すかを選べます。")
+                note(String(localized: "曲を押すと少し流れます。右のスピーカーで、動画のコマの音を残すか消すかを選べます。"))
             }
         }
     }
@@ -292,14 +293,14 @@ struct DigestFinishOptions: View {
                             .padding(6)
                     }
                     .shadow(color: .black.opacity(selected ? 0.15 : 0.05), radius: 4, y: 2)
-                Text(selected ? name : "\(name)なし")
+                Text(selected ? name : String(localized: "\(name)なし"))
                     .font(.caption2.weight(selected ? .bold : .regular))
                     .foregroundColor(selected ? .accentColor : .secondary)
             }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name)のカード")
-        .accessibilityValue(selected ? "入れる" : "入れない")
+        .accessibilityValue(selected ? String(localized: "入れる") : String(localized: "入れない"))
     }
 
     /// 曲を選ぶ丸いボタン（押すと少し流れる）と、動画の音を残すかのスピーカー
@@ -315,7 +316,7 @@ struct DigestFinishOptions: View {
                     .foregroundColor(.secondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        musicChip(id: DigestFinish.noMusic, name: "なし")
+                        musicChip(id: DigestFinish.noMusic, name: String(localized: "なし"))
                         ForEach(TripDigestMusic.tracks) { track in
                             musicChip(id: track.id, name: track.name, track: track)
                         }
@@ -334,7 +335,7 @@ struct DigestFinishOptions: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("動画の音")
-            .accessibilityValue(keepsSound ? "残す" : "消す")
+            .accessibilityValue(keepsSound ? String(localized: "残す") : String(localized: "消す"))
         }
     }
 
@@ -628,10 +629,10 @@ enum DigestEditTab: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .photos: return "写真"
-        case .look: return "色味"
-        case .text: return "文字"
-        case .finish: return "仕上げ"
+        case .photos: return String(localized: "写真")
+        case .look: return String(localized: "色味")
+        case .text: return String(localized: "文字")
+        case .finish: return String(localized: "仕上げ")
         }
     }
 

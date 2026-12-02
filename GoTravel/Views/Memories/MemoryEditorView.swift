@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -172,7 +173,7 @@ struct MemoryEditorView: View {
 
     private var tools: some View {
         HStack(spacing: 0) {
-            MemoryToolButton(title: "文字", systemImage: "textformat") {
+            MemoryToolButton(title: String(localized: "文字"), systemImage: "textformat") {
                 textFocus = .title
                 showsText = true
             }
@@ -193,7 +194,7 @@ struct MemoryEditorView: View {
                 .padding(.vertical, 8)
             }
             .buttonStyle(.plain)
-            MemoryToolButton(title: "おまかせ", systemImage: "wand.and.stars") {
+            MemoryToolButton(title: String(localized: "おまかせ"), systemImage: "wand.and.stars") {
                 withAnimation(.easeInOut(duration: 0.25)) { model.reshuffle() }
             }
         }
@@ -210,10 +211,10 @@ struct MemoryEditorView: View {
     /// 写真を選んでいるとき
     private var selectedBar: some View {
         HStack(spacing: 0) {
-            MemoryToolButton(title: "差し替え", systemImage: "photo.on.rectangle") {
+            MemoryToolButton(title: String(localized: "差し替え"), systemImage: "photo.on.rectangle") {
                 if let id = selectedPhotoId { replacing = PhotoSlotTarget(id: id) }
             }
-            MemoryToolButton(title: "位置を戻す", systemImage: "arrow.counterclockwise") {
+            MemoryToolButton(title: String(localized: "位置を戻す"), systemImage: "arrow.counterclockwise") {
                 guard let id = selectedPhotoId else { return }
                 model.update { project in
                     if let index = project.photos.firstIndex(where: { $0.id == id }) {
@@ -222,7 +223,7 @@ struct MemoryEditorView: View {
                     }
                 }
             }
-            MemoryToolButton(title: "完了", systemImage: "checkmark.circle") {
+            MemoryToolButton(title: String(localized: "完了"), systemImage: "checkmark.circle") {
                 withAnimation { selectedPhotoId = nil }
             }
         }
@@ -244,7 +245,7 @@ struct MemoryEditorView: View {
         let files = model.renderFiles(showsWatermark: showsWatermark)
         let saved = await TripPhotoLibrary.save(files: files)
         isExporting = false
-        show(saved ? "写真に保存しました" : "保存できませんでした。設定で写真への追加を許可してください")
+        show(saved ? String(localized: "写真に保存しました") : String(localized: "保存できませんでした。設定で写真への追加を許可してください"))
     }
 
     private func prepareShare() {

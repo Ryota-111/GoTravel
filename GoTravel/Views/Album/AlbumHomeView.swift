@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Album Home View
@@ -95,7 +96,7 @@ struct AlbumHomeView: View {
                                 digestSection
                                     .padding(.bottom, 22)
                             }
-                            sectionTitle("アルバム")
+                            sectionTitle(String(localized: "アルバム"))
                                 .padding(.horizontal, 20)
                             if albumManager.albums.isEmpty {
                                 emptyState
@@ -164,7 +165,7 @@ struct AlbumHomeView: View {
             createdFreeDigest = nil
         }) {
             NavigationStack {
-                FreeMemorySetupView(purpose: "旅のダイジェスト", showsPreview: false) { memory in
+                FreeMemorySetupView(purpose: String(localized: "旅のダイジェスト"), showsPreview: false) { memory in
                     freeMemories = FreeMemoryStore.all()
                     createdFreeDigest = memory
                     settingUpFreeDigest = false
@@ -263,7 +264,7 @@ struct AlbumHomeView: View {
     private var headerBar: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(isSelectionMode ? selectionTitle : "思い出")
+                Text(isSelectionMode ? selectionTitle : String(localized: "思い出"))
                     .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     .foregroundColor(accentColor)
                     .lineLimit(1)
@@ -319,7 +320,7 @@ struct AlbumHomeView: View {
             } label: {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        sectionTitle("旅のダイジェスト")
+                        sectionTitle(String(localized: "旅のダイジェスト"))
                         if !digestCollapsed {
                             Text("旅行中に撮った写真と動画を、2秒ずつつないだ動画に")
                                 .font(.caption)
@@ -332,7 +333,7 @@ struct AlbumHomeView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(digestCollapsed ? "押すと出します" : "押すとしまいます")
+            .accessibilityHint(digestCollapsed ? String(localized: "押すと出します") : String(localized: "押すとしまいます"))
             .padding(.horizontal, 20)
             if digestCollapsed {
                 EmptyView()
@@ -453,7 +454,7 @@ struct AlbumHomeView: View {
                 Text("自由に作る")
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(accentColor)
-                Text(digestCandidates.isEmpty ? "旅行計画がなくても\n期間か写真を選んで" : "期間か写真を\n選んで作る")
+                Text(digestCandidates.isEmpty ? String(localized: "旅行計画がなくても\n期間か写真を選んで") : String(localized: "期間か写真を\n選んで作る"))
                     .font(.caption)
                     .multilineTextAlignment(.center)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -489,7 +490,7 @@ struct AlbumHomeView: View {
 
     private var deleteConfirmTitle: String {
         selectedAlbumIds.count == 1
-            ? "このアルバムを削除しますか？"
+            ? String(localized: "このアルバムを削除しますか？")
             : "\(selectedAlbumIds.count)個のアルバムを削除しますか？"
     }
 
@@ -971,11 +972,11 @@ struct AlbumCard: View {
                     .foregroundColor(themeManager.currentTheme.secondaryText)
 
                 if album.travelPlanId != nil {
-                    badge(icon: "airplane.departure", text: "旅行")
+                    badge(icon: "airplane.departure", text: String(localized: "旅行"))
                 }
 
                 if album.isDefaultAlbum {
-                    badge(icon: "lock.fill", text: "既定")
+                    badge(icon: "lock.fill", text: String(localized: "既定"))
                 }
             }
         }

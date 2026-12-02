@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 import PhotosUI
@@ -749,10 +750,10 @@ struct PlaceDetailView: View {
         var updated = trip
         if updated.hasWishPlace(from: place) {
             updated.wishPlaces.removeAll { $0.sourcePlaceId == place.id }
-            addedToTripMessage = "「\(trip.title)」の行きたい場所から外しました"
+            addedToTripMessage = String(localized: "「\(trip.title)」の行きたい場所から外しました")
         } else {
             updated.addWishPlaces([place], addedBy: userId)
-            addedToTripMessage = "「\(trip.title)」の行きたい場所に追加しました。旅行の地図タブに ☆ で出ます"
+            addedToTripMessage = String(localized: "「\(trip.title)」の行きたい場所に追加しました。旅行の地図タブに ☆ で出ます")
         }
         travelVM.update(updated, userId: userId)
     }
@@ -782,12 +783,12 @@ struct PlaceDetailView: View {
                     UIApplication.shared.open(url)
                 }
             } label: {
-                mapAppLabel("Google マップで見る", systemImage: "mappin.and.ellipse", tint: tint)
+                mapAppLabel(String(localized: "Google マップで見る"), systemImage: "mappin.and.ellipse", tint: tint)
             }
             Button {
                 routeDestination = mapDestination
             } label: {
-                mapAppLabel("経路案内", systemImage: "arrow.triangle.turn.up.right.diamond", tint: tint)
+                mapAppLabel(String(localized: "経路案内"), systemImage: "arrow.triangle.turn.up.right.diamond", tint: tint)
             }
         }
         .buttonStyle(.plain)
@@ -1119,7 +1120,7 @@ struct PlaceDetailView: View {
     private func handleSaveError(_ error: Error) {
         DispatchQueue.main.async {
             isSaving = false
-            alertMessage = "保存に失敗しました: \(error.localizedDescription)"
+            alertMessage = String(localized: "保存に失敗しました: \(error.localizedDescription)")
             showAlert = true
         }
     }

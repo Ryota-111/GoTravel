@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CoreLocation
 
@@ -357,13 +358,13 @@ struct ReservationListView: View {
             chips.append((reservation.kind == .train ? "列車" : reservation.kind == .flight ? "便名" : "便", number))
         }
         if let seat = reservation.seat, !seat.isEmpty {
-            chips.append(("座席", seat))
+            chips.append((String(localized: "座席"), seat))
         }
         if let terminal = reservation.terminal, !terminal.isEmpty {
             chips.append((reservation.kind.terminalLabel, terminal))
         }
         if let cost = reservation.cost, cost > 0 {
-            chips.append(("費用", plan.money(cost)))
+            chips.append((String(localized: "費用"), plan.money(cost)))
         }
         return chips
     }

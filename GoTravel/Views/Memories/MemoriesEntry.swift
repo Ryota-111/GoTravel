@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 思い出タブの「旅の思い出をつくる」（3.8）。写真コラージュ・旅行ポスター・旅行日記の入口
@@ -43,7 +44,7 @@ struct MemoriesMakerSection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(isCollapsed ? "押すと出します" : "押すとしまいます")
+            .accessibilityHint(isCollapsed ? String(localized: "押すと出します") : String(localized: "押すとしまいます"))
             .padding(.horizontal, 20)
 
             if !isCollapsed {

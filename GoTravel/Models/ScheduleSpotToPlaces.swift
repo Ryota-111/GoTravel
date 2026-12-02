@@ -124,7 +124,7 @@ enum ScheduleSpotPlaces {
 
     static func looksLikeMeal(_ text: String) -> Bool {
         let words = ["レストラン", "食堂", "カフェ", "喫茶", "ごはん", "ご飯", "ランチ", "ディナー", "朝食", "昼食", "夕食",
-                     "居酒屋", "ラーメン", "そば", "うどん", "寿司", "鮨", "焼肉", "バー", "ベーカリー", "パン",
+                     String(localized: "居酒屋"), String(localized: "ラーメン"), String(localized: "そば"), String(localized: "うどん"), String(localized: "寿司"), String(localized: "鮨"), String(localized: "焼肉"), String(localized: "バー"), String(localized: "ベーカリー"), String(localized: "パン"),
                      "cafe", "café", "coffee", "restaurant", "bar", "bistro", "diner"]
         let lower = text.lowercased()
         return words.contains { lower.contains($0.lowercased()) }

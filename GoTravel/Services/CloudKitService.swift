@@ -1204,13 +1204,13 @@ enum CloudKitError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .accountNotAvailable:
-            return "iCloudアカウントが利用できません。設定からiCloudにサインインしてください。"
+            return String(localized: "iCloudアカウントが利用できません。設定からiCloudにサインインしてください。")
         case .invalidImageData:
-            return "画像データが無効です。"
+            return String(localized: "画像データが無効です。")
         case .recordNotFound:
-            return "レコードが見つかりませんでした。"
+            return String(localized: "レコードが見つかりませんでした。")
         case .permissionDenied:
-            return "iCloudへのアクセスが拒否されました。"
+            return String(localized: "iCloudへのアクセスが拒否されました。")
         }
     }
 }

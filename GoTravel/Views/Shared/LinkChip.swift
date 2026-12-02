@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// URLを開くための共通ボタン。
@@ -14,7 +15,7 @@ struct LinkChip: View {
                 HStack(spacing: 4) {
                     Image(systemName: "link")
                         .font(.system(size: 10))
-                    Text(label ?? url.host ?? "リンクを開く")
+                    Text(label ?? url.host ?? String(localized: "リンクを開く"))
                         .font(.system(size: 11, weight: .semibold))
                         .lineLimit(1)
                     Image(systemName: "arrow.up.right")

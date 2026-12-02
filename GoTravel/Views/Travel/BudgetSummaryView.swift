@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 旅行の費用（費用のタブ）。
@@ -233,7 +234,7 @@ struct BudgetSummaryView: View {
 
     private var currencyAlertTitle: String {
         guard let code = pendingCurrency else { return "" }
-        return "\(CurrencyCatalog.shortName(of: code))で計算する"
+        return String(localized: "\(CurrencyCatalog.shortName(of: code))で計算する")
     }
 
     private var currencyAlertMessage: String {
@@ -242,10 +243,10 @@ struct BudgetSummaryView: View {
         // 円に戻すときは「1 HKD が何円か」で聞く。「1 円が何 HKD か」で聞くと、
         // ふだんの向き（1 HKD = 20 円）の数字を入れてしまい、金額が 1/400 になっていた（ご報告から。3.8）
         let question = asksRateInverted
-            ? "1 \(current) が何円かを入れてください。"
-            : "1 \(code) が何\(CurrencyCatalog.unitLabel(of: current))かを入れてください。"
+            ? String(localized: "1 \(current) が何円かを入れてください。")
+            : String(localized: "1 \(code) が何\(CurrencyCatalog.unitLabel(of: current))かを入れてください。")
         return question
-            + "入っている金額を、このレートで\(CurrencyCatalog.shortName(of: code))に直します（入れた数字は残るので、あとからレートを直せます）。"
+            + String(localized: "入っている金額を、このレートで\(CurrencyCatalog.shortName(of: code))に直します（入れた数字は残るので、あとからレートを直せます）。")
     }
 
     /// 円に戻すときは、今の通貨 1 単位が何円かで聞く
@@ -295,7 +296,7 @@ struct BudgetSummaryView: View {
     private var totalSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(hasActual ? "使った金額" : "予算")
+                Text(hasActual ? String(localized: "使った金額") : String(localized: "予算"))
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(faint)
                 Spacer()
@@ -346,9 +347,9 @@ struct BudgetSummaryView: View {
 
     private var remainingText: String {
         let difference = actualTotal - plannedTotal
-        if difference > 0 { return "\(money(difference)) 超えています" }
-        if difference < 0 { return "あと \(money(-difference))" }
-        return "予算どおり"
+        if difference > 0 { return String(localized: "\(money(difference)) 超えています") }
+        if difference < 0 { return String(localized: "あと \(money(-difference))") }
+        return String(localized: "予算どおり")
     }
 
     // MARK: - 精算
@@ -358,7 +359,7 @@ struct BudgetSummaryView: View {
         thinRule
         if members.count < 2 {
             VStack(alignment: .leading, spacing: 8) {
-                sectionTitle("割り勘")
+                sectionTitle(String(localized: "割り勘"))
                 Text("一緒に行く人を足すと、誰が誰にいくら払えばよいかを出します。")
                     .font(.caption)
                     .foregroundColor(faint)
@@ -376,7 +377,7 @@ struct BudgetSummaryView: View {
         let transfers = TripSplitLedger.transfers(from: balances, unit: CurrencyCatalog.minimumUnit(of: currentPlan.currencyCode))
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                sectionTitle("精算")
+                sectionTitle(String(localized: "精算"))
                 Spacer()
                 if !transfers.isEmpty {
                     Text("\(transfers.count)回").font(.footnote).foregroundColor(faint)
@@ -392,7 +393,7 @@ struct BudgetSummaryView: View {
                 }
             }
             if transfers.isEmpty {
-                Text(entries.isEmpty ? "費用を入れると、ここに受け渡しが出ます。" : "精算はいりません。")
+                Text(entries.isEmpty ? String(localized: "費用を入れると、ここに受け渡しが出ます。") : String(localized: "精算はいりません。"))
                     .font(.subheadline)
                     .foregroundColor(faint)
             } else {
@@ -430,19 +431,19 @@ struct BudgetSummaryView: View {
     /// 送る精算の文：
     /// 「沖縄（9月21日(月)〜9月23日(水)）の精算」、受け渡し、ひとりずつの払った額と負担する額
     private func settlementText(transfers: [TripSplitLedger.Transfer], balances: [TripSplitLedger.Balance]) -> String {
-        var lines = ["\(currentPlan.title)（\(TravelPlanTextExporter.dateString(currentPlan.startDate))〜\(TravelPlanTextExporter.dateString(currentPlan.endDate))）の精算", ""]
+        var lines = [String(localized: "\(currentPlan.title)（\(TravelPlanTextExporter.dateString(currentPlan.startDate))〜\(TravelPlanTextExporter.dateString(currentPlan.endDate))）の精算"), ""]
         if transfers.isEmpty {
-            lines.append("精算はいりません。")
+            lines.append(String(localized: "精算はいりません。"))
         } else {
             lines += transfers.map { "\(name($0.from)) → \(name($0.to))　\(money($0.amount))" }
         }
         if !settlements.isEmpty {
-            lines += ["", "済み"]
+            lines += ["", String(localized: "済み")]
             lines += settlements.map {
                 "\(name($0.paidBy ?? "")) → \(name($0.splitWith?.first ?? ""))　\(money($0.amount))"
             }
         }
-        lines += ["", "ひとりずつ（払った額／負担する額）"]
+        lines += ["", String(localized: "ひとりずつ（払った額／負担する額）")]
         lines += balances.map { "\(name($0.member))　\(money($0.paid))／\(money($0.share))" }
         lines += ["", "割り勘した金額の合計 \(money(entries.map(\.amount).reduce(0, +)))"]
         return lines.joined(separator: "\n")
@@ -600,18 +601,18 @@ struct BudgetSummaryView: View {
                       splitAmounts: reservation.splitAmounts)
         }
         if !reservations.isEmpty {
-            groups.append(LedgerGroup(id: "reservations", title: "予約", subtitle: "行程に無いもの",
+            groups.append(LedgerGroup(id: "reservations", title: String(localized: "予約"), subtitle: String(localized: "行程に無いもの"),
                                       dayNumber: nil, rows: reservations))
         }
         let others = expenses.filter { currentPlan.dayNumber(of: $0.date) == nil }.map(expenseRow)
         if !others.isEmpty {
-            groups.append(LedgerGroup(id: "others", title: "旅行の前後", subtitle: nil, dayNumber: nil, rows: others))
+            groups.append(LedgerGroup(id: "others", title: String(localized: "旅行の前後"), subtitle: nil, dayNumber: nil, rows: others))
         }
         return groups
     }
 
     private func expenseRow(_ expense: TripExpense) -> LedgerRow {
-        LedgerRow(id: expense.id, target: .expense(expense), title: expense.title.isEmpty ? "支出" : expense.title,
+        LedgerRow(id: expense.id, target: .expense(expense), title: expense.title.isEmpty ? String(localized: "支出") : expense.title,
                   amount: expense.amount, isActual: true, budget: nil, foreignText: nil, missingRate: false,
                   note: expense.note,
                   paidBy: expense.paidBy ?? TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId),
@@ -716,7 +717,7 @@ struct BudgetSummaryView: View {
 
     private func splitText(paidBy: String?, splitWith: [String]?, splitAmounts: [String: Double]? = nil) -> String {
         let payer = paidBy.flatMap { members.contains($0) ? "\(name($0))払い" : nil } ?? "払った人が未定"
-        if let splitAmounts, !splitAmounts.isEmpty { return "\(payer)・金額を決めて割り勘" }
+        if let splitAmounts, !splitAmounts.isEmpty { return String(localized: "\(payer)・金額を決めて割り勘") }
         let sharers = TripSplitLedger.sharers(of: splitWith, members: members)
         if sharers.count == members.count { return "\(payer)・全員" }
         let excluded = members.filter { !sharers.contains($0) }
@@ -748,7 +749,7 @@ struct BudgetSummaryView: View {
     private var exchangeRateSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             thinRule
-            sectionTitle("為替レート").padding(.top, 14)
+            sectionTitle(String(localized: "為替レート")).padding(.top, 14)
             ForEach(foreignRates, id: \.code) { entry in
                 ExchangeRateRow(code: entry.code, rate: entry.rate, baseCurrency: currentPlan.currencyCode,
                                 textColor: ink, secondaryText: faint,
@@ -966,10 +967,10 @@ private struct CostSplitEditor: View {
         guard byAmount, let total else { return nil }
         let fixedTotal = fixedAmounts.values.reduce(0, +)
         if fixedTotal > total + 0.5 {
-            return "決めた額が \(TravelPlanTextExporter.currency(fixedTotal - total, code: plan.currencyCode)) 多すぎます"
+            return String(localized: "決めた額が \(TravelPlanTextExporter.currency(fixedTotal - total, code: plan.currencyCode)) 多すぎます")
         }
         if fixedAmounts.count == chosenSharers.count, abs(fixedTotal - total) >= 0.5 {
-            return "全員の額の合計が \(TravelPlanTextExporter.currency(total - fixedTotal, code: plan.currencyCode)) 足りません"
+            return String(localized: "全員の額の合計が \(TravelPlanTextExporter.currency(total - fixedTotal, code: plan.currencyCode)) 足りません")
         }
         return nil
     }
@@ -1017,7 +1018,7 @@ private struct CostSplitEditor: View {
                         Text("払った人")
                     } footer: {
                         if payer == nil {
-                            Text(plan.isShared ? "選ばなければ、精算には入りません。" : "選ばなければ、自分が払ったことにします。")
+                            Text(plan.isShared ? String(localized: "選ばなければ、精算には入りません。") : String(localized: "選ばなければ、自分が払ったことにします。"))
                         }
                     }
                     Section {

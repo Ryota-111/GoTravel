@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import StoreKit
 
@@ -353,7 +354,7 @@ struct TipProductRow: View {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(accentColor)
-                    Text(product.displayName.isEmpty ? "応援する" : product.displayName)
+                    Text(product.displayName.isEmpty ? String(localized: "応援する") : product.displayName)
                         .font(.caption)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }

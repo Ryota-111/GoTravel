@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - テンプレートの一覧（3.8）
@@ -14,24 +15,24 @@ struct MemoryTemplate: Identifiable, Hashable {
     var isDark = false
 
     static let all: [MemoryTemplate] = [
-        MemoryTemplate(id: "dump.polaroid", kind: .photoDump, name: "ポラロイド", isPro: false, photoCount: 6),
-        MemoryTemplate(id: "dump.film", kind: .photoDump, name: "フィルム", isPro: false, photoCount: 4),
-        MemoryTemplate(id: "dump.magazine", kind: .photoDump, name: "マガジン", isPro: true, photoCount: 4),
-        MemoryTemplate(id: "dump.minimal", kind: .photoDump, name: "ミニマル", isPro: true, photoCount: 3),
-        MemoryTemplate(id: "dump.grid", kind: .photoDump, name: "グリッド", isPro: false, photoCount: 9),
-        MemoryTemplate(id: "dump.ticket", kind: .photoDump, name: "チケット", isPro: true, photoCount: 4),
-        MemoryTemplate(id: "dump.booth", kind: .photoDump, name: "フォトブース", isPro: true, photoCount: 6),
-        MemoryTemplate(id: "dump.journal", kind: .photoDump, name: "ジャーナル", isPro: true, photoCount: 3),
-        MemoryTemplate(id: "poster.editorial", kind: .poster, name: "エディトリアル", isPro: false, photoCount: 1),
-        MemoryTemplate(id: "poster.frame", kind: .poster, name: "フレーム", isPro: false, photoCount: 1),
-        MemoryTemplate(id: "poster.vintage", kind: .poster, name: "ヴィンテージ", isPro: true, photoCount: 1),
-        MemoryTemplate(id: "poster.cover", kind: .poster, name: "マガジン表紙", isPro: true, photoCount: 1, isDark: true),
-        MemoryTemplate(id: "poster.postcard", kind: .poster, name: "ポストカード", isPro: false, photoCount: 1),
-        MemoryTemplate(id: "poster.textmask", kind: .poster, name: "文字の切り抜き", isPro: true, photoCount: 1),
-        MemoryTemplate(id: "poster.split", kind: .poster, name: "スプリット", isPro: true, photoCount: 1, isDark: true),
-        MemoryTemplate(id: "poster.duotone", kind: .poster, name: "デュオトーン", isPro: true, photoCount: 1, isDark: true),
-        MemoryTemplate(id: "diary.scrapbook", kind: .diary, name: "スクラップブック", isPro: false, photoCount: 4),
-        MemoryTemplate(id: "diary.journal", kind: .diary, name: "ジャーナル", isPro: true, photoCount: 4),
+        MemoryTemplate(id: "dump.polaroid", kind: .photoDump, name: String(localized: "ポラロイド"), isPro: false, photoCount: 6),
+        MemoryTemplate(id: "dump.film", kind: .photoDump, name: String(localized: "フィルム"), isPro: false, photoCount: 4),
+        MemoryTemplate(id: "dump.magazine", kind: .photoDump, name: String(localized: "マガジン"), isPro: true, photoCount: 4),
+        MemoryTemplate(id: "dump.minimal", kind: .photoDump, name: String(localized: "ミニマル"), isPro: true, photoCount: 3),
+        MemoryTemplate(id: "dump.grid", kind: .photoDump, name: String(localized: "グリッド"), isPro: false, photoCount: 9),
+        MemoryTemplate(id: "dump.ticket", kind: .photoDump, name: String(localized: "チケット"), isPro: true, photoCount: 4),
+        MemoryTemplate(id: "dump.booth", kind: .photoDump, name: String(localized: "フォトブース"), isPro: true, photoCount: 6),
+        MemoryTemplate(id: "dump.journal", kind: .photoDump, name: String(localized: "ジャーナル"), isPro: true, photoCount: 3),
+        MemoryTemplate(id: "poster.editorial", kind: .poster, name: String(localized: "エディトリアル"), isPro: false, photoCount: 1),
+        MemoryTemplate(id: "poster.frame", kind: .poster, name: String(localized: "フレーム"), isPro: false, photoCount: 1),
+        MemoryTemplate(id: "poster.vintage", kind: .poster, name: String(localized: "ヴィンテージ"), isPro: true, photoCount: 1),
+        MemoryTemplate(id: "poster.cover", kind: .poster, name: String(localized: "マガジン表紙"), isPro: true, photoCount: 1, isDark: true),
+        MemoryTemplate(id: "poster.postcard", kind: .poster, name: String(localized: "ポストカード"), isPro: false, photoCount: 1),
+        MemoryTemplate(id: "poster.textmask", kind: .poster, name: String(localized: "文字の切り抜き"), isPro: true, photoCount: 1),
+        MemoryTemplate(id: "poster.split", kind: .poster, name: String(localized: "スプリット"), isPro: true, photoCount: 1, isDark: true),
+        MemoryTemplate(id: "poster.duotone", kind: .poster, name: String(localized: "デュオトーン"), isPro: true, photoCount: 1, isDark: true),
+        MemoryTemplate(id: "diary.scrapbook", kind: .diary, name: String(localized: "スクラップブック"), isPro: false, photoCount: 4),
+        MemoryTemplate(id: "diary.journal", kind: .diary, name: String(localized: "ジャーナル"), isPro: true, photoCount: 4),
     ]
 
     static func templates(for kind: MemoryKind) -> [MemoryTemplate] { all.filter { $0.kind == kind } }

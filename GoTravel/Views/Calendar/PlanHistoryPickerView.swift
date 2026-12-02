@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// カレンダーの日付を長押ししたときに出す、これまでの予定の一覧。
@@ -63,7 +64,7 @@ struct PlanHistoryPickerView: View {
                             Text("選ぶとこの日に作ります。中身はそのまま引き継ぎ、日付だけ差し替えます。写真は引き継ぎません。")
                         }
                     }
-                    .searchable(text: $searchText, prompt: "予定を探す")
+                    .searchable(text: $searchText, prompt: String(localized: "予定を探す"))
                 }
             }
             .navigationTitle(titleText)
@@ -80,7 +81,7 @@ struct PlanHistoryPickerView: View {
     private var titleText: String {
         let formatter = DateFormatter.japanese
         formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
-        return "\(formatter.string(from: date)) に作る"
+        return String(localized: "\(formatter.string(from: date)) に作る")
     }
 
     private func row(_ plan: Plan) -> some View {

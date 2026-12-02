@@ -29,7 +29,7 @@ struct PlanCategory: Identifiable, Codable, Equatable {
     var sharedWith: [String] = []
 
     /// 「自分用」の名前（実体を持たない既定のカテゴリ）
-    static let personalName = "自分用"
+    static let personalName = String(localized: "自分用")
 
     var color: Color {
         Color(hex: colorHex ?? PlanTagPalette.fallbackHex(forTagId: id)) ?? .gray

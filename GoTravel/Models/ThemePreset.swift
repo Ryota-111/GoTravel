@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct ThemePreset {
@@ -8,10 +9,10 @@ struct ThemePreset {
 
         var displayName: String {
             switch self {
-            case .spring: return "春"
-            case .summer: return "夏"
-            case .autumn: return "秋"
-            case .winter: return "冬"
+            case .spring: return String(localized: "春")
+            case .summer: return String(localized: "夏")
+            case .autumn: return String(localized: "秋")
+            case .winter: return String(localized: "冬")
             }
         }
 
@@ -87,28 +88,28 @@ struct ThemePreset {
 
         var subtitle: String {
             switch self {
-            case .originalColor: return "標準の配色"
-            case .whiteBlack: return "白と黒だけ"
-            case .pastelPink: return "やわらかいピンク"
-            case .aiKinari: return "藍染の濃淡と、晒していない布の色"
-            case .sumi: return "色を使わず、濃さで分ける。朱は記念日だけ"
-            case .sakura: return "桜と若草と藤。春のいろ"
-            case .momiji: return "柿・黄金・臙脂。秋のいろ"
-            case .setouchi: return "凪いだ海と砂。夏のいろ"
-            case .yukiguni: return "ほとんど無彩色。冬のいろ"
-            case .yakouRessha: return "濃紺の車内に、琥珀の読書灯"
-            case .retroTravel: return "紙の色に朱と藍。切符とスタンプ"
-            case .guidebook: return "紙の地図の配色。道路の黄、水の青"
-            case .passport: return "旅券の濃紺と、箔押しの金"
-            case .film: return "退色したシアンと、黄ばんだ紙"
-            case .morningAirport: return "白とガラスの青。影を持たない"
-            case .mountainHut: return "深緑と樹皮、地形図の紙"
-            case .neonNight: return "黒地にシアンとマゼンタ。常に暗い"
-            case .mocha: return "生成りの地に、モカとチャコール。写真が映える"
-            case .milkTea: return "ミルクティーとラテ、キャラメルとココア。茶色だけで"
-            case .dustyRose: return "ドライフラワーのくすんだ薔薇。ピンクの濃淡で"
-            case .afternoonTea: return "白い器にフランボワーズ。金の縁取り"
-            case .whiteGold: return "白と金だけ。ホテルのラウンジのように"
+            case .originalColor: return String(localized: "標準の配色")
+            case .whiteBlack: return String(localized: "白と黒だけ")
+            case .pastelPink: return String(localized: "やわらかいピンク")
+            case .aiKinari: return String(localized: "藍染の濃淡と、晒していない布の色")
+            case .sumi: return String(localized: "色を使わず、濃さで分ける。朱は記念日だけ")
+            case .sakura: return String(localized: "桜と若草と藤。春のいろ")
+            case .momiji: return String(localized: "柿・黄金・臙脂。秋のいろ")
+            case .setouchi: return String(localized: "凪いだ海と砂。夏のいろ")
+            case .yukiguni: return String(localized: "ほとんど無彩色。冬のいろ")
+            case .yakouRessha: return String(localized: "濃紺の車内に、琥珀の読書灯")
+            case .retroTravel: return String(localized: "紙の色に朱と藍。切符とスタンプ")
+            case .guidebook: return String(localized: "紙の地図の配色。道路の黄、水の青")
+            case .passport: return String(localized: "旅券の濃紺と、箔押しの金")
+            case .film: return String(localized: "退色したシアンと、黄ばんだ紙")
+            case .morningAirport: return String(localized: "白とガラスの青。影を持たない")
+            case .mountainHut: return String(localized: "深緑と樹皮、地形図の紙")
+            case .neonNight: return String(localized: "黒地にシアンとマゼンタ。常に暗い")
+            case .mocha: return String(localized: "生成りの地に、モカとチャコール。写真が映える")
+            case .milkTea: return String(localized: "ミルクティーとラテ、キャラメルとココア。茶色だけで")
+            case .dustyRose: return String(localized: "ドライフラワーのくすんだ薔薇。ピンクの濃淡で")
+            case .afternoonTea: return String(localized: "白い器にフランボワーズ。金の縁取り")
+            case .whiteGold: return String(localized: "白と金だけ。ホテルのラウンジのように")
             }
         }
 

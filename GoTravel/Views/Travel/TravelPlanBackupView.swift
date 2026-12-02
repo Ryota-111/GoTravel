@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 前回の控え（読むだけ）
@@ -175,7 +176,7 @@ private struct BackupPlanDetailView: View {
             let items = days.first { $0.dayNumber == selectedDay }?
                 .scheduleItems.sorted(by: ScheduleItem.chronologically) ?? []
             if items.isEmpty {
-                emptyText("この日の予定はありません")
+                emptyText(String(localized: "この日の予定はありません"))
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -284,7 +285,7 @@ private struct BackupPlanDetailView: View {
     private var reservationSection: some View {
         VStack(spacing: 12) {
             if plan.reservations.isEmpty {
-                emptyText("予約は登録されていません")
+                emptyText(String(localized: "予約は登録されていません"))
             }
             ForEach(plan.reservations.sorted { ($0.date ?? .distantFuture) < ($1.date ?? .distantFuture) }) { reservation in
                 reservationCard(reservation)
@@ -400,7 +401,7 @@ private struct BackupPlanDetailView: View {
             if let kind = listKind {
                 let items = plan.items(of: kind)
                 if items.isEmpty {
-                    emptyText("まだありません")
+                    emptyText(String(localized: "まだありません"))
                 }
                 ForEach(items) { item in
                     HStack(spacing: 12) {
@@ -436,7 +437,7 @@ private struct BackupPlanDetailView: View {
                     .background(palette.cardBackground(radius: 14))
                 }
             } else {
-                emptyText("メモはありません")
+                emptyText(String(localized: "メモはありません"))
             }
         }
     }

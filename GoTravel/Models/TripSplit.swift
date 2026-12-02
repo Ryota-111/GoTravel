@@ -85,7 +85,7 @@ struct TripExpense: Codable, Equatable, Identifiable {
 
     /// 精算の受け渡しを済ませた記録
     static func settlement(from: String, to: String, amount: Double, date: Date) -> TripExpense {
-        TripExpense(title: "精算", amount: amount, date: date, paidBy: from, splitWith: [to], isSettlement: true)
+        TripExpense(title: String(localized: "精算"), amount: amount, date: date, paidBy: from, splitWith: [to], isSettlement: true)
     }
 }
 
@@ -273,7 +273,7 @@ extension TravelPlan {
     /// 割り勘に入る人の名前（共有メンバーの呼び方・同行者の名前）
     func splitMemberName(_ id: String, names: [String: String], myUserId: String?) -> String {
         if let companion = split.companions.first(where: { $0.id == id }) { return companion.name }
-        if !isShared || sharedWith.isEmpty { return "自分" }
+        if !isShared || sharedWith.isEmpty { return String(localized: "自分") }
         return SharedMembers.displayName(of: id, names: names, members: sharedWith, myUserId: myUserId)
     }
 }

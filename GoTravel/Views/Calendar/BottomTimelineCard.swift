@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import EventKit
 
@@ -534,17 +535,17 @@ struct TimelineItemCard: View {
         case .dailyPlan:
             // 日常プランは時刻を表示。時刻を入れていない（時間未定の）予定は、並べるために
             // その日の 0:00 を持っているだけなので「00:00」と出さない（3.5。前は「終日」）
-            guard hasTime else { return "時間未定" }
+            guard hasTime else { return String(localized: "時間未定") }
             formatter.dateFormat = "HH:mm"
         case .anniversary:
             // 記念日は時刻を持たない
-            return "終日"
+            return String(localized: "終日")
         case .outingPlan, .travel:
             // おでかけプランと旅行プランは日付を表示
             formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
         case .external:
             // iPhone のカレンダーの予定。終日や前の日からの続きは「終日」
-            guard hasTime else { return "終日" }
+            guard hasTime else { return String(localized: "終日") }
             formatter.dateFormat = "HH:mm"
         }
 

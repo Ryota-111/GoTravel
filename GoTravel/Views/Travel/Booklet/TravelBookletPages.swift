@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// しおりの配色と文字（デザインごと）
@@ -362,7 +363,7 @@ struct BookletPageView: View {
         let totals = TravelBooklet.dayTotals(of: plan)
         let total = TravelBooklet.costTotal(of: plan)
         return VStack(alignment: .leading, spacing: 0) {
-            heading("費用")
+            heading(String(localized: "費用"))
             VStack(spacing: 9) {
                 ForEach(totals, id: \.dayNumber) { row in
                     HStack {
@@ -402,7 +403,7 @@ struct BookletPageView: View {
     private func memoPage(id: String) -> some View {
         let memo = plan.sharedMemos.first { $0.id == id }
         return VStack(alignment: .leading, spacing: 0) {
-            heading(memo?.displayTitle ?? "メモ")
+            heading(memo?.displayTitle ?? String(localized: "メモ"))
             Text(memo?.bodyBelowTitle ?? "")
                 .font(p.font(12))
                 .foregroundColor(p.ink)

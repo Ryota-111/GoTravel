@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Travel Plan Card
@@ -191,9 +192,9 @@ struct TravelPlanCard: View {
 
     private var stampText: String {
         switch status {
-        case .ongoing: return "進行中"
+        case .ongoing: return String(localized: "進行中")
         case .upcoming(let days): return days == 1 ? "明日" : "あと\(days)日"
-        case .past: return "終了"
+        case .past: return String(localized: "終了")
         }
     }
 
@@ -271,11 +272,11 @@ struct TravelPlanCard: View {
     private var statusBadge: some View {
         switch status {
         case .ongoing:
-            statusChip(text: "旅行中", dotColor: themeManager.currentTheme.success)
+            statusChip(text: String(localized: "旅行中"), dotColor: themeManager.currentTheme.success)
         case .upcoming(let days):
             statusChip(text: days == 1 ? "明日から" : "あと\(days)日", dotColor: themeManager.currentTheme.warning)
         case .past:
-            statusChip(text: "終了", dotColor: Color.gray)
+            statusChip(text: String(localized: "終了"), dotColor: Color.gray)
         }
     }
 

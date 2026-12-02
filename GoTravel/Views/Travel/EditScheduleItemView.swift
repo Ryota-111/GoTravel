@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -209,7 +210,7 @@ struct EditScheduleItemView: View {
         }
         // 地図で探す。地図に出ている施設を押しても、長押しでピンを立てても選べる（`MapPlaceSearchView`）
         .fullScreenCover(isPresented: $showLocationPicker) {
-            MapPlaceSearchView(title: "地図から検索", startRegion: plan.placeSearchRegion, accent: travelColor) { picked in
+            MapPlaceSearchView(title: String(localized: "地図から検索"), startRegion: plan.placeSearchRegion, accent: travelColor) { picked in
                 applyPickedPlace(picked)
             }
         }
@@ -251,8 +252,8 @@ struct EditScheduleItemView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel(isMove ? "名前（任意）" : "タイトル", icon: "text.alignleft")
-                TextField(isMove ? "例：\(moveInput.move.defaultTitle)" : "例：浅草寺観光、ランチ", text: $title)
+                sectionLabel(isMove ? String(localized: "名前（任意）") : String(localized: "タイトル"), icon: "text.alignleft")
+                TextField(isMove ? String(localized: "例：\(moveInput.move.defaultTitle)") : String(localized: "例：浅草寺観光、ランチ"), text: $title)
                     .font(.body)
                     .foregroundColor(textColor)
                     .padding(14)
@@ -277,7 +278,7 @@ struct EditScheduleItemView: View {
     private var timeSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("時間", icon: "clock.fill")
+                sectionLabel(String(localized: "時間"), icon: "clock.fill")
                 if !isFromReservation && isPinned == false {
                     UndecidedTimeFields(
                         isUndecided: $isUndecided,
@@ -302,7 +303,7 @@ struct EditScheduleItemView: View {
                     textColor: textColor,
                     secondaryText: themeManager.currentTheme.secondaryText,
                     fieldBackground: fieldBg,
-                    label: isMove ? "出発" : "時刻"
+                    label: isMove ? String(localized: "出発") : String(localized: "時刻")
                 )
                 .task { await resolveDestinationTimeZone() }
 
@@ -331,7 +332,7 @@ struct EditScheduleItemView: View {
                     zoneChoices: ScheduleClock.zoneChoices(place: nil, day: daySchedule.timeZone, destination: destinationTimeZone,
                                                            current: .current, recents: RecentTimeZones.list(), at: time),
                     countsRecents: plan.hasForeignTimeZones,
-                    label: isMove ? "到着" : "終了時刻"
+                    label: isMove ? String(localized: "到着") : String(localized: "終了時刻")
                 )
                 // 現地時間・日本時間を切り替えたら、終わりも同じ時:分のまま付け替える。
                 // 終わりを着いた先の時計で入れているときは、終わりはそのまま
@@ -377,7 +378,7 @@ struct EditScheduleItemView: View {
     private var moveSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("移動", icon: moveInput.mode.systemImage)
+                sectionLabel(String(localized: "移動"), icon: moveInput.mode.systemImage)
                 ScheduleMoveFields(
                     input: $moveInput,
                     searchRegion: plan.placeSearchRegion,
@@ -399,7 +400,7 @@ struct EditScheduleItemView: View {
     private var locationSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("場所（任意）", icon: "mappin.circle.fill")
+                sectionLabel(String(localized: "場所（任意）"), icon: "mappin.circle.fill")
                     // 住所を保存していなかった予定は、緯度・経度から引いて出す（保存すると残る）
                     .task { await lookUpAddressIfMissing() }
 
@@ -409,7 +410,7 @@ struct EditScheduleItemView: View {
                             .foregroundColor(travelColor)
                             .font(.title3)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(selectedLocation?.name ?? (location.isEmpty ? "場所" : location))
+                            Text(selectedLocation?.name ?? (location.isEmpty ? String(localized: "場所") : location))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundColor(textColor)
                             // 保存した住所だけを出す。緯度・経度から作り直した場所の「住所」は、
@@ -483,7 +484,7 @@ struct EditScheduleItemView: View {
     private var optionalSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("その他（任意）", icon: "ellipsis.circle")
+                sectionLabel(String(localized: "その他（任意）"), icon: "ellipsis.circle")
 
                 CurrencyCostFields(
                     input: $costInput,
@@ -508,8 +509,8 @@ struct EditScheduleItemView: View {
                 if let diff = costDifference {
                     let unit = costInput.currencyCode
                     Text(diff > 0
-                         ? "予算より \(CurrencyCatalog.format(diff, code: unit)) 多く使いました"
-                         : (diff < 0 ? "予算より \(CurrencyCatalog.format(-diff, code: unit)) 少なく済みました" : "予算どおりです"))
+                         ? String(localized: "予算より \(CurrencyCatalog.format(diff, code: unit)) 多く使いました")
+                         : (diff < 0 ? String(localized: "予算より \(CurrencyCatalog.format(-diff, code: unit)) 少なく済みました") : String(localized: "予算どおりです")))
                         .font(.caption)
                         .foregroundColor(diff > 0 ? themeManager.currentTheme.error : themeManager.currentTheme.success)
                 }
@@ -799,7 +800,7 @@ struct EditScheduleItemView: View {
             VStack(spacing: 10) {
                 methodOptionButton(
                     icon: "clock.arrow.circlepath",
-                    title: "検索履歴から",
+                    title: String(localized: "検索履歴から"),
                     subtitle: locationHistory.history.isEmpty ? "履歴はまだありません" : "最近選んだ\(locationHistory.history.count)件の場所",
                     color: travelColor,
                     disabled: locationHistory.history.isEmpty
@@ -812,8 +813,8 @@ struct EditScheduleItemView: View {
 
                 methodOptionButton(
                     icon: "mappin.and.ellipse",
-                    title: "保存した場所から",
-                    subtitle: "「場所保存」に貯めた場所を使う",
+                    title: String(localized: "保存した場所から"),
+                    subtitle: String(localized: "「場所保存」に貯めた場所を使う"),
                     color: travelColor,
                     disabled: false
                 ) {
@@ -825,8 +826,8 @@ struct EditScheduleItemView: View {
 
                 methodOptionButton(
                     icon: "map.fill",
-                    title: "地図から検索",
-                    subtitle: "キーワードで場所を検索して選択",
+                    title: String(localized: "地図から検索"),
+                    subtitle: String(localized: "キーワードで場所を検索して選択"),
                     color: travelColor,
                     disabled: false
                 ) {

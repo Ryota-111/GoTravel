@@ -13,19 +13,19 @@ enum APIClientError: Error {
     var localizedDescription: String {
         switch self {
         case .authenticationError:
-            return "ログインしていません"
+            return String(localized: "ログインしていません")
         case .networkError:
-            return "ネットワークエラーが発生しました"
+            return String(localized: "ネットワークエラーが発生しました")
         case .parseError:
-            return "データの解析に失敗しました"
+            return String(localized: "データの解析に失敗しました")
         case .firestoreError(let error):
-            return "Firestoreエラー: \(error.localizedDescription)"
+            return String(localized: "Firestoreエラー: \(error.localizedDescription)")
         case .storageError(let error):
-            return "Storageエラー: \(error.localizedDescription)"
+            return String(localized: "Storageエラー: \(error.localizedDescription)")
         case .notFound:
-            return "データが見つかりませんでした"
+            return String(localized: "データが見つかりませんでした")
         case .unknown(let error):
-            return "不明なエラー: \(error.localizedDescription)"
+            return String(localized: "不明なエラー: \(error.localizedDescription)")
         }
     }
 }

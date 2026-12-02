@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Plan Event Card View
@@ -288,7 +289,7 @@ struct PlanEventCardView: View {
     private var dateTile: some View {
         // 曜日は本文の頭へ回した。3行にすると、この列がカードの高さを決めてしまう
         VStack(spacing: 1) {
-            Text(isToday ? "今日" : monthText)
+            Text(isToday ? String(localized: "今日") : monthText)
                 .font(.system(size: 10, weight: .bold))
                 .opacity(isToday ? 0.86 : 0.78)
 
@@ -333,7 +334,7 @@ struct PlanEventCardView: View {
         var parts: [String] = [weekdayText]
 
         if !isSingleDay {
-            parts.append("\(DateFormatter.japaneseDate.string(from: plan.endDate))まで")
+            parts.append(String(localized: "\(DateFormatter.japaneseDate.string(from: plan.endDate))まで"))
             let days = Calendar.current.dayDifference(from: plan.startDate, to: plan.endDate) + 1
             parts.append("\(days)日間")
         }
@@ -342,7 +343,7 @@ struct PlanEventCardView: View {
             parts.append(timeText)
         } else if plan.planType == .daily {
             // 時刻の無い日常の予定（3.5）
-            parts.append("時間未定")
+            parts.append(String(localized: "時間未定"))
         }
 
         if !plan.places.isEmpty {
@@ -410,7 +411,7 @@ struct PlanEventCardView: View {
         Self.weekdayFormatter.string(from: tileDate)
     }
 
-    private static let monthFormatter = japaneseFormatter("M月")
+    private static let monthFormatter = japaneseFormatter(String(localized: "M月"))
     private static let dayFormatter = japaneseFormatter("d")
     private static let weekdayFormatter = japaneseFormatter("E")
 

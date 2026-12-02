@@ -137,9 +137,9 @@ enum CalendarEventBuilder {
         }
 
         var lines: [String] = []
-        if let number = reservation.transportNumber?.trimmed, !number.isEmpty { lines.append("便名：\(number)") }
-        if let seat = reservation.seat?.trimmed, !seat.isEmpty { lines.append("座席：\(seat)") }
-        if let terminal = reservation.terminal?.trimmed, !terminal.isEmpty { lines.append("ターミナル：\(terminal)") }
+        if let number = reservation.transportNumber?.trimmed, !number.isEmpty { lines.append(String(localized: "便名：\(number)")) }
+        if let seat = reservation.seat?.trimmed, !seat.isEmpty { lines.append(String(localized: "座席：\(seat)")) }
+        if let terminal = reservation.terminal?.trimmed, !terminal.isEmpty { lines.append(String(localized: "ターミナル：\(terminal)")) }
         if let notes = reservation.itineraryNotes { lines.append(notes) }
 
         let place = kind.usesRoute ? reservation.departureLocation : reservation.location
@@ -208,7 +208,7 @@ enum CalendarEventBuilder {
     // MARK: 部品
 
     /// 予定の説明の最後に添える一言。カレンダーで見たときに、どこで直せばいいかが分かるように
-    static let footer = "Travory から入れた予定です。直すときは Travory で直してください。"
+    static let footer = String(localized: "Travory から入れた予定です。直すときは Travory で直してください。")
 
     private static func joinedNotes(_ notes: String?) -> String {
         guard let notes = notes?.trimmed, !notes.isEmpty else { return footer }

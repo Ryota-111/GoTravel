@@ -44,8 +44,8 @@ class NotificationService {
             if let scheduledDate = calendar.date(from: components), scheduledDate > now {
                 scheduleNotification(
                     id: "\(planId)_week",
-                    title: "旅行が1週間後に迫っています",
-                    body: "\(plan.title)への旅行が1週間後です。準備を始めましょう！",
+                    title: String(localized: "旅行が1週間後に迫っています"),
+                    body: String(localized: "\(plan.title)への旅行が1週間後です。準備を始めましょう！"),
                     dateComponents: components
                 )
             }
@@ -62,8 +62,8 @@ class NotificationService {
             if let scheduledDate = calendar.date(from: components), scheduledDate > now {
                 scheduleNotification(
                     id: "\(planId)_day",
-                    title: "旅行が明日です",
-                    body: "\(plan.title)への旅行が明日です。忘れ物がないか確認しましょう！",
+                    title: String(localized: "旅行が明日です"),
+                    body: String(localized: "\(plan.title)への旅行が明日です。忘れ物がないか確認しましょう！"),
                     dateComponents: components
                 )
             }
@@ -80,8 +80,8 @@ class NotificationService {
             if let scheduledDate = calendar.date(from: components), scheduledDate > now {
                 scheduleNotification(
                     id: "\(planId)_digest",
-                    title: "旅のダイジェストを作りませんか",
-                    body: "\(plan.title)で撮った写真と動画を、2秒ずつつないだ動画にできます。思い出タブから作れます。",
+                    title: String(localized: "旅のダイジェストを作りませんか"),
+                    body: String(localized: "\(plan.title)で撮った写真と動画を、2秒ずつつないだ動画にできます。思い出タブから作れます。"),
                     dateComponents: components
                 )
             }
@@ -171,9 +171,9 @@ class NotificationService {
         guard let endOfDueDay = calendar.date(from: endComponents) else { return }
 
         let intervals: [(label: String, offset: DateComponents, title: String)] = [
-            ("1day",  DateComponents(day: -1),  "【1日前】タスクの期限が明日です"),
-            ("3hour", DateComponents(hour: -3),  "【3時間前】タスクの期限が近づいています"),
-            ("1hour", DateComponents(hour: -1),  "【1時間前】タスクの期限が間もなくです"),
+            ("1day",  DateComponents(day: -1),  String(localized: "【1日前】タスクの期限が明日です")),
+            ("3hour", DateComponents(hour: -3),  String(localized: "【3時間前】タスクの期限が近づいています")),
+            ("1hour", DateComponents(hour: -1),  String(localized: "【1時間前】タスクの期限が間もなくです")),
         ]
 
         for item in intervals {
@@ -185,7 +185,7 @@ class NotificationService {
             scheduleNotification(
                 id: "\(task.id)_\(item.label)",
                 title: item.title,
-                body: "「\(task.title)」の期限が近づいています。確認してください。",
+                body: String(localized: "「\(task.title)」の期限が近づいています。確認してください。"),
                 dateComponents: components
             )
         }

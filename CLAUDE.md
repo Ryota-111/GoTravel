@@ -14,5 +14,6 @@ GoTravel（アプリ名 Travory）は SwiftUI + Core Data + CloudKit の iOS 旅
   → **詳細は [docs/共有機能.md](docs/共有機能.md)**（仕組み・CloudKit環境の罠・問い合わせ対応手順）
 - **iCloud 必須**: 未サインイン時は `MainTabView` 起動時にアラートを表示
 - **認証**: Apple Sign In が必須。`AuthViewModel` が `@EnvironmentObject` としてアプリ全体に注入される
-- **日本語UI**: インターフェースは日本語。ロケールは `ja_JP` に固定
+- **日本語UI**: インターフェースは日本語。日付や数の書き方は `AppLanguage.locale`（今は必ず `ja_JP`）から取る。
+  英語対応（4.1〜）の決まりは **[docs/英語対応.md](docs/英語対応.md)**
 - **画像**: 実データは Documents ディレクトリに保存し、Core Data にはファイル名だけを記録する

@@ -28,13 +28,13 @@ enum PlanReminder: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .oneWeekBefore:       return "1週間前（朝9時）"
-        case .eveningBefore:       return "前日の夜（19時）"
-        case .morningOfDay:        return "当日の朝（9時）"
-        case .oneHourBefore:       return "1時間前"
-        case .thirtyMinutesBefore: return "30分前"
-        case .tenMinutesBefore:    return "10分前"
-        case .atStart:             return "開始時刻ちょうど"
+        case .oneWeekBefore:       return String(localized: "1週間前（朝9時）")
+        case .eveningBefore:       return String(localized: "前日の夜（19時）")
+        case .morningOfDay:        return String(localized: "当日の朝（9時）")
+        case .oneHourBefore:       return String(localized: "1時間前")
+        case .thirtyMinutesBefore: return String(localized: "30分前")
+        case .tenMinutesBefore:    return String(localized: "10分前")
+        case .atStart:             return String(localized: "開始時刻ちょうど")
         }
     }
 
@@ -141,13 +141,13 @@ extension PlanReminder {
         case .morningOfDay:
             return plan.planType == .anniversary ? "今日は記念日です" : "今日の予定"
         case .oneHourBefore:
-            return "予定が1時間後です"
+            return String(localized: "予定が1時間後です")
         case .thirtyMinutesBefore:
-            return "予定が30分後です"
+            return String(localized: "予定が30分後です")
         case .tenMinutesBefore:
-            return "予定が10分後です"
+            return String(localized: "予定が10分後です")
         case .atStart:
-            return "予定の時間です"
+            return String(localized: "予定の時間です")
         }
     }
 
@@ -156,27 +156,27 @@ extension PlanReminder {
         case .oneWeekBefore:
             return plan.planType == .anniversary
                 ? plan.title
-                : "\(plan.title)が1週間後です。"
+                : String(localized: "\(plan.title)が1週間後です。")
         case .eveningBefore:
             return plan.planType == .outing
-                ? "\(plan.title)が明日です。楽しみですね！"
-                : "\(plan.title)が明日です。準備をお忘れなく！"
+                ? String(localized: "\(plan.title)が明日です。楽しみですね！")
+                : String(localized: "\(plan.title)が明日です。準備をお忘れなく！")
         case .morningOfDay:
             if plan.planType == .anniversary {
                 return plan.title
             }
             if let timeText = plan.timeRangeText {
-                return "今日\(timeText)に「\(plan.title)」の予定があります。"
+                return String(localized: "今日\(timeText)に「\(plan.title)」の予定があります。")
             }
-            return "今日「\(plan.title)」の予定があります。"
+            return String(localized: "今日「\(plan.title)」の予定があります。")
         case .oneHourBefore:
-            return "\(plan.title)が1時間後に始まります。"
+            return String(localized: "\(plan.title)が1時間後に始まります。")
         case .thirtyMinutesBefore:
-            return "\(plan.title)が30分後に始まります。"
+            return String(localized: "\(plan.title)が30分後に始まります。")
         case .tenMinutesBefore:
-            return "\(plan.title)が10分後に始まります。準備してください！"
+            return String(localized: "\(plan.title)が10分後に始まります。準備してください！")
         case .atStart:
-            return "\(plan.title)の時間です。"
+            return String(localized: "\(plan.title)の時間です。")
         }
     }
 }

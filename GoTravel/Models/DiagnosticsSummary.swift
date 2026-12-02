@@ -36,17 +36,17 @@ enum DiagnosticsSummary {
 
         for crash in root["crashDiagnostics"] as? [[String: Any]] ?? [] {
             let meta = crash["diagnosticMetaData"] as? [String: Any] ?? [:]
-            var lines = ["■ 落ちた", versionLine(meta)]
+            var lines = [String(localized: "■ 落ちた"), versionLine(meta)]
             if let type = meta["exceptionType"] { lines.append("例外の種類: \(type)  コード: \(meta["exceptionCode"] ?? "-")  シグナル: \(meta["signal"] ?? "-")") }
             if let reason = meta["terminationReason"] as? String {
                 // 固まって止められたのが裏にいるときなら、使っている人の画面には出ていない（3.5）
                 if reason.contains("WatchdogVisibility: Background") {
-                    lines.append("※ 裏にいるときに止められた（画面には出ていない）")
+                    lines.append(String(localized: "※ 裏にいるときに止められた（画面には出ていない）"))
                 }
-                lines.append("理由: \(reason)")
+                lines.append(String(localized: "理由: \(reason)"))
             }
             if let message = (crash["exceptionReason"] as? [String: Any])?["composedMessage"] as? String {
-                lines.append("例外: \(message)")
+                lines.append(String(localized: "例外: \(message)"))
             }
             lines.append(contentsOf: frames(of: crash["callStackTree"]))
             sections.append(lines.joined(separator: "\n"))
@@ -54,7 +54,7 @@ enum DiagnosticsSummary {
 
         for hang in root["hangDiagnostics"] as? [[String: Any]] ?? [] {
             let meta = hang["diagnosticMetaData"] as? [String: Any] ?? [:]
-            var lines = ["■ 固まった", versionLine(meta)]
+            var lines = [String(localized: "■ 固まった"), versionLine(meta)]
             if let duration = meta["hangDuration"] { lines.append("固まった時間: \(duration)") }
             lines.append(contentsOf: frames(of: hang["callStackTree"]))
             sections.append(lines.joined(separator: "\n"))
@@ -76,7 +76,7 @@ enum DiagnosticsSummary {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let exits = root["applicationExitMetrics"] as? [String: Any] else { return nil }
         var lines: [String] = []
-        for (scope, label) in [("foregroundExitData", "画面に出ているとき"), ("backgroundExitData", "裏にいるとき")] {
+        for (scope, label) in [("foregroundExitData", String(localized: "画面に出ているとき")), ("backgroundExitData", String(localized: "裏にいるとき"))] {
             guard let counts = exits[scope] as? [String: Any] else { continue }
             let abnormal = counts
                 .compactMap { key, value -> (String, Int)? in
@@ -92,7 +92,7 @@ enum DiagnosticsSummary {
         }
         guard !lines.isEmpty else { return nil }
         let meta = root["metaData"] as? [String: Any] ?? [:]
-        return (["■ ふつうでない終わり方（1日分）", versionLine(meta, currentApp: currentApp)] + lines).joined(separator: "\n")
+        return ([String(localized: "■ ふつうでない終わり方（1日分）"), versionLine(meta, currentApp: currentApp)] + lines).joined(separator: "\n")
     }
 
     // MARK: - Helpers
@@ -105,7 +105,7 @@ enum DiagnosticsSummary {
             ?? "?"
         let os = meta["osVersion"] as? String ?? "?"
         let device = meta["deviceType"] as? String ?? "?"
-        return "版: \(app)（\(build)） / \(os) / \(device)"
+        return String(localized: "版: \(app)（\(build)） / \(os) / \(device)")
     }
 
     /// 落ちた（または固まった）スレッドの処理の段を、上から順に1行ずつ
@@ -128,16 +128,16 @@ enum DiagnosticsSummary {
     /// 「cumulativeMemoryResourceLimitExitCount」→「メモリの上限」
     private static func exitLabel(_ key: String) -> String {
         let names: [(String, String)] = [
-            ("MemoryResourceLimit", "メモリの上限で止められた"),
-            ("MemoryPressure", "メモリ不足で止められた"),
-            ("AppWatchdog", "固まって止められた"),
-            ("Watchdog", "固まって止められた"),
-            ("BadAccess", "落ちた（不正なメモリ参照）"),
-            ("IllegalInstruction", "落ちた（不正な命令）"),
-            ("Abnormal", "落ちた（そのほか）"),
-            ("CPUResourceLimit", "CPU の使いすぎで止められた"),
-            ("BackgroundTaskAssertionTimeout", "裏での処理が長すぎて止められた"),
-            ("SuspendedWithLockedFile", "ファイルを開いたまま止められた")
+            ("MemoryResourceLimit", String(localized: "メモリの上限で止められた")),
+            ("MemoryPressure", String(localized: "メモリ不足で止められた")),
+            ("AppWatchdog", String(localized: "固まって止められた")),
+            ("Watchdog", String(localized: "固まって止められた")),
+            ("BadAccess", String(localized: "落ちた（不正なメモリ参照）")),
+            ("IllegalInstruction", String(localized: "落ちた（不正な命令）")),
+            ("Abnormal", String(localized: "落ちた（そのほか）")),
+            ("CPUResourceLimit", String(localized: "CPU の使いすぎで止められた")),
+            ("BackgroundTaskAssertionTimeout", String(localized: "裏での処理が長すぎて止められた")),
+            ("SuspendedWithLockedFile", String(localized: "ファイルを開いたまま止められた"))
         ]
         return names.first { key.contains($0.0) }?.1 ?? key
     }

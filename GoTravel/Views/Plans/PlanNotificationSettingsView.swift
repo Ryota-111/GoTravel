@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 予定ごとの通知設定。
@@ -97,13 +98,13 @@ struct PlanNotificationSettingsView: View {
     private var footerText: String {
         switch plan.planType {
         case .daily where plan.time == nil:
-            return "開始時刻を設定すると、「1時間前」などの通知も選べます。ひとつも選ばなければ通知しません。"
+            return String(localized: "開始時刻を設定すると、「1時間前」などの通知も選べます。ひとつも選ばなければ通知しません。")
         case .outing:
-            return "おでかけは日単位の通知だけです。ひとつも選ばなければ通知しません。"
+            return String(localized: "おでかけは日単位の通知だけです。ひとつも選ばなければ通知しません。")
         case .anniversary:
-            return "記念日は時刻を持たないため、日単位の通知だけです。ひとつも選ばなければ通知しません。"
+            return String(localized: "記念日は時刻を持たないため、日単位の通知だけです。ひとつも選ばなければ通知しません。")
         default:
-            return "ひとつも選ばなければ通知しません。"
+            return String(localized: "ひとつも選ばなければ通知しません。")
         }
     }
 

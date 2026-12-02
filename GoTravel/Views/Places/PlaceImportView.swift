@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import PDFKit
 import MapKit
@@ -101,7 +102,7 @@ struct PlaceImportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(nextTitle ?? "閉じる") {
+                    Button(nextTitle ?? String(localized: "閉じる")) {
                         if let onNext { onNext() } else { dismiss() }
                     }
                     .fontWeight(.semibold)
@@ -178,9 +179,9 @@ struct PlaceImportView: View {
     @ViewBuilder
     private var results: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isReading ? "場所を探しています…"
+            Text(isReading ? String(localized: "場所を探しています…")
                  : (candidates.isEmpty ? (screenshotAccess == .locked ? "名前で探して保存できます" : "場所が見つかりませんでした")
-                                       : "見つかった場所"))
+                                       : String(localized: "見つかった場所")))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(secondaryText)
 
@@ -190,8 +191,8 @@ struct PlaceImportView: View {
                     .padding(.vertical, 20)
             } else if candidates.isEmpty && screenshotAccess != .locked {
                 Text(isOnlySocialLink
-                     ? "Instagram・TikTok の投稿のリンクからは、場所を読めません。投稿のスクリーンショットを送ってください。"
-                     : "下の欄に場所の名前を入れて探せます。")
+                     ? String(localized: "Instagram・TikTok の投稿のリンクからは、場所を読めません。投稿のスクリーンショットを送ってください。")
+                     : String(localized: "下の欄に場所の名前を入れて探せます。"))
                     .font(.subheadline)
                     .foregroundColor(textColor.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
@@ -229,7 +230,7 @@ struct PlaceImportView: View {
             Button {
                 save(candidate)
             } label: {
-                Label(saved ? "保存済み" : "保存", systemImage: saved ? "checkmark" : "plus")
+                Label(saved ? String(localized: "保存済み") : String(localized: "保存"), systemImage: saved ? "checkmark" : "plus")
                     .font(.subheadline.weight(.semibold))
                     .labelStyle(.titleAndIcon)
                     .foregroundColor(saved ? secondaryText : ThemePreset.readableText(on: accent))
@@ -239,7 +240,7 @@ struct PlaceImportView: View {
             }
             .buttonStyle(.plain)
             .disabled(saved)
-            .accessibilityLabel(saved ? "\(candidate.name)は保存済み" : "\(candidate.name)を行きたい場所に保存")
+            .accessibilityLabel(saved ? String(localized: "\(candidate.name)は保存済み") : String(localized: "\(candidate.name)を行きたい場所に保存"))
         }
         .padding(12)
         .background(cardFill, in: RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous))
@@ -265,7 +266,7 @@ struct PlaceImportView: View {
                 .foregroundColor(textColor)
                 .fixedSize(horizontal: false, vertical: true)
             Text("お試しの\(PlaceScreenshotTrial.limit)回を使い終わりました。Pro なら、Instagram や TikTok のスクリーンショットから、何枚でも場所を探せます。"
-                 + "下の「名前で探す」から保存するのは無料です。")
+                 + String(localized: "下の「名前で探す」から保存するのは無料です。"))
                 .font(.system(size: 12))
                 .foregroundColor(secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -295,7 +296,7 @@ struct PlaceImportView: View {
                     .foregroundColor(accent)
                 Text(remaining > 0
                      ? "スクリーンショットからの読み取りは Pro の機能です。お試しで、あと\(remaining)回使えます。Pro なら何枚でも使えます。"
-                     : "スクリーンショットからの読み取りは Pro の機能です。今回でお試しは終わりです。Pro なら何枚でも使えます。")
+                     : String(localized: "スクリーンショットからの読み取りは Pro の機能です。今回でお試しは終わりです。Pro なら何枚でも使えます。"))
                     .font(.caption)
                     .foregroundColor(secondaryText)
                     .multilineTextAlignment(.leading)

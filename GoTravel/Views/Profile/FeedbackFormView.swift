@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 種別の選択ボタン。
@@ -91,11 +92,11 @@ struct FeedbackFormView: View {
                     formView
                 }
             }
-            .navigationTitle(didSend ? "送信しました" : "ご意見・ご要望")
+            .navigationTitle(didSend ? String(localized: "送信しました") : String(localized: "ご意見・ご要望"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(didSend ? "閉じる" : "キャンセル") { dismiss() }
+                    Button(didSend ? String(localized: "閉じる") : String(localized: "キャンセル")) { dismiss() }
                         .foregroundColor(themeManager.currentTheme.actionFill)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
@@ -141,7 +142,7 @@ struct FeedbackFormView: View {
 
     private var kindPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("種類")
+            sectionTitle(String(localized: "種類"))
 
             HStack(spacing: 10) {
                 ForEach(FeedbackKind.allCases) { item in
@@ -162,7 +163,7 @@ struct FeedbackFormView: View {
     private var messageField: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                sectionTitle("内容")
+                sectionTitle(String(localized: "内容"))
                 Spacer()
                 Text("\(trimmedMessage.count) / \(FeedbackService.messageLimit)")
                     .font(.caption2)
@@ -207,7 +208,7 @@ struct FeedbackFormView: View {
 
     private var emailField: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("返信先メールアドレス（任意）")
+            sectionTitle(String(localized: "返信先メールアドレス（任意）"))
 
             TextField("example@example.com", text: $contactEmail)
                 .textInputAutocapitalization(.never)
@@ -296,7 +297,7 @@ struct FeedbackFormView: View {
                     ProgressView()
                         .tint(.white)
                 }
-                Text(isSending ? "送信中..." : "送信する")
+                Text(isSending ? String(localized: "送信中...") : String(localized: "送信する"))
                     .font(.headline)
             }
             .frame(maxWidth: .infinity)

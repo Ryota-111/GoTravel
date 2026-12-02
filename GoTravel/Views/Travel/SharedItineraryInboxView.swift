@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -101,7 +102,7 @@ struct SharedItineraryInboxView: View {
 
     private func preview(_ item: SharedImportInbox.Item) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + " に送った旅程")
+            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + String(localized: " に送った旅程"))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(theme.secondaryText)
             Text(currentText.trimmingCharacters(in: .whitespacesAndNewlines))

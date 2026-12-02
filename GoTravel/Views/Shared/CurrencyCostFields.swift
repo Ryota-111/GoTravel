@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 費用の入力の中身。旅行の通貨（ふだんは円）でも外貨でも同じ形で持ち、
@@ -89,7 +90,7 @@ struct CurrencyCostFields: View {
 
             if showsActual {
                 // 旅行後に実際いくら使ったかを記録する欄
-                amountRow(icon: "checkmark.circle", placeholder: "実際に使った金額",
+                amountRow(icon: "checkmark.circle", placeholder: String(localized: "実際に使った金額"),
                           text: $input.actualText, iconColor: successColor.opacity(0.8), showsPicker: false)
             }
 
@@ -228,17 +229,17 @@ struct CurrencyCostFields: View {
     private var conversionNote: String {
         let result = input.result
         guard input.rate != nil else {
-            return "レートを入れると、\(baseName)に直して予算の合計に入ります。両替したときのレートを入れてください。"
+            return String(localized: "レートを入れると、\(baseName)に直して予算の合計に入ります。両替したときのレートを入れてください。")
         }
         var parts: [String] = []
-        if let base = result.cost { parts.append("予算 約\(CurrencyCatalog.money(base, code: baseCurrency))") }
-        if showsActual, let base = result.actualCost { parts.append("実績 約\(CurrencyCatalog.money(base, code: baseCurrency))") }
+        if let base = result.cost { parts.append(String(localized: "予算 約\(CurrencyCatalog.money(base, code: baseCurrency))")) }
+        if showsActual, let base = result.actualCost { parts.append(String(localized: "実績 約\(CurrencyCatalog.money(base, code: baseCurrency))")) }
         let converted = parts.isEmpty ? "" : parts.joined(separator: "・") + "。"
         if input.customRate {
-            let trip = tripRateText.map { "旅行のレート（\($0)）は変わりません。" } ?? ""
-            return converted + "この支払いだけ、このレートで\(baseName)に直します。" + trip
+            let trip = tripRateText.map { String(localized: "旅行のレート（\($0)）は変わりません。") } ?? ""
+            return converted + String(localized: "この支払いだけ、このレートで\(baseName)に直します。") + trip
         }
-        return converted + "この旅行の \(input.currencyCode) は、すべてこのレートで\(baseName)に直します。"
-            + "カードや払った日でレートが違う支払いは、上の「この支払いだけ別のレート」をオンにしてください。"
+        return converted + String(localized: "この旅行の \(input.currencyCode) は、すべてこのレートで\(baseName)に直します。")
+            + String(localized: "カードや払った日でレートが違う支払いは、上の「この支払いだけ別のレート」をオンにしてください。")
     }
 }

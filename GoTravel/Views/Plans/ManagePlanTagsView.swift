@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// タグの管理。並び順がそのまま一覧の絞り込み行の並びになる。
@@ -243,15 +244,15 @@ struct PlanTagEditorView: View {
 
     private var deleteMessage: String {
         if let editing, let category = PlanCategoryManager.shared.category(for: editing.categoryId), category.isShared {
-            return "「\(category.name)」のメンバー全員の予定からも、このタグが外れます。予定そのものは消えません。"
+            return String(localized: "「\(category.name)」のメンバー全員の予定からも、このタグが外れます。予定そのものは消えません。")
         }
-        return "付いている予定からもこのタグが外れます。予定そのものは消えません。"
+        return String(localized: "付いている予定からもこのタグが外れます。予定そのものは消えません。")
     }
 
     /// 一覧に出るのと同じ形で見せる。色を選んだ結果をここで確かめられる
     private var preview: some View {
         HStack(spacing: 12) {
-            Text(trimmedName.isEmpty ? "タグ名" : trimmedName)
+            Text(trimmedName.isEmpty ? String(localized: "タグ名") : trimmedName)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 12)

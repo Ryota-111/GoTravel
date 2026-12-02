@@ -34,16 +34,16 @@ struct Reservation: Identifiable, Codable, Equatable {
 
         var label: String {
             switch self {
-            case .flight: return "飛行機"
-            case .train: return "新幹線・電車"
-            case .bus: return "バス"
-            case .ferry: return "船・フェリー"
-            case .hotel: return "宿泊"
-            case .rentalCar: return "レンタカー"
-            case .parking: return "駐車場"
-            case .restaurant: return "レストラン"
-            case .ticket: return "チケット"
-            case .other: return "その他"
+            case .flight: return String(localized: "飛行機")
+            case .train: return String(localized: "新幹線・電車")
+            case .bus: return String(localized: "バス")
+            case .ferry: return String(localized: "船・フェリー")
+            case .hotel: return String(localized: "宿泊")
+            case .rentalCar: return String(localized: "レンタカー")
+            case .parking: return String(localized: "駐車場")
+            case .restaurant: return String(localized: "レストラン")
+            case .ticket: return String(localized: "チケット")
+            case .other: return String(localized: "その他")
             }
         }
 
@@ -64,16 +64,16 @@ struct Reservation: Identifiable, Codable, Equatable {
 
         var placeholder: String {
             switch self {
-            case .flight: return "例：ANA123便 羽田→那覇"
-            case .train: return "例：のぞみ21号 東京→新大阪"
-            case .bus: return "例：〇〇高速バス 梅田→新宿"
-            case .ferry: return "例：〇〇フェリー 神戸→大分"
-            case .hotel: return "例：〇〇ホテル"
-            case .rentalCar: return "例：〇〇レンタカー 那覇空港店"
-            case .parking: return "例：〇〇駐車場"
-            case .restaurant: return "例：〇〇亭 ディナー"
-            case .ticket: return "例：〇〇水族館 入場チケット"
-            case .other: return "例：予約の名前"
+            case .flight: return String(localized: "例：ANA123便 羽田→那覇")
+            case .train: return String(localized: "例：のぞみ21号 東京→新大阪")
+            case .bus: return String(localized: "例：〇〇高速バス 梅田→新宿")
+            case .ferry: return String(localized: "例：〇〇フェリー 神戸→大分")
+            case .hotel: return String(localized: "例：〇〇ホテル")
+            case .rentalCar: return String(localized: "例：〇〇レンタカー 那覇空港店")
+            case .parking: return String(localized: "例：〇〇駐車場")
+            case .restaurant: return String(localized: "例：〇〇亭 ディナー")
+            case .ticket: return String(localized: "例：〇〇水族館 入場チケット")
+            case .other: return String(localized: "例：予約の名前")
             }
         }
     }
@@ -315,51 +315,51 @@ extension Reservation.Kind {
     var terminalLabel: String { self == .flight ? "ターミナル" : "のりば・番線" }
     var terminalPlaceholder: String {
         switch self {
-        case .flight: return "例：第2"
-        case .bus: return "例：D2のりば"
-        case .ferry: return "例：第3乗り場"
-        default: return "例：14番線"
+        case .flight: return String(localized: "例：第2")
+        case .bus: return String(localized: "例：D2のりば")
+        case .ferry: return String(localized: "例：第3乗り場")
+        default: return String(localized: "例：14番線")
         }
     }
 
     /// 便名の欄の呼び方と例（経路のある種類）
     var numberLabel: String {
         switch self {
-        case .flight: return "便名"
-        case .train: return "列車名"
-        default: return "便・系統"
+        case .flight: return String(localized: "便名")
+        case .train: return String(localized: "列車名")
+        default: return String(localized: "便・系統")
         }
     }
     var numberPlaceholder: String {
         switch self {
-        case .flight: return "例：ANA123"
-        case .bus: return "例：〇〇高速バス 3便"
-        case .ferry: return "例：さんふらわあ"
-        default: return "例：のぞみ21号"
+        case .flight: return String(localized: "例：ANA123")
+        case .bus: return String(localized: "例：〇〇高速バス 3便")
+        case .ferry: return String(localized: "例：さんふらわあ")
+        default: return String(localized: "例：のぞみ21号")
         }
     }
     var departurePlaceholder: String {
         switch self {
-        case .flight: return "例：羽田空港"
-        case .bus: return "例：大阪梅田（阪急三番街）"
-        case .ferry: return "例：神戸港"
-        default: return "例：東京駅"
+        case .flight: return String(localized: "例：羽田空港")
+        case .bus: return String(localized: "例：大阪梅田（阪急三番街）")
+        case .ferry: return String(localized: "例：神戸港")
+        default: return String(localized: "例：東京駅")
         }
     }
     var arrivalPlaceholder: String {
         switch self {
-        case .flight: return "例：那覇空港"
-        case .bus: return "例：バスタ新宿"
-        case .ferry: return "例：大分港"
-        default: return "例：新大阪駅"
+        case .flight: return String(localized: "例：那覇空港")
+        case .bus: return String(localized: "例：バスタ新宿")
+        case .ferry: return String(localized: "例：大分港")
+        default: return String(localized: "例：新大阪駅")
         }
     }
     var seatPlaceholder: String {
         switch self {
-        case .flight: return "例：12A"
-        case .bus: return "例：5A"
-        case .ferry: return "例：2等洋室 205"
-        default: return "例：7号車 3D"
+        case .flight: return String(localized: "例：12A")
+        case .bus: return String(localized: "例：5A")
+        case .ferry: return String(localized: "例：2等洋室 205")
+        default: return String(localized: "例：7号車 3D")
         }
     }
 
@@ -369,20 +369,20 @@ extension Reservation.Kind {
     /// 始まりの呼び方
     var startLabel: String {
         switch self {
-        case .hotel: return "チェックイン"
-        case .rentalCar: return "受け取り"
-        case .parking: return "入庫"
-        default: return "開始"
+        case .hotel: return String(localized: "チェックイン")
+        case .rentalCar: return String(localized: "受け取り")
+        case .parking: return String(localized: "入庫")
+        default: return String(localized: "開始")
         }
     }
 
     /// 終わりの呼び方
     var endLabel: String {
         switch self {
-        case .hotel: return "チェックアウト"
-        case .rentalCar: return "返却"
-        case .parking: return "出庫"
-        default: return "終了"
+        case .hotel: return String(localized: "チェックアウト")
+        case .rentalCar: return String(localized: "返却")
+        case .parking: return String(localized: "出庫")
+        default: return String(localized: "終了")
         }
     }
 
@@ -515,7 +515,7 @@ extension Reservation {
         var items = [
             // 費用は1件目（出発）にだけ入れる。到着にも入れると予算で2重に数える
             ScheduleItem(time: date,
-                         title: legTitle(place: departurePlace, suffix: "出発"),
+                         title: legTitle(place: departurePlace, suffix: String(localized: "出発")),
                          location: departurePlace,
                          notes: itineraryNotes,
                          latitude: departureLocation?.latitude,
@@ -530,7 +530,7 @@ extension Reservation {
         if let arrivalDate {
             items.append(
                 ScheduleItem(time: arrivalDate,
-                             title: legTitle(place: arrivalPlace, suffix: "到着"),
+                             title: legTitle(place: arrivalPlace, suffix: String(localized: "到着")),
                              location: arrivalPlace,
                              notes: nil,
                              latitude: arrivalLocation?.latitude,
@@ -555,7 +555,7 @@ extension Reservation {
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
-    static func confirmationLine(_ number: String) -> String { "予約番号 \(number)" }
+    static func confirmationLine(_ number: String) -> String { String(localized: "予約番号 \(number)") }
 
     /// 行程の予定のメモから、予約のメモの部分を取り出す（先頭の予約番号の行は除く）
     func memo(fromItineraryNotes notes: String?) -> String? {

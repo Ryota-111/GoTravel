@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct ManageCategoriesView: View {
@@ -218,7 +219,7 @@ struct CategoryEditorView: View {
                     .foregroundColor(selectedColor)
             }
 
-            Text(trimmedName.isEmpty ? "カテゴリー名" : trimmedName)
+            Text(trimmedName.isEmpty ? String(localized: "カテゴリー名") : trimmedName)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(selectedColor)
                 .padding(.horizontal, 8)

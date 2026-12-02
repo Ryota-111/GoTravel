@@ -21,8 +21,8 @@ enum DataExportService {
 
         var errorDescription: String? {
             switch self {
-            case .failed: return "書き出せませんでした。iPhone の空き容量をご確認のうえ、もう一度お試しください。"
-            case .unreadable: return "このファイルは読み込めませんでした。Travory で書き出したファイル（.travory）を選んでください。"
+            case .failed: return String(localized: "書き出せませんでした。iPhone の空き容量をご確認のうえ、もう一度お試しください。")
+            case .unreadable: return String(localized: "このファイルは読み込めませんでした。Travory で書き出したファイル（.travory）を選んでください。")
             }
         }
     }

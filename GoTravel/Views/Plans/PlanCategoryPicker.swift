@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 予定を入れるカテゴリ（カレンダー）を選ぶ欄（3.0）。予定の作成と編集で使う。
@@ -27,7 +28,7 @@ struct PlanCategoryPicker: View {
                     Button {
                         select(category.id)
                     } label: {
-                        let title = category.isShared ? "\(category.name)（共有）" : category.name
+                        let title = category.isShared ? String(localized: "\(category.name)（共有）") : category.name
                         if categoryId == category.id {
                             Label(title, systemImage: "checkmark")
                         } else {

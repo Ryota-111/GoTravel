@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -192,7 +193,7 @@ struct DiaryEditorView: View {
                 .padding(.top, 4)
 
             HStack(spacing: 0) {
-                MemoryToolButton(title: "項目を足す", systemImage: "plus.square.on.square") {
+                MemoryToolButton(title: String(localized: "項目を足す"), systemImage: "plus.square.on.square") {
                     guard model.project.pages.indices.contains(page) else { return }
                     if model.project.pages[page].entries.count >= DiaryFormat.maxEntries {
                         show("1ページに入るのは\(DiaryFormat.maxEntries)つまでです")
@@ -215,7 +216,7 @@ struct DiaryEditorView: View {
                         }
                     }
                 } label: {
-                    toolLabel("スタイル", systemImage: "paintpalette")
+                    toolLabel(String(localized: "スタイル"), systemImage: "paintpalette")
                 }
                 Menu {
                     ForEach(MemoryAspect.allCases) { aspect in
@@ -224,9 +225,9 @@ struct DiaryEditorView: View {
                         }
                     }
                 } label: {
-                    toolLabel("比率", systemImage: "aspectratio")
+                    toolLabel(String(localized: "比率"), systemImage: "aspectratio")
                 }
-                MemoryToolButton(title: "選び直す", systemImage: "wand.and.stars") { confirmsRebuild = true }
+                MemoryToolButton(title: String(localized: "選び直す"), systemImage: "wand.and.stars") { confirmsRebuild = true }
             }
             .buttonStyle(.plain)
             .foregroundStyle(.primary)

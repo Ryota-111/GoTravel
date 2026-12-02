@@ -61,11 +61,11 @@ struct StoreLoadFailure: Equatable {
 
     /// 開発者に送る文。版・OS・機種はご意見の記録の側に入るので、ここには入れない
     var diagnosticText: String {
-        var lines = ["■ データを開けなかった（落とさずに知らせる画面を出した）",
+        var lines = [String(localized: "■ データを開けなかった（落とさずに知らせる画面を出した）"),
                      "エラー: \(domain) \(code)"]
-        lines += underlying.map { "元のエラー: \($0)" }
+        lines += underlying.map { String(localized: "元のエラー: \($0)") }
         if let availableCapacity {
-            lines.append("空き容量: \(Self.capacityLabel(availableCapacity))")
+            lines.append(String(localized: "空き容量: \(Self.capacityLabel(availableCapacity))"))
         }
         return lines.joined(separator: "\n")
     }
@@ -73,7 +73,7 @@ struct StoreLoadFailure: Equatable {
     /// 空き容量の目安。細かい数字は要らないので、だいたいの大きさにする
     static func capacityLabel(_ bytes: Int64) -> String {
         let megabytes = Double(bytes) / 1_000_000
-        if megabytes < 100 { return "100MB 未満" }
+        if megabytes < 100 { return String(localized: "100MB 未満") }
         if megabytes < 1_000 { return "約 \(Int(megabytes / 100) * 100)MB" }
         return String(format: "約 %.1fGB", megabytes / 1_000)
     }

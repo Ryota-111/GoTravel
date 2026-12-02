@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// iCloud が使えない・保存できていないときに、ホームの旅行計画の上に出す帯（`ICloudSyncMonitor`）。
@@ -21,19 +22,19 @@ struct ICloudStatusBanner: View {
 
     private var title: String {
         switch problem {
-        case .notSignedIn: return "iCloudにサインインしていません"
-        case .temporarilyUnavailable: return "iCloudの確認が必要です"
-        case .restricted: return "iCloudが使えない設定になっています"
-        case .quotaExceeded: return "iCloudの容量がいっぱいです"
+        case .notSignedIn: return String(localized: "iCloudにサインインしていません")
+        case .temporarilyUnavailable: return String(localized: "iCloudの確認が必要です")
+        case .restricted: return String(localized: "iCloudが使えない設定になっています")
+        case .quotaExceeded: return String(localized: "iCloudの容量がいっぱいです")
         }
     }
 
     private var detail: String {
         switch problem {
         case .quotaExceeded:
-            return "新しく入れた内容がiCloudに保存できていません。"
+            return String(localized: "新しく入れた内容がiCloudに保存できていません。")
         default:
-            return "旅行計画が表示されなかったり、保存されなかったりします。データはiCloudに残っています。"
+            return String(localized: "旅行計画が表示されなかったり、保存されなかったりします。データはiCloudに残っています。")
         }
     }
 

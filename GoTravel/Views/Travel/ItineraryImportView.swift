@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 旅程の文章から予定を取り込む画面（4.0、ご要望から）。
@@ -53,7 +54,7 @@ struct ItineraryImportView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { bottomButton }
-            .navigationTitle(isPreview ? (isNewPlan ? "\(plan.title)に入れる予定" : "取り込む予定を選ぶ") : "旅程の文章から取り込む")
+            .navigationTitle(isPreview ? (isNewPlan ? String(localized: "\(plan.title)に入れる予定") : String(localized: "取り込む予定を選ぶ")) : String(localized: "旅程の文章から取り込む"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -205,7 +206,7 @@ struct ItineraryImportView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityValue(isOn ? "入れる" : "入れない")
+        .accessibilityValue(isOn ? String(localized: "入れる") : String(localized: "入れない"))
     }
 
     // MARK: - 下のボタン

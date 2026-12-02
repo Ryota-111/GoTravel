@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -630,7 +631,7 @@ struct TravelPlanMapView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 // primary は白黒テーマだと白。選択すると白い丸に白い文字になって消える
-                scopeChip(title: "全日程", scopeValue: .all, color: themeManager.currentTheme.actionFill)
+                scopeChip(title: String(localized: "全日程"), scopeValue: .all, color: themeManager.currentTheme.actionFill)
 
                 ForEach(1...tripDuration, id: \.self) { day in
                     scopeChip(title: "Day \(day)", scopeValue: .day(day), color: Self.dayColor(for: day))

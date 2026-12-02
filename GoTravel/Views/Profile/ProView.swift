@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import StoreKit
 
@@ -97,9 +98,9 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "paintpalette.fill",
-                title: "テーマが19種類増えます",
-                detail: "色だけではありません。書体・角の丸み・縁・影・カードの形まで変わるので、"
-                      + "同じアプリでも別物のように見えます。"
+                title: String(localized: "テーマが19種類増えます"),
+                detail: String(localized: "色だけではありません。書体・角の丸み・縁・影・カードの形まで変わるので、")
+                      + String(localized: "同じアプリでも別物のように見えます。")
             )
 
             // 色の点だけでは、どんな画面になるのかが伝わらない。
@@ -146,9 +147,9 @@ struct ProView: View {
             // カードの内側の余白を打ち消して、見本を端まで流す
             .padding(.horizontal, -16)
 
-            bullet("季節のテーマ（桜・瀬戸内・紅葉・雪国）は、旬のあいだ購入なしでもお試しいただけます。ご購入いただくと一年中お使いいただけます。")
-            bullet("これから増えるテーマも、追加のお支払いなしで使えます。")
-            bullet("ホーム画面のアイコンも、旅の計画・空と地球・窓の景色・空と海から選べます。")
+            bullet(String(localized: "季節のテーマ（桜・瀬戸内・紅葉・雪国）は、旬のあいだ購入なしでもお試しいただけます。ご購入いただくと一年中お使いいただけます。"))
+            bullet(String(localized: "これから増えるテーマも、追加のお支払いなしで使えます。"))
+            bullet(String(localized: "ホーム画面のアイコンも、旅の計画・空と地球・窓の景色・空と海から選べます。"))
         }
         .padding(16)
         .themedCard()
@@ -160,12 +161,12 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "book.closed.fill",
-                title: "旅のしおりを、冊子で作れます",
-                detail: "表紙・日ごとの日程と地図・持ち物とお土産・費用・メモを、A5 の冊子（PDF）にまとめます。"
-                      + "印刷して持って行ったり、アプリを入れていない家族に LINE で送ったりできます。"
+                title: String(localized: "旅のしおりを、冊子で作れます"),
+                detail: String(localized: "表紙・日ごとの日程と地図・持ち物とお土産・費用・メモを、A5 の冊子（PDF）にまとめます。")
+                      + String(localized: "印刷して持って行ったり、アプリを入れていない家族に LINE で送ったりできます。")
             )
-            bullet("デザインは「シンプル」「かわいい」「和風」の3つから選べます。")
-            bullet("入れるページは選べます。自分だけのお土産やメモ、予約番号は入りません。")
+            bullet(String(localized: "デザインは「シンプル」「かわいい」「和風」の3つから選べます。"))
+            bullet(String(localized: "入れるページは選べます。自分だけのお土産やメモ、予約番号は入りません。"))
         }
         .padding(16)
         .themedCard()
@@ -182,12 +183,12 @@ struct ProView: View {
             Text("travel, upgraded")
                 .font(MemoryFont.hand(24))
                 .foregroundColor(.orange.opacity(0.85))
-            Text(highlighted.map { "「\($0.displayName)」を使う" } ?? "Travory Pro")
+            Text(highlighted.map { String(localized: "「\($0.displayName)」を使う") } ?? "Travory Pro")
                 .font(MemoryFont.serif(32, weight: .semibold))
                 .foregroundColor(theme.text)
                 .multilineTextAlignment(.center)
                 .padding(.top, -8)
-            Text(store.isPurchased ? "下の8つが使えます。" : "下の8つが使えます。\n年額・月額・買い切りから選べます。")
+            Text(store.isPurchased ? String(localized: "下の8つが使えます。") : String(localized: "下の8つが使えます。\n年額・月額・買い切りから選べます。"))
                 .font(.subheadline)
                 .foregroundColor(theme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -237,8 +238,8 @@ struct ProView: View {
             VStack(spacing: 6) {
                 if let date = store.renewalDate {
                     Text(store.willExpire
-                         ? "\(plan.name)・\(Self.dayText(date))まで使えます（自動更新はオフ）"
-                         : "\(plan.name)・次の更新日は\(Self.dayText(date))")
+                         ? String(localized: "\(plan.name)・\(Self.dayText(date))まで使えます（自動更新はオフ）")
+                         : String(localized: "\(plan.name)・次の更新日は\(Self.dayText(date))"))
                         .font(.caption)
                         .foregroundColor(theme.secondaryText)
                 }
@@ -319,7 +320,7 @@ struct ProView: View {
     /// 無料と Pro のちがい。買わなくても使えるものを、並べて見せる
     private var comparison: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("無料と Pro のちがい")
+            sectionTitle(String(localized: "無料と Pro のちがい"))
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
                     Text("").frame(width: 76, alignment: .leading)
@@ -359,7 +360,7 @@ struct ProView: View {
     }
 
     private var detailHeading: some View {
-        sectionTitle("くわしく")
+        sectionTitle(String(localized: "くわしく"))
             .padding(.top, 4)
     }
 
@@ -376,14 +377,14 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "square.grid.3x3.square",
-                title: "コラージュ・ポスター・日記の、すべてのデザイン",
-                detail: "旅行中に撮った写真から作る写真コラージュ・旅行ポスター・旅行日記で、Pro のデザインが使えます。"
-                      + "作ったものに「Travory」の印も入りません。"
+                title: String(localized: "コラージュ・ポスター・日記の、すべてのデザイン"),
+                detail: String(localized: "旅行中に撮った写真から作る写真コラージュ・旅行ポスター・旅行日記で、Pro のデザインが使えます。")
+                      + String(localized: "作ったものに「Travory」の印も入りません。")
             )
-            bullet("写真コラージュ：マガジン・ミニマル・チケット・フォトブース・ジャーナル")
-            bullet("旅行ポスター：ヴィンテージ・マガジン表紙・文字の切り抜き・スプリット・デュオトーン")
-            bullet("旅行日記：ジャーナル")
-            bullet("作るのは無料です。コラージュのポラロイド・フィルム・グリッド、ポスターのエディトリアル・フレーム・ポストカード、日記のスクラップブックは、買わなくても使えます。")
+            bullet(String(localized: "写真コラージュ：マガジン・ミニマル・チケット・フォトブース・ジャーナル"))
+            bullet(String(localized: "旅行ポスター：ヴィンテージ・マガジン表紙・文字の切り抜き・スプリット・デュオトーン"))
+            bullet(String(localized: "旅行日記：ジャーナル"))
+            bullet(String(localized: "作るのは無料です。コラージュのポラロイド・フィルム・グリッド、ポスターのエディトリアル・フレーム・ポストカード、日記のスクラップブックは、買わなくても使えます。"))
         }
         .padding(16)
         .themedCard()
@@ -395,17 +396,17 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "film.stack",
-                title: "色味と好きな形で、自分だけの旅の動画に",
-                detail: "旅行中に撮った写真と動画から、1日ごと・旅行全体の短い動画を作ります。"
-                      + "Pro なら、全部のコマを同じ色味にそろえ、正方形や横長でも作れます。"
+                title: String(localized: "色味と好きな形で、自分だけの旅の動画に"),
+                detail: String(localized: "旅行中に撮った写真と動画から、1日ごと・旅行全体の短い動画を作ります。")
+                      + String(localized: "Pro なら、全部のコマを同じ色味にそろえ、正方形や横長でも作れます。")
             )
             // 色味は言葉では伝わらないので、同じ絵にかけて並べる
             DigestLookShowcase()
-            bullet("色味は「フィルム」「あたたかい」「すっきり」「白黒」「レトロ」「光もれ」「ヴィンテージ」「シネマ」の8種。形は縦長に加えて、投稿向けの正方形と、テレビで見る横長。")
-            bullet("右下と最後の「Travory」の印が入らず、場所の名前の代わりに好きな文字も入れられます。")
-            bullet("文字の書体も「明朝」「丸ゴシック」「エレガント」「タイプライター」から選べます。")
-            bullet("動画を作るのは無料です。昔のデジカメのような「デジカメ」の色味とカメラの日付、題名と行程の地図のカード、トリミング、1コマの長さも、無料でお使いいただけます。")
-            bullet("撮り直しは要りません。カメラロールから自動で選び、自分で選び直すこともできます。動画は iPhone の中だけで作ります。")
+            bullet(String(localized: "色味は「フィルム」「あたたかい」「すっきり」「白黒」「レトロ」「光もれ」「ヴィンテージ」「シネマ」の8種。形は縦長に加えて、投稿向けの正方形と、テレビで見る横長。"))
+            bullet(String(localized: "右下と最後の「Travory」の印が入らず、場所の名前の代わりに好きな文字も入れられます。"))
+            bullet(String(localized: "文字の書体も「明朝」「丸ゴシック」「エレガント」「タイプライター」から選べます。"))
+            bullet(String(localized: "動画を作るのは無料です。昔のデジカメのような「デジカメ」の色味とカメラの日付、題名と行程の地図のカード、トリミング、1コマの長さも、無料でお使いいただけます。"))
+            bullet(String(localized: "撮り直しは要りません。カメラロールから自動で選び、自分で選び直すこともできます。動画は iPhone の中だけで作ります。"))
         }
         .padding(16)
         .themedCard()
@@ -417,15 +418,15 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "icloud.and.arrow.up.fill",
-                title: "写真をiCloudでお預かりします",
-                detail: "旅行計画のカバー写真、保存した場所の写真、アルバムの写真を、"
-                      + "お客様ご自身のiCloudにも保管します。"
+                title: String(localized: "写真をiCloudでお預かりします"),
+                detail: String(localized: "旅行計画のカバー写真、保存した場所の写真、アルバムの写真を、")
+                      + String(localized: "お客様ご自身のiCloudにも保管します。")
             )
 
             bullet("**機種変更やアプリの入れ直しでも写真が残ります。** これまで写真は端末の中だけにあり、端末を変えると記録は残っても写真が消えていました。")
-            bullet("同じApple Accountの端末どうしで、同じ写真が見られます。")
-            bullet("預け先はお客様のiCloudです。開発者が見ることはできません。")
-            bullet("ご購入いただいた時点で、それまでに保存した写真もまとめてお預かりします。")
+            bullet(String(localized: "同じApple Accountの端末どうしで、同じ写真が見られます。"))
+            bullet(String(localized: "預け先はお客様のiCloudです。開発者が見ることはできません。"))
+            bullet(String(localized: "ご購入いただいた時点で、それまでに保存した写真もまとめてお預かりします。"))
         }
         .padding(16)
         .themedCard()
@@ -437,13 +438,13 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "text.viewfinder",
-                title: "SNSのスクショから、行きたい場所を保存",
-                detail: "Instagram や TikTok で見つけたお店・景色の投稿をスクリーンショットして送ると、"
-                      + "写っている店名や「📍」の場所を読み取って地図で探し、候補を見せます。押すだけで「行きたい場所」に入ります。"
+                title: String(localized: "SNSのスクショから、行きたい場所を保存"),
+                detail: String(localized: "Instagram や TikTok で見つけたお店・景色の投稿をスクリーンショットして送ると、")
+                      + String(localized: "写っている店名や「📍」の場所を読み取って地図で探し、候補を見せます。押すだけで「行きたい場所」に入ります。")
             )
-            bullet("場所保存の「＋」→「スクリーンショットから」で、5枚までまとめて読めます。写真アプリの共有メニューから「Travory」を選んでも送れます。")
-            bullet("違う場所が出たときは、読み取った言葉を押して探し直せます。店名が写っていない投稿や、文字が小さい画像では見つからないことがあります。")
-            bullet("画像はこの iPhone の中だけで読み取り、どこにも送りません。")
+            bullet(String(localized: "場所保存の「＋」→「スクリーンショットから」で、5枚までまとめて読めます。写真アプリの共有メニューから「Travory」を選んでも送れます。"))
+            bullet(String(localized: "違う場所が出たときは、読み取った言葉を押して探し直せます。店名が写っていない投稿や、文字が小さい画像では見つからないことがあります。"))
+            bullet(String(localized: "画像はこの iPhone の中だけで読み取り、どこにも送りません。"))
             bullet("買う前に\(PlaceScreenshotTrial.limit)回まで試せます。地図で探す・Google マップなどのリンクを共有して保存するのは、これまでどおり無料です。")
         }
         .padding(16)
@@ -456,14 +457,14 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 12) {
             featureHeading(
                 icon: "sparkle.magnifyingglass",
-                title: "カメラロールから、行った県を自動で追加",
-                detail: "日本全国フォトマップの「カメラロールから自動追加」で、写真に残っている場所から行った県を見つけます。"
-                      + "県ごと・撮った年ごとに写真が並ぶので、選んでまとめて地図に入れられます。"
+                title: String(localized: "カメラロールから、行った県を自動で追加"),
+                detail: String(localized: "日本全国フォトマップの「カメラロールから自動追加」で、写真に残っている場所から行った県を見つけます。")
+                      + String(localized: "県ごと・撮った年ごとに写真が並ぶので、選んでまとめて地図に入れられます。")
             )
-            bullet("入れた県は、写真を撮った年で旅の記録にも入ります。Travory を使う前の旅行も、写真があれば記録に残せます。")
-            bullet("同じ県でも年が違えば別の旅行として分かれるので、選びやすくなっています。")
-            bullet("写真はこの iPhone の中だけで調べ、どこにも送りません。")
-            bullet("県を押して1枚ずつ写真を入れるのは、これまでどおり無料です。")
+            bullet(String(localized: "入れた県は、写真を撮った年で旅の記録にも入ります。Travory を使う前の旅行も、写真があれば記録に残せます。"))
+            bullet(String(localized: "同じ県でも年が違えば別の旅行として分かれるので、選びやすくなっています。"))
+            bullet(String(localized: "写真はこの iPhone の中だけで調べ、どこにも送りません。"))
+            bullet(String(localized: "県を押して1枚ずつ写真を入れるのは、これまでどおり無料です。"))
         }
         .padding(16)
         .themedCard()
@@ -482,25 +483,25 @@ struct ProView: View {
 
             featureHeading(
                 icon: "envelope.open.fill",
-                title: "予約確認メールやスクショから、予約の入力を手伝います",
-                detail: "飛行機・新幹線・宿・レストラン・チケットの予約確認メールや、予約の確認画面のスクリーンショットから、"
-                      + "予約番号・日時・便名・金額などを読み取り、読み取れた項目を入力欄に入れます。打ち直す手間が減ります。"
+                title: String(localized: "予約確認メールやスクショから、予約の入力を手伝います"),
+                detail: String(localized: "飛行機・新幹線・宿・レストラン・チケットの予約確認メールや、予約の確認画面のスクリーンショットから、")
+                      + String(localized: "予約番号・日時・便名・金額などを読み取り、読み取れた項目を入力欄に入れます。打ち直す手間が減ります。")
             )
 
             // 何が起きるのかは、文章より見本のほうが早く伝わる
             reservationEmailDemo
 
-            bullet("往復の航空券のように、1通に複数の予約があっても順に登録できます。")
-            bullet("海外の空港や宿は、現地の時間で入ります。")
-            bullet("予約サイトのアプリで確認していてメールが無い予約も、画面のスクリーンショットから読み取れます。")
+            bullet(String(localized: "往復の航空券のように、1通に複数の予約があっても順に登録できます。"))
+            bullet(String(localized: "海外の空港や宿は、現地の時間で入ります。"))
+            bullet(String(localized: "予約サイトのアプリで確認していてメールが無い予約も、画面のスクリーンショットから読み取れます。"))
             // 必ず読めるとは言わない（3.8。「全く読み込まない」というレビューから）
-            bullet("メールの書き方や画像の写り方によっては、読み取れない項目があります。そのときは手で入れてください。")
-            bullet("メールアプリや写真アプリの共有メニューから「Travory」を選ぶだけでも送れます。")
+            bullet(String(localized: "メールの書き方や画像の写り方によっては、読み取れない項目があります。そのときは手で入れてください。"))
+            bullet(String(localized: "メールアプリや写真アプリの共有メニューから「Travory」を選ぶだけでも送れます。"))
             // 4.0：旅程の文章（ご要望から）
-            bullet("ChatGPT などで作った旅程の文章を貼ると、日ごとの予定にまとめて入れられます。")
-            bullet("ChatGPT などのアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。")
-            bullet("保存する前に内容を確かめられます。メールや画像はこの端末の中だけで読み取り、どこにも送りません。")
-            bullet("予約を手で入力する機能は、これまでどおり無料です。")
+            bullet(String(localized: "ChatGPT などで作った旅程の文章を貼ると、日ごとの予定にまとめて入れられます。"))
+            bullet(String(localized: "ChatGPT などのアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。"))
+            bullet(String(localized: "保存する前に内容を確かめられます。メールや画像はこの端末の中だけで読み取り、どこにも送りません。"))
+            bullet(String(localized: "予約を手で入力する機能は、これまでどおり無料です。"))
         }
         .padding(16)
         .themedCard()
@@ -542,13 +543,13 @@ struct ProView: View {
                         .foregroundColor(theme.secondaryText)
                 }
                 HStack {
-                    demoEndpoint("神戸空港", "07:30")
+                    demoEndpoint(String(localized: "神戸空港"), "07:30")
                     Spacer()
                     Image(systemName: "airplane")
                         .font(.caption)
                         .foregroundColor(accent)
                     Spacer()
-                    demoEndpoint("那覇空港", "09:35")
+                    demoEndpoint(String(localized: "那覇空港"), "09:35")
                 }
                 Text("予約番号  K7Q2PX")
                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
@@ -582,23 +583,23 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 14) {
             benefitRow(
                 icon: "checkmark.circle",
-                title: "年額・月額・買い切りから選べます",
-                detail: "年額は1週間無料で試せます。年額と月額はいつでも解約でき、買い切りは一度だけのお支払いでずっと使えます。前に買い切りを購入された方は、そのままお使いいただけます。"
+                title: String(localized: "年額・月額・買い切りから選べます"),
+                detail: String(localized: "年額は1週間無料で試せます。年額と月額はいつでも解約でき、買い切りは一度だけのお支払いでずっと使えます。前に買い切りを購入された方は、そのままお使いいただけます。")
             )
             benefitRow(
                 icon: "iphone",
-                title: "同じApple Accountの端末で使えます",
-                detail: "買い直しは不要です。機種を変えたら「購入を復元」から戻せます。"
+                title: String(localized: "同じApple Accountの端末で使えます"),
+                detail: String(localized: "買い直しは不要です。機種を変えたら「購入を復元」から戻せます。")
             )
             benefitRow(
                 icon: "arrow.uturn.backward.circle",
-                title: "年額・月額をやめても、記録は消えません",
-                detail: "旅行計画や作った思い出はそのまま残ります。Pro の機能が使えなくなり、テーマは標準に戻ります。"
+                title: String(localized: "年額・月額をやめても、記録は消えません"),
+                detail: String(localized: "旅行計画や作った思い出はそのまま残ります。Pro の機能が使えなくなり、テーマは標準に戻ります。")
             )
             benefitRow(
                 icon: "lock.open",
-                title: "買わなくても、記録と計画の機能はすべて使えます",
-                detail: "旅行計画・予定・場所の保存・アルバム・共有・やることリストは無料のままです。標準のテーマも3種類そのままお使いいただけます。"
+                title: String(localized: "買わなくても、記録と計画の機能はすべて使えます"),
+                detail: String(localized: "旅行計画・予定・場所の保存・アルバム・共有・やることリストは無料のままです。標準のテーマも3種類そのままお使いいただけます。")
             )
         }
         .padding(16)
@@ -715,9 +716,9 @@ enum ProFeature: Hashable, CaseIterable {
         case plan, memories, comfort
         var title: String {
             switch self {
-            case .plan: return "計画"
-            case .memories: return "思い出"
-            case .comfort: return "安心と見た目"
+            case .plan: return String(localized: "計画")
+            case .memories: return String(localized: "思い出")
+            case .comfort: return String(localized: "安心と見た目")
             }
         }
         var english: String {
@@ -746,14 +747,14 @@ enum ProFeature: Hashable, CaseIterable {
     /// 一覧の小さな説明
     var subtitle: String {
         switch self {
-        case .reservation: return "飛行機・宿・お店の予約を読み取って入力"
-        case .place: return "Instagram や TikTok の投稿から地図へ"
-        case .booklet: return "印刷したり、家族に送ったり"
-        case .digest: return "レトロ・シネマなど8種、正方形と横長も"
-        case .memories: return "コラージュ・ポスター・日記、印なし"
-        case .photoMap: return "写真の場所から、日本全国フォトマップへ"
-        case .photoSync: return "機種変更しても写真が残る"
-        case .themes: return "色も書体も変わる19種と、アイコン"
+        case .reservation: return String(localized: "飛行機・宿・お店の予約を読み取って入力")
+        case .place: return String(localized: "Instagram や TikTok の投稿から地図へ")
+        case .booklet: return String(localized: "印刷したり、家族に送ったり")
+        case .digest: return String(localized: "レトロ・シネマなど8種、正方形と横長も")
+        case .memories: return String(localized: "コラージュ・ポスター・日記、印なし")
+        case .photoMap: return String(localized: "写真の場所から、日本全国フォトマップへ")
+        case .photoSync: return String(localized: "機種変更しても写真が残る")
+        case .themes: return String(localized: "色も書体も変わる19種と、アイコン")
         }
     }
 
@@ -781,26 +782,26 @@ enum ProFeature: Hashable, CaseIterable {
     /// タイルの一言
     var title: String {
         switch self {
-        case .reservation: return "予約メールから自動で入力"
-        case .place: return "スクショから行きたい場所を保存"
-        case .booklet: return "旅のしおりを冊子（PDF）に"
-        case .digest: return "旅の動画を、好きな色味と形で"
-        case .memories: return "思い出のデザインが全部使える"
-        case .photoMap: return "行った県を自動で地図に"
-        case .photoSync: return "写真を iCloud にも保管"
-        case .themes: return "テーマとアイコンを着せ替え"
+        case .reservation: return String(localized: "予約メールから自動で入力")
+        case .place: return String(localized: "スクショから行きたい場所を保存")
+        case .booklet: return String(localized: "旅のしおりを冊子（PDF）に")
+        case .digest: return String(localized: "旅の動画を、好きな色味と形で")
+        case .memories: return String(localized: "思い出のデザインが全部使える")
+        case .photoMap: return String(localized: "行った県を自動で地図に")
+        case .photoSync: return String(localized: "写真を iCloud にも保管")
+        case .themes: return String(localized: "テーマとアイコンを着せ替え")
         }
     }
 
     /// 無料と Pro のちがいの表
     static let comparisonRows: [(name: String, free: String, pro: String)] = [
-        ("予約", "手で入力", "メール・スクショから自動入力"),
-        ("行きたい場所", "地図で探す・リンクから保存", "SNSのスクショから保存"),
-        ("旅のしおり", "なし", "PDFの冊子に"),
-        ("ダイジェスト", "縦長で作れる（色味はデジカメも）", "色味8種・正方形と横長・書体・印なし"),
-        ("コラージュなど", "基本のデザイン（印あり）", "すべてのデザイン・印なし"),
-        ("フォトマップ", "県ごとに写真を入れる", "カメラロールから自動追加"),
-        ("写真の保管", "この端末の中", "iCloudにも保管"),
-        ("テーマ", "標準の3種", "19種と、アプリのアイコン"),
+        (String(localized: "予約"), String(localized: "手で入力"), String(localized: "メール・スクショから自動入力")),
+        (String(localized: "行きたい場所"), String(localized: "地図で探す・リンクから保存"), String(localized: "SNSのスクショから保存")),
+        (String(localized: "旅のしおり"), String(localized: "なし"), String(localized: "PDFの冊子に")),
+        (String(localized: "ダイジェスト"), String(localized: "縦長で作れる（色味はデジカメも）"), String(localized: "色味8種・正方形と横長・書体・印なし")),
+        (String(localized: "コラージュなど"), String(localized: "基本のデザイン（印あり）"), String(localized: "すべてのデザイン・印なし")),
+        (String(localized: "フォトマップ"), String(localized: "県ごとに写真を入れる"), String(localized: "カメラロールから自動追加")),
+        (String(localized: "写真の保管"), String(localized: "この端末の中"), String(localized: "iCloudにも保管")),
+        (String(localized: "テーマ"), String(localized: "標準の3種"), String(localized: "19種と、アプリのアイコン")),
     ]
 }

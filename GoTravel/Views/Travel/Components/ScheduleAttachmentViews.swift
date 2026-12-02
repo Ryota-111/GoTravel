@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import PhotosUI
 import QuickLook
@@ -138,7 +139,7 @@ struct ScheduleAttachmentsEditor: View {
         if let url = store.openableURL(for: attachment) {
             previewURL = url
         } else {
-            errorText = "この添付は、まだこの端末に届いていません。しばらくしてから開いてください"
+            errorText = String(localized: "この添付は、まだこの端末に届いていません。しばらくしてから開いてください")
         }
     }
 

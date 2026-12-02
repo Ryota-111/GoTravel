@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct CreateAlbumView: View {
@@ -141,17 +142,17 @@ struct CreateAlbumView: View {
     private var modeSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("作成方法", icon: "square.grid.2x2")
+                sectionLabel(String(localized: "作成方法"), icon: "square.grid.2x2")
                 HStack(spacing: 12) {
                     modeCard(
-                        title: "新しく作成",
-                        subtitle: "タイトルと種類を設定",
+                        title: String(localized: "新しく作成"),
+                        subtitle: String(localized: "タイトルと種類を設定"),
                         icon: "square.and.pencil",
                         mode: .manual
                     )
                     modeCard(
-                        title: "旅行計画から",
-                        subtitle: "既存の計画を使う",
+                        title: String(localized: "旅行計画から"),
+                        subtitle: String(localized: "既存の計画を使う"),
                         icon: "airplane.departure",
                         mode: .fromTravelPlan
                     )
@@ -211,7 +212,7 @@ struct CreateAlbumView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("アルバム名", icon: "pencil")
+                sectionLabel(String(localized: "アルバム名"), icon: "pencil")
                 TextField("例：夏の北海道旅行", text: $albumTitle)
                     .font(.body)
                     .foregroundColor(accentColor)
@@ -235,7 +236,7 @@ struct CreateAlbumView: View {
     private var typeSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("アルバムの種類", icon: "tag.fill")
+                sectionLabel(String(localized: "アルバムの種類"), icon: "tag.fill")
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 10) {
                     ForEach(albumTypes, id: \.self) { type in
                         typeCard(type)
@@ -305,7 +306,7 @@ struct CreateAlbumView: View {
     private var travelPlanSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("旅行計画を選択", icon: "airplane.departure")
+                sectionLabel(String(localized: "旅行計画を選択"), icon: "airplane.departure")
 
                 if travelPlans.isEmpty {
                     VStack(spacing: 12) {

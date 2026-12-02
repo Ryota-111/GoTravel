@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 import Combine
@@ -262,7 +263,7 @@ struct MapHomeView: View {
                 // 場所名・閉じるボタン
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(result.name ?? "名称なし")
+                        Text(result.name ?? String(localized: "名称なし"))
                             .font(.title3.weight(.bold))
                             .foregroundColor(.primary)
                             .lineLimit(2)

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// タイムスケジュールの予定を1つ選ぶ。

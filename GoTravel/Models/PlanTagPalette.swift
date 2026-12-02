@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 予定タグの色。
@@ -24,16 +25,16 @@ enum PlanTagPalette {
 
     /// 並び順がそのまま色を選ぶ画面の並びになる
     static let swatches: [Swatch] = [
-        Swatch(id: "blue",   name: "ブルー",   hex: "#2F6FE0"),
-        Swatch(id: "orange", name: "オレンジ", hex: "#EE8A21"),
-        Swatch(id: "green",  name: "グリーン", hex: "#2E9E52"),
-        Swatch(id: "purple", name: "パープル", hex: "#8558D6"),
-        Swatch(id: "pink",   name: "ピンク",   hex: "#DD5397"),
-        Swatch(id: "teal",   name: "ティール", hex: "#14A3A3"),
-        Swatch(id: "red",    name: "レッド",   hex: "#DE4B4B"),
-        Swatch(id: "yellow", name: "イエロー", hex: "#C9A227"),
-        Swatch(id: "brown",  name: "ブラウン", hex: "#96684C"),
-        Swatch(id: "gray",   name: "グレー",   hex: "#767E88")
+        Swatch(id: "blue",   name: String(localized: "ブルー"),   hex: "#2F6FE0"),
+        Swatch(id: "orange", name: String(localized: "オレンジ"), hex: "#EE8A21"),
+        Swatch(id: "green",  name: String(localized: "グリーン"), hex: "#2E9E52"),
+        Swatch(id: "purple", name: String(localized: "パープル"), hex: "#8558D6"),
+        Swatch(id: "pink",   name: String(localized: "ピンク"),   hex: "#DD5397"),
+        Swatch(id: "teal",   name: String(localized: "ティール"), hex: "#14A3A3"),
+        Swatch(id: "red",    name: String(localized: "レッド"),   hex: "#DE4B4B"),
+        Swatch(id: "yellow", name: String(localized: "イエロー"), hex: "#C9A227"),
+        Swatch(id: "brown",  name: String(localized: "ブラウン"), hex: "#96684C"),
+        Swatch(id: "gray",   name: String(localized: "グレー"),   hex: "#767E88")
     ]
 
     /// 作った順に頭から配る。最初の数個が全部同じ色になるのを避けるだけの用途

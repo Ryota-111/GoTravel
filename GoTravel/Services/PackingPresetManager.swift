@@ -35,11 +35,11 @@ final class PackingPresetManager: NSObject, ObservableObject {
     /// 空のリストに何を書けばいいか分からないと、そこで手が止まる
     static let defaults: [PackingItem.Kind: [String]] = [
         .packing: ["充電器", "モバイルバッテリー", "常備薬", "歯ブラシ",
-                   "着替え", "洗面用具", "傘", "身分証", "現金"],
+                   String(localized: "着替え"), String(localized: "洗面用具"), String(localized: "傘"), String(localized: "身分証"), String(localized: "現金")],
         // 3.4 までは「家族へ」「職場へ」のような相手が入っていた。相手は別の欄になったので、物の名前にした（3.5）
         .souvenir: ["お菓子", "ご当地限定", "名産品", "地酒", "雑貨", "キーホルダー"],
         .wish: ["名物を食べる", "温泉に入る", "景色を見に行く",
-                "写真を撮る", "地元の店をのぞく", "何もしない時間"]
+                String(localized: "写真を撮る"), String(localized: "地元の店をのぞく"), String(localized: "何もしない時間")]
     ]
 
     // MARK: - Setup
@@ -60,7 +60,7 @@ final class PackingPresetManager: NSObject, ObservableObject {
     /// **消して足すのではなく、名前を書き換える。** 2台で同時に動いても同じ記録を同じ名前にするだけなので、
     /// 同期したあとに候補が2つずつ並ばない。同じ名前の候補がもうあれば、古いほうは消す
     static let legacySouvenirRenames: [(from: String, to: String)] = [
-        ("家族へ", "名産品"), ("職場へ", "地酒"), ("友人へ", "雑貨"), ("自分用", "キーホルダー")
+        (String(localized: "家族へ"), String(localized: "名産品")), (String(localized: "職場へ"), String(localized: "地酒")), (String(localized: "友人へ"), String(localized: "雑貨")), (String(localized: "自分用"), String(localized: "キーホルダー"))
     ]
 
     private func renameSouvenirRecipientPresetsIfNeeded() {

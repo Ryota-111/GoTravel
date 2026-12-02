@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - カテゴリ（カレンダー）の画面（3.0）
@@ -195,11 +196,11 @@ struct PlanCategoryEditorView: View {
 
     private var deleteMessage: String {
         guard let current, current.isShared, let userId = manager.userId else {
-            return "入っている予定とタグは「自分用」に移ります。"
+            return String(localized: "入っている予定とタグは「自分用」に移ります。")
         }
         return current.isOwner(userId: userId)
-            ? "共有をやめてから削除します。友達の手元では、このカテゴリは更新されなくなります。あなたの予定とタグは「自分用」に移ります。"
-            : "このカテゴリから抜けてから削除します。ほかの人の予定はそのままです。あなたの手元の予定とタグは「自分用」に移ります。"
+            ? String(localized: "共有をやめてから削除します。友達の手元では、このカテゴリは更新されなくなります。あなたの予定とタグは「自分用」に移ります。")
+            : String(localized: "このカテゴリから抜けてから削除します。ほかの人の予定はそのままです。あなたの手元の予定とタグは「自分用」に移ります。")
     }
 
     private func save() {
@@ -228,7 +229,7 @@ struct PlanCategoryEditorView: View {
         } catch {
             shareError = ICloudGuidanceText.isAccountProblem(error)
                 ? ICloudGuidanceText.sharingUnavailable
-                : "カテゴリは作りましたが、共有できませんでした。通信環境をご確認のうえ、下の「このカテゴリを共有する」からもう一度お試しください。"
+                : String(localized: "カテゴリは作りましたが、共有できませんでした。通信環境をご確認のうえ、下の「このカテゴリを共有する」からもう一度お試しください。")
         }
         isCreatingShare = false
     }
@@ -276,13 +277,13 @@ struct PlanCategoryShareSection: View {
                     UIPasteboard.general.string = code
                     copied = true
                 } label: {
-                    Label(copied ? "コピーしました" : "コードをコピー", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    Label(copied ? String(localized: "コピーしました") : String(localized: "コードをコピー"), systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
                 ShareLink(item: inviteMessage(name: category.name, code: code)) {
                     Label("招待を送る", systemImage: "square.and.arrow.up")
                 }
                 Text("\(category.sharedWith.count)人で共有しています")
-                Button(isOwner ? "共有をやめる" : "このカテゴリから抜ける", role: .destructive) {
+                Button(isOwner ? String(localized: "共有をやめる") : String(localized: "このカテゴリから抜ける"), role: .destructive) {
                     showsStopConfirm = true
                 }
             } else {
@@ -300,29 +301,29 @@ struct PlanCategoryShareSection: View {
             Text("友達と共有")
         } footer: {
             Text(category?.isShared == true
-                 ? "相手はプロフィールの「共有コードで参加」から入れます（Travory 3.0 以降）。通知・済みの印・写真は、それぞれのものです。"
-                 : "共有すると、このカテゴリの予定とタグを、友達と一緒に見て書けます。誰が書き換えても全員にとどきます。相手も Travory 3.0 以降が必要です。")
+                 ? String(localized: "相手はプロフィールの「共有コードで参加」から入れます（Travory 3.0 以降）。通知・済みの印・写真は、それぞれのものです。")
+                 : String(localized: "共有すると、このカテゴリの予定とタグを、友達と一緒に見て書けます。誰が書き換えても全員にとどきます。相手も Travory 3.0 以降が必要です。"))
         }
         .alert("共有できませんでした", isPresented: errorBinding) {
             Button("OK", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
         }
-        .confirmationDialog(isOwner ? "共有をやめますか？" : "このカテゴリから抜けますか？",
+        .confirmationDialog(isOwner ? String(localized: "共有をやめますか？") : String(localized: "このカテゴリから抜けますか？"),
                             isPresented: $showsStopConfirm, titleVisibility: .visible) {
-            Button(isOwner ? "共有をやめる" : "抜ける", role: .destructive) { stop() }
+            Button(isOwner ? String(localized: "共有をやめる") : String(localized: "抜ける"), role: .destructive) { stop() }
         } message: {
             Text(isOwner
-                 ? "友達の手元では、このカテゴリは更新されなくなります。あなたのカテゴリと予定はそのまま残ります。"
-                 : "このカテゴリと予定は、あなたの手元に残ります（以後は更新されません）。ほかの人の予定はそのままです。")
+                 ? String(localized: "友達の手元では、このカテゴリは更新されなくなります。あなたのカテゴリと予定はそのまま残ります。")
+                 : String(localized: "このカテゴリと予定は、あなたの手元に残ります（以後は更新されません）。ほかの人の予定はそのままです。"))
         }
     }
 
     private func inviteMessage(name: String, code: String) -> String {
-        var message = "Travory のカレンダー「\(name)」に招待します！\n"
+        var message = String(localized: "Travory のカレンダー「\(name)」に招待します！\n")
         // 招待のリンク（3.8）。Travory が無い人は App Store へ、ある人はコードが入った参加の画面へ
         if let join = JoinInvite.url(code: code) {
-            message += "このリンクから参加できます（Travory を持っていなければ、入れ方も出ます）：\n\(join.absoluteString)\n\n"
+            message += String(localized: "このリンクから参加できます（Travory を持っていなければ、入れ方も出ます）：\n\(join.absoluteString)\n\n")
         }
         return message + """
         開かないときは、Travory（3.0 以降）のプロフィール →「共有コードで参加」から、この共有コードを入力してください。
@@ -338,7 +339,7 @@ struct PlanCategoryShareSection: View {
         } catch {
             errorMessage = ICloudGuidanceText.isAccountProblem(error)
                 ? ICloudGuidanceText.sharingUnavailable
-                : "通信環境をご確認のうえ、もう一度お試しください。"
+                : String(localized: "通信環境をご確認のうえ、もう一度お試しください。")
         }
         isWorking = false
     }

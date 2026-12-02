@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -131,7 +132,7 @@ struct SavePlaceView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("場所の名前", icon: "mappin.circle.fill")
+                sectionLabel(String(localized: "場所の名前"), icon: "mappin.circle.fill")
                 TextField("例：東京タワー", text: $vm.title)
                     .font(.body)
                     .foregroundColor(accentColor)
@@ -155,7 +156,7 @@ struct SavePlaceView: View {
     private var categorySection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("カテゴリー", icon: "tag.fill")
+                sectionLabel(String(localized: "カテゴリー"), icon: "tag.fill")
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 10) {
                     ForEach(categoryManager.categories) { cat in
@@ -189,7 +190,7 @@ struct SavePlaceView: View {
     private var dateSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("行きたい・行った", icon: "calendar")
+                sectionLabel(String(localized: "行きたい・行った"), icon: "calendar")
 
                 // 行きたい場所か、行った場所か（3.5）。行った場所だけが日付を持つ
                 Picker("行きたい・行った", selection: Binding(
@@ -233,7 +234,7 @@ struct SavePlaceView: View {
     private var linkSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("リンク（任意）", icon: "link")
+                sectionLabel(String(localized: "リンク（任意）"), icon: "link")
                 TextField("公式サイトや予約ページなど", text: $vm.linkURL)
                     .font(.body)
                     .foregroundColor(accentColor)
@@ -251,7 +252,7 @@ struct SavePlaceView: View {
     private var notesSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("メモ（任意）", icon: "note.text")
+                sectionLabel(String(localized: "メモ（任意）"), icon: "note.text")
                 ZStack(alignment: .topLeading) {
                     if vm.notes.isEmpty {
                         Text("感想・特徴など…")

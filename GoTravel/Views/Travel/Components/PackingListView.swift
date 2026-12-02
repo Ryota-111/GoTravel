@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Packing List View
@@ -409,8 +410,8 @@ struct PackingListView: View {
 
             if sectionItems.isEmpty {
                 Text(isShared
-                     ? "まだありません。上で「みんな」を選んで足すか、項目の「…」から移せます"
-                     : "まだありません。上で「自分だけ」を選んで足すか、項目の「…」から移せます")
+                     ? String(localized: "まだありません。上で「みんな」を選んで足すか、項目の「…」から移せます")
+                     : String(localized: "まだありません。上で「自分だけ」を選んで足すか、項目の「…」から移せます"))
                     .font(.caption)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -524,7 +525,7 @@ struct PackingListView: View {
                     Image(systemName: group.recipient == nil ? "questionmark.circle" : "person.fill")
                         .font(.system(size: 12))
                         .foregroundColor(accent)
-                    Text(group.recipient ?? "相手なし")
+                    Text(group.recipient ?? String(localized: "相手なし"))
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(textColor)
                         .lineLimit(1)
@@ -542,7 +543,7 @@ struct PackingListView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("\(group.recipient ?? "相手なし")、\(group.items.count)個中\(group.checkedCount)個買った"))
-            .accessibilityHint(isCollapsed ? "開く" : "閉じる")
+            .accessibilityHint(isCollapsed ? String(localized: "開く") : String(localized: "閉じる"))
 
             // この人に渡すものを足す。相手の欄に名前を入れて、名前の欄に移る
             Button {
@@ -922,7 +923,7 @@ struct PackingItemRow: View {
             }
             // お土産はメモ、ほかもメモがあれば書き換えられるようにする
             if item.kind.usesNote || !(item.note ?? "").isEmpty {
-                TextField(item.kind.usesNote ? item.kind.notePlaceholder : "メモ", text: $editingNote)
+                TextField(item.kind.usesNote ? item.kind.notePlaceholder : String(localized: "メモ"), text: $editingNote)
             }
             Button("キャンセル", role: .cancel) {}
             Button("保存", action: saveEdit)

@@ -17,7 +17,7 @@ final class SharedCategoryService {
         case notFound
 
         var errorDescription: String? {
-            "共有コードに一致するカテゴリが見つかりませんでした。コードを確認してください。相手も Travory 3.0 以降が必要です。"
+            String(localized: "共有コードに一致するカテゴリが見つかりませんでした。コードを確認してください。相手も Travory 3.0 以降が必要です。")
         }
     }
 

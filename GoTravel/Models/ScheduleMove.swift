@@ -60,12 +60,12 @@ struct ScheduleMove: Codable, Equatable {
 
     /// 名前を入れなかったときの名前。発着地が無ければ「バスで移動」
     var defaultTitle: String {
-        routeText ?? "\(transportMode.title)で移動"
+        routeText ?? String(localized: "\(transportMode.title)で移動")
     }
 
     /// 「阪急バス 12系統 · 3番のりば · 座席 7号車 3D」。何も無ければ nil
     var detailText: String? {
-        let parts = [Self.cleaned(line), Self.cleaned(platform), Self.cleaned(seat).map { "座席 \($0)" }].compactMap { $0 }
+        let parts = [Self.cleaned(line), Self.cleaned(platform), Self.cleaned(seat).map { String(localized: "座席 \($0)") }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

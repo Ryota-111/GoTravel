@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 前の旅行のリストを、いまの旅行に取り込む。
@@ -195,7 +196,7 @@ private struct PackingImportItemsView: View {
                     Text("\(sourceTitle)の\(kind.title)")
                     Spacer()
                     if !selectable.isEmpty {
-                        Button(allSelected ? "選択を解除" : "すべて選択") {
+                        Button(allSelected ? String(localized: "選択を解除") : String(localized: "すべて選択")) {
                             selected = allSelected ? [] : Set(selectable.map(\.id))
                         }
                         .font(.caption.weight(.semibold))

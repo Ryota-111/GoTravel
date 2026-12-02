@@ -211,8 +211,8 @@ final class CalendarExportService: ObservableObject {
     nonisolated static func displayName(title: String, type: EKSourceType) -> String {
         let lower = title.lowercased()
         switch type {
-        case .subscribed: return "購読"
-        case .birthdays: return "誕生日"
+        case .subscribed: return String(localized: "購読")
+        case .birthdays: return String(localized: "誕生日")
         case .local: return "iPhone"
         case .exchange: return "Outlook"
         default:
@@ -261,7 +261,7 @@ final class CalendarExportService: ObservableObject {
                     id: "\(event.eventIdentifier ?? UUID().uuidString)@\(event.startDate.timeIntervalSince1970)",
                     eventIdentifier: event.eventIdentifier,
                     calendarId: event.calendar.calendarIdentifier,
-                    title: event.title ?? "（題名なし）",
+                    title: event.title ?? String(localized: "（題名なし）"),
                     start: event.startDate,
                     end: event.endDate,
                     isAllDay: event.isAllDay,

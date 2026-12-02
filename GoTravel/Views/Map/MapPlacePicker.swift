@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 import Combine
@@ -100,7 +101,7 @@ extension View {
 @MapContentBuilder
 func droppedPinContent(at coordinate: CLLocationCoordinate2D?, color: Color) -> some MapContent {
     if let coordinate {
-        Annotation("追加する場所", coordinate: coordinate) {
+        Annotation(String(localized: "追加する場所"), coordinate: coordinate) {
             Image(systemName: "mappin.circle.fill")
                 .font(.system(size: 34))
                 .foregroundStyle(color)

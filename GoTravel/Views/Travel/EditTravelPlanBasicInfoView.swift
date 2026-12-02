@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -235,7 +236,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("タイトル", icon: "pencil")
+                sectionLabel(String(localized: "タイトル"), icon: "pencil")
                 TextField("例：夏の北海道旅行", text: $title)
                     .font(.body)
                     .foregroundColor(textColor)
@@ -254,7 +255,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var destinationSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("目的地", icon: "mappin.circle.fill")
+                sectionLabel(String(localized: "目的地"), icon: "mappin.circle.fill")
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 12) {
                         Image(systemName: "mappin.circle.fill")
@@ -310,10 +311,10 @@ struct EditTravelPlanBasicInfoView: View {
     private var dateSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("日程", icon: "calendar")
+                sectionLabel(String(localized: "日程"), icon: "calendar")
                 VStack(spacing: 8) {
-                    dateRow("出発日", icon: "airplane.departure", date: $startDate)
-                    dateRow("帰宅日", icon: "airplane.arrival", date: $endDate)
+                    dateRow(String(localized: "出発日"), icon: "airplane.departure", date: $startDate)
+                    dateRow(String(localized: "帰宅日"), icon: "airplane.arrival", date: $endDate)
 
                     if endDate < startDate {
                         Label("帰宅日は出発日以降にしてください", systemImage: "exclamationmark.triangle.fill")

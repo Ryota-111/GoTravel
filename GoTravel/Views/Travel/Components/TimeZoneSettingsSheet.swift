@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 日の時間帯を決め、入っている予定の時間帯もまとめて直す画面（3.0）。
@@ -134,11 +135,11 @@ struct TimeZoneSettingsSheet: View {
                 if affectedCount > 0 {
                     Section {
                         Picker("入っている予定", selection: $conversion) {
-                            conversionRow(.none, title: "そのまま", detail: "これから入れる予定だけ、この時間帯で入れ始めます")
-                            conversionRow(.keepWallClock, title: "時刻の数字はそのまま",
-                                          detail: "現地の時刻のつもりで入れていたとき。\(example(.keepWallClock))")
-                            conversionRow(.keepMoment, title: "同じ時刻に直す",
-                                          detail: "日本時間で正しく入れていたとき。\(example(.keepMoment))")
+                            conversionRow(.none, title: String(localized: "そのまま"), detail: String(localized: "これから入れる予定だけ、この時間帯で入れ始めます"))
+                            conversionRow(.keepWallClock, title: String(localized: "時刻の数字はそのまま"),
+                                          detail: String(localized: "現地の時刻のつもりで入れていたとき。\(example(.keepWallClock))"))
+                            conversionRow(.keepMoment, title: String(localized: "同じ時刻に直す"),
+                                          detail: String(localized: "日本時間で正しく入れていたとき。\(example(.keepMoment))"))
                         }
                         .pickerStyle(.inline)
                         .labelsHidden()
@@ -150,7 +151,7 @@ struct TimeZoneSettingsSheet: View {
                 if days.contains(where: { plan.dayTimeZone($0) != nil }) {
                     Section {
                         Button("この日の時間帯を決めない", role: .destructive) {
-                            onApply(plan.clearingDayTimeZone(onDays: days), "日の時間帯を外しました")
+                            onApply(plan.clearingDayTimeZone(onDays: days), String(localized: "日の時間帯を外しました"))
                             dismiss()
                         }
                     } footer: {
@@ -194,19 +195,19 @@ struct TimeZoneSettingsSheet: View {
         let converted = item.converted(to: zone, mode: mode)
         let before = "\(item.dayShiftLabel.map { "\($0) " } ?? "")\(item.timeText)（\(zoneName(item.timeZone, at: item.time))）"
         let after = "\(converted.dayShiftLabel.map { "\($0) " } ?? "")\(converted.timeText)（\(zoneName(zone, at: item.time))）"
-        return "例：\(before) → \(after)"
+        return String(localized: "例：\(before) → \(after)")
     }
 
     private func zoneName(_ zone: TimeZone, at date: Date) -> String {
-        ScheduleClock.isForeign(zone, at: date) ? ScheduleClock.cityName(of: zone) : "日本"
+        ScheduleClock.isForeign(zone, at: date) ? ScheduleClock.cityName(of: zone) : String(localized: "日本")
     }
 
     private func apply() {
         RecentTimeZones.record(zone)
         let updated = plan.settingTimeZone(zone, onDays: days, mode: conversion.mode)
-        let city = ScheduleClock.isForeign(zone, at: Date()) ? ScheduleClock.cityName(of: zone) : "日本"
+        let city = ScheduleClock.isForeign(zone, at: Date()) ? ScheduleClock.cityName(of: zone) : String(localized: "日本")
         onApply(updated, conversion == .none || affectedCount == 0
-                ? "時間帯を\(city)にしました" : "予定を\(city)の時刻にしました")
+                ? String(localized: "時間帯を\(city)にしました") : String(localized: "予定を\(city)の時刻にしました"))
         dismiss()
     }
 }

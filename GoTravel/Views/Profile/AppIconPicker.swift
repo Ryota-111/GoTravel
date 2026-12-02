@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// ホーム画面のアイコン（Travory Pro）。
@@ -14,11 +15,11 @@ enum AppIconOption: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .standard: return "いつもの"
-        case .desk: return "旅の計画"
-        case .globe: return "空と地球"
-        case .window: return "窓の景色"
-        case .skySea: return "空と海"
+        case .standard: return String(localized: "いつもの")
+        case .desk: return String(localized: "旅の計画")
+        case .globe: return String(localized: "空と地球")
+        case .window: return String(localized: "窓の景色")
+        case .skySea: return String(localized: "空と海")
         }
     }
 
@@ -125,7 +126,7 @@ struct AppIconPicker: View {
                 if error == nil {
                     current = option
                 } else {
-                    errorMessage = "アイコンを変えられませんでした。もう一度お試しください。"
+                    errorMessage = String(localized: "アイコンを変えられませんでした。もう一度お試しください。")
                 }
             }
         }

@@ -25,13 +25,13 @@ final class FeedbackService {
         var errorDescription: String? {
             switch self {
             case .emptyMessage:
-                return "内容を入力してください。"
+                return String(localized: "内容を入力してください。")
             case .rateLimited:
-                return "本日の送信上限に達しました。お手数ですが、明日以降にお試しください。"
+                return String(localized: "本日の送信上限に達しました。お手数ですが、明日以降にお試しください。")
             case .iCloudUnavailable:
                 return ICloudGuidanceText.feedbackUnavailable
             case .failed:
-                return "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。"
+                return String(localized: "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。")
             }
         }
     }
@@ -55,7 +55,7 @@ final class FeedbackService {
         guard !typed.isEmpty || diagnostics != nil else { throw SubmitError.emptyMessage }
         var body = String(typed.prefix(Self.messageLimit))
         if let diagnostics {
-            body += (body.isEmpty ? "" : "\n\n") + "--- データの診断 ---\n" + diagnostics
+            body += (body.isEmpty ? "" : "\n\n") + String(localized: "--- データの診断 ---\n") + diagnostics
         }
         guard remainingToday > 0 else { throw SubmitError.rateLimited }
 

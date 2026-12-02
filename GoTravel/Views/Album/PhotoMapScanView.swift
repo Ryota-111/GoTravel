@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import Photos
 import Combine
@@ -127,7 +128,7 @@ struct PhotoMapScanView: View {
             Group {
                 switch scanner.phase {
                 case .loading:
-                    ProgressView("写真を読んでいます")
+                    ProgressView(String(localized: "写真を読んでいます"))
                 case .noAccess:
                     noAccess
                 case .ready:

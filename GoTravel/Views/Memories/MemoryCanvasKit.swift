@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -43,10 +44,10 @@ enum MemoryTextField: String, Identifiable {
 
     var label: String {
         switch self {
-        case .title: return "タイトル"
-        case .subtitle: return "日付・小さな文字"
-        case .note: return "ひとこと"
-        case .detail: return "添え書き"
+        case .title: return String(localized: "タイトル")
+        case .subtitle: return String(localized: "日付・小さな文字")
+        case .note: return String(localized: "ひとこと")
+        case .detail: return String(localized: "添え書き")
         }
     }
 }

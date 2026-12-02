@@ -61,7 +61,7 @@ struct TravoryExport: Codable {
         if !places.isEmpty { parts.append("保存した場所 \(places.count)件") }
         if !albums.isEmpty { parts.append("アルバム \(albums.count)件") }
         if !imagePaths.isEmpty { parts.append("写真 \(imagePaths.count)枚") }
-        return parts.isEmpty ? "データはありません" : parts.joined(separator: "・")
+        return parts.isEmpty ? String(localized: "データはありません") : parts.joined(separator: "・")
     }
 
     // MARK: 読み書き（知らない項目・無い項目に強くする）

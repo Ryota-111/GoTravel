@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 旅行日記のページ（3.8）
@@ -151,7 +152,7 @@ struct ScrapbookDiaryTemplate: View {
                 .foregroundStyle(MemoryColor.ink)
                 .position(x: size.width * 0.86, y: size.height * 0.125)
             DiaryInlineText(text: context.headlineText?(pageIndex), value: page.headline,
-                            placeholder: "この日のひとことを書く", font: MemoryFont.japaneseHand(64 * t), lineLimit: 2)
+                            placeholder: String(localized: "この日のひとことを書く"), font: MemoryFont.japaneseHand(64 * t), lineLimit: 2)
                 .placedText(x: 0.07, y: 0.15, width: 0.72, in: size)
         }
     }
@@ -173,7 +174,7 @@ struct ScrapbookDiaryTemplate: View {
                 VStack(alignment: .leading, spacing: 8) {
                     DiaryTimeText(context: context, pageIndex: pageIndex, entry: entry, font: MemoryFont.hand(56 * t))
                     DiaryInlineText(text: context.entryText?(pageIndex, entry.id), value: entry.text,
-                                    placeholder: "一言を書く", font: MemoryFont.japaneseHand(42 * t))
+                                    placeholder: String(localized: "一言を書く"), font: MemoryFont.japaneseHand(42 * t))
                     Path { path in
                         path.move(to: .zero)
                         path.addLine(to: CGPoint(x: size.width * 0.36, y: 0))
@@ -213,7 +214,7 @@ struct JournalDiaryTemplate: View {
                             .font(MemoryFont.mono(26 * t))
                     }
                     DiaryInlineText(text: context.headlineText?(pageIndex), value: page.headline,
-                                    placeholder: "この日のひとことを書く", font: MemoryFont.sans(44 * t), lineLimit: 2)
+                                    placeholder: String(localized: "この日のひとことを書く"), font: MemoryFont.sans(44 * t), lineLimit: 2)
                     Rectangle().frame(height: 2)
                 }
                 .foregroundStyle(MemoryColor.ink)
@@ -247,7 +248,7 @@ struct JournalDiaryTemplate: View {
                 VStack(alignment: .leading, spacing: 10) {
                     DiaryTimeText(context: context, pageIndex: pageIndex, entry: entry, font: MemoryFont.mono(32 * t))
                     DiaryInlineText(text: context.entryText?(pageIndex, entry.id), value: entry.text,
-                                    placeholder: "一言を書く", font: MemoryFont.sans(38 * t), lineLimit: 4)
+                                    placeholder: String(localized: "一言を書く"), font: MemoryFont.sans(38 * t), lineLimit: 4)
                 }
                 .foregroundStyle(MemoryColor.ink)
                 .placedText(x: 0.15, y: y + row * 0.3, width: 0.4, in: size)

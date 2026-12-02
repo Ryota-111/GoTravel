@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CloudKit
 
@@ -60,8 +61,8 @@ struct JoinTravelPlanView: View {
                 }
             } message: {
                 Text(joinedSchedulePlan
-                     ? "カテゴリ「\(joinedPlanTitle)」に参加しました。カレンダーの上で「\(joinedPlanTitle)」を選ぶと、みんなの予定が見られます。"
-                     : "「\(joinedPlanTitle)」に参加しました。旅行計画の一覧に表示されます。")
+                     ? String(localized: "カテゴリ「\(joinedPlanTitle)」に参加しました。カレンダーの上で「\(joinedPlanTitle)」を選ぶと、みんなの予定が見られます。")
+                     : String(localized: "「\(joinedPlanTitle)」に参加しました。旅行計画の一覧に表示されます。"))
             }
         }
         .navigationViewStyle(.stack)
@@ -206,9 +207,9 @@ struct JoinTravelPlanView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                ColoredInfoRow(icon: "checkmark.circle", text: "オーナーから受け取った共有コードを入力してください", color: infoTint, textColor: subTextColor)
-                ColoredInfoRow(icon: "checkmark.circle", text: "参加後、すぐにスケジュールを編集できます", color: infoTint, textColor: subTextColor)
-                ColoredInfoRow(icon: "checkmark.circle", text: "他のメンバーと情報が共有されます", color: infoTint, textColor: subTextColor)
+                ColoredInfoRow(icon: "checkmark.circle", text: String(localized: "オーナーから受け取った共有コードを入力してください"), color: infoTint, textColor: subTextColor)
+                ColoredInfoRow(icon: "checkmark.circle", text: String(localized: "参加後、すぐにスケジュールを編集できます"), color: infoTint, textColor: subTextColor)
+                ColoredInfoRow(icon: "checkmark.circle", text: String(localized: "他のメンバーと情報が共有されます"), color: infoTint, textColor: subTextColor)
             }
         }
         .padding()
@@ -278,19 +279,19 @@ struct JoinTravelPlanView: View {
         let trimmedCode = normalizeShareCode(shareCode)
 
         guard !trimmedCode.isEmpty else {
-            errorMessage = "共有コードを入力してください"
+            errorMessage = String(localized: "共有コードを入力してください")
             showError = true
             return
         }
 
         guard trimmedCode.hasPrefix("TRAVEL-") || trimmedCode.hasPrefix("PLAN-") else {
-            errorMessage = "無効な共有コードです。正しい形式で入力してください（例: TRAVEL-ABCD1234）"
+            errorMessage = String(localized: "無効な共有コードです。正しい形式で入力してください（例: TRAVEL-ABCD1234）")
             showError = true
             return
         }
 
         guard let userId = authVM.userId else {
-            errorMessage = "ログインが必要です。"
+            errorMessage = String(localized: "ログインが必要です。")
             showError = true
             return
         }
@@ -310,7 +311,7 @@ struct JoinTravelPlanView: View {
                     errorMessage = ICloudGuidanceText.isAccountProblem(error)
                         ? ICloudGuidanceText.sharingUnavailable
                         : ((error as? SharedCategoryService.SharingError)?.errorDescription
-                            ?? "参加できませんでした。通信環境をご確認のうえ、もう一度お試しください。")
+                            ?? String(localized: "参加できませんでした。通信環境をご確認のうえ、もう一度お試しください。"))
                     showError = true
                 }
                 isJoining = false
@@ -332,9 +333,9 @@ struct JoinTravelPlanView: View {
                 if let apiError = error as? APIClientError {
                     switch apiError {
                     case .notFound:
-                        errorMessage = "共有コードに一致する旅行計画が見つかりませんでした。コードを確認してください。"
+                        errorMessage = String(localized: "共有コードに一致する旅行計画が見つかりませんでした。コードを確認してください。")
                     case .authenticationError:
-                        errorMessage = "ログインが必要です。"
+                        errorMessage = String(localized: "ログインが必要です。")
                     default:
                         errorMessage = apiError.localizedDescription
                     }
@@ -342,7 +343,7 @@ struct JoinTravelPlanView: View {
                     // 汎用文言では原因に辿り着けないため、確認手順ごと案内する
                     errorMessage = ICloudGuidanceText.sharingUnavailable
                 } else {
-                    errorMessage = "参加できませんでした。通信環境をご確認のうえ、もう一度お試しください。"
+                    errorMessage = String(localized: "参加できませんでした。通信環境をご確認のうえ、もう一度お試しください。")
                 }
                 showError = true
             }

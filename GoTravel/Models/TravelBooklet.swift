@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 旅のしおり（PDF）（Travory Pro）
@@ -35,17 +36,17 @@ enum TravelBooklet {
 
         var name: String {
             switch self {
-            case .simple: return "シンプル"
-            case .cute: return "かわいい"
-            case .japanese: return "和風"
+            case .simple: return String(localized: "シンプル")
+            case .cute: return String(localized: "かわいい")
+            case .japanese: return String(localized: "和風")
             }
         }
 
         var summary: String {
             switch self {
-            case .simple: return "白い紙に黒い文字。印刷しても読みやすい"
-            case .cute: return "今のテーマの色で、丸みのある文字"
-            case .japanese: return "生成りの紙に明朝体と朱色"
+            case .simple: return String(localized: "白い紙に黒い文字。印刷しても読みやすい")
+            case .cute: return String(localized: "今のテーマの色で、丸みのある文字")
+            case .japanese: return String(localized: "生成りの紙に明朝体と朱色")
             }
         }
     }
@@ -148,10 +149,10 @@ enum TravelBooklet {
     /// ファイル名（「沖縄旅行のしおり.pdf」）。ファイル名に使えない文字は置き換える
     static func fileName(for plan: TravelPlan) -> String {
         let title = plan.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let safe = (title.isEmpty ? "旅行" : title)
+        let safe = (title.isEmpty ? String(localized: "旅行") : title)
             .replacingOccurrences(of: "/", with: "-")
             .replacingOccurrences(of: ":", with: "-")
-        return "\(safe)のしおり.pdf"
+        return String(localized: "\(safe)のしおり.pdf")
     }
 }
 

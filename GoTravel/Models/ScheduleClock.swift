@@ -80,10 +80,10 @@ enum ScheduleClock {
         guard !showsSameTime(zone, viewer, at: date) else { return nil }
 
         if let destination, showsSameTime(zone, destination, at: date) {
-            return "現地"
+            return String(localized: "現地")
         }
         if showsSameTime(zone, legacyTimeZone, at: date) {
-            return "日本"
+            return String(localized: "日本")
         }
         // 何ヶ国も回る旅行では「現地」が1つに決まらないので、都市名で出す
         return cityName(of: zone)
@@ -134,7 +134,7 @@ enum ScheduleClock {
         guard diff != 0 else { return nil }
         let hours = Double(abs(diff)) / 3600
         let amount = hours == hours.rounded() ? "\(Int(hours))時間" : String(format: "%.1f時間", hours)
-        return diff < 0 ? "日本より\(amount)遅い" : "日本より\(amount)早い"
+        return diff < 0 ? String(localized: "日本より\(amount)遅い") : String(localized: "日本より\(amount)早い")
     }
 }
 
@@ -207,9 +207,9 @@ extension ScheduleItem {
         let text = ScheduleClock.timeText(endTime, in: endTimeZone)
         switch offset {
         case 0: return text
-        case 1: return "翌 \(text)"
+        case 1: return String(localized: "翌 \(text)")
         case 2...: return "\(offset)日後 \(text)"
-        default: return "前日 \(text)"
+        default: return String(localized: "前日 \(text)")
         }
     }
 
@@ -220,10 +220,10 @@ extension ScheduleItem {
 
     /// 時差をまたぐ移動の、出発と到着の都市（"パリ発" / "ドーハ着"）。またがなければ nil
     var departureZoneLabel: String? {
-        crossesTimeZones ? "\(ScheduleClock.cityName(of: timeZone))発" : nil
+        crossesTimeZones ? String(localized: "\(ScheduleClock.cityName(of: timeZone))発") : nil
     }
     var arrivalZoneLabel: String? {
-        crossesTimeZones ? "\(ScheduleClock.cityName(of: endTimeZone))着" : nil
+        crossesTimeZones ? String(localized: "\(ScheduleClock.cityName(of: endTimeZone))着") : nil
     }
 
     /// 「10:00〜11:30」。終わりが無ければ「10:00」。日をまたいで直した予定は「前日 17:00」。

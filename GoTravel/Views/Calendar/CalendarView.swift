@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Calendar Timeline Item Model
@@ -346,7 +347,7 @@ struct CalendarView: View {
     /// 題名に出すカテゴリの名前
     private var categorySelectionName: String {
         switch categorySelection {
-        case .all: return "すべて"
+        case .all: return String(localized: "すべて")
         case .personal: return PlanCategory.personalName
         case .category(let id): return categoryManager.name(for: id)
         }
@@ -460,7 +461,7 @@ struct CalendarView: View {
             Button {
                 showsTagFilter = true
             } label: {
-                Label(names.isEmpty ? "タグ" : names, systemImage: "number")
+                Label(names.isEmpty ? String(localized: "タグ") : names, systemImage: "number")
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
             }
@@ -562,7 +563,7 @@ struct CalendarView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name)の予定")
-        .accessibilityValue(isOn ? "表示中" : "非表示")
+        .accessibilityValue(isOn ? String(localized: "表示中") : String(localized: "非表示"))
     }
 
     // MARK: - Computed Properties
@@ -711,11 +712,11 @@ struct CalendarView: View {
         let isEndDate = calendar.isDate(plan.endDate, inSameDayAs: selectedDate)
 
         if isStartDate && isEndDate {
-            return "日帰り旅行"
+            return String(localized: "日帰り旅行")
         } else if isStartDate {
-            return "出発日 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "出発日 - \(dateRangeString(plan.startDate, plan.endDate))")
         } else if isEndDate {
-            return "最終日 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "最終日 - \(dateRangeString(plan.startDate, plan.endDate))")
         } else {
             let dayNumber = calendar.dayDifference(from: plan.startDate, to: selectedDate)
             return "\(dayNumber + 1)日目 - \(dateRangeString(plan.startDate, plan.endDate))"
@@ -728,11 +729,11 @@ struct CalendarView: View {
         let isEndDate = calendar.isDate(travelPlan.endDate, inSameDayAs: selectedDate)
 
         if isStartDate && isEndDate {
-            return "\(travelPlan.destination) - 日帰り旅行"
+            return String(localized: "\(travelPlan.destination) - 日帰り旅行")
         } else if isStartDate {
-            return "\(travelPlan.destination) - 出発日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - 出発日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         } else if isEndDate {
-            return "\(travelPlan.destination) - 最終日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - 最終日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         } else {
             let dayNumber = calendar.dayDifference(from: travelPlan.startDate, to: selectedDate)
             return "\(travelPlan.destination) - \(dayNumber + 1)日目 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
@@ -1023,7 +1024,7 @@ struct CalendarView: View {
 
     private func tileAccessibilityLabel(date: Date, entries: [CalendarTileEntry]) -> String {
         let day = DateFormatter.japaneseDate.string(from: date)
-        return entries.isEmpty ? "\(day)、予定なし" : "\(day)、\(entries.map(\.title).joined(separator: "、"))"
+        return entries.isEmpty ? String(localized: "\(day)、予定なし") : "\(day)、\(entries.map(\.title).joined(separator: "、"))"
     }
 
     /// その日のマスに出す予定。旅行・記念日・時刻の無い予定を先に、時刻のある予定は時刻の順
@@ -1198,8 +1199,8 @@ enum CalendarDisplayStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dots: return "点で見る"
-        case .tiles: return "予定の名前で見る"
+        case .dots: return String(localized: "点で見る")
+        case .tiles: return String(localized: "予定の名前で見る")
         }
     }
 

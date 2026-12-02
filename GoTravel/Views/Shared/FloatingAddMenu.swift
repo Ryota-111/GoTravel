@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import Combine
 
@@ -22,7 +23,7 @@ struct FloatingAddMenu: View {
     /// 上から順に。最後のものが＋のすぐ上に来る
     let entries: [Entry]
     /// 閉じているときの＋の読み上げの名前
-    var buttonLabel: String = "追加"
+    var buttonLabel: String = String(localized: "追加")
     var accessibilityHint: String = ""
     var identifier: String = "floatingAddButton"
 
@@ -97,7 +98,7 @@ struct FloatingAddMenu: View {
         .buttonStyle(.plain)
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isOpen)
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
-        .accessibilityLabel(isOpen ? "閉じる" : buttonLabel)
+        .accessibilityLabel(isOpen ? String(localized: "閉じる") : buttonLabel)
         .accessibilityIdentifier(identifier)
         .accessibilityHint(isOpen ? "" : accessibilityHint)
     }

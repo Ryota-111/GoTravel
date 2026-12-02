@@ -1,3 +1,4 @@
+import Foundation
 import AVFoundation
 import Photos
 import SwiftUI
@@ -53,8 +54,8 @@ struct DigestTrimView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(isVideo ? "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。"
-                 : "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。")
+            Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
+                 : String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。"))
                 .font(.footnote)
                 .foregroundColor(.white.opacity(0.65))
                 .multilineTextAlignment(.center)

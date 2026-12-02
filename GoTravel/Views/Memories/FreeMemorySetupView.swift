@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import PhotosUI
 
@@ -241,7 +242,7 @@ struct FreeMemorySetupView: View {
 
     private var nameFields: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionHeading("Title", "名前と場所")
+            sectionHeading("Title", String(localized: "名前と場所"))
             VStack(alignment: .leading, spacing: 0) {
                 TextField("", text: $title,
                           prompt: Text("例：週末の鎌倉").foregroundStyle(softInk.opacity(0.45)))
@@ -272,7 +273,7 @@ struct FreeMemorySetupView: View {
 
     private var sourceCards: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeading("Photos", "使う写真")
+            sectionHeading("Photos", String(localized: "使う写真"))
             HStack(spacing: 12) {
                 ForEach(Source.allCases) { item in
                     sourceCard(item)
@@ -383,7 +384,7 @@ struct FreeMemorySetupView: View {
 
     private var periodMessage: String {
         if periodDays > FreeMemory.maxDays { return "期間は\(FreeMemory.maxDays)日までにしてください" }
-        guard let period else { return "写真を数えています…" }
+        guard let period else { return String(localized: "写真を数えています…") }
         if period.count == 0 { return "この期間に撮った写真がありません" }
         return "\(periodDays)日間に撮った \(period.count)枚から、よく撮れたものを選びます"
     }

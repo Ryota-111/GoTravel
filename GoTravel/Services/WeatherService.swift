@@ -444,15 +444,15 @@ enum WeatherError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noDataAvailable:
-            return "天気データが利用できません"
+            return String(localized: "天気データが利用できません")
         case .locationNotAvailable:
-            return "この場所の天気データは利用できません。別の場所を試してください。"
+            return String(localized: "この場所の天気データは利用できません。別の場所を試してください。")
         case .dateTooFarInFuture:
             return "旅行開始日が先のため、天気予報はまだ利用できません。出発の\(WeatherService.availableDaysBefore)日前になったら確認できます。"
         case .dateTooFarInPast:
-            return "指定された日付が古すぎます。過去90日以内の日付を指定してください。"
+            return String(localized: "指定された日付が古すぎます。過去90日以内の日付を指定してください。")
         case .invalidCoordinates:
-            return "座標が無効です。緯度は-90〜90、経度は-180〜180の範囲である必要があります。"
+            return String(localized: "座標が無効です。緯度は-90〜90、経度は-180〜180の範囲である必要があります。")
         case .networkError:
             return """
             ネットワーク接続エラー
@@ -487,7 +487,7 @@ enum WeatherError: LocalizedError {
             """
             #endif
         case .unknownError(let error):
-            return "エラーが発生しました: \(error.localizedDescription)"
+            return String(localized: "エラーが発生しました: \(error.localizedDescription)")
         }
     }
 }

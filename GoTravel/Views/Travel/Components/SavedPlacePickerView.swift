@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 「場所保存」に貯めた場所からスケジュールの行き先を選ぶ。
@@ -61,21 +62,21 @@ struct SavedPlacePickerView: View {
                     if vm.places.isEmpty {
                         emptyState(
                             icon: "mappin.slash",
-                            title: "保存した場所がありません",
-                            message: "「場所保存」タブで場所を保存すると\nここから選べるようになります"
+                            title: String(localized: "保存した場所がありません"),
+                            message: String(localized: "「場所保存」タブで場所を保存すると\nここから選べるようになります")
                         )
                     } else if filteredPlaces.isEmpty {
                         emptyState(
                             icon: "magnifyingglass",
-                            title: "該当する場所がありません",
-                            message: "検索条件を変えてお試しください"
+                            title: String(localized: "該当する場所がありません"),
+                            message: String(localized: "検索条件を変えてお試しください")
                         )
                     } else {
                         placeList
                     }
                 }
             }
-            .searchable(text: $searchText, prompt: "保存した場所を検索")
+            .searchable(text: $searchText, prompt: String(localized: "保存した場所を検索"))
             .navigationTitle(multiSelect == nil ? "保存した場所" : "行きたい場所に追加")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -109,7 +110,7 @@ struct SavedPlacePickerView: View {
     private var categoryFilter: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterChip(title: "すべて", id: Self.allCategoryId, icon: "square.grid.2x2.fill")
+                filterChip(title: String(localized: "すべて"), id: Self.allCategoryId, icon: "square.grid.2x2.fill")
 
                 ForEach(categoryManager.categories) { category in
                     filterChip(title: category.name, id: category.id, icon: category.icon)

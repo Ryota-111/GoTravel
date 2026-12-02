@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CoreData
 import UniformTypeIdentifiers
@@ -61,9 +62,9 @@ struct DataBackupView: View {
                 Text("書き出す")
             } footer: {
                 Text((lastExportAt > 0
-                      ? "前回の書き出し：\(Date(timeIntervalSince1970: lastExportAt).formatted(.dateTime.year().month().day()))。"
-                      : "まだ書き出していません。")
-                     + "ファイルには予約番号なども入ります。人に送らず、ご自身で保管してください。")
+                      ? String(localized: "前回の書き出し：\(Date(timeIntervalSince1970: lastExportAt).formatted(.dateTime.year().month().day()))。")
+                      : String(localized: "まだ書き出していません。"))
+                     + String(localized: "ファイルには予約番号なども入ります。人に送らず、ご自身で保管してください。"))
             }
 
             Section {
@@ -198,7 +199,7 @@ struct DataBackupView: View {
     private var confirmTitle: String {
         guard let file = opened else { return "" }
         let date = file.export.exportedAt.formatted(.dateTime.year().month().day())
-        return "\(date)に書き出したファイルです（\(file.export.summary)）。読み込みますか？"
+        return String(localized: "\(date)に書き出したファイルです（\(file.export.summary)）。読み込みますか？")
     }
 
     private var messageBinding: Binding<Bool> {

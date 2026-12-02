@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 行程と日程の並び替え（3.2、ご要望から）。
@@ -160,7 +161,7 @@ struct ScheduleReorderView: View {
 
     private static func summary(of day: DaySchedule) -> String {
         let titles = day.scheduleItems.sorted(by: ScheduleItem.chronologically).map(\.title)
-        return titles.isEmpty ? "予定なし" : titles.joined(separator: "、")
+        return titles.isEmpty ? String(localized: "予定なし") : titles.joined(separator: "、")
     }
 
     private static func dateText(_ date: Date) -> String {

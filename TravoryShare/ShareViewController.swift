@@ -1,3 +1,4 @@
+import Foundation
 import UIKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -358,9 +359,9 @@ private struct ShareView: View {
 
     private var savedMessage: String {
         switch state.savedKind {
-        case .place: return "Travory を開くと、見つかった場所を選んで「行きたい場所」に保存できます。"
-        case .reservation: return "Travory を開くと、どの旅行の予約か選んで取り込めます。保存する前に内容を確かめられます。"
-        case .itinerary: return "Travory を開くと、新しい旅行計画を作るか、どの旅行に入れるかを選べます。入れる前に予定を確かめられます。"
+        case .place: return String(localized: "Travory を開くと、見つかった場所を選んで「行きたい場所」に保存できます。")
+        case .reservation: return String(localized: "Travory を開くと、どの旅行の予約か選んで取り込めます。保存する前に内容を確かめられます。")
+        case .itinerary: return String(localized: "Travory を開くと、新しい旅行計画を作るか、どの旅行に入れるかを選べます。入れる前に予定を確かめられます。")
         }
     }
 
@@ -400,17 +401,17 @@ private extension ShareInboxWriter.Kind {
 
     var title: String {
         switch self {
-        case .place: return "行きたい場所として送る"
-        case .reservation: return "予約として送る"
-        case .itinerary: return "旅程として送る"
+        case .place: return String(localized: "行きたい場所として送る")
+        case .reservation: return String(localized: "予約として送る")
+        case .itinerary: return String(localized: "旅程として送る")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .place: return "地図・お店のリンク、Instagram・TikTok のスクショ"
-        case .reservation: return "予約確認メール、予約画面のスクショ、PDF"
-        case .itinerary: return "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる"
+        case .place: return String(localized: "地図・お店のリンク、Instagram・TikTok のスクショ")
+        case .reservation: return String(localized: "予約確認メール、予約画面のスクショ、PDF")
+        case .itinerary: return String(localized: "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる")
         }
     }
 }

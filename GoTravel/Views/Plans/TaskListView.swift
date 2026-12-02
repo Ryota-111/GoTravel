@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct TaskListView: View {
@@ -105,7 +106,7 @@ struct TaskListView: View {
     private var priorityFilterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterChip(label: "すべて", priority: nil)
+                filterChip(label: String(localized: "すべて"), priority: nil)
                 ForEach(TaskItem.Priority.allCases, id: \.self) { p in
                     filterChip(label: p.displayName, priority: p)
                 }
@@ -367,7 +368,7 @@ struct TaskEditView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("タスク名", icon: "pencil")
+                sectionLabel(String(localized: "タスク名"), icon: "pencil")
                 TextField("例：会議の資料を準備する", text: $title)
                     .font(.body)
                     .foregroundColor(accentColor)
@@ -390,7 +391,7 @@ struct TaskEditView: View {
     private var prioritySection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("優先度", icon: "flag.fill")
+                sectionLabel(String(localized: "優先度"), icon: "flag.fill")
                 HStack(spacing: 10) {
                     ForEach(TaskItem.Priority.allCases, id: \.self) { p in
                         let isSelected = priority == p
@@ -430,7 +431,7 @@ struct TaskEditView: View {
     private var dueDateSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("期限（任意）", icon: "calendar")
+                sectionLabel(String(localized: "期限（任意）"), icon: "calendar")
                 HStack {
                     Image(systemName: "calendar.circle")
                         .foregroundColor(themeManager.currentTheme.xprimary.opacity(0.8))

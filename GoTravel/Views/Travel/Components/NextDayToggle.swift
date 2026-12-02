@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 24時以降の予定（0:30 → 「24:30」）にするスイッチ（3.2）。
@@ -27,10 +28,10 @@ struct NextDayToggle: View {
     private var caption: String {
         let plain = ScheduleClock.timeText(time, in: timeZone)
         guard Self.isCandidate(time, in: timeZone) else {
-            return "夜の移動のあとのチェックインなどを、この日の最後に並べます"
+            return String(localized: "夜の移動のあとのチェックインなどを、この日の最後に並べます")
         }
         let late = ScheduleClock.lateNightText(time, in: timeZone)
-        return "\(plain) を「\(late)」として、この日の最後に並べます"
+        return String(localized: "\(plain) を「\(late)」として、この日の最後に並べます")
     }
 
     var body: some View {

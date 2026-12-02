@@ -32,7 +32,7 @@ struct ScheduleAttachment: Identifiable, Hashable {
     var displayName: String {
         let parts = fileName.components(separatedBy: ScheduleAttachmentStore.separator)
         let name = parts.count >= 3 ? parts.dropFirst(2).joined(separator: ScheduleAttachmentStore.separator) : fileName
-        return name.isEmpty ? (isPDF ? "PDF" : "写真") : name
+        return name.isEmpty ? (isPDF ? "PDF" : String(localized: "写真")) : name
     }
 
     /// 端末に置いてある場所（まだ取り戻していなければ、ファイルは無い）
@@ -87,8 +87,8 @@ final class ScheduleAttachmentStore: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .tooMany: return "1つの予定に添付できるのは\(ScheduleAttachmentStore.maxPerItem)個までです"
-            case .tooLarge: return "20MB より大きいファイルは添付できません"
-            case .unreadable: return "ファイルを読み込めませんでした"
+            case .tooLarge: return String(localized: "20MB より大きいファイルは添付できません")
+            case .unreadable: return String(localized: "ファイルを読み込めませんでした")
             }
         }
     }
@@ -98,7 +98,7 @@ final class ScheduleAttachmentStore: ObservableObject {
         guard let image = UIImage(data: data) else { throw AddError.unreadable }
         let resized = Self.resized(image, maxSide: Self.maxImageSide)
         guard let jpeg = resized.jpegData(compressionQuality: 0.8) else { throw AddError.unreadable }
-        try add(jpeg, name: "写真", fileExtension: "jpg", to: itemId)
+        try add(jpeg, name: String(localized: "写真"), fileExtension: "jpg", to: itemId)
     }
 
     /// ファイル（PDF・画像）を添付する。画像は写真と同じく縮める

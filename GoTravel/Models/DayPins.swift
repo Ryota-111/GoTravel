@@ -88,7 +88,7 @@ extension Reservation {
     /// 期間があれば「10月6日(火) 15:00 〜 10月9日(金) 11:00・3泊」
     var dateLineText: String? {
         guard let date else { return nil }
-        let format = "M月d日(E) HH:mm"
+        let format = String(localized: "M月d日(E) HH:mm")
         let start = ScheduleClock.text(date, format: format, in: dateTimeZone)
         guard let end = endDate, let count = periodCount else { return start }
         let unit = kind == .hotel ? "泊" : "日間"

@@ -110,12 +110,12 @@ enum AlbumType: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .japan: return "日本全国フォトマップ"
-        case .travel: return "旅行"
-        case .family: return "家族"
-        case .landscape: return "風景"
-        case .food: return "グルメ"
-        case .custom: return "カスタム"
+        case .japan: return String(localized: "日本全国フォトマップ")
+        case .travel: return String(localized: "旅行")
+        case .family: return String(localized: "家族")
+        case .landscape: return String(localized: "風景")
+        case .food: return String(localized: "グルメ")
+        case .custom: return String(localized: "カスタム")
         }
     }
 

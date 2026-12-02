@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 旅行計画を複製する。
@@ -22,7 +23,7 @@ struct DuplicateTravelPlanView: View {
 
     init(plan: TravelPlan) {
         self.plan = plan
-        _title = State(initialValue: "\(plan.title) のコピー")
+        _title = State(initialValue: String(localized: "\(plan.title) のコピー"))
         // 前回と同じ日付で作ると、どちらが新しいのか分からなくなる。
         // 今日以降で選び直してもらう前提で、今日を初期値にする
         _startDate = State(initialValue: Calendar.current.startOfDay(for: Date()))
@@ -134,12 +135,12 @@ struct DuplicateTravelPlanView: View {
                 .foregroundColor(themeManager.currentTheme.secondaryText)
 
             VStack(spacing: 0) {
-                toggleRow("タイムスケジュール", count: scheduleItemCount, isOn: $includeSchedule)
+                toggleRow(String(localized: "タイムスケジュール"), count: scheduleItemCount, isOn: $includeSchedule)
                 Divider().padding(.leading, 14)
                 // 持ち物・お土産・やりたいことをまとめて引き継ぐ
-                toggleRow("リスト", count: plan.packingItems.count, isOn: $includePacking)
+                toggleRow(String(localized: "リスト"), count: plan.packingItems.count, isOn: $includePacking)
                 Divider().padding(.leading, 14)
-                toggleRow("予約", count: plan.reservations.count, isOn: $includeReservations)
+                toggleRow(String(localized: "予約"), count: plan.reservations.count, isOn: $includeReservations)
             }
             .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
         }

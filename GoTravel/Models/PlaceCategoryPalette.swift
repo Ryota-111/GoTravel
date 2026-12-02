@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 場所カテゴリーの色。
@@ -36,15 +37,15 @@ enum PlaceCategoryPalette {
     /// 自分で作ったカテゴリーがホテル・レストラン・風景に見えてしまう。
     /// 抜いた3つのぶんは、色数が減らないよう別の色を足してある
     static let swatches: [Swatch] = [
-        Swatch(id: "teal",   name: "ティール", hex: "#14A3A3"),
-        Swatch(id: "lime",   name: "ライム",   hex: "#7DA82B"),
-        Swatch(id: "yellow", name: "イエロー", hex: "#C9A227"),
-        Swatch(id: "red",    name: "レッド",   hex: "#DE4B4B"),
-        Swatch(id: "wine",   name: "ワイン",   hex: "#8E3A5A"),
-        Swatch(id: "pink",   name: "ピンク",   hex: "#DD5397"),
-        Swatch(id: "purple", name: "パープル", hex: "#8558D6"),
-        Swatch(id: "brown",  name: "ブラウン", hex: "#96684C"),
-        Swatch(id: "gray",   name: "グレー",   hex: "#767E88")
+        Swatch(id: "teal",   name: String(localized: "ティール"), hex: "#14A3A3"),
+        Swatch(id: "lime",   name: String(localized: "ライム"),   hex: "#7DA82B"),
+        Swatch(id: "yellow", name: String(localized: "イエロー"), hex: "#C9A227"),
+        Swatch(id: "red",    name: String(localized: "レッド"),   hex: "#DE4B4B"),
+        Swatch(id: "wine",   name: String(localized: "ワイン"),   hex: "#8E3A5A"),
+        Swatch(id: "pink",   name: String(localized: "ピンク"),   hex: "#DD5397"),
+        Swatch(id: "purple", name: String(localized: "パープル"), hex: "#8558D6"),
+        Swatch(id: "brown",  name: String(localized: "ブラウン"), hex: "#96684C"),
+        Swatch(id: "gray",   name: String(localized: "グレー"),   hex: "#767E88")
     ]
 
     /// 色を選ばずに作られたカテゴリーの色。

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Album Detail View
@@ -115,8 +116,8 @@ struct AlbumDetailView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text(sharedPlan == nil
-                 ? "削除した写真は元に戻せません"
-                 : "削除した写真は元に戻せません。自分が共有した写真は、同行者のアルバムからも消えます")
+                 ? String(localized: "削除した写真は元に戻せません")
+                 : String(localized: "削除した写真は元に戻せません。自分が共有した写真は、同行者のアルバムからも消えます"))
         }
         .confirmationDialog("自分の写真を同行者と共有しますか？", isPresented: $confirmsStartSharing,
                             titleVisibility: .visible) {
@@ -124,7 +125,7 @@ struct AlbumDetailView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text(photos.isEmpty
-                 ? "これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。"
+                 ? String(localized: "これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。")
                  : "このアルバムの写真\(photos.count)枚と、これから足す写真が、この旅行の同行者のアルバムにも入ります。共有コードで参加した人なら誰でも見られます。")
         }
         .confirmationDialog("写真の共有をやめますか？", isPresented: $confirmsStopSharing, titleVisibility: .visible) {
@@ -257,12 +258,12 @@ struct AlbumDetailView: View {
                 Button {
                     Task { await sharing.sync(plan: sharedPlan, userId: userId) }
                 } label: {
-                    chip(icon: "arrow.clockwise", text: "やり取りできませんでした・もう一度",
+                    chip(icon: "arrow.clockwise", text: String(localized: "やり取りできませんでした・もう一度"),
                          color: themeManager.currentTheme.error)
                 }
                 .buttonStyle(.plain)
             } else if isSharingPhotos {
-                chip(icon: "person.2.fill", text: "同行者と共有中")
+                chip(icon: "person.2.fill", text: String(localized: "同行者と共有中"))
             }
         }
     }
@@ -415,8 +416,8 @@ struct AlbumDetailView: View {
                 .foregroundColor(textColor)
 
             Text(sharedPlan == nil
-                 ? "右上の「追加」から写真を入れましょう"
-                 : "右上の「追加」から写真を入れましょう。同行者が共有した写真もここに入ります")
+                 ? String(localized: "右上の「追加」から写真を入れましょう")
+                 : String(localized: "右上の「追加」から写真を入れましょう。同行者が共有した写真もここに入ります"))
                 .font(.subheadline)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
                 .multilineTextAlignment(.center)
