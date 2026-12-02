@@ -108,20 +108,23 @@ enum ItineraryTextParser {
         return s
     }
 
-    /// 「```」で囲まれた部分（AI にコードブロックで返してもらったとき）。日の見出しか予定が入っていれば、その中だけを読む。
-    /// 囲みの外の前置き・まとめや、アプリの画面の文字（「Canvas」「4.1」など）を読まないため
+    /// 「```」で囲まれた部分（AI にコードブロックでまとめてもらったとき）。日の見出しか予定が入っていれば、その中だけを読む。
+    /// 囲みの外の会話の文や、アプリの画面の文字（「Canvas」「4.1」など）を読まないため。
+    /// 旅程の囲みがいくつもあるとき（会話をまとめてコピーしたときなど）は、いちばん新しい最後のものを読む
     static func codeBlockBody(of text: String) -> String? {
         let parts = text.components(separatedBy: "```")
         guard parts.count >= 3 else { return nil }
         // 奇数番目が囲みの中。最初の行（```text の text）は言語の名前なので外す
-        let inside = stride(from: 1, to: parts.count - 1, by: 2).map { index -> String in
+        let blocks = stride(from: 1, to: parts.count - 1, by: 2).map { index -> String in
             let block = parts[index]
             guard let newline = block.firstIndex(of: "\n") else { return block }
             let first = block[..<newline].trimmingCharacters(in: .whitespaces)
             return first.contains(" ") || first.count > 12 ? block : String(block[block.index(after: newline)...])
-        }.joined(separator: "\n")
-        let lines = normalized(inside).components(separatedBy: .newlines).map(stripDecorations)
-        return lines.contains { dayHeader($0) != nil || item($0) != nil } ? inside : nil
+        }
+        return blocks.last { block in
+            normalized(block).components(separatedBy: .newlines).map(stripDecorations)
+                .contains { dayHeader($0) != nil || item($0) != nil }
+        }
     }
 
     /// AI のアプリからコピーしたときに混ざる、画面の文字（「Canvas」「4.1」「GPT-4o」「コピーする」など）。予定のメモにしない

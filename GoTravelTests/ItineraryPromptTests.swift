@@ -25,6 +25,32 @@ struct ItineraryPromptTests {
         #expect(text.contains("Day 1（12/2）"))
         // 決まっている予定を選んでいなければ、その見出しは出さない
         #expect(!text.contains("もう決まっている予定】"))
+        // 会話の文は残してもらい、旅程は毎回最後にコードブロックで
+        #expect(text.contains("ふだんどおりの会話の文"))
+        #expect(text.contains("毎回、直したあとの旅程の全体"))
+        #expect(!text.contains("前置きやまとめ"))
+    }
+
+    /// 会話をまとめてコピーして旅程の囲みが2つあるときは、最後（直したあと）の旅程を読む
+    @Test func readsTheLastItineraryBlock() {
+        let reply = """
+        こんな旅程はいかがでしょう。
+        ```
+        Day 1（12/2）
+        09:00 首里城を見学
+        ```
+        直しました！ 朝はゆっくりにしています。
+        ```text
+        Day 1（12/2）
+        10:30 首里城を見学｜場所：首里城公園
+        12:00 沖縄そばのランチ
+        ```
+        ほかに直したいところはありますか？
+        """
+        let days = ItineraryTextParser.parse(reply)
+        #expect(days.count == 1)
+        #expect(days[0].items.map(\.title) == ["首里城を見学", "沖縄そばのランチ"])
+        #expect(days[0].items[0].hour == 10)
     }
 
     @Test func dayTripAndEmptyDestination() {
