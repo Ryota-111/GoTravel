@@ -1765,8 +1765,8 @@ struct PlanDetailView: View {
 
     private func formatDayHeaderDate(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M月d日(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
@@ -2351,22 +2351,22 @@ struct PlanDetailView: View {
 
     private func dateRangeString(_ start: Date, _ end: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M月d日"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
+        formatter.locale = AppLanguage.locale
         return "\(formatter.string(from: start))〜\(formatter.string(from: end))"
     }
 
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy年M月d日(E)"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年M月d日(E)", template: "yMMMdE")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: date)
     }
 
     private func formatTime(_ time: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: time)
     }
 

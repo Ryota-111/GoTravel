@@ -165,8 +165,8 @@ struct ScheduleReorderView: View {
 
     private static func dateText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter.string(from: date)
     }
 

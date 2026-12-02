@@ -741,8 +741,8 @@ struct CalendarView: View {
 
     private var monthYearString: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy年 M月"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年 M月", template: "yMMMM")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: currentMonth)
     }
 
@@ -1170,14 +1170,14 @@ struct CalendarView: View {
     private func formatTime(_ time: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: time)
     }
 
     private func dateRangeString(_ start: Date, _ end: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M/d"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
+        formatter.locale = AppLanguage.locale
         return "\(formatter.string(from: start))〜\(formatter.string(from: end))"
     }
 }

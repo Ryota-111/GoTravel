@@ -306,7 +306,7 @@ private struct DiaryTimeSheet: View {
                 DatePicker("時刻", selection: $selection, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
-                    .environment(\.locale, Locale(identifier: "ja_JP"))
+                    .environment(\.locale, AppLanguage.locale)
                 Button(role: .destructive) {
                     onDone(nil)
                     dismiss()

@@ -488,8 +488,8 @@ struct AlbumDetailView: View {
 
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M/d"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: date)
     }
 }

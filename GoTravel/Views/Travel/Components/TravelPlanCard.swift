@@ -235,7 +235,7 @@ struct TravelPlanCard: View {
 
     private var ticketDateRange: String {
         let f = DateFormatter.japanese
-        f.dateFormat = "M/d"
+        f.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(f.string(from: plan.startDate)) — \(f.string(from: plan.endDate))"
     }
 
@@ -446,7 +446,7 @@ struct TravelPlanCard: View {
 
     private func dateRangeString(from start: Date, to end: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(formatter.string(from: start)) - \(formatter.string(from: end))"
     }
 }

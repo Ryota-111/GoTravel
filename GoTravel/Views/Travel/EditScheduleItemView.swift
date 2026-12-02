@@ -640,7 +640,7 @@ struct EditScheduleItemView: View {
 
     private var formattedDayDate: String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: daySchedule.date)
     }
 

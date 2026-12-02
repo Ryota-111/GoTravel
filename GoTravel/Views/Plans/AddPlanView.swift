@@ -925,12 +925,12 @@ struct AddPlanView: View {
             : Self.monthDayFormatter.string(from: date)
     }
 
-    private static let monthDayFormatter = japaneseFormatter("M月d日")
+    private static let monthDayFormatter = japaneseFormatter(AppLanguage.dateFormat("M月d日", template: "MMMd"))
     private static let weekdayFormatter = japaneseFormatter("EEEE")
 
     private static func japaneseFormatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = format
         return formatter
     }

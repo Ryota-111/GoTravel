@@ -274,7 +274,7 @@ private struct NewPlanFromItineraryForm: View {
                 }
                 Section {
                     DatePicker("出発日", selection: $startDate, displayedComponents: .date)
-                        .environment(\.locale, Locale(identifier: "ja_JP"))
+                        .environment(\.locale, AppLanguage.locale)
                     Stepper("\(days)日間", value: $days, in: 1...30)
                 } footer: {
                     Text("旅程の「1日目」が出発日に入ります。")

@@ -41,7 +41,7 @@ struct GoTravelApp: App {
         WindowGroup {
             if let failure = coreData.storeLoadFailure {
                 StoreLoadFailureView(failure: failure)
-                    .environment(\.locale, Locale(identifier: "ja_JP"))
+                    .environment(\.locale, AppLanguage.locale)
             } else {
                 appContent
             }
@@ -51,7 +51,7 @@ struct GoTravelApp: App {
     private var appContent: some View {
         SplashScreenView()
             .environmentObject(authViewModel)
-            .environment(\.locale, Locale(identifier: "ja_JP"))
+            .environment(\.locale, AppLanguage.locale)
             .environment(\.managedObjectContext, CoreDataManager.shared.viewContext)
             .preferredColorScheme(preferredScheme)
             // 「Travory で開く」で .ics が届いたとき（カレンダーの画面で確かめてから入れる）

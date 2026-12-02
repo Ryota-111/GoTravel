@@ -272,8 +272,8 @@ struct BottomTimelineCard: View {
     // MARK: - Date Formatter
     private var formattedDate: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M月d日(E)"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: selectedDate)
     }
 }
@@ -522,13 +522,13 @@ struct TimelineItemCard: View {
     private func formatTime(_ time: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: time)
     }
 
     private func formatTimeOrDate(_ time: Date, type: CalendarItemType, hasTime: Bool) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
 
         switch type {
         case .dailyPlan:
@@ -541,7 +541,7 @@ struct TimelineItemCard: View {
             return "終日"
         case .outingPlan, .travel:
             // おでかけプランと旅行プランは日付を表示
-            formatter.dateFormat = "M月d日"
+            formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
         case .external:
             // iPhone のカレンダーの予定。終日や前の日からの続きは「終日」
             guard hasTime else { return "終日" }

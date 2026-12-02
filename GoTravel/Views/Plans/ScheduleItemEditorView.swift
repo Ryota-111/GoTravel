@@ -452,8 +452,8 @@ struct ScheduleItemEditorView: View {
 
     private func dayLabel(for day: Int) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter.string(from: plan.date(forDay: day))
     }
 

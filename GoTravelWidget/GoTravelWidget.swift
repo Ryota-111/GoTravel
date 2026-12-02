@@ -562,15 +562,15 @@ private struct EmptyStateView: View {
 enum TravoryWidgetFormatter {
     static let time: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = "HH:mm"
         return formatter
     }()
 
     private static let monthDay: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return formatter
     }()
 

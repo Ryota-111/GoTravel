@@ -304,7 +304,7 @@ enum DataDiagnostics {
     /// 開発者に送る文。件数・状態・同期の記録だけ（中身は含めない）
     static func text(for report: Report) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = "yyyy/MM/dd HH:mm"
 
         var lines: [String] = []

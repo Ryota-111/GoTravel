@@ -150,7 +150,7 @@ struct PlanEventCardView: View {
 
     private var stubDay: String {
         let f = DateFormatter.japanese
-        f.dateFormat = "M/d"
+        f.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return f.string(from: stubDate)
     }
 
@@ -416,7 +416,7 @@ struct PlanEventCardView: View {
 
     private static func japaneseFormatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = format
         return formatter
     }

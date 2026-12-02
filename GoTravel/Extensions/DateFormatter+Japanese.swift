@@ -11,7 +11,7 @@ extension DateFormatter {
     /// 国内では端末のタイムゾーンが Asia/Tokyo のため表示は変わらない。
     static var japanese: DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         return formatter
     }
 
@@ -32,7 +32,7 @@ extension DateFormatter {
     /// 「8/27」。狭い場所に日付を添えるとき用
     static var japaneseMonthDayCompact: DateFormatter {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return formatter
     }
 
@@ -59,13 +59,13 @@ extension DateFormatter {
 
     static var japaneseMonthDay: DateFormatter {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
         return formatter
     }
 
     static var japaneseYearMonthDay: DateFormatter {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "yyyy年M月d日"
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年M月d日", template: "yMMMd")
         return formatter
     }
 

@@ -159,8 +159,8 @@ struct EnjoyWorldView: View {
 
     private var todayDateString: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy/M/d"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy/M/d", template: "yMd")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: Date())
     }
 
@@ -198,7 +198,7 @@ struct EnjoyWorldView: View {
             }
         if let next = upcoming.first {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "ja_JP")
+            formatter.locale = AppLanguage.locale
             if let t = next.time {
                 let todayAtPlanTime = calendar.date(
                     bySettingHour: calendar.component(.hour, from: t),
@@ -209,7 +209,7 @@ struct EnjoyWorldView: View {
                 formatter.dateFormat = "M月d日 HH:mm"
                 return "\(next.title) \(formatter.string(from: todayAtPlanTime))"
             } else {
-                formatter.dateFormat = "M月d日"
+                formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
                 return "\(next.title) \(formatter.string(from: next.startDate))"
             }
         }

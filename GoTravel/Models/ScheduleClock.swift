@@ -30,7 +30,7 @@ enum ScheduleClock {
 
     static func calendar(in timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Locale(identifier: "ja_JP")
+        calendar.locale = AppLanguage.locale
         calendar.timeZone = timeZone
         return calendar
     }
@@ -60,7 +60,7 @@ enum ScheduleClock {
     /// その時計で整形する（"M月d日(E) HH:mm" など）
     static func text(_ date: Date, format: String, in timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.timeZone = timeZone
         formatter.dateFormat = format
         return formatter.string(from: date)
@@ -117,7 +117,7 @@ enum ScheduleClock {
 
     /// 「中央ヨーロッパ時間」のような名前。取れなければ "Europe/Paris" のまま
     static func displayName(of timeZone: TimeZone) -> String {
-        timeZone.localizedName(for: .generic, locale: Locale(identifier: "ja_JP")) ?? timeZone.identifier
+        timeZone.localizedName(for: .generic, locale: AppLanguage.locale) ?? timeZone.identifier
     }
 
     /// 「6時間30分」「45分」

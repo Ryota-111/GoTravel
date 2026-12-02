@@ -32,7 +32,7 @@ struct WidgetSnapshot: Codable, Equatable {
         var timeText: String? {
             guard let time else { return nil }
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "ja_JP")
+            formatter.locale = AppLanguage.locale
             formatter.dateFormat = "HH:mm"
             if let identifier = timeZoneIdentifier, let zone = TimeZone(identifier: identifier) {
                 formatter.timeZone = zone

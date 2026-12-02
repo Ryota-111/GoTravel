@@ -127,7 +127,7 @@ struct PackingImportView: View {
 
     private func dateRange(_ plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "yyyy/M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy/M/d", template: "yMd")
         return formatter.string(from: plan.startDate)
     }
 }

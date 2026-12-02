@@ -18,7 +18,7 @@ enum DiaryFormat {
     static func timeText(_ date: Date?) -> String {
         guard let date else { return "" }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = "H:mm"
         return formatter.string(from: date)
     }

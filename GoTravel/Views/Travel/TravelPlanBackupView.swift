@@ -498,14 +498,14 @@ private enum BackupFormat {
     /// 「10月1日(木)」
     static func day(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
     /// 「10/1 (木) — 10/7 (水)」
     static func dateRange(_ plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d (E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d (E)", template: "MdE")
         return "\(formatter.string(from: plan.startDate)) — \(formatter.string(from: plan.endDate))"
     }
 }

@@ -88,6 +88,7 @@
 		6CE7BFC53018E33500D30B9F /* Exceptions for "GoTravel" folder in "GoTravelWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Helpers/AppLanguage.swift,
 				Widget/TravelActivityAttributes.swift,
 				Widget/WidgetSnapshot.swift,
 			);

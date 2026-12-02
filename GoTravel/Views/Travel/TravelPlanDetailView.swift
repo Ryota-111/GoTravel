@@ -1459,8 +1459,8 @@ struct TravelPlanDetailView: View {
 
     private static let moveDayFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter
     }()
 
@@ -2646,7 +2646,7 @@ struct TravelPlanDetailView: View {
     /// 「11:10」。今日でなければ「10/14 11:10」
     static func weatherUpdatedText(_ date: Date, now: Date = Date()) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = Calendar.current.isDate(date, inSameDayAs: now) ? "H:mm" : "M/d H:mm"
         return formatter.string(from: date)
     }
@@ -2881,20 +2881,20 @@ struct TravelPlanDetailView: View {
 
     private func formatDateWithWeekday(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "yyyy年MM月dd日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年MM月dd日(E)", template: "yMMMdE")
         return formatter.string(from: date)
     }
 
     private func dateRangeString(plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(formatter.string(from: plan.startDate)) - \(formatter.string(from: plan.endDate))"
     }
 
     /// Day のタブの日付。「10月1日(木)」。曜日があると、旅行中にどの日か分かりやすい（ご要望から）
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
@@ -2910,7 +2910,7 @@ struct TravelPlanDetailView: View {
 
         guard !calendar.isDate(plan.startDate, inSameDayAs: plan.endDate) else { return start }
 
-        formatter.dateFormat = "M/d (E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d (E)", template: "MdE")
         return "\(start) — \(formatter.string(from: plan.endDate))"
     }
 

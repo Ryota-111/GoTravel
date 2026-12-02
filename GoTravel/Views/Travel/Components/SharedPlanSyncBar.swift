@@ -207,7 +207,7 @@ struct SharedPlanSyncBar: View {
         if seconds < 60 { return "たった今更新" }
 
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.unitsStyle = .short
         return "\(formatter.localizedString(for: date, relativeTo: Date()))に更新"
     }

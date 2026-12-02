@@ -759,8 +759,8 @@ struct PlaceDetailView: View {
 
     private static func tripDateText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return formatter.string(from: date)
     }
 

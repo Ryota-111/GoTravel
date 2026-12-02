@@ -252,8 +252,8 @@ struct ProView: View {
 
     private static func dayText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "yyyy年M月d日"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年M月d日", template: "yMMMd")
         return formatter.string(from: date)
     }
 

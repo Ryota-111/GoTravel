@@ -185,11 +185,11 @@ struct ICSImportView: View {
     }
 
     private func dateText(_ plan: Plan) -> String {
-        let day = Date.FormatStyle().year().month().day().weekday(.abbreviated).locale(Locale(identifier: "ja_JP"))
+        let day = Date.FormatStyle().year().month().day().weekday(.abbreviated).locale(AppLanguage.locale)
         var text: String
         switch plan.planType {
         case .daily:
-            let time = Date.FormatStyle().hour().minute().locale(Locale(identifier: "ja_JP"))
+            let time = Date.FormatStyle().hour().minute().locale(AppLanguage.locale)
             text = plan.startDate.formatted(day)
             if let start = plan.time {
                 text += " " + start.formatted(time)

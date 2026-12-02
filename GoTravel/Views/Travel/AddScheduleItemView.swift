@@ -583,8 +583,8 @@ struct AddScheduleItemView: View {
 
     private var formattedDayDate: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M月d日(E)"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: dayDate)
     }
 
