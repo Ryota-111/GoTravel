@@ -380,7 +380,7 @@ struct BudgetSummaryView: View {
                 sectionTitle(String(localized: "精算"))
                 Spacer()
                 if !transfers.isEmpty {
-                    Text("\(transfers.count)回").font(.footnote).foregroundColor(faint)
+                    Text(String(localized: "budget.transferCount", defaultValue: "\(transfers.count)回")).font(.footnote).foregroundColor(faint)
                 }
                 // 受け渡しを文字にして、LINE などで同行者に送る
                 if !entries.isEmpty {
@@ -690,7 +690,8 @@ struct BudgetSummaryView: View {
                 if let budget = row.budget {
                     Text("予算 \(money(budget))").font(.caption2).monospacedDigit().foregroundColor(faint)
                 } else if !row.isActual, row.amount != nil, hasActual {
-                    Text("予定").font(.caption2).foregroundColor(faint)
+                    // 「予定」はここでは実際の金額ではない見込みの意味なので、英語では予定（Plans）と分ける
+                    Text(String(localized: "budget.estimateLabel", defaultValue: "予定")).font(.caption2).foregroundColor(faint)
                 }
             }
             Image(systemName: "chevron.right")

@@ -907,6 +907,8 @@ struct AlbumCard: View {
                         .lineLimit(1)
                         Text("都道府県")
                             .font(.system(size: 11, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .foregroundColor(themeManager.currentTheme.secondaryText)
                         // 埋まった割合
                         ZStack(alignment: .leading) {

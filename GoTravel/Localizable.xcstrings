@@ -609,6 +609,22 @@
         }
       }
     },
+    "%@〜%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@–%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@〜%2$@"
+          }
+        }
+      }
+    },
     "%@〜%@年" : {
       "localizations" : {
         "en" : {
@@ -1442,7 +1458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · everyone"
+            "value" : "%@ · split by everyone"
           }
         }
       }
@@ -3946,7 +3962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How to use GoTravel"
+            "value" : "How to use Travory"
           }
         }
       }
@@ -3956,7 +3972,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thank you for using GoTravel. I develop and maintain this app on my own. Tips help keep development and updates going. Any amount is welcome. Your support means a lot!"
+            "value" : "Thank you for using Travory. I develop and maintain this app on my own. Tips help keep development and updates going. Any amount is welcome. Your support means a lot!"
           }
         }
       }
@@ -3966,7 +3982,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you like GoTravel"
+            "value" : "If you like Travory"
           }
         }
       }
@@ -4467,6 +4483,16 @@
         }
       }
     },
+    "Travory を英語でも使えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory is now available in English"
+          }
+        }
+      }
+    },
     "Travory_控え_%@.txt" : {
       "localizations" : {
         "en" : {
@@ -4576,6 +4602,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "add"
+          }
+        }
+      }
+    },
+    "budget.estimateLabel" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "予定"
+          }
+        }
+      }
+    },
+    "budget.transferCount" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transfer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transfers"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld回"
           }
         }
       }
@@ -4856,6 +4928,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check iCloud connection, sync data"
+          }
+        }
+      }
+    },
+    "iPhone の言語が英語のときは、アプリが英語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ英語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your iPhone's language is English, the app appears in English. You can also switch only Travory to English in Settings > Travory > Language. Your trips and plans stay in the words you entered."
           }
         }
       }
@@ -5485,7 +5567,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can send it anytime from “Help & Support”"
+            "value" : "You can send it anytime from “Help & Feedback”"
           }
         }
       }
@@ -8077,7 +8159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not exported yet."
+            "value" : "Not exported yet. "
           }
         }
       }
@@ -14733,6 +14815,16 @@
         }
       }
     },
+    "共有した旅行計画は、相手の iPhone の言語で表示されます。日付や金額の書き方も、それぞれの言語に合わせます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared trips appear in the language of each person's iPhone, with dates and amounts written the way they're used to."
+          }
+        }
+      }
+    },
     "共有する" : {
       "localizations" : {
         "en" : {
@@ -16352,7 +16444,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last exported: %@."
+            "value" : "Last exported: %@. "
           }
         }
       }
@@ -19604,7 +19696,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn your travel booklet into a booklet (PDF)"
+            "value" : "Print your trip as a booklet (PDF)"
           }
         }
       }
@@ -22282,6 +22374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overseas"
+          }
+        }
+      }
+    },
+    "海外の友達とも計画を共有できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share plans with friends abroad"
           }
         }
       }

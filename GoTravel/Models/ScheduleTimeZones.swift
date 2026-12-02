@@ -124,7 +124,8 @@ extension ScheduleClock {
 
     /// 「パリ」「ロサンゼルス」。知らない都市は "Europe/Paris" の "Paris"
     static func cityName(of zone: TimeZone) -> String {
-        if let name = japaneseCityNames[zone.identifier] { return name }
+        // 英語のときは "Europe/Paris" の "Paris" をそのまま使う（日本語の都市名は日本語のときだけ）
+        if !AppLanguage.isEnglish, let name = japaneseCityNames[zone.identifier] { return name }
         let city = zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier
         return city.replacingOccurrences(of: "_", with: " ")
     }
@@ -132,8 +133,8 @@ extension ScheduleClock {
     /// 「パリ（中央ヨーロッパ時間）」。一覧に出す名前
     static func choiceTitle(of zone: TimeZone) -> String {
         let city = cityName(of: zone)
-        if zone.identifier == legacyTimeZone.identifier { return "日本時間" }
-        return "\(city)（\(displayName(of: zone))）"
+        if zone.identifier == legacyTimeZone.identifier { return String(localized: "日本時間") }
+        return String(localized: "\(city)（\(displayName(of: zone))）")
     }
 
     // MARK: 検索

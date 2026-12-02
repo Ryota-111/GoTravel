@@ -1185,7 +1185,7 @@ struct CalendarView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         formatter.locale = AppLanguage.locale
-        return "\(formatter.string(from: start))〜\(formatter.string(from: end))"
+        return String(localized: "\(formatter.string(from: start))〜\(formatter.string(from: end))")
     }
 }
 
