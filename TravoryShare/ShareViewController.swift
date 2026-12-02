@@ -410,7 +410,7 @@ private extension ShareInboxWriter.Kind {
         switch self {
         case .place: return "地図・お店のリンク、Instagram・TikTok のスクショ"
         case .reservation: return "予約確認メール、予約画面のスクショ、PDF"
-        case .itinerary: return "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる"
+        case .itinerary: return "AI で作った予定表。新しい旅行を作るか、今の旅行に入れる"
         }
     }
 }

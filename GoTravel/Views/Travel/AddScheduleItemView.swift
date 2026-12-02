@@ -59,6 +59,9 @@ struct AddScheduleItemView: View {
     /// 読み取りは Travory Pro（予約メールの読み取りと同じ）。買えたらそのまま取り込みを開く
     @ObservedObject private var proStore = ProStore.shared
     @State private var showsItineraryPro = false
+    /// 「AI と一緒に作る」（4.0）。貼った AI の返事は、閉じたあと取り込みの画面に渡す
+    @State private var showsAIAssist = false
+    @State private var aiReply: String?
     @State private var showLocationPicker = false
     @State private var showHistoryPicker = false
     @State private var showSavedPlacePicker = false
@@ -127,7 +130,8 @@ struct AddScheduleItemView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
-                        importFromTextButton
+                        // 旅程の取り込みの入口はこれ1つ（AI に頼むのも、もうある返事を貼るのもここから）
+                        aiAssistButton
                             .padding(.bottom, 12)
                         ScheduleEntryKindPicker(isMove: $isMove.animation(.easeInOut(duration: 0.2)), tint: travelColor)
                             .padding(.bottom, 4)
@@ -158,9 +162,17 @@ struct AddScheduleItemView: View {
             // 取り込んだら、予定を1つ足す画面も閉じる（日程に戻って入った予定を見られるように）
             if importedCount > 0 { presentationMode.wrappedValue.dismiss() }
         }) {
-            ItineraryImportView(plan: plan, defaultDay: dayNumber) { count in importedCount = count }
+            ItineraryImportView(plan: plan, defaultDay: dayNumber,
+                                initialText: aiReply.flatMap { $0.isEmpty ? nil : $0 }) { count in importedCount = count }
                 .environmentObject(viewModel)
                 .environmentObject(authVM)
+        }
+        .sheet(isPresented: $showsAIAssist, onDismiss: {
+            // 返事を貼ったら、取り込みの画面へ（読み取りは Pro。お願いの文を作るところまでは無料）
+            guard aiReply != nil else { return }
+            if proStore.isPurchased { showsItineraryImport = true } else { showsItineraryPro = true }
+        }) {
+            AIPlanAssistView(plan: plan) { reply in aiReply = reply }
         }
         .sheet(isPresented: $showsItineraryPro, onDismiss: {
             if proStore.isPurchased { showsItineraryImport = true }
@@ -223,18 +235,20 @@ struct AddScheduleItemView: View {
 
     /// ChatGPT などで作った旅程の文章から、まとめて予定を入れる。
     /// 「ChatGPT で組んだ予定を反映できるようにしてほしい」とご要望をいただいた
-    private var importFromTextButton: some View {
+    /// 条件を選んで ChatGPT や Claude に貼るお願いの文を作り、返事を取り込む（4.0）。
+    /// お願いの文を作るところまでは無料（取り込みは「旅程の文章から取り込む」と同じく Pro）
+    private var aiAssistButton: some View {
         Button {
-            if proStore.isPurchased { showsItineraryImport = true } else { showsItineraryPro = true }
+            aiReply = nil
+            showsAIAssist = true
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "text.badge.plus")
+                Image(systemName: "sparkles")
                     .font(.system(size: 16))
                 VStack(alignment: .leading, spacing: 2) {
-                    // 買っていない人には、押す前に Pro の機能だと分かるようにする
-                    Text(proStore.isPurchased ? "旅程の文章から取り込む" : "旅程の文章から取り込む（Pro）")
+                    Text("AI と一緒に作る")
                         .font(.system(size: 15, weight: .semibold))
-                    Text("ChatGPT などで作った予定表を貼ると、日ごとの予定にまとめて入れます")
+                    Text("条件を選んで AI に頼み、返事を貼るだけで日ごとの予定に入れられます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }

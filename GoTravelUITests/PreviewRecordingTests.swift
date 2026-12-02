@@ -457,8 +457,10 @@ final class PreviewRecordingTests: XCTestCase {
         if add.waitForExistence(timeout: 3) { add.tap() }
         sleep(2)
         shot("it_0_add")
-        tap(app, "旅程の文章から取り込む", wait: 2)
-        _ = app.navigationBars["旅程の文章から取り込む"].waitForExistence(timeout: 5)
+        // 4.0：入口は「AI と一緒に作る」1つ。その中の「文章を入力する」で取り込みの画面へ
+        tap(app, "AI と一緒に作る", wait: 2)
+        tap(app, "文章を入力する", wait: 2)
+        _ = app.navigationBars["旅程を取り込む"].waitForExistence(timeout: 5)
         sleep(1)
         let editor = app.textViews.allElementsBoundByIndex.last { $0.isHittable } ?? app.textViews.firstMatch
         if editor.exists {
