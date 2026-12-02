@@ -94,6 +94,16 @@ struct WhatsNew: Identifiable {
     }
 
     private static let all: [WhatsNew] = [
+        // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
+        WhatsNew(
+            version: "4.1",
+            items: [
+                Item(icon: "globe", title: String(localized: "Travory を英語でも使えます"),
+                     detail: String(localized: "iPhone の言語が英語のときは、アプリが英語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ英語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。")),
+                Item(icon: "person.2", title: String(localized: "海外の友達とも計画を共有できます"),
+                     detail: String(localized: "共有した旅行計画は、相手の iPhone の言語で表示されます。日付や金額の書き方も、それぞれの言語に合わせます。")),
+            ]
+        ),
         WhatsNew(
             version: "4.0",
             items: [
