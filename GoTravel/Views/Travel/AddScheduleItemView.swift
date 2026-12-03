@@ -58,7 +58,6 @@ struct AddScheduleItemView: View {
     @State private var importedCount = 0
     /// 読み取りは Travory Pro（予約メールの読み取りと同じ）。買えたらそのまま取り込みを開く
     @ObservedObject private var proStore = ProStore.shared
-    @State private var showsItineraryPro = false
     /// 「AI と一緒に作る」（4.0）。貼った AI の返事は、閉じたあと取り込みの画面に渡す
     @State private var showsAIAssist = false
     @State private var aiReply: String?
@@ -168,16 +167,11 @@ struct AddScheduleItemView: View {
                 .environmentObject(authVM)
         }
         .sheet(isPresented: $showsAIAssist, onDismiss: {
-            // 返事を貼ったら、取り込みの画面へ（読み取りは Pro。お願いの文を作るところまでは無料）
+            // 返事を貼ったら、取り込みの画面へ。読み取りは端末の中だけで済み、お金がかからないので無料（4.0.1）
             guard aiReply != nil else { return }
-            if proStore.isPurchased { showsItineraryImport = true } else { showsItineraryPro = true }
+            showsItineraryImport = true
         }) {
             AIPlanAssistView(plan: plan) { reply in aiReply = reply }
-        }
-        .sheet(isPresented: $showsItineraryPro, onDismiss: {
-            if proStore.isPurchased { showsItineraryImport = true }
-        }) {
-            ProSheet(highlighted: nil, dismissesOnPurchase: true)
         }
         .onAppear(perform: applyPrefill)
         .onAppear {
@@ -236,7 +230,7 @@ struct AddScheduleItemView: View {
     /// ChatGPT などで作った旅程の文章から、まとめて予定を入れる。
     /// 「ChatGPT で組んだ予定を反映できるようにしてほしい」とご要望をいただいた
     /// 条件を選んで ChatGPT や Claude に貼るお願いの文を作り、返事を取り込む（4.0）。
-    /// お願いの文を作るところまでは無料（取り込みは「旅程の文章から取り込む」と同じく Pro）
+    /// お願いの文を作るのも、返事の取り込みも無料（4.0.1 から）
     private var aiAssistButton: some View {
         Button {
             aiReply = nil
