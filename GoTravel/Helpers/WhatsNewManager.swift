@@ -104,6 +104,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "共有した旅行計画は、相手の iPhone の言語で表示されます。日付や金額の書き方も、それぞれの言語に合わせます。")),
                 Item(icon: "yensign.circle", title: String(localized: "旅行の予算を自分で決められます"),
                      detail: String(localized: "費用の画面の「予算を決める」から、旅行に使うつもりの金額を入れられます。使った金額と比べて、あといくら使えるかを出します。決めていないときは、予定や予約に入れた金額の合計を「予定の金額」として比べます。レビューでいただいたご意見から直しました。")),
+                Item(icon: "hare", title: String(localized: "起動のアニメーションを短くしました"),
+                     detail: String(localized: "「Travory」の文字と飛行機のアニメーションは、入れたときとアップデートしたあとの最初の1回だけ全部の長さで出し、2回目からは半分の時間にしました。ご意見をいただいて直しました。")),
             ]
         ),
         WhatsNew(

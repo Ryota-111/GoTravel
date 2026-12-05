@@ -298,6 +298,16 @@
         }
       }
     },
+    "「Travory」の文字と飛行機のアニメーションは、入れたときとアップデートしたあとの最初の1回だけ全部の長さで出し、2回目からは半分の時間にしました。ご意見をいただいて直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “Travory” lettering and airplane animation now plays in full only the first time after you install or update, and at half the length after that. We made this change based on your feedback."
+          }
+        }
+      }
+    },
     "〜 %@" : {
       "localizations" : {
         "en" : {
@@ -927,6 +937,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shopping"
+          }
+        }
+      }
+    },
+    "起動のアニメーションを短くしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shorter launch animation"
           }
         }
       }
