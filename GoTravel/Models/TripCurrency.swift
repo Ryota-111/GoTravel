@@ -29,6 +29,7 @@ extension TravelPlan {
         daySchedules.flatMap(\.scheduleItems).contains { $0.cost != nil || $0.actualCost != nil || $0.foreignCost != nil }
             || reservations.contains { $0.cost != nil || $0.foreignCost != nil }
             || !split.expenses.isEmpty
+            || split.budget != nil
     }
 
     /// 計算する通貨を変える。
@@ -110,6 +111,8 @@ extension TravelPlan {
         }
 
         // 予定にしない支出と済ませた精算は外貨を持てないので、そのまま直す。
+        // 自分で決めた予算も直す（4.1）。レートが無いときは、支出と同じく数字を残す
+        if let converted = convert(split.budget) { split.budget = converted }
         // レートが無いときは数字を残す（消すより、あとで見て直せるほうがよい）
         for index in split.expenses.indices {
             if let converted = convert(split.expenses[index].amount) {

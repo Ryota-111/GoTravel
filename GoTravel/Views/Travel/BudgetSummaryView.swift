@@ -27,6 +27,9 @@ struct BudgetSummaryView: View {
     /// 計算する通貨を変えようとしているとき、その通貨（金額が入っていればレートを聞く。3.1）
     @State private var pendingCurrency: String?
     @State private var currencyRateText = ""
+    /// 予算を決める・直す（4.1）
+    @State private var showsBudgetPrompt = false
+    @State private var budgetText = ""
 
     /// ViewModelから最新のプランを見る。直した結果を即座に反映するため
     private var currentPlan: TravelPlan {
@@ -135,6 +138,17 @@ struct BudgetSummaryView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text(currencyAlertMessage)
+        }
+        .alert(budget == nil ? String(localized: "予算を決める") : String(localized: "予算を直す"), isPresented: $showsBudgetPrompt) {
+            TextField(CurrencyCatalog.unitLabel(of: currentPlan.currencyCode), text: $budgetText)
+                .keyboardType(.decimalPad)
+            Button(String(localized: "決める")) { commitBudget() }
+            if budget != nil {
+                Button(String(localized: "予算をなくす"), role: .destructive) { updatePlan { $0.split.budget = nil } }
+            }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("この旅行に使うつもりの金額です。使った金額と比べて、あといくら使えるかを出します。")
         }
         .alert("名前を変える", isPresented: Binding(get: { renamingCompanion != nil },
                                                 set: { if !$0 { renamingCompanion = nil } })) {
@@ -293,63 +307,105 @@ struct BudgetSummaryView: View {
 
     // MARK: - 合計
 
+    /// 自分で決めた予算（4.1）。nil なら決めていない
+    private var budget: Double? { currentPlan.split.budget }
+
+    /// 大きく出す金額。使った金額があればそれ、無ければ予定・予約に入れた金額の合計
+    private var shownTotal: Double { hasActual ? actualTotal : plannedTotal }
+
+    /// 何と比べるか。予算を決めていれば予算、決めていなければ予定の金額（使った金額があるときだけ）
+    private var comparison: (label: String, amount: Double)? {
+        if let budget { return (String(localized: "予算 \(money(budget))"), budget) }
+        if hasActual && plannedTotal > 0 { return (String(localized: "予定の金額 \(money(plannedTotal))"), plannedTotal) }
+        return nil
+    }
+
     private var totalSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(hasActual ? String(localized: "使った金額") : String(localized: "予算"))
+                Text(hasActual ? String(localized: "使った金額") : String(localized: "予定の金額"))
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(faint)
                 Spacer()
                 Text("\(tripDays)日間").font(.footnote).foregroundColor(faint)
             }
-            Text(money(hasActual ? actualTotal : plannedTotal))
+            Text(money(shownTotal))
                 .font(.system(size: 36, weight: .semibold))
                 .monospacedDigit()
                 // 金額が変わったら、桁がめくれて変わる
-                .contentTransition(.numericText(value: hasActual ? actualTotal : plannedTotal))
-                .animation(.snappy, value: hasActual ? actualTotal : plannedTotal)
+                .contentTransition(.numericText(value: shownTotal))
+                .animation(.snappy, value: shownTotal)
                 .foregroundColor(ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            if hasActual && plannedTotal > 0 {
-                budgetLine
+            if let comparison {
+                budgetLine(against: comparison.amount)
                 HStack {
-                    Text("予算 \(money(plannedTotal))")
+                    Text(comparison.label)
                     Spacer()
-                    Text(remainingText)
-                        .foregroundColor(actualTotal > plannedTotal ? warning : faint)
+                    Text(differenceText(against: comparison.amount))
+                        .foregroundColor(budget != nil && shownTotal > comparison.amount ? warning : faint)
                 }
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(faint)
-            } else if !hasActual && plannedTotal > 0 {
-                Text("予定を押して「実際に使った金額」を入れると、予算との差が分かります。")
+            }
+            if !hasActual && plannedTotal > 0 {
+                // 「予算」と呼ばない。どこから来た数字かを書いておく
+                Text(budget == nil
+                     ? String(localized: "予定や予約に入れた金額の合計です。予定を押して「実際に使った金額」を入れると、使った金額と比べられます。")
+                     : String(localized: "予定や予約に入れた金額の合計です。"))
                     .font(.caption)
                     .foregroundColor(faint)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            budgetButton
         }
         .padding(.vertical, 18)
     }
 
-    /// 予算に対してどこまで使ったか（細い線1本）
-    private var budgetLine: some View {
+    /// 予算を決める・直す（4.1）
+    private var budgetButton: some View {
+        Button {
+            budgetText = budget.map { CurrencyCatalog.editingText($0) } ?? ""
+            showsBudgetPrompt = true
+        } label: {
+            Text(budget == nil ? String(localized: "＋ 予算を決める") : String(localized: "予算を直す"))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(tint)
+                .padding(.top, 4)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 決めた額に対してどこまでか（細い線1本）
+    private func budgetLine(against reference: Double) -> some View {
         GeometryReader { geo in
-            let ratio = min(actualTotal / max(plannedTotal, 1), 1)
+            let ratio = min(shownTotal / max(reference, 1), 1)
             ZStack(alignment: .leading) {
                 Capsule().fill(rule)
-                Capsule().fill(actualTotal > plannedTotal ? warning : ink.opacity(0.75))
+                Capsule().fill(budget != nil && shownTotal > reference ? warning : ink.opacity(0.75))
                     .frame(width: max(geo.size.width * CGFloat(ratio), 3))
             }
         }
         .frame(height: 3)
     }
 
-    private var remainingText: String {
-        let difference = actualTotal - plannedTotal
-        if difference > 0 { return String(localized: "\(money(difference)) 超えています") }
-        if difference < 0 { return String(localized: "あと \(money(-difference))") }
-        return String(localized: "予算どおり")
+    private func differenceText(against reference: Double) -> String {
+        let difference = shownTotal - reference
+        if budget != nil {
+            if difference > 0 { return String(localized: "予算を \(money(difference)) 超えています") }
+            if difference < 0 { return String(localized: "あと \(money(-difference))") }
+            return String(localized: "予算どおり")
+        }
+        if difference > 0 { return String(localized: "予定より \(money(difference)) 多い") }
+        if difference < 0 { return String(localized: "予定より \(money(-difference)) 少ない") }
+        return String(localized: "予定どおり")
+    }
+
+    private func commitBudget() {
+        let value = CurrencyCatalog.parse(budgetText)
+        updatePlan { $0.split.budget = value.flatMap { $0 > 0 ? $0 : nil } }
     }
 
     // MARK: - 精算

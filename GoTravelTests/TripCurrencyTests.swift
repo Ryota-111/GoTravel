@@ -27,6 +27,23 @@ struct TripCurrencyTests {
         #expect(plan.split.currencyCode == nil)
     }
 
+    @Test("自分で決めた予算（4.1）：旅行の JSON に入り、決めていなければ入らない。通貨を変えると予算も直す")
+    func budgetIsKeptInSplit() {
+        var plan = trip()
+        #expect(plan.split.budget == nil)
+        #expect(!plan.hasAnyAmount)
+        plan.split.budget = 150_000
+        #expect(plan.hasAnyAmount)
+        #expect(TripSplit.decode(TripSplit.encode(plan.split)).budget == 150_000)
+        // 4.0 以前が書いた JSON（予算の欄が無い）は、決めていないとして読む
+        #expect(TripSplit.decode("{\"currencyCode\":\"EUR\"}").budget == nil)
+        plan.changeCurrency(to: "EUR", rate: 160)
+        #expect(plan.split.budget == 937.5)
+        // レートが分からなければ、数字は残す
+        plan.changeCurrency(to: "USD", rate: nil)
+        #expect(plan.split.budget == 937.5)
+    }
+
     @Test("金額の書き方：円は今までどおり ¥、ユーロはセントまで")
     func money() {
         #expect(CurrencyCatalog.money(12_000, code: "JPY") == "¥12,000")

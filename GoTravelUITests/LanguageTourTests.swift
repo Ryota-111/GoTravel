@@ -146,6 +146,30 @@ final class LanguageTourTests: XCTestCase {
         }
     }
 
+    /// 費用の画面で予算を決める（4.1）。決める前・入れているところ・決めたあと
+    @MainActor
+    func testBudgetTour() {
+        let app = launch()
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS '沖縄 3泊4日'")).firstMatch
+        if trip.waitForExistence(timeout: 5) { trip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        sleep(4)
+        tap(app, ["Costs", "費用"], wait: 4)
+        shot("b01_before")
+        if tap(app, ["予算を決める", "Set a budget"], contains: true, wait: 2) {
+            app.typeText("150000")
+            shot("b02_prompt")
+            let set = app.alerts.buttons.matching(NSPredicate(format: "label == '決める' OR label == 'Set'")).firstMatch
+            if set.waitForExistence(timeout: 2) { set.tap() }
+            sleep(2)
+        }
+        shot("b03_after")
+        if tap(app, ["予算を直す", "Edit budget"], contains: true, wait: 2) {
+            shot("b04_edit")
+            let cancel = app.alerts.buttons.matching(NSPredicate(format: "label == 'キャンセル' OR label == 'Cancel'")).firstMatch
+            if cancel.exists { cancel.tap() }
+        }
+    }
+
     /// カレンダー・場所保存・思い出
     @MainActor
     func testOtherTabsTour() {
