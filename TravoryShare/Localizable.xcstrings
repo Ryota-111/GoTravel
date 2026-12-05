@@ -1,7 +1,18 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "AI で作った予定表。新しい旅行を作るか、今の旅行に入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An itinerary made with AI. Create a new trip or add it to an existing one"
+          }
+        }
+      }
+    },
     "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

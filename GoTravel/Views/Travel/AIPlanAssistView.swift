@@ -80,20 +80,20 @@ struct AIPlanAssistView: View {
             label("一緒に行く人")
             AIChipLayout {
                 ForEach(ItineraryPrompt.Party.allCases) { option in
-                    chip(option.rawValue, isOn: party == option) { party = party == option ? nil : option }
+                    chip(option.rawValue.localizedForDisplay, isOn: party == option) { party = party == option ? nil : option }
                 }
             }
 
             label("ペース")
             Picker("ペース", selection: $pace) {
-                ForEach(ItineraryPrompt.Pace.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(ItineraryPrompt.Pace.allCases) { Text($0.rawValue.localizedForDisplay).tag($0) }
             }
             .pickerStyle(.segmented)
 
             label("したいこと（いくつでも）")
             AIChipLayout {
                 ForEach(ItineraryPrompt.interestChoices, id: \.self) { option in
-                    chip(option, isOn: interests.contains(option)) {
+                    chip(option.localizedForDisplay, isOn: interests.contains(option)) {
                         if let index = interests.firstIndex(of: option) { interests.remove(at: index) } else { interests.append(option) }
                     }
                 }
@@ -223,7 +223,7 @@ struct AIPlanAssistView: View {
         withAnimation { copied = true }
     }
 
-    private func stepTitle(_ number: Int, _ title: String) -> some View {
+    private func stepTitle(_ number: Int, _ title: LocalizedStringKey) -> some View {
         HStack(spacing: 8) {
             Text("\(number)")
                 .font(.system(size: 12, weight: .bold))
@@ -238,7 +238,7 @@ struct AIPlanAssistView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func label(_ text: String) -> some View {
+    private func label(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.system(size: 12, weight: .semibold))
             .foregroundColor(theme.secondaryText)
@@ -258,7 +258,7 @@ struct AIPlanAssistView: View {
     }
 
     /// AI を開くボタンはどれも同じ見た目（どの AI が上ということはないので）
-    private func actionLabel(_ text: String, systemImage: String) -> some View {
+    private func actionLabel(_ text: LocalizedStringKey, systemImage: String) -> some View {
         Label(text, systemImage: systemImage)
             .font(.system(size: 15, weight: .semibold))
             .foregroundColor(theme.tintedLabel(on: cardFill))

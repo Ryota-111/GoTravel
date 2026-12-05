@@ -186,6 +186,27 @@ struct ItineraryPromptTests {
         #expect(days[0].items[0].notes == nil)
     }
 
+    /// 英語のお願いの文（4.1）で頼んだ形の返事も、場所まで読めること
+    @Test func englishReplyIsReadable() {
+        let text = ItineraryPrompt(destination: "Okinawa", dates: [date(12, 2), date(12, 3)]).englishText
+        #expect(text.hasPrefix("Please plan a 2-day trip to Okinawa."))
+        #expect(text.contains("Day 1 (12/2)"))
+        let reply = """
+        Here you go!
+        ```
+        Day 1 (12/2)
+        09:00 Visit Shuri Castle | Place: Shuri Castle Park | 15 min walk from Shuri Station
+        12:00 Okinawa soba lunch | location: Shuri Soba
+        ```
+        """
+        let days = ItineraryTextParser.parse(reply)
+        #expect(days.count == 1)
+        #expect(days[0].dayNumber == 1)
+        #expect(days[0].items.map(\.title) == ["Visit Shuri Castle", "Okinawa soba lunch"])
+        #expect(days[0].items.map(\.location) == ["Shuri Castle Park", "Shuri Soba"])
+        #expect(days[0].items[0].notes == "15 min walk from Shuri Station")
+    }
+
     @Test func serviceURLsCarryThePrompt() {
         let url = AIService.chatGPT.url(prompt: "沖縄 2泊3日")
         #expect(url?.host == "chatgpt.com")

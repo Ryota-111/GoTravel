@@ -17,6 +17,187 @@
     " " : {
 
     },
+    "${trip}の${day}日目の予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day ${day} of ${trip}"
+          }
+        }
+      }
+    },
+    "%@" : {
+
+    },
+    "%@ %lld日目（%@）" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld日目（%3$@）"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Day %2$lld (%3$@)"
+          }
+        }
+      }
+    },
+    "%@の旅行中です（%lld日目）。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@の旅行中です（%2$lld日目）。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're on your %1$@ trip (Day %2$lld)."
+          }
+        }
+      }
+    },
+    "1日目の最初の予定は %@ %@ です。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1日目の最初の予定は %1$@ %2$@ です。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first plan on Day 1 is %1$@ %2$@."
+          }
+        }
+      }
+    },
+    "AI で作った旅程がもう手元にあるとき" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already have an itinerary from AI?"
+          }
+        }
+      }
+    },
+    "AI で作った旅程の文章を貼り付けてください。「1日目」「12/1」などの見出しで日を分け、「9:00 首里城」のように時刻から始まる行を予定として読み取ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste an itinerary made with AI. Headings like “Day 1” or “12/1” split the days, and lines that start with a time, like “9:00 Shuri Castle,” become plans."
+          }
+        }
+      }
+    },
+    "AI で作った旅程を貼って日程に入れる機能を、Travory Pro でなくても使えるようにしました。読み取りはこの端末の中だけで行います。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasting an itinerary made with AI into your trip no longer requires Travory Pro. It's read only on this device."
+          }
+        }
+      }
+    },
+    "AI と一緒に作る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan with AI"
+          }
+        }
+      }
+    },
+    "AI と一緒に旅程を作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan your itinerary with AI"
+          }
+        }
+      }
+    },
+    "AI のアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。旅行の名前や日数も、文章から下書きします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In an AI app's share menu, choose “Travory” and then “Send as Itinerary” to create a new trip or add the plans to an existing one. The trip name and length are drafted from the text."
+          }
+        }
+      }
+    },
+    "AI のアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。旅行の名前や日数も、文章から下書きします（Pro）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In an AI app's share menu, choose “Travory” and then “Send as Itinerary” to create a new trip or add the plans to an existing one. The trip name and length are drafted from the text (Pro)."
+          }
+        }
+      }
+    },
+    "AI の旅程の読み取りが無料になりました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing AI itineraries is now free"
+          }
+        }
+      }
+    },
+    "AI の返事の旅程の枠にある「コピー」を押してから、ここを押してください。AI のアプリの共有メニューから「Travory」→「旅程として送る」でも取り込めます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Copy” on the itinerary block in the AI's reply, then tap here. You can also use “Travory” → “Send as Itinerary” in the AI app's share menu."
+          }
+        }
+      }
+    },
+    "AI の返事を取り込む" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import the AI's reply"
+          }
+        }
+      }
+    },
+    "Siri に次の旅行を聞けます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Siri about your next trip"
+          }
+        }
+      }
+    },
+    "Travory Pro を年額・月額でも使えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory Pro is now available yearly or monthly"
+          }
+        }
+      }
+    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -107,12 +288,182 @@
         }
       }
     },
+    "「Travory で次の旅行」「Travory で今日の予定」と話しかけると、日にちや次の予定を教えます。ショートカットのアプリからも使えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Next trip in Travory” or “Today's plans in Travory,” and Siri tells you the dates and your next plans. It also works in the Shortcuts app."
+          }
+        }
+      }
+    },
     "〜 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "– %@"
+          }
+        }
+      }
+    },
+    "いちばん近い旅行の日にちと、次の予定を教えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you the dates of your nearest trip and your next plans."
+          }
+        }
+      }
+    },
+    "お願いの文" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request text"
+          }
+        }
+      }
+    },
+    "お願い（あれば）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests (optional)"
+          }
+        }
+      }
+    },
+    "この文は、あなたがコピーして AI に送るまで、どこにも送りません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text isn't sent anywhere until you copy it and send it to an AI yourself."
+          }
+        }
+      }
+    },
+    "これからの旅行はまだありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any upcoming trips yet."
+          }
+        }
+      }
+    },
+    "したいこと（いくつでも）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interests (choose any)"
+          }
+        }
+      }
+    },
+    "たくさん回る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packed"
+          }
+        }
+      }
+    },
+    "のんびり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaxed"
+          }
+        }
+      }
+    },
+    "ひとり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo"
+          }
+        }
+      }
+    },
+    "ふたり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two of us"
+          }
+        }
+      }
+    },
+    "もう入っている予定も伝える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include plans already added"
+          }
+        }
+      }
+    },
+    "カフェ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cafés"
+          }
+        }
+      }
+    },
+    "コピーして %@ を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy and open %@"
+          }
+        }
+      }
+    },
+    "コピーして AI に送る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy and send to AI"
+          }
+        }
+      }
+    },
+    "コピーだけする（ほかの AI に貼る）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy only (paste into another AI)"
+          }
+        }
+      }
+    },
+    "ペース" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace"
           }
         }
       }
@@ -164,6 +515,458 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Make sure it's an .ics file and try again."
+          }
+        }
+      }
+    },
+    "予定の追加画面の「AI と一緒に作る」で、一緒に行く人やしたいことを選ぶと、AI に送るお願いの文を作ります。AI の返事を貼ると、場所も含めて日ごとの予定にまとめて入れられます。AI で作った旅程がもうあれば、貼るだけで入ります。文章はこの端末の中だけで読み取ります。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “Plan with AI” on the Add Plan screen, choose who you're traveling with and what you'd like to do, and Travory writes a request to send to an AI. Paste the AI's reply to add plans for each day, places included. If you already have an itinerary from AI, just paste it. Text is read only on this device. Added based on your requests."
+          }
+        }
+      }
+    },
+    "予定の追加画面の「AI と一緒に作る」で、一緒に行く人やしたいことを選ぶと、AI に送るお願いの文を作ります。AI の返事を貼ると、場所も含めて日ごとの予定にまとめて入れられます。AI で作った旅程がもうあれば、貼るだけで入ります。文章はこの端末の中だけで読み取ります（取り込みは Pro）。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “Plan with AI” on the Add Plan screen, choose who you're traveling with and what you'd like to do, and Travory writes a request to send to an AI. Paste the AI's reply to add plans for each day, places included. If you already have an itinerary from AI, just paste it. Text is read only on this device (importing is Pro). Added based on your requests."
+          }
+        }
+      }
+    },
+    "予定はまだありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No plans yet."
+          }
+        }
+      }
+    },
+    "今日の旅行の予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Trip Plans"
+          }
+        }
+      }
+    },
+    "今日はこのあとの予定はありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No more plans for today."
+          }
+        }
+      }
+    },
+    "今日は旅行の予定がありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any trip plans today."
+          }
+        }
+      }
+    },
+    "体験" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activities"
+          }
+        }
+      }
+    },
+    "何日目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        }
+      }
+    },
+    "例：首里城は必ず行きたい・車は使わない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Must see Shuri Castle, no car"
+          }
+        }
+      }
+    },
+    "保存した場所を Google マップで見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open saved places in Google Maps"
+          }
+        }
+      }
+    },
+    "入れない予定は、押して外してください。場所が書いてある予定は、地図で探して場所も入れます。費用は、入れたあとに予定を押して足せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap any plans you don't want to remove them. For plans with a place, Travory finds it on the map and adds it. You can add costs later by tapping a plan."
+          }
+        }
+      }
+    },
+    "共有メニューから、旅程を送れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send itineraries from the share menu"
+          }
+        }
+      }
+    },
+    "写真映え" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo spots"
+          }
+        }
+      }
+    },
+    "友だち" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends"
+          }
+        }
+      }
+    },
+    "場所保存の詳細から、Google マップで口コミや営業時間を見たり、設定で選んだ地図アプリで経路案内をしたりできます。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a saved place's details, see reviews and hours in Google Maps, or get directions in the maps app you chose in Settings. Added based on your requests."
+          }
+        }
+      }
+    },
+    "外貨の費用で、カードや払った日によって違うレートを、支払いごとに入れられます。予約と支出には「〇〇カード」「現金」などのメモも書けます。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For costs in foreign currencies, enter a different rate for each payment, depending on the card or the day you paid. Bookings and expenses can also have notes like “credit card” or “cash.” Added based on your requests."
+          }
+        }
+      }
+    },
+    "夜景" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night views"
+          }
+        }
+      }
+    },
+    "子ども連れ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With kids"
+          }
+        }
+      }
+    },
+    "年額600円（1週間無料で試せます）、月額300円、買い切り980円から選べます。前に買い切りを購入された方は、そのままお使いいただけます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose yearly (with a 1-week free trial), monthly, or a one-time purchase. If you bought the one-time purchase before, you can keep using it."
+          }
+        }
+      }
+    },
+    "支払いごとにレートを決められます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the rate for each payment"
+          }
+        }
+      }
+    },
+    "文章を入力する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the text"
+          }
+        }
+      }
+    },
+    "旅のダイジェストを選んだ写真だけで作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a travel digest from photos you choose"
+          }
+        }
+      }
+    },
+    "旅程を取り込む" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Itinerary"
+          }
+        }
+      }
+    },
+    "旅行の日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip Itinerary"
+          }
+        }
+      }
+    },
+    "旅行を選ばずに、写真を選んで1本の動画にできます。色味の「デジカメ」が無料になり、映画のような「シネマ」が増えました（Pro）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose photos without picking a trip and turn them into one video. The “Digicam” look is now free, and a movie-like “Cinema” look is new (Pro)."
+          }
+        }
+      }
+    },
+    "旅行中の日に、その日の予定を時刻の順に教えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On trip days, tells you that day's plans in order of time."
+          }
+        }
+      }
+    },
+    "旅行日記の時刻を直せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit the time of journal entries"
+          }
+        }
+      }
+    },
+    "旅行計画が見つかりませんでした。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't find that trip."
+          }
+        }
+      }
+    },
+    "日記の時刻を押すと、時と分を選んで直せます。「時刻を出さない」も選べます。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the time of a journal entry to change the hour and minute. You can also choose “Hide Time.” Added based on your requests."
+          }
+        }
+      }
+    },
+    "条件を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your conditions"
+          }
+        }
+      }
+    },
+    "条件を選ぶと、AI に送るお願いの文を作ります。AI の返事をこの画面に戻って貼ると、日ごとの予定にまとめて入れられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your conditions and Travory writes a request to send to an AI. Come back and paste the AI's reply here to add plans for each day."
+          }
+        }
+      }
+    },
+    "条件を選んで AI に頼み、返事を貼るだけで日ごとの予定に入れられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose conditions, ask an AI, and paste the reply to add plans for each day"
+          }
+        }
+      }
+    },
+    "次の旅行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Trip"
+          }
+        }
+      }
+    },
+    "次の旅行は%@。%@で、出発まであと%lld日です。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "次の旅行は%1$@。%2$@で、出発まであと%3$lld日です。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next trip is %1$@, %2$@. It starts in %3$lld days."
+          }
+        }
+      }
+    },
+    "次の旅行は%@。%@で、出発まで明日です。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "次の旅行は%1$@。%2$@で、出発まで明日です。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next trip is %1$@, %2$@. It starts tomorrow."
+          }
+        }
+      }
+    },
+    "温泉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot springs"
+          }
+        }
+      }
+    },
+    "空なら、旅行中は今日、それ以外は1日目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If empty, today during the trip, otherwise Day 1"
+          }
+        }
+      }
+    },
+    "自然・景色" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nature & views"
+          }
+        }
+      }
+    },
+    "観光地" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightseeing"
+          }
+        }
+      }
+    },
+    "買い物" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping"
+          }
+        }
+      }
+    },
+    "選んだ旅行の、何日目かの予定を教えます。旅行中なら今日の分です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you the plans for a day of the trip you choose. During the trip, it's today's plans."
+          }
+        }
+      }
+    },
+    "雨でも楽しめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rainy-day options"
+          }
+        }
+      }
+    },
+    "飛行機や宿の時間に合わせて組んでもらえます。予定の時刻と名前が、お願いの文に入ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI plans around your flights and hotel. The times and names of your plans go into the request."
+          }
+        }
+      }
+    },
+    "食べ歩き" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food"
           }
         }
       }
@@ -4548,6 +5351,7 @@
       }
     },
     "ChatGPT などで作った予定表を貼ると、日ごとの予定にまとめて入れます" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4558,6 +5362,7 @@
       }
     },
     "ChatGPT などで作った旅程の文章を貼り付けてください。「1日目」「12/1」などの見出しで日を分け、「9:00 首里城」のように時刻から始まる行を予定として読み取ります。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4568,6 +5373,7 @@
       }
     },
     "ChatGPT などで作った旅程の文章を貼ると、日ごとの予定にまとめて入れられます。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4578,6 +5384,7 @@
       }
     },
     "ChatGPT などのアプリの共有メニューから「Travory」を選び「旅程として送る」と、新しい旅行計画を作るか、今ある旅行に予定を入れられます。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14739,6 +15546,7 @@
       }
     },
     "入れない予定は、押して外してください。場所や費用は、入れたあとに予定を押して足せます。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20223,6 +21031,7 @@
       }
     },
     "旅程の文章からの取り込みは、Travory Pro の機能です。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20233,6 +21042,7 @@
       }
     },
     "旅程の文章から取り込む" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20243,6 +21053,7 @@
       }
     },
     "旅程の文章から取り込む（Pro）" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25488,6 +26299,7 @@
       }
     },
     "買うと、このまま新しい旅行を作るか、今ある旅行に予定を入れられます。予定は手で入れることもできます（無料）。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

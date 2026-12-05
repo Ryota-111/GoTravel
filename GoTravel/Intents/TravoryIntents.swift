@@ -53,7 +53,7 @@ struct NextTripIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date()
         guard let plan = TripIntentData.ordered(TripIntentData.plans(), now: now).first(where: { $0.endDate >= Calendar.current.startOfDay(for: now) }) else {
-            return .result(dialog: "これからの旅行はまだありません。")
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "これからの旅行はまだありません。")))
         }
         return .result(dialog: IntentDialog(stringLiteral: TripIntentText.nextTrip(plan, now: now)))
     }
@@ -70,7 +70,7 @@ struct TodayTripPlansIntent: AppIntent {
         let now = Date()
         let today = TripIntentData.plans().filter { $0.dayNumber(forDate: now) != nil }
         guard !today.isEmpty else {
-            return .result(dialog: "今日は旅行の予定がありません。")
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "今日は旅行の予定がありません。")))
         }
         let text = today.map { plan in
             TripIntentText.day(plan, dayNumber: plan.dayNumber(forDate: now) ?? 1, now: now)
@@ -98,7 +98,7 @@ struct TripItineraryIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let plan = TripIntentData.plans().first(where: { $0.id == trip.id }) else {
-            return .result(dialog: "旅行計画が見つかりませんでした。")
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "旅行計画が見つかりませんでした。")))
         }
         let now = Date()
         let number = min(max(day ?? plan.dayNumber(forDate: now) ?? 1, 1), plan.dayCount)
@@ -157,13 +157,15 @@ enum TripIntentText {
     static func nextTrip(_ plan: TravelPlan, now: Date) -> String {
         let calendar = Calendar.current
         if let day = plan.dayNumber(forDate: now) {
-            return "\(plan.title)の旅行中です（\(day)日目）。\n" + self.day(plan, dayNumber: day, now: now)
+            return String(localized: "\(plan.title)の旅行中です（\(day)日目）。") + "\n" + self.day(plan, dayNumber: day, now: now)
         }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: plan.startDate)).day ?? 0
-        let when = days == 1 ? "明日" : "あと\(days)日"
-        var text = "次の旅行は\(plan.title)。\(range(plan.startDate, plan.endDate))で、出発まで\(when)です。"
+        let dates = range(plan.startDate, plan.endDate)
+        var text = days == 1
+            ? String(localized: "次の旅行は\(plan.title)。\(dates)で、出発まで明日です。")
+            : String(localized: "次の旅行は\(plan.title)。\(dates)で、出発まであと\(days)日です。")
         if let first = items(plan, dayNumber: 1).first {
-            text += "\n1日目の最初の予定は \(first.time) \(first.title) です。"
+            text += "\n" + String(localized: "1日目の最初の予定は \(first.time) \(first.title) です。")
         }
         return text
     }
@@ -173,9 +175,9 @@ enum TripIntentText {
         var list = items(plan, dayNumber: dayNumber)
         let isToday = plan.dayNumber(forDate: now) == dayNumber
         if isToday { list = list.filter { $0.date >= now.addingTimeInterval(-30 * 60) } }
-        let header = "\(plan.title) \(dayNumber)日目（\(dayText(plan.date(forDay: dayNumber)))）"
+        let header = String(localized: "\(plan.title) \(dayNumber)日目（\(dayText(plan.date(forDay: dayNumber)))）")
         guard !list.isEmpty else {
-            return header + "\n" + (isToday ? "今日はこのあとの予定はありません。" : "予定はまだありません。")
+            return header + "\n" + (isToday ? String(localized: "今日はこのあとの予定はありません。") : String(localized: "予定はまだありません。"))
         }
         return header + "\n" + list.prefix(8).map { "\($0.time) \($0.title)" }.joined(separator: "\n")
     }
@@ -197,13 +199,13 @@ enum TripIntentText {
 
     static func range(_ start: Date, _ end: Date) -> String {
         let a = dayText(start)
-        return Calendar.current.isDate(start, inSameDayAs: end) ? a : "\(a)〜\(dayText(end))"
+        return Calendar.current.isDate(start, inSameDayAs: end) ? a : String(localized: "\(a)〜\(dayText(end))")
     }
 
     static func dayText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M月d日(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 }
