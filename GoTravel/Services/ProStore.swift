@@ -1,3 +1,4 @@
+import Foundation
 import StoreKit
 import SwiftUI
 import Combine
@@ -28,9 +29,9 @@ final class ProStore: ObservableObject {
 
         var name: String {
             switch self {
-            case .yearly: return "年額"
-            case .monthly: return "月額"
-            case .lifetime: return "買い切り"
+            case .yearly: return String(localized: "年額")
+            case .monthly: return String(localized: "月額")
+            case .lifetime: return String(localized: "買い切り")
             }
         }
 
@@ -142,7 +143,7 @@ final class ProStore: ObservableObject {
                 isEligibleForTrial = false
             }
             loadingState = loaded.isEmpty
-                ? .failed("商品が見つかりません。App Store Connect の商品IDを確認してください。")
+                ? .failed(String(localized: "商品が見つかりません。App Store Connect の商品IDを確認してください。"))
                 : .loaded
         } catch {
             loadingState = .failed(error.localizedDescription)
@@ -199,7 +200,7 @@ final class ProStore: ObservableObject {
 
     func purchase(_ plan: Plan) async {
         guard let product = products[plan] else {
-            purchaseState = .failed("商品を読み込めていません")
+            purchaseState = .failed(String(localized: "商品を読み込めていません"))
             return
         }
 
@@ -215,7 +216,7 @@ final class ProStore: ObservableObject {
                     if plan == .yearly { isEligibleForTrial = false }
                     purchaseState = .success
                 case .unverified:
-                    purchaseState = .failed("購入の検証に失敗しました")
+                    purchaseState = .failed(String(localized: "購入の検証に失敗しました"))
                 }
             case .userCancelled:
                 purchaseState = .idle
@@ -226,7 +227,7 @@ final class ProStore: ObservableObject {
                 purchaseState = .idle
             }
         } catch {
-            purchaseState = .failed("購入に失敗しました")
+            purchaseState = .failed(String(localized: "購入に失敗しました"))
         }
     }
 
@@ -236,9 +237,9 @@ final class ProStore: ObservableObject {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            purchaseState = isPurchased ? .success : .failed("復元できる購入がありませんでした")
+            purchaseState = isPurchased ? .success : .failed(String(localized: "復元できる購入がありませんでした"))
         } catch {
-            purchaseState = .failed("復元に失敗しました")
+            purchaseState = .failed(String(localized: "復元に失敗しました"))
         }
     }
 

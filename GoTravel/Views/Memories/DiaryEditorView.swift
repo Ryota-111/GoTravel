@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -192,10 +193,10 @@ struct DiaryEditorView: View {
                 .padding(.top, 4)
 
             HStack(spacing: 0) {
-                MemoryToolButton(title: "項目を足す", systemImage: "plus.square.on.square") {
+                MemoryToolButton(title: String(localized: "項目を足す"), systemImage: "plus.square.on.square") {
                     guard model.project.pages.indices.contains(page) else { return }
                     if model.project.pages[page].entries.count >= DiaryFormat.maxEntries {
-                        show("1ページに入るのは\(DiaryFormat.maxEntries)つまでです")
+                        show(String(localized: "1ページに入るのは\(DiaryFormat.maxEntries)つまでです"))
                     } else {
                         addingTo = DiaryHeadlineTarget(pageIndex: page)
                     }
@@ -215,7 +216,7 @@ struct DiaryEditorView: View {
                         }
                     }
                 } label: {
-                    toolLabel("スタイル", systemImage: "paintpalette")
+                    toolLabel(String(localized: "スタイル"), systemImage: "paintpalette")
                 }
                 Menu {
                     ForEach(MemoryAspect.allCases) { aspect in
@@ -224,9 +225,9 @@ struct DiaryEditorView: View {
                         }
                     }
                 } label: {
-                    toolLabel("比率", systemImage: "aspectratio")
+                    toolLabel(String(localized: "比率"), systemImage: "aspectratio")
                 }
-                MemoryToolButton(title: "選び直す", systemImage: "wand.and.stars") { confirmsRebuild = true }
+                MemoryToolButton(title: String(localized: "選び直す"), systemImage: "wand.and.stars") { confirmsRebuild = true }
             }
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
@@ -275,7 +276,7 @@ struct DiaryEditorView: View {
         let files = model.renderFiles(showsWatermark: showsWatermark)
         let saved = await TripPhotoLibrary.save(files: files)
         isExporting = false
-        show(saved ? "\(files.count)ページを写真に保存しました" : "保存できませんでした。設定で写真への追加を許可してください")
+        show(saved ? String(localized: "\(files.count)ページを写真に保存しました") : String(localized: "保存できませんでした。設定で写真への追加を許可してください"))
     }
 
     private func prepareShare() {
@@ -306,7 +307,7 @@ private struct DiaryTimeSheet: View {
                 DatePicker("時刻", selection: $selection, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
-                    .environment(\.locale, Locale(identifier: "ja_JP"))
+                    .environment(\.locale, AppLanguage.locale)
                 Button(role: .destructive) {
                     onDone(nil)
                     dismiss()

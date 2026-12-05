@@ -37,7 +37,7 @@ final class PhotoSyncService: ObservableObject {
         NotificationCenter.default.addObserver(
             forName: .coreDataDidUpdate, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.retryMissing(reason: "iCloud から変更が届いた")
+            self?.retryMissing(reason: String(localized: "iCloud から変更が届いた"))
         }
     }
 
@@ -71,7 +71,7 @@ final class PhotoSyncService: ObservableObject {
     func setEnabled(_ enabled: Bool) {
         guard isEnabled != enabled else { return }
         isEnabled = enabled
-        log(enabled ? "有効になりました" : "無効になりました")
+        log(enabled ? String(localized: "有効になりました") : String(localized: "無効になりました"))
         if enabled {
             backfill()
             // Pro の確認は起動直後に少し遅れて終わる。それより前に一覧を出していると、
@@ -82,8 +82,8 @@ final class PhotoSyncService: ObservableObject {
 
     /// なぜ預けられないのかを一言で返す。動かないときの切り分け用
     private var inactiveReason: String? {
-        if CoreDataManager.isEmptyDataMode { return "空データモードのため止めています" }
-        if !isEnabled { return "Pro を購入していないため止めています" }
+        if CoreDataManager.isEmptyDataMode { return String(localized: "空データモードのため止めています") }
+        if !isEnabled { return String(localized: "Pro を購入していないため止めています") }
         if userId == nil { return "サインインしていないため止めています" }
         return nil
     }
@@ -114,7 +114,7 @@ final class PhotoSyncService: ObservableObject {
     /// 預け直す機会は `backfill()` で次の起動にもある
     func store(data: Data, fileName: String, folder: PhotoFolder) {
         if let inactiveReason {
-            log("\(fileName) を預けませんでした（\(inactiveReason)）")
+            log(String(localized: "\(fileName) を預けませんでした（\(inactiveReason)）"))
             return
         }
         guard let userId else { return }
@@ -230,7 +230,7 @@ final class PhotoSyncService: ObservableObject {
     /// ファイル名の一覧を1回引いて弾くので、2回目以降はほとんど何もしない
     func backfill() {
         if let inactiveReason {
-            log("追いつかせませんでした（\(inactiveReason)）")
+            log(String(localized: "追いつかせませんでした（\(inactiveReason)）"))
             return
         }
         guard let userId else { return }

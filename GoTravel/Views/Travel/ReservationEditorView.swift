@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 予約の追加・編集
@@ -148,7 +149,7 @@ struct ReservationEditorView: View {
                         if reservation.kind.usesRoute {
                             routeSection
                         } else {
-                            field(label: "予約の名前", text: $reservation.title, placeholder: reservation.kind.placeholder)
+                            field(label: String(localized: "予約の名前"), text: $reservation.title, placeholder: reservation.kind.placeholder)
                             locationRow
                             dateSection
                         }
@@ -162,7 +163,7 @@ struct ReservationEditorView: View {
                     .padding(20)
                 }
             }
-            .navigationTitle(isNewReservation ? "予約を追加" : "予約を編集")
+            .navigationTitle(isNewReservation ? String(localized: "予約を追加") : String(localized: "予約を編集"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -290,7 +291,7 @@ struct ReservationEditorView: View {
                     .font(.system(size: 16))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(hasChosenKind ? "\(reservation.kind.label)の予約メール・画像から取り込む" : "予約メール・画像から取り込む")
+                    Text(hasChosenKind ? String(localized: "\(reservation.kind.label)の予約メール・画像から取り込む") : String(localized: "予約メール・画像から取り込む"))
                         .font(.system(size: 15, weight: .semibold))
                     Text("確認メールやスクリーンショットから、読み取れた予約番号・日時・金額を入れます")
                         .font(.caption2)
@@ -445,8 +446,8 @@ struct ReservationEditorView: View {
     private var itineraryPreviewText: String {
         guard let plan else { return "" }
         return itineraryPreview.compactMap { item in
-            plan.dayNumber(forDate: item.time, in: item.timeZone).map { "「\(item.title)」（\($0)日目）" }
-        }.joined(separator: "と")
+            plan.dayNumber(forDate: item.time, in: item.timeZone).map { String(localized: "「\(item.title)」（\($0)日目）") }
+        }.joined(separator: String(localized: "と"))
     }
 
     /// 行程に置ける日か。旅行の期間から外れた日時だと置き場所が無い
@@ -478,9 +479,9 @@ struct ReservationEditorView: View {
                 }
 
                 Text(addsToItinerary
-                     ? "タイムスケジュールに、\(itineraryPreviewText)が並びます。"
-                       + "行程の名前や場所・メモは日程タブで書き換えられ、予約を直しても残ります。予約を消すと、この予定も一緒に消えます。"
-                     : "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。")
+                     ? String(localized: "タイムスケジュールに、\(itineraryPreviewText)が並びます。")
+                       + String(localized: "行程の名前や場所・メモは日程タブで書き換えられ、予約を直しても残ります。予約を消すと、この予定も一緒に消えます。")
+                     : String(localized: "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。"))
                     .font(.system(size: 12))
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -493,7 +494,7 @@ struct ReservationEditorView: View {
             )
         } else {
             itineraryNote(icon: "exclamationmark.circle",
-                          text: "この日時は旅行の期間から外れているため、行程には追加できません")
+                          text: String(localized: "この日時は旅行の期間から外れているため、行程には追加できません"))
         }
     }
 
@@ -695,9 +696,9 @@ struct ReservationEditorView: View {
 
     private func placeSearchTitle(_ target: PlaceTarget) -> String {
         switch target {
-        case .main: return "場所を選ぶ"
-        case .departure: return "出発地を選ぶ"
-        case .arrival: return "到着地を選ぶ"
+        case .main: return String(localized: "場所を選ぶ")
+        case .departure: return String(localized: "出発地を選ぶ")
+        case .arrival: return String(localized: "到着地を選ぶ")
         }
     }
 
@@ -751,16 +752,16 @@ struct ReservationEditorView: View {
                   placeholder: reservation.kind.numberPlaceholder)
 
             HStack(spacing: 12) {
-                routePlaceField(label: "出発", text: \.departurePlace, location: \.departureLocation,
+                routePlaceField(label: String(localized: "出発"), text: \.departurePlace, location: \.departureLocation,
                                 target: .departure, placeholder: reservation.kind.departurePlaceholder)
-                routePlaceField(label: "到着", text: \.arrivalPlace, location: \.arrivalLocation,
+                routePlaceField(label: String(localized: "到着"), text: \.arrivalPlace, location: \.arrivalLocation,
                                 target: .arrival, placeholder: reservation.kind.arrivalPlaceholder)
             }
 
             timeCard
 
             HStack(spacing: 12) {
-                field(label: "座席", text: binding(\.seat),
+                field(label: String(localized: "座席"), text: binding(\.seat),
                       placeholder: reservation.kind.seatPlaceholder)
                 // 飛行機はターミナル、電車・バス・船はのりば・番線（3.4。行程の移動の「のりば・番線」と同じもの）
                 field(label: reservation.kind.terminalLabel, text: binding(\.terminal),
@@ -883,7 +884,7 @@ struct ReservationEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: $hasDate) {
                 // 宿泊ならチェックイン、レンタカーなら受け取り。期間の始まりになる
-                Text(kind == .hotel || kind == .rentalCar || kind == .parking ? "\(kind.startLabel)を設定する" : "日時を設定する")
+                Text(kind == .hotel || kind == .rentalCar || kind == .parking ? String(localized: "\(kind.startLabel)を設定する") : String(localized: "日時を設定する"))
                     .font(.subheadline)
                     .foregroundColor(textColor)
             }
@@ -985,8 +986,8 @@ struct ReservationEditorView: View {
                     .font(.subheadline)
                     .foregroundColor(textColor)
                 Text(hasEndDate
-                     ? "\(kind.startLabel)から\(kind.endLabel)までの毎日、予定より上に出します"
-                     : "\(kind.startLabel)の日に、予定より上に出します。\(kind.endLabel)を入れると期間中の毎日に出ます")
+                     ? String(localized: "\(kind.startLabel)から\(kind.endLabel)までの毎日、予定より上に出します")
+                     : String(localized: "\(kind.startLabel)の日に、予定より上に出します。\(kind.endLabel)を入れると期間中の毎日に出ます"))
                     .font(.caption)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1002,7 +1003,7 @@ struct ReservationEditorView: View {
         draft.endDate = endDate
         draft.timeZoneIdentifier = dateZone.identifier
         guard let count = draft.periodCount else { return nil }
-        return kind == .hotel ? "\(count)泊" : "\(count)日間"
+        return kind == .hotel ? String(localized: "\(count)泊") : String(localized: "\(count)日間")
     }
 
     private var numberField: some View {
@@ -1080,10 +1081,10 @@ struct ReservationEditorView: View {
                 .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
             }
 
-            field(label: "リンク", text: Binding(
+            field(label: String(localized: "リンク"), text: Binding(
                 get: { reservation.linkURL ?? "" },
                 set: { reservation.linkURL = $0 }
-            ), placeholder: "予約確認ページのURL")
+            ), placeholder: String(localized: "予約確認ページのURL"))
         }
     }
 

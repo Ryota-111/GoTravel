@@ -105,16 +105,16 @@ nonisolated enum DigestLook: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .natural: return "そのまま"
-        case .film: return "フィルム"
-        case .warm: return "あたたかい"
-        case .crisp: return "すっきり"
-        case .mono: return "白黒"
-        case .digicam: return "デジカメ"
-        case .retro: return "レトロ"
-        case .lightLeak: return "光もれ"
-        case .dusty: return "ヴィンテージ"
-        case .cinema: return "シネマ"
+        case .natural: return String(localized: "そのまま")
+        case .film: return String(localized: "フィルム")
+        case .warm: return String(localized: "あたたかい")
+        case .crisp: return String(localized: "すっきり")
+        case .mono: return String(localized: "白黒")
+        case .digicam: return String(localized: "デジカメ")
+        case .retro: return String(localized: "レトロ")
+        case .lightLeak: return String(localized: "光もれ")
+        case .dusty: return String(localized: "ヴィンテージ")
+        case .cinema: return String(localized: "シネマ")
         }
     }
 
@@ -142,9 +142,9 @@ enum DigestShape: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .vertical: return "縦長"
-        case .square: return "正方形"
-        case .landscape: return "横長"
+        case .vertical: return String(localized: "縦長")
+        case .square: return String(localized: "正方形")
+        case .landscape: return String(localized: "横長")
         }
     }
 
@@ -177,7 +177,7 @@ enum DigestPace {
 
     /// 「1.5秒」「2秒」
     static func text(_ seconds: Double) -> String {
-        seconds == seconds.rounded() ? "\(Int(seconds))秒" : String(format: "%.1f秒", seconds)
+        seconds == seconds.rounded() ? String(localized: "\(Int(seconds))秒") : String(localized: "\(seconds, format: .number.precision(.fractionLength(1)).grouping(.never))秒")
     }
 }
 
@@ -194,11 +194,11 @@ nonisolated enum DigestFont: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .standard: return "ふつう"
-        case .mincho: return "明朝"
-        case .maru: return "まる"
-        case .elegant: return "エレガント"
-        case .typewriter: return "タイプ"
+        case .standard: return String(localized: "ふつう")
+        case .mincho: return String(localized: "明朝")
+        case .maru: return String(localized: "まる")
+        case .elegant: return String(localized: "エレガント")
+        case .typewriter: return String(localized: "タイプ")
         }
     }
 

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// カレンダーの一覧（題名を押すと出る。3.0）。
@@ -34,9 +35,9 @@ struct PlanCategoryListSheet: View {
         NavigationStack {
             List {
                 Section {
-                    row(title: "すべて", subtitle: "どのカレンダーの予定も重ねて見る", color: nil,
+                    row(title: String(localized: "すべて"), subtitle: String(localized: "どのカレンダーの予定も重ねて見る"), color: nil,
                         isSelected: selection == .all) { choose(.all) }
-                    row(title: PlanCategory.personalName, subtitle: "自分だけの予定。旅行計画と \(DeviceWord.name) の予定もここに出ます",
+                    row(title: PlanCategory.personalName, subtitle: String(localized: "自分だけの予定。旅行計画と \(DeviceWord.name) の予定もここに出ます"),
                         color: accent.opacity(0.5), isSelected: selection == .personal) { choose(.personal) }
                     ForEach(manager.categories) { category in
                         row(title: category.name, subtitle: sharingText(category), color: category.color,
@@ -46,7 +47,7 @@ struct PlanCategoryListSheet: View {
                         }
                     }
                     .onMove { manager.move(fromOffsets: $0, toOffset: $1) }
-                    actionRow("カレンダーを追加", systemImage: "plus", action: .newCategory)
+                    actionRow(String(localized: "カレンダーを追加"), systemImage: "plus", action: .newCategory)
                 } header: {
                     Text("カレンダー")
                 } footer: {
@@ -56,8 +57,8 @@ struct PlanCategoryListSheet: View {
                 }
 
                 Section {
-                    actionRow("家族・友達と共有するカレンダーを作る", systemImage: "person.2.fill", action: .newSharedCategory)
-                    actionRow("共有コードで参加", systemImage: "person.badge.plus", action: .join)
+                    actionRow(String(localized: "家族・友達と共有するカレンダーを作る"), systemImage: "person.2.fill", action: .newSharedCategory)
+                    actionRow(String(localized: "共有コードで参加"), systemImage: "person.badge.plus", action: .join)
                 } header: {
                     Text("共有")
                 }
@@ -69,7 +70,7 @@ struct PlanCategoryListSheet: View {
                         Label("\(DeviceWord.name) のカレンダー", systemImage: "calendar")
                             .foregroundColor(.primary)
                     }
-                    actionRow("ファイル（.ics）から読み込む", systemImage: "square.and.arrow.down", action: .importICS)
+                    actionRow(String(localized: "ファイル（.ics）から読み込む"), systemImage: "square.and.arrow.down", action: .importICS)
                 } header: {
                     Text("ほかのカレンダー")
                 } footer: {
@@ -173,7 +174,7 @@ struct PlanCategoryListSheet: View {
     private func sharingText(_ category: PlanCategory) -> String? {
         guard category.isShared else { return nil }
         let count = max(category.sharedWith.count, 1)
-        let role = authVM.userId.map { category.isOwner(userId: $0) } == true ? "共有中" : "参加中"
-        return "\(role)・\(count)人"
+        let role = authVM.userId.map { category.isOwner(userId: $0) } == true ? String(localized: "共有中") : String(localized: "参加中")
+        return String(localized: "\(role)・\(count)人")
     }
 }

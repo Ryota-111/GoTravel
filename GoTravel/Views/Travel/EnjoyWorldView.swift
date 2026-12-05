@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct EnjoyWorldView: View {
@@ -159,8 +160,8 @@ struct EnjoyWorldView: View {
 
     private var todayDateString: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy/M/d"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy/M/d", template: "yMd")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: Date())
     }
 
@@ -198,7 +199,7 @@ struct EnjoyWorldView: View {
             }
         if let next = upcoming.first {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "ja_JP")
+            formatter.locale = AppLanguage.locale
             if let t = next.time {
                 let todayAtPlanTime = calendar.date(
                     bySettingHour: calendar.component(.hour, from: t),
@@ -206,14 +207,14 @@ struct EnjoyWorldView: View {
                     second: 0,
                     of: next.startDate
                 ) ?? t
-                formatter.dateFormat = "M月d日 HH:mm"
+                formatter.dateFormat = AppLanguage.dateFormat("M月d日 HH:mm", template: "MMMdHHmm")
                 return "\(next.title) \(formatter.string(from: todayAtPlanTime))"
             } else {
-                formatter.dateFormat = "M月d日"
+                formatter.dateFormat = AppLanguage.dateFormat("M月d日", template: "MMMd")
                 return "\(next.title) \(formatter.string(from: next.startDate))"
             }
         }
-        return "今後の予定はありません"
+        return String(localized: "今後の予定はありません")
     }
 
     // MARK: - Body
@@ -339,10 +340,10 @@ struct EnjoyWorldView: View {
                 }
             } message: { plan in
                 Text(plan.isShared
-                     ? "「\(plan.title)」を削除しますか？共有は終了します。\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。"
-                     : "「\(plan.title)」を削除しますか？\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。")
+                     ? String(localized: "「\(plan.title)」を削除しますか？共有は終了します。\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。")
+                     : String(localized: "「\(plan.title)」を削除しますか？\(TravelPlanViewModel.trashRetentionDays)日間は「最近削除した旅行計画」から戻せます。"))
             }
-            .alert("\(selectedVisiblePlans.count)件の予定を削除しますか？", isPresented: $showBulkPlanDeleteConfirmation) {
+            .alert(String(localized: "\(selectedVisiblePlans.count)件の予定を削除しますか？"), isPresented: $showBulkPlanDeleteConfirmation) {
                 Button("削除", role: .destructive) { deleteSelectedPlans() }
                 Button("キャンセル", role: .cancel) {}
             } message: {
@@ -465,7 +466,7 @@ struct EnjoyWorldView: View {
                         }
                     }
                 }
-                .accessibilityLabel(taskManager.pendingCount > 0 ? "タスクリスト、未完了\(taskManager.pendingCount)件" : "タスクリスト")
+                .accessibilityLabel(taskManager.pendingCount > 0 ? String(localized: "タスクリスト、未完了\(taskManager.pendingCount)件") : String(localized: "タスクリスト"))
 
                 Button(action: { navigateToProfile = true }) {
                     ZStack {
@@ -551,7 +552,7 @@ struct EnjoyWorldView: View {
                 )
             }
 
-            sectionAddButton(label: "旅行計画を追加") { showAddTravelPlan = true }
+            sectionAddButton(label: String(localized: "旅行計画を追加")) { showAddTravelPlan = true }
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
@@ -651,7 +652,7 @@ struct EnjoyWorldView: View {
 
             // 予定があるときだけ出す。選択中は追加を隠して、やることを1つにする
             if !selectablePlans.isEmpty || isSelectingPlans {
-                Button(isSelectingPlans ? "完了" : "選択") {
+                Button(isSelectingPlans ? String(localized: "完了") : String(localized: "選択")) {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         isSelectingPlans.toggle()
                         selectedPlanIDs = []
@@ -662,7 +663,7 @@ struct EnjoyWorldView: View {
             }
 
             if !isSelectingPlans {
-                sectionAddButton(label: "予定を追加") { showAddPlan = true }
+                sectionAddButton(label: String(localized: "予定を追加")) { showAddPlan = true }
             }
         }
         .padding(.horizontal, 20)
@@ -680,7 +681,7 @@ struct EnjoyWorldView: View {
             HStack(spacing: 8) {
                 planFilterButton(
                     for: .all,
-                    label: "すべて",
+                    label: String(localized: "すべて"),
                     fill: themeManager.currentTheme.secondary,
                     onFill: themeManager.currentTheme.light
                 )
@@ -698,7 +699,7 @@ struct EnjoyWorldView: View {
                 if hasUntaggedPlans {
                     planFilterButton(
                         for: .untagged,
-                        label: "未分類",
+                        label: String(localized: "未分類"),
                         fill: themeManager.currentTheme.secondary,
                         onFill: themeManager.currentTheme.light
                     )
@@ -929,8 +930,8 @@ struct EnjoyWorldView: View {
     private var emptyTravelPlansView: some View {
         VStack(alignment: .leading, spacing: 10) {
             emptyAddCard(
-                title: "旅行計画を作成",
-                subtitle: "日程・費用・持ち物をまとめて残せます"
+                title: String(localized: "旅行計画を作成"),
+                subtitle: String(localized: "日程・費用・持ち物をまとめて残せます")
             ) {
                 showAddTravelPlan = true
             }
@@ -1109,7 +1110,7 @@ struct EnjoyWorldView: View {
     }
 
     private var emptyPlanEventsView: some View {
-        emptyAddCard(title: "まだ予定がありません") {
+        emptyAddCard(title: String(localized: "まだ予定がありません")) {
             showAddPlan = true
         }
     }
@@ -1131,7 +1132,7 @@ struct EnjoyWorldView: View {
         let allSelected = !selectablePlans.isEmpty && selectedCount == selectablePlans.count
 
         return HStack {
-            Button(allSelected ? "選択を解除" : "すべて選択") {
+            Button(allSelected ? String(localized: "選択を解除") : String(localized: "すべて選択")) {
                 selectedPlanIDs = allSelected ? [] : Set(selectablePlans.map(\.id))
             }
             .font(.subheadline)
@@ -1142,7 +1143,7 @@ struct EnjoyWorldView: View {
             Button {
                 showBulkPlanDeleteConfirmation = true
             } label: {
-                Label(selectedCount == 0 ? "削除" : "\(selectedCount)件を削除", systemImage: "trash")
+                Label(selectedCount == 0 ? String(localized: "削除") : String(localized: "\(selectedCount)件を削除"), systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(selectedCount == 0
@@ -1175,7 +1176,7 @@ struct EnjoyWorldView: View {
             }
 
             PlanEventSectionView(
-                title: "今日の予定",
+                title: String(localized: "今日の予定"),
                 plans: currentFilteredPlans,
                 viewModel: plansViewModel,
                 onDelete: { plan in
@@ -1187,7 +1188,7 @@ struct EnjoyWorldView: View {
             .animation(.spring(response: 0.7, dampingFraction: 0.6), value: currentFilteredPlans.count)
 
             PlanEventSectionView(
-                title: "今後の予定",
+                title: String(localized: "今後の予定"),
                 plans: futureFilteredPlans,
                 viewModel: plansViewModel,
                 onDelete: { plan in
@@ -1332,7 +1333,7 @@ extension EnjoyWorldView {
 
         var id: String { rawValue }
 
-        var displayName: String { rawValue }
+        var displayName: String { rawValue.localizedForDisplay }
     }
 
     /// 予定一覧の絞り込み。タグ1つか、全部か、タグの付いていないものか。

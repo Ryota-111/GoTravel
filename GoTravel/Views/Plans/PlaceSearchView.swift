@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -49,7 +50,7 @@ struct PlaceSearchView: View {
                             selectPlace(item)
                         }) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(item.name ?? "不明な場所")
+                                Text(item.name ?? String(localized: "不明な場所"))
                                     .font(.body)
                                     .foregroundColor(.primary)
 
@@ -123,7 +124,7 @@ struct PlaceSearchView: View {
 
     private func selectPlace(_ item: MKMapItem) {
         let coordinate = item.placemark.coordinate
-        let name = item.name ?? "不明な場所"
+        let name = item.name ?? String(localized: "不明な場所")
         let address = item.placemark.title
 
         let plannedPlace = PlannedPlace(

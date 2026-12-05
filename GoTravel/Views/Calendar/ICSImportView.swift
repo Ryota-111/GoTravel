@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 import Combine
@@ -92,7 +93,7 @@ struct ICSImportView: View {
                         HStack {
                             Text("予定（\(file.candidates.count)件）")
                             Spacer()
-                            Button(allSelectable.isSubset(of: selected) ? "すべて外す" : "すべて選ぶ") {
+                            Button(allSelectable.isSubset(of: selected) ? String(localized: "すべて外す") : String(localized: "すべて選ぶ")) {
                                 selected = allSelectable.isSubset(of: selected) ? [] : allSelectable
                             }
                             .font(.caption)
@@ -103,7 +104,7 @@ struct ICSImportView: View {
                     }
                 }
             }
-            .navigationTitle(file.name.isEmpty ? "予定を読み込む" : file.name)
+            .navigationTitle(file.name.isEmpty ? String(localized: "予定を読み込む") : file.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -178,18 +179,18 @@ struct ICSImportView: View {
     private func badge(_ status: ICSImportRule.Status) -> String? {
         switch status {
         case .new: return nil
-        case .update: return "すでにある予定を、新しい内容で直します"
-        case .unchanged: return "すでに入っています（変わりなし）"
-        case .recurringInProgress: return "繰り返しの予定がすでに進んでいるため、そのままにします"
+        case .update: return String(localized: "すでにある予定を、新しい内容で直します")
+        case .unchanged: return String(localized: "すでに入っています（変わりなし）")
+        case .recurringInProgress: return String(localized: "繰り返しの予定がすでに進んでいるため、そのままにします")
         }
     }
 
     private func dateText(_ plan: Plan) -> String {
-        let day = Date.FormatStyle().year().month().day().weekday(.abbreviated).locale(Locale(identifier: "ja_JP"))
+        let day = Date.FormatStyle().year().month().day().weekday(.abbreviated).locale(AppLanguage.locale)
         var text: String
         switch plan.planType {
         case .daily:
-            let time = Date.FormatStyle().hour().minute().locale(Locale(identifier: "ja_JP"))
+            let time = Date.FormatStyle().hour().minute().locale(AppLanguage.locale)
             text = plan.startDate.formatted(day)
             if let start = plan.time {
                 text += " " + start.formatted(time)
@@ -227,8 +228,8 @@ struct ICSImportView: View {
             }
         }
         var parts: [String] = []
-        if added > 0 { parts.append("\(added)件を入れました") }
-        if updated > 0 { parts.append("\(updated)件を新しい内容にしました") }
+        if added > 0 { parts.append(String(localized: "\(added)件を入れました")) }
+        if updated > 0 { parts.append(String(localized: "\(updated)件を新しい内容にしました")) }
         result = parts.joined(separator: "。") + "。"
     }
 }

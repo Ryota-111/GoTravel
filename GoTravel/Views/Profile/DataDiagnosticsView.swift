@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CoreData
 import CloudKit
@@ -87,7 +88,7 @@ struct DataDiagnosticsView: View {
                 Button("戻す") { restoreFromSnapshot() }
                 Button("キャンセル", role: .cancel) {}
             } message: {
-                Text(snapshot.map { "\($0.savedAt.formatted(.dateTime.month().day().hour().minute()))の控え（\($0.export.summary)）から戻します。写真は戻りません。" } ?? "")
+                Text(snapshot.map { String(localized: "\($0.savedAt.formatted(.dateTime.month().day().hour().minute()))の控え（\($0.export.summary)）から戻します。写真は戻りません。") } ?? "")
             }
             .alert("戻しました", isPresented: restoreBinding) {
                 Button("OK", role: .cancel) { restoreMessage = nil }
@@ -142,26 +143,26 @@ struct DataDiagnosticsView: View {
     private func actions(_ report: DataDiagnostics.Report) -> some View {
         VStack(spacing: 10) {
             if case .otherUser = report.verdict {
-                actionButton("今のアカウントで表示する", icon: "person.crop.circle.badge.checkmark", primary: true) {
+                actionButton(String(localized: "今のアカウントで表示する"), icon: "person.crop.circle.badge.checkmark", primary: true) {
                     showsAdoptConfirmation = true
                 }
             }
             // iCloud にデータが無いと確かめられたときだけ、毎日の控えから戻せる
             if let snapshot, DataDiagnostics.canRestoreFromSnapshot(report.verdict) {
-                actionButton("控えから戻す（\(snapshot.savedAt.formatted(.dateTime.month().day()))の控え）",
+                actionButton(String(localized: "控えから戻す（\(snapshot.savedAt.formatted(.dateTime.month().day()))の控え）"),
                              icon: "arrow.uturn.backward.circle.fill", primary: true) {
                     showsRestoreConfirmation = true
                 }
             }
             if backup != nil, !report.verdict.isGood {
-                actionButton("前回の控えを見る（日程・予約番号・持ち物）", icon: "doc.text.magnifyingglass", primary: false) {
+                actionButton(String(localized: "前回の控えを見る（日程・予約番号・持ち物）"), icon: "doc.text.magnifyingglass", primary: false) {
                     showsBackup = true
                 }
             }
-            actionButton("この結果を開発者に送る", icon: "paperplane.fill", primary: !report.verdict.isGood) {
+            actionButton(String(localized: "この結果を開発者に送る"), icon: "paperplane.fill", primary: !report.verdict.isGood) {
                 showsFeedback = true
             }
-            actionButton("もう一度確かめる", icon: "arrow.clockwise", primary: false) {
+            actionButton(String(localized: "もう一度確かめる"), icon: "arrow.clockwise", primary: false) {
                 Task { await run() }
             }
         }
@@ -194,20 +195,20 @@ struct DataDiagnosticsView: View {
                 .font(.subheadline.bold())
                 .foregroundColor(textColor)
 
-            detailGroup("この端末", rows: [
-                ("旅行計画", "\(local.travelPlans)件"),
-                ("最近削除した旅行計画", "\(local.trashedTravelPlans)件"),
-                ("予定", "\(local.plans)件"),
-                ("保存した場所", "\(local.places)件")
+            detailGroup(String(localized: "この端末"), rows: [
+                ("旅行計画", String(localized: "\(local.travelPlans, format: .number.grouping(.never))件")),
+                ("最近削除した旅行計画", String(localized: "\(local.trashedTravelPlans, format: .number.grouping(.never))件")),
+                ("予定", String(localized: "\(local.plans, format: .number.grouping(.never))件")),
+                ("保存した場所", String(localized: "\(local.places, format: .number.grouping(.never))件"))
             ] + (local.otherUserTravelPlanCount > 0
-                 ? [("別のアカウントの旅行計画", "\(local.otherUserTravelPlanCount)件")] : []))
+                 ? [("別のアカウントの旅行計画", String(localized: "\(local.otherUserTravelPlanCount, format: .number.grouping(.never))件"))] : []))
 
             detailGroup("iCloud", rows: cloudRows(report))
 
             if let count = report.backupCount, let savedAt = report.backupSavedAt {
-                detailGroup("前回の控え", rows: [
-                    ("旅行計画", "\(count)件"),
-                    ("保存した日時", savedAt.formatted(.dateTime.month().day().hour().minute()))
+                detailGroup(String(localized: "前回の控え"), rows: [
+                    ("旅行計画", String(localized: "\(count, format: .number.grouping(.never))件")),
+                    (String(localized: "保存した日時"), savedAt.formatted(.dateTime.month().day().hour().minute()))
                 ])
             }
         }
@@ -216,22 +217,22 @@ struct DataDiagnosticsView: View {
     private func cloudRows(_ report: DataDiagnostics.Report) -> [(String, String)] {
         var account = [("状態", report.accountStatus == .available ? "使えます" : "使えません")]
         // お問い合わせのときに読み上げてもらえるよう、iCloud の利用者 ID も出す
-        if let id = report.cloudUserId { account.append(("利用者 ID", id)) }
+        if let id = report.cloudUserId { account.append((String(localized: "利用者 ID"), id)) }
         switch report.cloud {
         case .counted(let counts):
             return account + [
-                    ("旅行計画", "\(counts.travelPlans)件"),
-                    ("最近削除した旅行計画", "\(counts.trashedTravelPlans)件"),
-                    ("予定", "\(counts.plans)件"),
-                    ("保存した場所", "\(counts.places)件")]
+                    ("旅行計画", String(localized: "\(counts.travelPlans, format: .number.grouping(.never))件")),
+                    ("最近削除した旅行計画", String(localized: "\(counts.trashedTravelPlans, format: .number.grouping(.never))件")),
+                    ("予定", String(localized: "\(counts.plans, format: .number.grouping(.never))件")),
+                    ("保存した場所", String(localized: "\(counts.places, format: .number.grouping(.never))件"))]
         case .zoneMissing:
-            return account + [("Travoryのデータ", "ありません")]
+            return account + [(String(localized: "Travoryのデータ"), String(localized: "ありません"))]
         case .zoneDeleted:
-            return account + [("Travoryのデータ", "削除されています")]
+            return account + [(String(localized: "Travoryのデータ"), String(localized: "削除されています"))]
         case .skipped:
             return account
         case .failed:
-            return account + [("Travoryのデータ", "確かめられませんでした")]
+            return account + [(String(localized: "Travoryのデータ"), String(localized: "確かめられませんでした"))]
         }
     }
 
@@ -339,28 +340,28 @@ extension DataDiagnostics.Verdict {
 
     var title: String {
         switch self {
-        case .fine(let count): return "旅行計画はこの端末にあります（\(count)件）"
-        case .partiallyLoaded: return "iCloudから読み込んでいる途中です"
-        case .inTrash(let count): return "最近削除した旅行計画に\(count)件あります"
-        case .otherUser(let count): return "別のアカウントの旅行計画が\(count)件あります"
-        case .iCloudUnavailable: return "iCloudにつながっていません"
-        case .cloudHasData(let count): return "iCloudに旅行計画が\(count)件残っています"
-        case .cloudDeleted: return "iCloudのTravoryのデータが削除されています"
-        case .cloudEmpty: return "iCloudに旅行計画が見つかりません"
-        case .unknown: return "iCloudの中を確かめられませんでした"
+        case .fine(let count): return String(localized: "旅行計画はこの端末にあります（\(count, format: .number.grouping(.never))件）")
+        case .partiallyLoaded: return String(localized: "iCloudから読み込んでいる途中です")
+        case .inTrash(let count): return String(localized: "最近削除した旅行計画に\(count, format: .number.grouping(.never))件あります")
+        case .otherUser(let count): return String(localized: "別のアカウントの旅行計画が\(count, format: .number.grouping(.never))件あります")
+        case .iCloudUnavailable: return String(localized: "iCloudにつながっていません")
+        case .cloudHasData(let count): return String(localized: "iCloudに旅行計画が\(count, format: .number.grouping(.never))件残っています")
+        case .cloudDeleted: return String(localized: "iCloudのTravoryのデータが削除されています")
+        case .cloudEmpty: return String(localized: "iCloudに旅行計画が見つかりません")
+        case .unknown: return String(localized: "iCloudの中を確かめられませんでした")
         }
     }
 
     var message: String {
         switch self {
         case .fine:
-            return "一覧に出ていないときは、旅行計画の上の絞り込み（すべて・進行中など）をお確かめください。"
+            return String(localized: "一覧に出ていないときは、旅行計画の上の絞り込み（すべて・進行中など）をお確かめください。")
         case .partiallyLoaded(let local, let cloud):
-            return "この端末に\(local)件、iCloudに\(cloud)件あります。通信できる場所で Travory を開いたまま、数分お待ちください。しばらくしても増えないときは、この結果を開発者に送ってください。"
+            return String(localized: "この端末に\(local, format: .number.grouping(.never))件、iCloudに\(cloud, format: .number.grouping(.never))件あります。通信できる場所で Travory を開いたまま、数分お待ちください。しばらくしても増えないときは、この結果を開発者に送ってください。")
         case .inTrash:
-            return "削除した旅行計画は、30日間は「プロフィール」→「最近削除した旅行計画」から戻せます。"
+            return String(localized: "削除した旅行計画は、30日間は「プロフィール」→「最近削除した旅行計画」から戻せます。")
         case .otherUser:
-            return "この端末には、前に別のApple アカウントでサインインしたときの旅行計画があります。下の「今のアカウントで表示する」で、一覧に出せます。"
+            return String(localized: "この端末には、前に別のApple アカウントでサインインしたときの旅行計画があります。下の「今のアカウントで表示する」で、一覧に出せます。")
         case .iCloudUnavailable:
             return ICloudGuidanceText.dataUnavailable
         case .cloudHasData:
@@ -372,11 +373,11 @@ extension DataDiagnostics.Verdict {
             3. それでも戻らないときは、この結果を開発者に送ってください。戻し方をご案内します
             """
         case .cloudDeleted:
-            return "設定の「iCloud」→「ストレージを管理」などから、Travory のデータが削除されています。iCloudから戻すことはできません。共有していた旅行計画は、同行者に共有コードを教えてもらうと参加し直せます。"
+            return String(localized: "設定の「iCloud」→「ストレージを管理」などから、Travory のデータが削除されています。iCloudから戻すことはできません。共有していた旅行計画は、同行者に共有コードを教えてもらうと参加し直せます。")
         case .cloudEmpty:
-            return "iCloudに Travory の旅行計画が保存されていませんでした。iCloudの容量がいっぱいだった、または Travory の iCloud がオフになっていたおそれがあります。共有していた旅行計画は、同行者に共有コードを教えてもらうと参加し直せます。この結果を開発者に送っていただければ、詳しくお調べします。"
+            return String(localized: "iCloudに Travory の旅行計画が保存されていませんでした。iCloudの容量がいっぱいだった、または Travory の iCloud がオフになっていたおそれがあります。共有していた旅行計画は、同行者に共有コードを教えてもらうと参加し直せます。この結果を開発者に送っていただければ、詳しくお調べします。")
         case .unknown:
-            return "通信できる場所で「もう一度確かめる」をお試しください。続くときは、この結果を開発者に送ってください。"
+            return String(localized: "通信できる場所で「もう一度確かめる」をお試しください。続くときは、この結果を開発者に送ってください。")
         }
     }
 }

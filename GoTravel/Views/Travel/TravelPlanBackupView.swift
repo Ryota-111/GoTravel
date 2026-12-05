@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 前回の控え（読むだけ）
@@ -148,7 +149,7 @@ private struct BackupPlanDetailView: View {
                     withAnimation(.easeInOut(duration: 0.2)) { tab = item }
                 } label: {
                     VStack(spacing: 6) {
-                        Text(item.rawValue)
+                        Text(item.rawValue.localizedForDisplay)
                             .font(.system(size: 16, weight: tab == item ? .bold : .regular))
                             .foregroundColor(tab == item ? palette.text : palette.subText)
                         Capsule()
@@ -175,7 +176,7 @@ private struct BackupPlanDetailView: View {
             let items = days.first { $0.dayNumber == selectedDay }?
                 .scheduleItems.sorted(by: ScheduleItem.chronologically) ?? []
             if items.isEmpty {
-                emptyText("この日の予定はありません")
+                emptyText(String(localized: "この日の予定はありません"))
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -284,7 +285,7 @@ private struct BackupPlanDetailView: View {
     private var reservationSection: some View {
         VStack(spacing: 12) {
             if plan.reservations.isEmpty {
-                emptyText("予約は登録されていません")
+                emptyText(String(localized: "予約は登録されていません"))
             }
             ForEach(plan.reservations.sorted { ($0.date ?? .distantFuture) < ($1.date ?? .distantFuture) }) { reservation in
                 reservationCard(reservation)
@@ -349,7 +350,7 @@ private struct BackupPlanDetailView: View {
                                 .foregroundColor(palette.text)
                         }
                         Spacer()
-                        Label(copiedId == reservation.id ? "コピーしました" : "コピー",
+                        Label(copiedId == reservation.id ? String(localized: "コピーしました") : String(localized: "コピー"),
                               systemImage: copiedId == reservation.id ? "checkmark" : "doc.on.doc")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(palette.accent)
@@ -400,7 +401,7 @@ private struct BackupPlanDetailView: View {
             if let kind = listKind {
                 let items = plan.items(of: kind)
                 if items.isEmpty {
-                    emptyText("まだありません")
+                    emptyText(String(localized: "まだありません"))
                 }
                 ForEach(items) { item in
                     HStack(spacing: 12) {
@@ -436,7 +437,7 @@ private struct BackupPlanDetailView: View {
                     .background(palette.cardBackground(radius: 14))
                 }
             } else {
-                emptyText("メモはありません")
+                emptyText(String(localized: "メモはありません"))
             }
         }
     }
@@ -498,14 +499,14 @@ private enum BackupFormat {
     /// 「10月1日(木)」
     static func day(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
     /// 「10/1 (木) — 10/7 (水)」
     static func dateRange(_ plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d (E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d (E)", template: "MdE")
         return "\(formatter.string(from: plan.startDate)) — \(formatter.string(from: plan.endDate))"
     }
 }

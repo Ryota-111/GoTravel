@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 書き出す前に、何を入れるかを選ぶ。画像とテキストで共通。
@@ -12,8 +13,8 @@ struct ExportOptionsView: View {
 
         var title: String {
             switch self {
-            case .image: return "画像で送る"
-            case .text: return "テキストで送る"
+            case .image: return String(localized: "画像で送る")
+            case .text: return String(localized: "テキストで送る")
             }
         }
 
@@ -25,8 +26,8 @@ struct ExportOptionsView: View {
 
         var confirmationCaution: String {
             switch self {
-            case .image: return "画像に残るので、渡す相手にご注意ください"
-            case .text: return "渡す相手にご注意ください"
+            case .image: return String(localized: "画像に残るので、渡す相手にご注意ください")
+            case .text: return String(localized: "渡す相手にご注意ください")
             }
         }
     }
@@ -89,8 +90,8 @@ struct ExportOptionsView: View {
     }
 
     private var exportButtonTitle: String {
-        guard canExport else { return "入れるものを選んでください" }
-        return format == .text ? "テキストを書き出す" : "\(pageCount)枚を書き出す"
+        guard canExport else { return String(localized: "入れるものを選んでください") }
+        return format == .text ? String(localized: "テキストを書き出す") : String(localized: "\(pageCount)枚を書き出す")
     }
 
     var body: some View {
@@ -126,7 +127,7 @@ struct ExportOptionsView: View {
 
     private var options: some View {
         VStack(spacing: 0) {
-            toggleRow("日程", detail: "\(plan.dayCount)日間・\(scheduleItemCount)件", isOn: $includesSchedule)
+            toggleRow(String(localized: "日程"), detail: String(localized: "\(plan.dayCount)日間・\(scheduleItemCount)件"), isOn: $includesSchedule)
 
             // 分け方は画像だけの話。テキストは1つにまとまる
             if format == .image && includesSchedule && daysWithItems.count > 1 {
@@ -150,7 +151,7 @@ struct ExportOptionsView: View {
 
             Divider().padding(.leading, 14)
 
-            toggleRow("予約", detail: "\(plan.reservations.count)件", isOn: $includesReservations)
+            toggleRow(String(localized: "予約"), detail: String(localized: "\(plan.reservations.count)件"), isOn: $includesReservations)
                 .disabled(plan.reservations.isEmpty)
                 .opacity(plan.reservations.isEmpty ? 0.5 : 1)
 
@@ -175,7 +176,7 @@ struct ExportOptionsView: View {
 
             Divider().padding(.leading, 14)
 
-            toggleRow("持ち物リスト", detail: "\(plan.items(of: .packing).count)件", isOn: $includesPacking)
+            toggleRow(String(localized: "持ち物リスト"), detail: String(localized: "\(plan.items(of: .packing).count)件"), isOn: $includesPacking)
                 .disabled(plan.items(of: .packing).isEmpty)
                 .opacity(plan.items(of: .packing).isEmpty ? 0.5 : 1)
         }

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import PhotosUI
 import MapKit
@@ -153,7 +154,7 @@ struct AddTravelPlanView: View {
                     .frame(width: 38, height: 38)
                     .background(uiAccentColor.opacity(0.08), in: Circle())
             }
-            .accessibilityLabel(currentStep > 0 ? "前の質問へ" : "閉じる")
+            .accessibilityLabel(currentStep > 0 ? String(localized: "前の質問へ") : String(localized: "閉じる"))
 
             Spacer()
 
@@ -324,8 +325,8 @@ struct AddTravelPlanView: View {
     private var step0Title: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                stepHeading("名前", question: "どんな旅行に\n行きますか？")
-                bigField("名前", text: $title, placeholder: "夏の北海道旅行", field: .title)
+                stepHeading(String(localized: "名前"), question: String(localized: "どんな旅行に\n行きますか？"))
+                bigField(String(localized: "名前"), text: $title, placeholder: String(localized: "夏の北海道旅行"), field: .title)
                 Spacer(minLength: 20)
             }
         }
@@ -335,8 +336,8 @@ struct AddTravelPlanView: View {
     private var step1Destination: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                stepHeading("行き先", question: "どこへ\n行きますか？", sub: "天気や地図に使います。")
-                bigField("行き先", text: $destination, placeholder: "北海道、沖縄、ソウル…", field: .destination) { value in
+                stepHeading(String(localized: "行き先"), question: String(localized: "どこへ\n行きますか？"), sub: String(localized: "天気や地図に使います。"))
+                bigField(String(localized: "行き先"), text: $destination, placeholder: String(localized: "北海道、沖縄、ソウル…"), field: .destination) { value in
                     destinationChanged(value)
                 }
                 // 候補（3.4）。国・地域つきで並べ、押して選べる
@@ -363,18 +364,18 @@ struct AddTravelPlanView: View {
     private var step2Dates: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                stepHeading("日程", question: "いつ\n行きますか？")
+                stepHeading(String(localized: "日程"), question: String(localized: "いつ\n行きますか？"))
                 VStack(spacing: 0) {
-                    dateRow(.start, label: "出発", date: $startDate)
+                    dateRow(.start, label: String(localized: "出発"), date: $startDate)
                     Rectangle().fill(uiAccentColor.opacity(0.08)).frame(height: 1).padding(.leading, 20)
-                    dateRow(.end, label: "帰る日", date: $endDate, from: startDate)
+                    dateRow(.end, label: String(localized: "帰る日"), date: $endDate, from: startDate)
                 }
                 .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(cardSurface))
                 .padding(.horizontal, 20)
 
                 if startDate <= endDate {
                     let nights = Calendar.current.dayDifference(from: startDate, to: endDate)
-                    Text(nights == 0 ? "日帰り" : "\(nights)泊\(nights + 1)日")
+                    Text(nights == 0 ? String(localized: "日帰り") : String(localized: "\(nights)泊\(nights + 1)日"))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(filledTripColor)
                         .padding(.horizontal, 20)
@@ -433,7 +434,7 @@ struct AddTravelPlanView: View {
     private var step3CoverImage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                stepHeading("表紙", question: "表紙の写真を\n選びますか？", sub: "あとからでも変えられます。")
+                stepHeading(String(localized: "表紙"), question: String(localized: "表紙の写真を\n選びますか？"), sub: String(localized: "あとからでも変えられます。"))
                 Group {
                     if let image = selectedImage {
                         selectedImageView(image: image)

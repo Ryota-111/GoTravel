@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 見た目の決まり
@@ -71,7 +72,7 @@ struct OnboardingView: View {
                     }
                 } label: {
                     HStack(spacing: 8) {
-                        Text(isLastPage ? "はじめる" : "次へ")
+                        Text(isLastPage ? String(localized: "はじめる") : String(localized: "次へ"))
                         Image(systemName: "arrow.right")
                     }
                     .font(.headline)
@@ -258,9 +259,9 @@ private struct OnboardingMock: View {
                                            startPoint: .topLeading, endPoint: .bottomTrailing))
 
                 VStack(spacing: 0) {
-                    scheduleRow("07:00", icon: "airplane", color: OnboardingStyle.blueBottom, title: "羽田 → 那覇")
-                    scheduleRow("12:30", icon: "fork.knife", color: OnboardingStyle.orange, title: "首里そばでお昼")
-                    scheduleRow("15:00", icon: "bed.double.fill", color: .purple, title: "ホテルにチェックイン")
+                    scheduleRow("07:00", icon: "airplane", color: OnboardingStyle.blueBottom, title: String(localized: "羽田 → 那覇"))
+                    scheduleRow("12:30", icon: "fork.knife", color: OnboardingStyle.orange, title: String(localized: "首里そばでお昼"))
+                    scheduleRow("15:00", icon: "bed.double.fill", color: .purple, title: String(localized: "ホテルにチェックイン"))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -277,7 +278,7 @@ private struct OnboardingMock: View {
                 .offset(x: -82, y: 122)
                 .onboardingEnter(index: 1, appeared: appeared)
 
-            chip(icon: "checklist", text: "持ち物 8/12", filled: false)
+            chip(icon: "checklist", text: String(localized: "持ち物 8/12"), filled: false)
                 .rotationEffect(.degrees(3))
                 .offset(x: 74, y: 104)
                 .onboardingEnter(index: 2, appeared: appeared)
@@ -349,8 +350,8 @@ private struct OnboardingMock: View {
                         Text("京都 ・ 11/23")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(OnboardingStyle.subInk)
-                        tag("神社")
-                        tag("紅葉")
+                        tag(String(localized: "神社"))
+                        tag(String(localized: "紅葉"))
                     }
                 }
                 Spacer(minLength: 0)
@@ -404,9 +405,9 @@ private struct OnboardingMock: View {
                         .foregroundStyle(OnboardingStyle.ink)
                     Spacer()
                     HStack(spacing: -9) {
-                        avatar("り", OnboardingStyle.blueBottom)
-                        avatar("さ", OnboardingStyle.orange)
-                        avatar("け", Color(red: 0.2, green: 0.7, blue: 0.5))
+                        avatar(String(localized: "り"), OnboardingStyle.blueBottom)
+                        avatar(String(localized: "さ"), OnboardingStyle.orange)
+                        avatar(String(localized: "け"), Color(red: 0.2, green: 0.7, blue: 0.5))
                     }
                 }
 
@@ -452,7 +453,7 @@ private struct OnboardingMock: View {
             .onboardingEnter(index: 0, appeared: appeared)
 
             HStack(spacing: 8) {
-                avatar("さ", OnboardingStyle.orange)
+                avatar(String(localized: "さ"), OnboardingStyle.orange)
                 Text("「首里そば」を追加")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(OnboardingStyle.ink)
@@ -645,13 +646,13 @@ struct OnboardingPage {
     /// 1ページに言うことは1つ。計画する → 残す → 一緒に
     static let all: [OnboardingPage] = [
         OnboardingPage(kind: .plan,
-                       title: "旅の計画を、ひとつに",
-                       description: "行程・持ち物・費用を1か所にまとめて、\n当日もそのまま使えます"),
+                       title: String(localized: "旅の計画を、ひとつに"),
+                       description: String(localized: "行程・持ち物・費用を1か所にまとめて、\n当日もそのまま使えます")),
         OnboardingPage(kind: .memory,
-                       title: "行った場所を、残す",
-                       description: "場所と写真を保存して、\n旅のあとはアルバムで振り返れます"),
+                       title: String(localized: "行った場所を、残す"),
+                       description: String(localized: "場所と写真を保存して、\n旅のあとはアルバムで振り返れます")),
         OnboardingPage(kind: .share,
-                       title: "みんなで、いっしょに",
-                       description: "共有コードで招待して、同じ計画を編集。\nアプリがない人にはウェブで見せられます")
+                       title: String(localized: "みんなで、いっしょに"),
+                       description: String(localized: "共有コードで招待して、同じ計画を編集。\nアプリがない人にはウェブで見せられます"))
     ]
 }

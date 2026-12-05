@@ -11,9 +11,9 @@ enum PlanType: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .outing:      return "おでかけ"
-        case .daily:       return "日常"
-        case .anniversary: return "記念日"
+        case .outing:      return String(localized: "おでかけ")
+        case .daily:       return String(localized: "日常")
+        case .anniversary: return String(localized: "記念日")
         }
     }
 
@@ -32,18 +32,18 @@ enum PlanType: String, Codable, CaseIterable {
     /// 説明を別の場所に置くと読まれないため、選択の真下に出す
     var inputSummary: String {
         switch self {
-        case .outing:      return "日程と、行きたい場所を登録します"
-        case .daily:       return "日付・時刻と、繰り返しを登録します"
-        case .anniversary: return "日付だけ。毎年くり返して、あと何日かを数えます"
+        case .outing:      return String(localized: "日程と、行きたい場所を登録します")
+        case .daily:       return String(localized: "日付・時刻と、繰り返しを登録します")
+        case .anniversary: return String(localized: "日付だけ。毎年くり返して、あと何日かを数えます")
         }
     }
 
     /// 名前欄に薄く出す例。何を入れる箱なのかは、説明文より例のほうが早い
     var titlePlaceholder: String {
         switch self {
-        case .outing:      return "鎌倉さんぽ"
-        case .daily:       return "ジム"
-        case .anniversary: return "結婚記念日"
+        case .outing:      return String(localized: "鎌倉さんぽ")
+        case .daily:       return String(localized: "ジム")
+        case .anniversary: return String(localized: "結婚記念日")
         }
     }
 }
@@ -63,10 +63,10 @@ enum PlanRecurrence: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .none:    return "なし"
-        case .weekly:  return "毎週"
-        case .monthly: return "毎月"
-        case .yearly:  return "毎年"
+        case .none:    return String(localized: "なし")
+        case .weekly:  return String(localized: "毎週")
+        case .monthly: return String(localized: "毎月")
+        case .yearly:  return String(localized: "毎年")
         }
     }
 

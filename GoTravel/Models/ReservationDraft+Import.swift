@@ -64,7 +64,7 @@ extension ReservationDraft {
             reservation.timeZoneIdentifier = startZone.identifier
         }
         if kind.usesRoute, let arrival, reservation.date != nil {
-            if arrival.hour == nil { missingTime.append("到着") }
+            if arrival.hour == nil { missingTime.append(String(localized: "到着")) }
             reservation.arrivalDate = Self.date(from: arrival, defaultHour: 12, in: arrivalZone)
             reservation.arrivalTimeZoneIdentifier = arrivalZone.identifier
         }
@@ -74,16 +74,16 @@ extension ReservationDraft {
         }
 
         if start == nil {
-            notes.append("日時が読み取れませんでした。分かれば入れてください")
+            notes.append(String(localized: "日時が読み取れませんでした。分かれば入れてください"))
         }
         if !missingTime.isEmpty {
             notes.append("\(missingTime.joined(separator: "・"))の時刻がメールに無かったので、仮の時刻を入れています")
         }
         if guessedYear {
-            notes.append("メールに年が無かったので、年を補っています")
+            notes.append(String(localized: "メールに年が無かったので、年を補っています"))
         }
         if confirmationNumber == nil {
-            notes.append("予約番号が見つかりませんでした")
+            notes.append(String(localized: "予約番号が見つかりませんでした"))
         }
         return ImportedReservation(reservation: reservation, notes: notes)
     }

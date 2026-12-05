@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import EventKit
 
@@ -87,7 +88,7 @@ struct CalendarExportSheet: View {
                         Button {
                             Task { await export() }
                         } label: {
-                            Label(isLinked ? "この内容で追加し直す" : "カレンダーに追加（\(drafts.count)件）",
+                            Label(isLinked ? String(localized: "この内容で追加し直す") : String(localized: "カレンダーに追加（\(drafts.count)件）"),
                                   systemImage: "calendar.badge.plus")
                                 .fontWeight(.semibold)
                         }
@@ -101,7 +102,7 @@ struct CalendarExportSheet: View {
                     if isLinked {
                         Button("カレンダーから外す", role: .destructive) {
                             service.unlink(linkKey)
-                            onFinish("カレンダーから外しました")
+                            onFinish(String(localized: "カレンダーから外しました"))
                             dismiss()
                         }
                     }
@@ -169,10 +170,10 @@ struct CalendarExportSheet: View {
             case .travel(let plan): try service.export(plan, options: options)
             case .plan(let plan): try service.export(plan)
             }
-            onFinish(wasLinked ? "追加した予定を直しました" : "カレンダーに追加しました")
+            onFinish(wasLinked ? String(localized: "追加した予定を直しました") : String(localized: "カレンダーに追加しました"))
             dismiss()
         } catch {
-            errorMessage = "カレンダーに書き込めませんでした。追加先のカレンダーを変えて、もう一度お試しください。"
+            errorMessage = String(localized: "カレンダーに書き込めませんでした。追加先のカレンダーを変えて、もう一度お試しください。")
         }
     }
 
@@ -282,11 +283,11 @@ struct CalendarExportSettingsView: View {
                     }
                 }
             } footer: {
-                Text(linkedCount > 0 ? "いま追加しているもの：\(linkedCount)件" : "")
+                Text(linkedCount > 0 ? String(localized: "いま追加しているもの：\(linkedCount)件") : "")
             }
         }
         .tint(themeManager.currentTheme.actionFill)
-        .navigationTitle("\(DeviceWord.name) のカレンダー")
+        .navigationTitle(String(localized: "\(DeviceWord.name) のカレンダー"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             service.refreshAuthorization()
@@ -299,7 +300,7 @@ struct CalendarExportSettingsView: View {
                             isPresented: $showsRemoveAll, titleVisibility: .visible) {
             Button("すべて外す", role: .destructive) {
                 for key in Array(service.state.links.keys) { service.unlink(key) }
-                message = "カレンダーから外しました"
+                message = String(localized: "カレンダーから外しました")
             }
         }
     }
@@ -315,7 +316,7 @@ struct CalendarExportSettingsView: View {
             do { try service.export(plan) } catch { failed += 1 }
         }
         calendarId = service.selectedCalendar?.calendarIdentifier
-        message = failed == 0 ? "カレンダーに追加しました" : "\(failed)件、追加できませんでした"
+        message = failed == 0 ? String(localized: "カレンダーに追加しました") : String(localized: "\(failed)件、追加できませんでした")
     }
 
     /// 表示をオンにするときは、まず許可をもらう。断られたら戻す
@@ -331,7 +332,7 @@ struct CalendarExportSettingsView: View {
                     if await service.requestAccess() {
                         service.showsExternalEvents = true
                     } else {
-                        message = "カレンダーへのアクセスが許可されていません。設定アプリの「Travory」→「カレンダー」で「フルアクセス」を選んでください。"
+                        message = String(localized: "カレンダーへのアクセスが許可されていません。設定アプリの「Travory」→「カレンダー」で「フルアクセス」を選んでください。")
                     }
                 }
             }

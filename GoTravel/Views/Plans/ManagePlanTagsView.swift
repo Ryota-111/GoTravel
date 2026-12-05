@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// タグの管理。並び順がそのまま一覧の絞り込み行の並びになる。
@@ -35,7 +36,7 @@ struct ManagePlanTagsView: View {
                 tagSection(categoryId: nil, title: PlanCategory.personalName)
                 ForEach(categoryManager.categories) { category in
                     tagSection(categoryId: category.id,
-                               title: category.isShared ? "\(category.name)（\(category.sharedWith.count)人で共有）" : category.name)
+                               title: category.isShared ? String(localized: "\(category.name)（\(category.sharedWith.count)人で共有）") : category.name)
                 }
             }
             .navigationTitle("タグ管理")
@@ -188,7 +189,7 @@ struct PlanTagEditorView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 40)
             }
-            .navigationTitle(editing == nil ? "タグを追加" : "タグを編集")
+            .navigationTitle(editing == nil ? String(localized: "タグを追加") : String(localized: "タグを編集"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -196,7 +197,7 @@ struct PlanTagEditorView: View {
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(editing == nil ? "追加" : "保存", action: save)
+                    Button(editing == nil ? String(localized: "追加") : String(localized: "保存"), action: save)
                         .foregroundColor(canSave ? selectedColor : themeManager.currentTheme.secondaryText)
                         .disabled(!canSave)
                 }
@@ -243,15 +244,15 @@ struct PlanTagEditorView: View {
 
     private var deleteMessage: String {
         if let editing, let category = PlanCategoryManager.shared.category(for: editing.categoryId), category.isShared {
-            return "「\(category.name)」のメンバー全員の予定からも、このタグが外れます。予定そのものは消えません。"
+            return String(localized: "「\(category.name)」のメンバー全員の予定からも、このタグが外れます。予定そのものは消えません。")
         }
-        return "付いている予定からもこのタグが外れます。予定そのものは消えません。"
+        return String(localized: "付いている予定からもこのタグが外れます。予定そのものは消えません。")
     }
 
     /// 一覧に出るのと同じ形で見せる。色を選んだ結果をここで確かめられる
     private var preview: some View {
         HStack(spacing: 12) {
-            Text(trimmedName.isEmpty ? "タグ名" : trimmedName)
+            Text(trimmedName.isEmpty ? String(localized: "タグ名") : trimmedName)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 12)

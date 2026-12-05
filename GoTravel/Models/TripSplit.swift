@@ -20,16 +20,24 @@ struct TripSplit: Codable, Equatable {
     /// 割り勘と同じ旅行の JSON に入れる。旅行に欄を足すと CloudKit の Production 反映が要るため。
     /// 3.0 以前はこの項目を読まないので、円として出る（数字はそのまま）
     var currencyCode: String?
+    /// 自分で決めた旅行の予算（4.1、この旅行の通貨で）。**nil なら決めていない。**
+    ///
+    /// 決めていないときは「予算」と呼ばず、予定・予約に入れた金額の合計を「予定の金額」として比べる
+    /// （「予算を決めた覚えがないのに超えていますと出る」というレビューから）。
+    /// 通貨と同じく旅行の JSON に入れるので、CloudKit のスキーマ変更は要らない。4.0 以前はこの項目を読まない
+    var budget: Double?
 
-    var isEmpty: Bool { companions.isEmpty && expenses.isEmpty && currencyCode == nil }
+    var isEmpty: Bool { companions.isEmpty && expenses.isEmpty && currencyCode == nil && budget == nil }
 
-    init(companions: [TripCompanion] = [], expenses: [TripExpense] = [], currencyCode: String? = nil) {
+    init(companions: [TripCompanion] = [], expenses: [TripExpense] = [], currencyCode: String? = nil,
+         budget: Double? = nil) {
         self.companions = companions
         self.expenses = expenses
         self.currencyCode = currencyCode
+        self.budget = budget
     }
 
-    enum CodingKeys: String, CodingKey { case companions, expenses, currencyCode }
+    enum CodingKeys: String, CodingKey { case companions, expenses, currencyCode, budget }
 
     // 通貨だけ決めた旅行では、同行者・支出の欄が無いこともある
     init(from decoder: Decoder) throws {
@@ -37,6 +45,7 @@ struct TripSplit: Codable, Equatable {
         companions = try container.decodeIfPresent([TripCompanion].self, forKey: .companions) ?? []
         expenses = try container.decodeIfPresent([TripExpense].self, forKey: .expenses) ?? []
         currencyCode = try container.decodeIfPresent(String.self, forKey: .currencyCode)
+        budget = try container.decodeIfPresent(Double.self, forKey: .budget)
     }
 
     static func decode(_ json: String?) -> TripSplit {
@@ -85,7 +94,7 @@ struct TripExpense: Codable, Equatable, Identifiable {
 
     /// 精算の受け渡しを済ませた記録
     static func settlement(from: String, to: String, amount: Double, date: Date) -> TripExpense {
-        TripExpense(title: "精算", amount: amount, date: date, paidBy: from, splitWith: [to], isSettlement: true)
+        TripExpense(title: String(localized: "精算"), amount: amount, date: date, paidBy: from, splitWith: [to], isSettlement: true)
     }
 }
 
@@ -273,7 +282,7 @@ extension TravelPlan {
     /// 割り勘に入る人の名前（共有メンバーの呼び方・同行者の名前）
     func splitMemberName(_ id: String, names: [String: String], myUserId: String?) -> String {
         if let companion = split.companions.first(where: { $0.id == id }) { return companion.name }
-        if !isShared || sharedWith.isEmpty { return "自分" }
+        if !isShared || sharedWith.isEmpty { return String(localized: "自分") }
         return SharedMembers.displayName(of: id, names: names, members: sharedWith, myUserId: myUserId)
     }
 }

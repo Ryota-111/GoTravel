@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 import PhotosUI
@@ -181,16 +182,16 @@ struct PlacesListView: View {
         FloatingAddMenu(
             isOpen: $addMenuOpen.animation(.easeInOut(duration: 0.2)),
             entries: [
-                .init(id: "link", english: "from a link", title: "コピーしたリンクから",
+                .init(id: "link", english: "from a link", title: String(localized: "コピーしたリンクから"),
                       icon: "doc.on.clipboard", action: pasteLink),
-                .init(id: "screenshot", english: "from screenshots", title: "スクリーンショットから",
+                .init(id: "screenshot", english: "from screenshots", title: String(localized: "スクリーンショットから"),
                       icon: "camera.viewfinder") { showsScreenshotPicker = true },
                 // いちばん使うものを＋のすぐ上に
-                .init(id: "map", english: "search the map", title: "地図で探す",
+                .init(id: "map", english: "search the map", title: String(localized: "地図で探す"),
                       icon: "map") { showsMapSearch = true },
             ],
-            buttonLabel: "場所を追加",
-            accessibilityHint: "地図・スクリーンショット・コピーしたリンクから選べます",
+            buttonLabel: String(localized: "場所を追加"),
+            accessibilityHint: String(localized: "地図・スクリーンショット・コピーしたリンクから選べます"),
             identifier: "placesAddButton")
         .background(
             NavigationLink(destination: MapHomeView(), isActive: $showsMapSearch) { EmptyView() }
@@ -454,7 +455,7 @@ struct PlacesListView: View {
                     .background(textColor.opacity(0.1))
                     .clipShape(Circle())
             }
-            .accessibilityLabel(showMap ? "リスト表示に切り替え" : "マップ表示に切り替え")
+            .accessibilityLabel(showMap ? String(localized: "リスト表示に切り替え") : String(localized: "マップ表示に切り替え"))
 
             // 旅行計画（しおり）には提携リンクを置かないので、ここを入口にする
             NavigationLink(destination: ExperienceSearchView()) {
@@ -502,20 +503,20 @@ struct PlacesListView: View {
     }
 
     private var emptyTitle: String {
-        if vm.places.contains(where: listMode.includes) { return "選んだカテゴリ・県の場所はありません" }
+        if vm.places.contains(where: listMode.includes) { return String(localized: "選んだカテゴリ・県の場所はありません") }
         switch listMode {
-        case .wish: return "行きたい場所はまだありません"
-        case .visited: return "行った場所はまだありません"
+        case .wish: return String(localized: "行きたい場所はまだありません")
+        case .visited: return String(localized: "行った場所はまだありません")
         }
     }
 
     private var emptyMessage: String {
-        if vm.places.contains(where: listMode.includes) { return "別のカテゴリや県を選ぶか、場所を追加しましょう" }
+        if vm.places.contains(where: listMode.includes) { return String(localized: "別のカテゴリや県を選ぶか、場所を追加しましょう") }
         switch listMode {
         case .wish:
-            return "Google マップや食べログで見つけた場所は「共有」から Travory へ、Instagram・TikTok はスクリーンショットを「＋」から入れられます"
+            return String(localized: "Google マップや食べログで見つけた場所は「共有」から Travory へ、Instagram・TikTok はスクリーンショットを「＋」から入れられます")
         case .visited:
-            return "行きたい場所の「⋯」から「行った！」にすると、ここに移ります"
+            return String(localized: "行きたい場所の「⋯」から「行った！」にすると、ここに移ります")
         }
     }
 
@@ -733,7 +734,7 @@ struct PlacesListView: View {
                 areaMenu
 
                 categoryChip(
-                    title: "すべて",
+                    title: String(localized: "すべて"),
                     icon: "square.grid.2x2.fill",
                     color: themeManager.currentTheme.actionFill,
                     count: vm.places.count,
@@ -787,7 +788,7 @@ struct PlacesListView: View {
             HStack(spacing: 6) {
                 Image(systemName: "map")
                     .font(.system(size: 12, weight: .semibold))
-                Text(selectedArea?.title ?? "県")
+                Text(selectedArea?.title ?? String(localized: "県"))
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
@@ -863,7 +864,7 @@ struct PlacesListView: View {
 
     // MARK: - Helper Methods
     private func formattedDate(_ place: VisitedPlace) -> String {
-        guard let visitedAt = place.visitedAt else { return "いつか行きたい" }
+        guard let visitedAt = place.visitedAt else { return String(localized: "いつか行きたい") }
         return DateFormatter.japaneseDate.string(from: visitedAt)
     }
 
@@ -885,8 +886,8 @@ enum PlaceListMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .wish: return "行きたい"
-        case .visited: return "行った"
+        case .wish: return String(localized: "行きたい")
+        case .visited: return String(localized: "行った")
         }
     }
 

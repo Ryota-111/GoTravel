@@ -93,3 +93,89 @@ https://ryota-111.github.io/Travory_PrivacyPolicy/
 ## プロモーション用テキスト
 
 使っていない（4.0 時点）。
+
+## English (U.S.)（4.1 で英語に対応したときの下書き）
+
+App Store Connect の「English (U.S.)」に入れる。日本語の説明文を、4.0 の Pro（年額・月額・買い切り）に合わせて英語にしたもの。
+日本だけの機能（日本全国フォトマップ、アソビュー）は、ふれる程度にしている。
+プライバシーポリシーのページ（GitHub Pages）は今は日本語だけ。英語の版も用意したほうがよい。
+
+### Subtitle（上限30字）
+
+```
+Itinerary, bookings and costs
+```
+
+### Keywords（上限100字）
+
+```
+travel,trip,planner,itinerary,booking,packing,budget,split,japan,share,schedule,journal,map,photo
+```
+
+### Promotional Text（上限170字）
+
+```
+Plan your trip in one place: itinerary, bookings, costs and packing. Share it with your travel companions and edit the same plan together.
+```
+
+### Description
+
+```
+Travory brings your trip's itinerary, bookings, costs, and packing list together in one trip plan. Share it with the people you travel with and get ready while looking at the same plan.
+
+PLAN YOUR ITINERARY
+- Build multi-day trips with a timetable for each day
+- Add a place, end time, cost, notes, and links to each plan
+- Follow each day's route on the map, and get directions in Apple Maps or Google Maps
+- See the weather at your destination for each day of the trip
+- Time zone support for trips abroad: plans entered in local time stay correct when you arrive
+- Paste an itinerary made with ChatGPT or similar, and add it as plans for each day (Travory Pro)
+
+KEEP YOUR BOOKINGS TOGETHER
+- Flights, trains, hotels, rental cars, parking, restaurants, and tickets in one place
+- Tap a confirmation number to copy it
+- Paste a booking confirmation email or choose a screenshot, and the details that can be read are filled in (Travory Pro). Emails and images are read only on your device and never sent anywhere
+
+COSTS AND SPLITTING
+- Costs on plans and bookings add up to a budget for the whole trip
+- Enter costs in foreign currencies and convert them at your exchange rate
+- Compare with the amounts you actually spent
+- See who owes whom when you split costs
+
+SHARE WITH YOUR COMPANIONS
+- Send a share code to edit the same trip together
+- Choose who joins each plan, and filter the timetable by person
+- Share packing lists, souvenirs, things to do, trip notes, and photos
+- People without the app can view the trip on the web
+
+OUTINGS AND EVERYDAY PLANS
+- Manage day trips and everyday plans with the calendar
+- Anniversaries, repeating plans, and reminder notifications
+
+MEMORIES
+- Save places you visited with photos, notes, and categories
+- Make photo collages, posters, journals, and travel digest videos from your trip photos
+- Fill in a photo map of Japan, prefecture by prefecture
+
+WIDGETS
+See the days until your next trip and your upcoming plans on your Home Screen.
+
+TRAVORY PRO
+Choose yearly (with a 1-week free trial), monthly, or a one-time purchase.
+- Import from booking emails, screenshots, and itinerary text
+- Additional themes that change fonts and shapes too
+- iCloud photo backup, so your photos stay when you change devices
+- All memory designs, with no watermark
+Trips, entering bookings by hand, plans, saved places, albums, sharing, to-do lists, and costs and splitting are free.
+Yearly and monthly subscriptions renew automatically unless canceled at least 24 hours before the end of the period. You can manage or cancel them in your Apple Account settings.
+
+YOUR DATA
+- Your data is saved in your own iCloud and syncs across devices with the same Apple Account
+- Sign in with Apple and iCloud are required
+- The developer can't see your plans or photos
+
+Travory is made by one developer. Send your feedback from Feedback & Requests in your Profile.
+
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://ryota-111.github.io/Travory_PrivacyPolicy/
+```

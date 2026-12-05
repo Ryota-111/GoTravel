@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import AVKit
 import Photos
@@ -142,7 +143,7 @@ struct TripDigestView: View {
                 createdFree = nil
             }) {
                 NavigationStack {
-                    FreeMemorySetupView(purpose: "旅のダイジェスト", showsPreview: false) { memory in
+                    FreeMemorySetupView(purpose: String(localized: "旅のダイジェスト"), showsPreview: false) { memory in
                         createdFree = memory
                         settingUpFree = false
                     }
@@ -450,7 +451,7 @@ extension TripDigest.Scope: Identifiable {
     /// 「旅行全体」「Day 2・9月22日(火)」
     func label(plan: TravelPlan) -> String {
         switch self {
-        case .trip: return "旅行全体"
+        case .trip: return String(localized: "旅行全体")
         case .day(let n): return "Day \(n)・\(TravelPlanTextExporter.dateString(plan.date(forDay: n)))"
         }
     }
@@ -585,7 +586,7 @@ private struct DigestCoverCard: View {
         var seen: [String] = []
         for name in clips.compactMap(\.placeName) where !seen.contains(name) { seen.append(name) }
         guard !seen.isEmpty else { return nil }
-        return seen.prefix(2).joined(separator: "・") + (seen.count > 2 ? " ほか" : "")
+        return seen.prefix(2).joined(separator: "・") + (seen.count > 2 ? String(localized: " ほか") : "")
     }
 
     var body: some View {
@@ -623,7 +624,7 @@ private struct DigestCoverCard: View {
                         .opacity(0.9)
                     // 押すと進めることを、ボタンの形で見せる
                     HStack(spacing: 4) {
-                        Text(clips.isEmpty ? "写真を足して作る" : "この範囲で作る")
+                        Text(clips.isEmpty ? String(localized: "写真を足して作る") : String(localized: "この範囲で作る"))
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.bold))
                     }
@@ -673,7 +674,7 @@ private struct DigestCoverCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("旅行全体")
                     .font(.system(size: 34, weight: .bold))
-                Text(plan.dayCount > 1 ? "\(plan.dayCount)日間をまとめて1本に" : "1日をまとめて1本に")
+                Text(plan.dayCount > 1 ? String(localized: "\(plan.dayCount)日間をまとめて1本に") : String(localized: "1日をまとめて1本に"))
                     .font(.subheadline.weight(.semibold))
                 Text("\(TravelPlanTextExporter.dateString(plan.startDate)) 〜 \(TravelPlanTextExporter.dateString(plan.endDate))")
                     .font(.caption)
@@ -709,7 +710,7 @@ private struct MakingOverlay: View {
             Color.black.opacity(0.2).ignoresSafeArea()
             VStack(spacing: 12) {
                 ProgressView(value: progress).frame(maxWidth: 220)
-                Text(cancelling ? "やめています…" : "動画を作っています…")
+                Text(cancelling ? String(localized: "やめています…") : String(localized: "動画を作っています…"))
                     .font(.subheadline).foregroundColor(.secondary)
                 Button("やめる", role: .cancel) {
                     cancelling = true
@@ -875,8 +876,8 @@ private struct DigestReviewView: View {
     private var photoList: some View {
             LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
                 Text(usesAll
-                     ? "選んだ写真を全部、撮った順に流します。写真を押すと大きく見られ、外したり、出す文字や時刻を変えたりできます。「並べ替え」で流す順番を、「＋ 足す」で写真を足せます。"
-                     : "写真を押すと大きく見られ、外したり、その日の別の写真に選び直したり、出す文字や時刻を変えたりできます。「＋ 足す」で、あとからもらった写真も入れられます。「並べ替え」で、流す順番を変えられます。")
+                     ? String(localized: "選んだ写真を全部、撮った順に流します。写真を押すと大きく見られ、外したり、出す文字や時刻を変えたりできます。「並べ替え」で流す順番を、「＋ 足す」で写真を足せます。")
+                     : String(localized: "写真を押すと大きく見られ、外したり、その日の別の写真に選び直したり、出す文字や時刻を変えたりできます。「＋ 足す」で、あとからもらった写真も入れられます。「並べ替え」で、流す順番を変えられます。"))
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 4)
@@ -1015,7 +1016,7 @@ private struct DigestReviewView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(.accentColor)
-                .accessibilityLabel(day == 0 ? "順番を並べ替える" : "Day \(day)の順番を並べ替える")
+                .accessibilityLabel(day == 0 ? String(localized: "順番を並べ替える") : String(localized: "Day \(day)の順番を並べ替える"))
             }
             PhotosPicker(selection: Binding(get: { picking },
                                             set: { pickingDay = day; picking = $0 }),
@@ -1028,7 +1029,7 @@ private struct DigestReviewView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().stroke(Color.accentColor.opacity(0.5), lineWidth: 1))
             }
-            .accessibilityLabel(day == 0 ? "写真を足す" : "Day \(day)に写真を足す")
+            .accessibilityLabel(day == 0 ? String(localized: "写真を足す") : String(localized: "Day \(day)に写真を足す"))
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
@@ -1108,7 +1109,7 @@ private struct DigestReviewView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(clip.timeText)\(clip.placeName.map { "・\($0)" } ?? "")")
-        .accessibilityHint(excludedStyle ? "押すと戻します" : "押すと大きく表示します")
+        .accessibilityHint(excludedStyle ? String(localized: "押すと戻します") : String(localized: "押すと大きく表示します"))
     }
 
     // MARK: 足す・外す・時刻
@@ -1609,18 +1610,18 @@ private struct DigestPreviewSheet: View {
                 .font(.caption2)
                 .foregroundColor(.white.opacity(0.5))
             HStack(spacing: 8) {
-                actionButton("文字", systemImage: "textformat", badge: proStore.isPurchased ? nil : "Pro") {
+                actionButton(String(localized: "文字"), systemImage: "textformat", badge: proStore.isPurchased ? nil : "Pro") {
                     editCaption()
                 }
                 PhotosPicker(selection: $adding, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
-                    actionLabel("足す", systemImage: "plus.rectangle.on.rectangle")
+                    actionLabel(String(localized: "足す"), systemImage: "plus.rectangle.on.rectangle")
                 }
                 .buttonStyle(.plain)
                 .disabled(current == nil)
                 .accessibilityLabel("このコマのあとに写真を足す")
-                actionButton("選び直す", systemImage: "photo.on.rectangle") { swapping = true }
-                actionButton("トリミング", systemImage: "crop") { trimming = true }
-                actionButton("外す", systemImage: "eye.slash") {
+                actionButton(String(localized: "選び直す"), systemImage: "photo.on.rectangle") { swapping = true }
+                actionButton(String(localized: "トリミング"), systemImage: "crop") { trimming = true }
+                actionButton(String(localized: "外す"), systemImage: "eye.slash") {
                     if let current { onExclude(current) }
                 }
             }
@@ -1779,7 +1780,7 @@ private struct DigestReorderSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle(day == 0 ? "流す順番" : "Day \(day)の順番")
+            .navigationTitle(day == 0 ? String(localized: "流す順番") : String(localized: "Day \(day)の順番"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -2115,7 +2116,7 @@ struct DigestTextPositionPicker: View {
 
     /// 3つの位置の文字を、動画と同じ部品で描く（縮めて持つ）
     private func renderOverlays() {
-        let clip = sample ?? TripDigest.Clip(sourceId: "sample", dayNumber: 1, date: Date(), timeText: "14:05", placeName: "首里城")
+        let clip = sample ?? TripDigest.Clip(sourceId: "sample", dayNumber: 1, date: Date(), timeText: "14:05", placeName: String(localized: "首里城"))
         let context = CIContext()
         var result: [String: UIImage] = [:]
         for position in TripDigestComposer.TextPosition.allCases {
@@ -2194,7 +2195,7 @@ private struct DigestSwapView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 6))
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel(source.id == current ? "今のコマ" : "この写真にする")
+                                .accessibilityLabel(source.id == current ? String(localized: "今のコマ") : String(localized: "この写真にする"))
                             }
                         }
                     } header: {
@@ -2300,8 +2301,8 @@ private struct DigestLivePreview: View {
                         .background(Circle().fill(Color(.tertiarySystemFill)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(paused ? "見本を流す" : "見本を止める")
-                Text(clips.isEmpty ? "見本" : "\(index % clips.count + 1) / \(clips.count)コマ・押すと大きく見られます")
+                .accessibilityLabel(paused ? String(localized: "見本を流す") : String(localized: "見本を止める"))
+                Text(clips.isEmpty ? String(localized: "見本") : String(localized: "\(index % clips.count + 1) / \(clips.count)コマ・押すと大きく見られます"))
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .monospacedDigit()

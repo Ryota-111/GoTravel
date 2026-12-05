@@ -1,3 +1,4 @@
+import Foundation
 import AVFoundation
 import Photos
 import UIKit
@@ -30,11 +31,11 @@ enum TripDigestComposer {
 
         var name: String {
             switch self {
-            case .bottomLeft: return "左下"
-            case .center: return "真ん中"
-            case .topRight: return "右上"
-            case .cameraDate: return "カメラの日付"
-            case .hidden: return "なし"
+            case .bottomLeft: return String(localized: "左下")
+            case .center: return String(localized: "真ん中")
+            case .topRight: return String(localized: "右上")
+            case .cameraDate: return String(localized: "カメラの日付")
+            case .hidden: return String(localized: "なし")
             }
         }
 
@@ -76,9 +77,9 @@ enum TripDigestComposer {
 
         var errorDescription: String? {
             switch self {
-            case .noAccess: return "写真へのアクセスが許可されていません。設定アプリの「Travory」→「写真」から許可してください。"
-            case .empty: return "この期間に撮った写真や動画が見つかりませんでした。"
-            case .failed: return "動画を作れませんでした。もう一度お試しください。"
+            case .noAccess: return String(localized: "写真へのアクセスが許可されていません。設定アプリの「Travory」→「写真」から許可してください。")
+            case .empty: return String(localized: "この期間に撮った写真や動画が見つかりませんでした。")
+            case .failed: return String(localized: "動画を作れませんでした。もう一度お試しください。")
             }
         }
     }
@@ -716,7 +717,7 @@ extension TripDigestComposer {
             }
             let titleFont = UIFont.systemFont(ofSize: 110, weight: .bold)
             draw("Travory", font: titleFont, color: .white, y: renderSize.height * 0.42)
-            draw("旅のしおりと旅行記録", font: .systemFont(ofSize: 44, weight: .medium),
+            draw(String(localized: "旅のしおりと旅行記録"), font: .systemFont(ofSize: 44, weight: .medium),
                  color: UIColor(white: 1, alpha: 0.7), y: renderSize.height * 0.42 + titleFont.lineHeight * 1.3 + 10)
         }
         return image.cgImage.map { CIImage(cgImage: $0) }

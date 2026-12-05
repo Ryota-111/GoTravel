@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 前の旅行のリストを、いまの旅行に取り込む。
@@ -127,7 +128,7 @@ struct PackingImportView: View {
 
     private func dateRange(_ plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "yyyy/M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy/M/d", template: "yMd")
         return formatter.string(from: plan.startDate)
     }
 }
@@ -195,7 +196,7 @@ private struct PackingImportItemsView: View {
                     Text("\(sourceTitle)の\(kind.title)")
                     Spacer()
                     if !selectable.isEmpty {
-                        Button(allSelected ? "選択を解除" : "すべて選択") {
+                        Button(allSelected ? String(localized: "選択を解除") : String(localized: "すべて選択")) {
                             selected = allSelected ? [] : Set(selectable.map(\.id))
                         }
                         .font(.caption.weight(.semibold))
@@ -210,7 +211,7 @@ private struct PackingImportItemsView: View {
             Button {
                 onImport(items.filter { selected.contains($0.id) })
             } label: {
-                Text(selected.isEmpty ? "持ってくるものを選んでください" : "\(selected.count)件を追加")
+                Text(selected.isEmpty ? String(localized: "持ってくるものを選んでください") : String(localized: "\(selected.count)件を追加"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(selected.isEmpty ? theme.secondaryText : ThemePreset.readableText(on: theme.actionFill))
                     .frame(maxWidth: .infinity)

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - アカウント削除
@@ -11,17 +12,17 @@ import SwiftUI
 enum AccountDeletionBackup {
 
     static func text(travelPlans: [TravelPlan], plans: [Plan], places: [VisitedPlace], now: Date = Date()) -> String {
-        var sections: [String] = ["Travory の控え（\(TravelPlanTextExporter.dateString(now))）"]
+        var sections: [String] = [String(localized: "Travory の控え（\(TravelPlanTextExporter.dateString(now))）")]
 
         if !travelPlans.isEmpty {
-            sections.append("■ 旅行計画（\(travelPlans.count)件）")
+            sections.append(String(localized: "■ 旅行計画（\(travelPlans.count)件）"))
             for plan in travelPlans.sorted(by: { $0.startDate > $1.startDate }) {
                 sections.append(TravelPlanTextExporter.fullItinerary(for: plan, includesConfirmationNumbers: true))
             }
         }
 
         if !plans.isEmpty {
-            var lines = ["■ 予定（\(plans.count)件）"]
+            var lines = [String(localized: "■ 予定（\(plans.count)件）")]
             for plan in plans.sorted(by: { $0.startDate > $1.startDate }) {
                 var line = "・\(TravelPlanTextExporter.dateString(plan.startDate))"
                 if let time = plan.timeRangeText { line += " \(time)" }
@@ -33,7 +34,7 @@ enum AccountDeletionBackup {
         }
 
         if !places.isEmpty {
-            var lines = ["■ 保存した場所（\(places.count)件）"]
+            var lines = [String(localized: "■ 保存した場所（\(places.count)件）")]
             for place in places.sorted(by: { ($0.visitedAt ?? $0.createdAt) > ($1.visitedAt ?? $1.createdAt) }) {
                 var line = "・\(place.title)"
                 if let address = place.address, !address.isEmpty { line += "（\(address)）" }
@@ -51,7 +52,7 @@ enum AccountDeletionBackup {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Travory_控え_\(formatter.string(from: now)).txt")
+            .appendingPathComponent(String(localized: "Travory_控え_\(formatter.string(from: now)).txt"))
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             return url
@@ -78,7 +79,7 @@ struct AccountDeletionView: View {
     @State private var showsFinalConfirm = false
     @State private var showsDiagnostics = false
 
-    private static let confirmationWord = "削除"
+    private static let confirmationWord = String(localized: "削除")
 
     private var canDelete: Bool {
         confirmation.trimmingCharacters(in: .whitespacesAndNewlines) == Self.confirmationWord
@@ -98,8 +99,8 @@ struct AccountDeletionView: View {
                 Text("アカウントを削除すると、この iPhone と iCloud から、次のデータがすべて消えます。ほかの iPhone や iPad からも消えます。")
                     .font(.subheadline)
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(["旅行計画（最近削除した旅行計画も）", "予定・記念日・予定のカテゴリ（カレンダー）", "保存した場所・カテゴリー",
-                             "アルバム・写真", "持ち物の候補・やることリスト"], id: \.self) { item in
+                    ForEach([String(localized: "旅行計画（最近削除した旅行計画も）"), String(localized: "予定・記念日・予定のカテゴリ（カレンダー）"), String(localized: "保存した場所・カテゴリー"),
+                             String(localized: "アルバム・写真"), String(localized: "持ち物の候補・やることリスト")], id: \.self) { item in
                         Label(item, systemImage: "minus.circle")
                             .font(.subheadline)
                     }
@@ -125,7 +126,7 @@ struct AccountDeletionView: View {
                 Button {
                     makeBackup()
                 } label: {
-                    Label(didSaveBackup ? "控えを保存しました（もう一度保存する）" : "控えを保存する（テキスト）",
+                    Label(didSaveBackup ? String(localized: "控えを保存しました（もう一度保存する）") : String(localized: "控えを保存する（テキスト）"),
                           systemImage: didSaveBackup ? "checkmark.circle.fill" : "square.and.arrow.down")
                 }
             } header: {
@@ -167,8 +168,8 @@ struct AccountDeletionView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text(didSaveBackup
-                 ? "iCloud のデータも含めて、すべて消えます。"
-                 : "控えをまだ保存していません。iCloud のデータも含めて、すべて消えます。")
+                 ? String(localized: "iCloud のデータも含めて、すべて消えます。")
+                 : String(localized: "控えをまだ保存していません。iCloud のデータも含めて、すべて消えます。"))
         }
         .sheet(isPresented: $showsDiagnostics) {
             DataDiagnosticsView()

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -156,8 +157,8 @@ struct MapPlaceSearchView: View {
 
             // 検索で出ないときの逃げ道を、その場で伝える
             Text(searchFailed
-                 ? "見つかりませんでした。地図の施設を押すか、地図を長押ししてピンを立てて選べます。"
-                 : "地図に出ている施設は、押すとそのまま選べます。見つからないときは長押しでピンを立てられます。")
+                 ? String(localized: "見つかりませんでした。地図の施設を押すか、地図を長押ししてピンを立てて選べます。")
+                 : String(localized: "地図に出ている施設は、押すとそのまま選べます。見つからないときは長押しでピンを立てられます。"))
                 .font(.caption2)
                 .foregroundColor(searchFailed ? themeManager.currentTheme.error : themeManager.currentTheme.secondaryText)
                 .padding(.horizontal, 4)
@@ -187,7 +188,7 @@ struct MapPlaceSearchView: View {
                                 .foregroundColor(themeManager.currentTheme.error)
                                 .font(.system(size: 22))
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(result.name ?? "名称なし")
+                                Text(result.name ?? String(localized: "名称なし"))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundColor(.primary)
                                 if let address = result.placemark.title {
@@ -223,8 +224,8 @@ struct MapPlaceSearchView: View {
     @ViewBuilder
     private var bottomPanel: some View {
         if let result = selectedResult {
-            choiceCard(name: result.name ?? "名称なし", address: result.placemark.title) {
-                pick(PickedPlace(name: result.name ?? "名称なし",
+            choiceCard(name: result.name ?? String(localized: "名称なし"), address: result.placemark.title) {
+                pick(PickedPlace(name: result.name ?? String(localized: "名称なし"),
                                  address: result.placemark.title,
                                  latitude: result.placemark.coordinate.latitude,
                                  longitude: result.placemark.coordinate.longitude))

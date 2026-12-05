@@ -17,8 +17,8 @@ enum PlaceArea: Hashable {
     var title: String {
         switch self {
         case .prefecture(let prefecture): return prefecture.name
-        case .abroad: return "海外"
-        case .unknown: return "県が分からない場所"
+        case .abroad: return String(localized: "海外")
+        case .unknown: return String(localized: "県が分からない場所")
         }
     }
 

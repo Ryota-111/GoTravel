@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Calendar Timeline Item Model
@@ -102,7 +103,13 @@ struct CalendarView: View {
         cal.firstWeekday = 2  // 2 = 月曜日始まり (1 = 日曜日, 2 = 月曜日)
         return cal
     }()
-    private let daysOfWeek = ["月", "火", "水", "木", "金", "土", "日"]
+    /// 月曜はじまりの曜日。日本語は「月 火 水…」、英語は「Mon Tue Wed…」
+    private let daysOfWeek: [String] = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLanguage.locale
+        let symbols = calendar.shortStandaloneWeekdaySymbols
+        return Array(symbols[1...]) + [symbols[0]]
+    }()
 
     var body: some View {
         NavigationView {
@@ -346,7 +353,7 @@ struct CalendarView: View {
     /// 題名に出すカテゴリの名前
     private var categorySelectionName: String {
         switch categorySelection {
-        case .all: return "すべて"
+        case .all: return String(localized: "すべて")
         case .personal: return PlanCategory.personalName
         case .category(let id): return categoryManager.name(for: id)
         }
@@ -460,7 +467,7 @@ struct CalendarView: View {
             Button {
                 showsTagFilter = true
             } label: {
-                Label(names.isEmpty ? "タグ" : names, systemImage: "number")
+                Label(names.isEmpty ? String(localized: "タグ") : names, systemImage: "number")
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
             }
@@ -562,7 +569,7 @@ struct CalendarView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name)の予定")
-        .accessibilityValue(isOn ? "表示中" : "非表示")
+        .accessibilityValue(isOn ? String(localized: "表示中") : String(localized: "非表示"))
     }
 
     // MARK: - Computed Properties
@@ -711,14 +718,14 @@ struct CalendarView: View {
         let isEndDate = calendar.isDate(plan.endDate, inSameDayAs: selectedDate)
 
         if isStartDate && isEndDate {
-            return "日帰り旅行"
+            return String(localized: "日帰り旅行")
         } else if isStartDate {
-            return "出発日 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "出発日 - \(dateRangeString(plan.startDate, plan.endDate))")
         } else if isEndDate {
-            return "最終日 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "最終日 - \(dateRangeString(plan.startDate, plan.endDate))")
         } else {
             let dayNumber = calendar.dayDifference(from: plan.startDate, to: selectedDate)
-            return "\(dayNumber + 1)日目 - \(dateRangeString(plan.startDate, plan.endDate))"
+            return String(localized: "\(dayNumber + 1)日目 - \(dateRangeString(plan.startDate, plan.endDate))")
         }
     }
 
@@ -728,21 +735,21 @@ struct CalendarView: View {
         let isEndDate = calendar.isDate(travelPlan.endDate, inSameDayAs: selectedDate)
 
         if isStartDate && isEndDate {
-            return "\(travelPlan.destination) - 日帰り旅行"
+            return String(localized: "\(travelPlan.destination) - 日帰り旅行")
         } else if isStartDate {
-            return "\(travelPlan.destination) - 出発日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - 出発日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         } else if isEndDate {
-            return "\(travelPlan.destination) - 最終日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - 最終日 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         } else {
             let dayNumber = calendar.dayDifference(from: travelPlan.startDate, to: selectedDate)
-            return "\(travelPlan.destination) - \(dayNumber + 1)日目 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))"
+            return String(localized: "\(travelPlan.destination) - \(dayNumber + 1)日目 (\(dateRangeString(travelPlan.startDate, travelPlan.endDate)))")
         }
     }
 
     private var monthYearString: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy年 M月"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年 M月", template: "yMMMM")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: currentMonth)
     }
 
@@ -948,7 +955,7 @@ struct CalendarView: View {
         }
         .accessibilityLabel("カレンダーの表示")
         .accessibilityValue(displayStyle.title)
-        .accessibilityHint(displayStyle == .dots ? "押すと、予定の名前で見ます" : "押すと、点で見ます")
+        .accessibilityHint(displayStyle == .dots ? String(localized: "押すと、予定の名前で見ます") : String(localized: "押すと、点で見ます"))
     }
 
     /// タイルの高さ。予定の名前を3行まで入れる
@@ -1023,7 +1030,7 @@ struct CalendarView: View {
 
     private func tileAccessibilityLabel(date: Date, entries: [CalendarTileEntry]) -> String {
         let day = DateFormatter.japaneseDate.string(from: date)
-        return entries.isEmpty ? "\(day)、予定なし" : "\(day)、\(entries.map(\.title).joined(separator: "、"))"
+        return entries.isEmpty ? String(localized: "\(day)、予定なし") : "\(day)、\(entries.map(\.title).joined(separator: "、"))"
     }
 
     /// その日のマスに出す予定。旅行・記念日・時刻の無い予定を先に、時刻のある予定は時刻の順
@@ -1150,7 +1157,7 @@ struct CalendarView: View {
     /// 「10回目の結婚記念日」。開始年からの経過で数える
     private func anniversaryCountText(for plan: Plan) -> String {
         let years = calendar.component(.year, from: selectedDate) - calendar.component(.year, from: plan.startDate)
-        return years > 0 ? "\(years + 1)回目" : "1回目"
+        return years > 0 ? String(localized: "\(years + 1)回目") : String(localized: "1回目")
     }
 
     // MARK: - Helper Methods
@@ -1170,15 +1177,15 @@ struct CalendarView: View {
     private func formatTime(_ time: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         return formatter.string(from: time)
     }
 
     private func dateRangeString(_ start: Date, _ end: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "M/d"
-        formatter.locale = Locale(identifier: "ja_JP")
-        return "\(formatter.string(from: start))〜\(formatter.string(from: end))"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
+        formatter.locale = AppLanguage.locale
+        return String(localized: "\(formatter.string(from: start))〜\(formatter.string(from: end))")
     }
 }
 
@@ -1198,8 +1205,8 @@ enum CalendarDisplayStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dots: return "点で見る"
-        case .tiles: return "予定の名前で見る"
+        case .dots: return String(localized: "点で見る")
+        case .tiles: return String(localized: "予定の名前で見る")
         }
     }
 

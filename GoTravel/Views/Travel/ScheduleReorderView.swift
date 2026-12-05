@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 行程と日程の並び替え（3.2、ご要望から）。
@@ -44,7 +45,7 @@ struct ScheduleReorderView: View {
                 if originalDays.count > 1 {
                     Section {
                         Picker("並び替えるもの", selection: $mode) {
-                            ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(Mode.allCases) { Text($0.rawValue.localizedForDisplay).tag($0) }
                         }
                         .pickerStyle(.segmented)
                         .listRowBackground(Color.clear)
@@ -160,13 +161,13 @@ struct ScheduleReorderView: View {
 
     private static func summary(of day: DaySchedule) -> String {
         let titles = day.scheduleItems.sorted(by: ScheduleItem.chronologically).map(\.title)
-        return titles.isEmpty ? "予定なし" : titles.joined(separator: "、")
+        return titles.isEmpty ? String(localized: "予定なし") : titles.joined(separator: "、")
     }
 
     private static func dateText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter.string(from: date)
     }
 

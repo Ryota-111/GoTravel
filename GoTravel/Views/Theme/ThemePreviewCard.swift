@@ -29,7 +29,7 @@ struct ThemePreviewCard: View {
                 RoundedRectangle(cornerRadius: preset.radius(.medium))
                     .strokeBorder(ink.opacity(0.12), lineWidth: 1)
             )
-            .accessibilityLabel("\(preset.type.rawValue)の見え方")
+            .accessibilityLabel("\(preset.type.displayName)の見え方")
     }
 
     // MARK: - 明暗

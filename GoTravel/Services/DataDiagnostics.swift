@@ -304,13 +304,13 @@ enum DataDiagnostics {
     /// 開発者に送る文。件数・状態・同期の記録だけ（中身は含めない）
     static func text(for report: Report) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = "yyyy/MM/dd HH:mm"
 
         var lines: [String] = []
-        lines.append("判定: \(verdictCode(report.verdict))")
-        lines.append("診断日時: \(formatter.string(from: report.date))")
-        lines.append("ID末尾: \(shortId(report.userId))")
+        lines.append(String(localized: "判定: \(verdictCode(report.verdict))"))
+        lines.append(String(localized: "診断日時: \(formatter.string(from: report.date))"))
+        lines.append(String(localized: "ID末尾: \(shortId(report.userId))"))
         lines.append("iCloud: \(SyncDiagnosticsLog.describe(report.accountStatus))")
         // Logs の userId と突き合わせるため、これは末尾だけにせずそのまま送る
         lines.append("iCloudユーザー: \(report.cloudUserId ?? "不明")")
@@ -326,21 +326,21 @@ enum DataDiagnostics {
         switch report.cloud {
         case .counted(let c):
             lines.append("iCloud内: 旅行\(c.travelPlans) ゴミ箱\(c.trashedTravelPlans) 別ID旅行\(c.otherUserTravelPlans) 予定\(c.plans) 場所\(c.places) 全レコード\(c.records)")
-        case .zoneMissing: lines.append("iCloud内: 保存先なし")
-        case .zoneDeleted: lines.append("iCloud内: 保存先が削除されている")
-        case .skipped: lines.append("iCloud内: 未確認（iCloudが使えない）")
-        case .failed(let error): lines.append("iCloud内: 確認失敗 \(error)")
+        case .zoneMissing: lines.append(String(localized: "iCloud内: 保存先なし"))
+        case .zoneDeleted: lines.append(String(localized: "iCloud内: 保存先が削除されている"))
+        case .skipped: lines.append(String(localized: "iCloud内: 未確認（iCloudが使えない）"))
+        case .failed(let error): lines.append(String(localized: "iCloud内: 確認失敗 \(error)"))
         }
 
         if let count = report.backupCount, let savedAt = report.backupSavedAt {
             lines.append("控え: \(count)件 \(formatter.string(from: savedAt))")
         } else {
-            lines.append("控え: なし")
+            lines.append(String(localized: "控え: なし"))
         }
 
         let recent = report.log.suffix(25)
         if !recent.isEmpty {
-            lines.append("記録:")
+            lines.append(String(localized: "記録:"))
             for entry in recent {
                 var line = "\(formatter.string(from: entry.date)) \(entry.kind.rawValue)"
                 if let succeeded = entry.succeeded { line += succeeded ? " ok" : " NG" }
@@ -353,7 +353,7 @@ enum DataDiagnostics {
     }
 
     static func shortId(_ id: String) -> String {
-        id.isEmpty ? "(なし)" : String(id.suffix(6))
+        id.isEmpty ? String(localized: "(なし)") : String(id.suffix(6))
     }
 
     private static func verdictCode(_ verdict: Verdict) -> String {

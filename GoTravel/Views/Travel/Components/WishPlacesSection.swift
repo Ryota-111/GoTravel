@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CoreLocation
 
@@ -219,7 +220,7 @@ struct WishPlacesSection: View {
         let count = updated.addWishPlaces(picked, addedBy: userId)
         guard count > 0 else { return }
         viewModel.update(updated, userId: userId)
-        addedMessage = "\(count)か所を足しました"
+        addedMessage = String(localized: "\(count)か所を足しました")
     }
 
     private func remove(_ wish: WishPlace) {

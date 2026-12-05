@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Text Export
@@ -19,7 +20,7 @@ enum TravelPlanTextExporter {
         lines.append("【\(plan.title)】")
         lines.append("\(dateString(plan.startDate)) 〜 \(dateString(plan.endDate))")
         if !plan.destination.isEmpty {
-            lines.append("目的地: \(plan.destination)")
+            lines.append(String(localized: "目的地: \(plan.destination)"))
         }
 
         if includesSchedule {
@@ -59,7 +60,7 @@ enum TravelPlanTextExporter {
 
         if includesReservations && !plan.reservations.isEmpty {
             lines.append("")
-            lines.append("◆ 予約")
+            lines.append(String(localized: "◆ 予約"))
             for reservation in plan.reservations {
                 lines.append(contentsOf: reservationLines(reservation,
                                                           includesConfirmationNumber: includesConfirmationNumbers))
@@ -68,14 +69,14 @@ enum TravelPlanTextExporter {
 
         if includesPacking && !plan.items(of: .packing).isEmpty {
             lines.append("")
-            lines.append("◆ 持ち物")
+            lines.append(String(localized: "◆ 持ち物"))
             for packing in plan.items(of: .packing) {
                 lines.append("\(packing.isChecked ? "☑" : "☐") \(packing.name)")
             }
         }
 
         lines.append("")
-        lines.append("Travory で作成")
+        lines.append(String(localized: "Travory で作成"))
 
         return lines.joined(separator: "\n")
     }
@@ -95,21 +96,21 @@ enum TravelPlanTextExporter {
                 .compactMap { $0 }
                 .joined(separator: " → ")
             if let arrival = reservation.arrivalDate {
-                route += "（到着 \(ScheduleClock.timeText(arrival, in: reservation.arrivalTimeZone))）"
+                route += String(localized: "（到着 \(ScheduleClock.timeText(arrival, in: reservation.arrivalTimeZone))）")
             }
             lines.append("　　\(route)")
         }
 
         if let seat = reservation.seat, !seat.isEmpty {
-            lines.append("　　座席 \(seat)")
+            lines.append(String(localized: "　　座席 \(seat)"))
         }
         if let terminal = reservation.terminal, !terminal.isEmpty {
-            lines.append("　　ターミナル \(terminal)")
+            lines.append(String(localized: "　　ターミナル \(terminal)"))
         }
 
         if includesConfirmationNumber,
            let number = reservation.confirmationNumber, !number.isEmpty {
-            lines.append("　　予約番号 \(number)")
+            lines.append(String(localized: "　　予約番号 \(number)"))
         }
 
         if let note = reservation.note, !note.isEmpty {
@@ -128,8 +129,8 @@ enum TravelPlanTextExporter {
 
     static func dateString(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M月d日(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
@@ -142,7 +143,7 @@ enum TravelPlanTextExporter {
         let hasActual = plan.daySchedulesInRange
             .flatMap(\.scheduleItems)
             .contains(where: \.isShowingActualCost)
-        return hasActual ? "実際に使った額" : "合計（予定）"
+        return hasActual ? String(localized: "実際に使った額") : String(localized: "合計（予定）")
     }
 
     /// 金額の書き方。旅行の通貨で出す（ふだんは "¥12,000"。3.1 から "€95.50" なども）
@@ -425,12 +426,12 @@ struct TravelPlanExtrasShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ShareCardHeader(plan: plan, subtitle: "予約・持ち物", accentColor: accentColor)
+            ShareCardHeader(plan: plan, subtitle: String(localized: "予約・持ち物"), accentColor: accentColor)
 
             Divider().padding(.horizontal, 24)
 
             if includesReservations && !plan.reservations.isEmpty {
-                section(title: "予約") {
+                section(title: String(localized: "予約")) {
                     ForEach(plan.reservations) { reservation in
                         reservationRow(reservation)
                     }
@@ -438,7 +439,7 @@ struct TravelPlanExtrasShareCard: View {
             }
 
             if includesPacking && !plan.items(of: .packing).isEmpty {
-                section(title: "持ち物（\(plan.items(of: .packing).count)件）") {
+                section(title: String(localized: "持ち物（\(plan.items(of: .packing).count)件）")) {
                     // 2列にして縦に伸びすぎないようにする
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
                                         GridItem(.flexible(), alignment: .leading)],

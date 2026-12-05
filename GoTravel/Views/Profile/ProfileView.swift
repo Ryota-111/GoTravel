@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import StoreKit
 
@@ -36,7 +37,7 @@ struct ProfileView: View {
                     VStack(spacing: 22) {
                         proCard
 
-                        ProfileMenuGroup(title: "設定") {
+                        ProfileMenuGroup(title: String(localized: "設定")) {
                             appsettingCard
                             reminderDefaultsCard
                             calendarExportCard
@@ -44,12 +45,12 @@ struct ProfileView: View {
                             homeTimeZoneCard
                         }
 
-                        ProfileMenuGroup(title: "データ") {
+                        ProfileMenuGroup(title: String(localized: "データ")) {
                             dataBackupCard
                             recentlyDeletedCard
                         }
 
-                        ProfileMenuGroup(title: "サポート") {
+                        ProfileMenuGroup(title: String(localized: "サポート")) {
                             helpSupportCard
                             websiteCard
                             tipJarCard
@@ -218,7 +219,7 @@ struct ProfileView: View {
                     // User Info with glassmorphism card
                     VStack(spacing: 12) {
                         HStack(spacing: 6) {
-                        Text(authVM.userFullName ?? "ユーザー")
+                        Text(authVM.userFullName ?? String(localized: "ユーザー"))
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             // text は白0.1の固定色で、暗い背景では黒いまま消える
                             .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
@@ -261,26 +262,26 @@ struct ProfileView: View {
 
     private var appsettingCard: some View {
         NavigationLink(destination: AppSettingView()) {
-            ProfileMenuRow(icon: "paintpalette.fill", color: .purple, title: "テーマ・操作")
+            ProfileMenuRow(icon: "paintpalette.fill", color: .purple, title: String(localized: "テーマ・操作"))
         }
     }
 
     private var reminderDefaultsCard: some View {
         NavigationLink(destination: PlanReminderDefaultsView()) {
-            ProfileMenuRow(icon: "bell.badge.fill", color: .orange, title: "通知の初期設定")
+            ProfileMenuRow(icon: "bell.badge.fill", color: .orange, title: String(localized: "通知の初期設定"))
         }
     }
 
     /// 旅行計画・予定をまとめてカレンダーに入れる・カレンダーの予定を表示する（3.0）
     private var calendarExportCard: some View {
         NavigationLink(destination: CalendarExportSettingsView()) {
-            ProfileMenuRow(icon: "calendar", color: .red, title: "\(DeviceWord.name) のカレンダー")
+            ProfileMenuRow(icon: "calendar", color: .red, title: String(localized: "\(DeviceWord.name) のカレンダー"))
         }
     }
 
     private var mapAppCard: some View {
         NavigationLink(destination: MapAppSettingView()) {
-            ProfileMenuRow(icon: "arrow.triangle.turn.up.right.diamond.fill", color: .teal, title: "経路案内のアプリ",
+            ProfileMenuRow(icon: "arrow.triangle.turn.up.right.diamond.fill", color: .teal, title: String(localized: "経路案内のアプリ"),
                            value: (MapApp(rawValue: mapAppPreference) ?? .ask).displayName)
         }
     }
@@ -288,9 +289,9 @@ struct ProfileView: View {
     /// 住んでいる地域の時間帯（3.3）。海外に住む人向け。日本のままなら「日本時間」
     private var homeTimeZoneCard: some View {
         NavigationLink(destination: HomeTimeZoneSettingView()) {
-            ProfileMenuRow(icon: "globe.asia.australia.fill", color: .indigo, title: "住んでいる地域の時間帯",
+            ProfileMenuRow(icon: "globe.asia.australia.fill", color: .indigo, title: String(localized: "住んでいる地域の時間帯"),
                            value: homeTimeZoneIdentifier.isEmpty
-                               ? "日本時間" : ScheduleClock.cityName(of: ScheduleClock.homeTimeZone))
+                               ? String(localized: "日本時間") : ScheduleClock.cityName(of: ScheduleClock.homeTimeZone))
         }
     }
 
@@ -300,51 +301,51 @@ struct ProfileView: View {
         let value: String
         var isWarning = false
         if last == 0 {
-            value = "まだです"
+            value = String(localized: "まだです")
         } else if Date().timeIntervalSince1970 - last > DataBackupView.reminderInterval {
-            value = "3か月たちました"
+            value = String(localized: "3か月たちました")
             isWarning = true
         } else {
-            value = "前回 \(Date(timeIntervalSince1970: last).formatted(.dateTime.month().day()))"
+            value = String(localized: "前回 \(Date(timeIntervalSince1970: last).formatted(.dateTime.month().day()))")
         }
         return NavigationLink(destination: DataBackupView()) {
-            ProfileMenuRow(icon: "externaldrive.fill", color: .indigo, title: "書き出し・読み込み",
+            ProfileMenuRow(icon: "externaldrive.fill", color: .indigo, title: String(localized: "書き出し・読み込み"),
                            value: value, valueIsWarning: isWarning)
         }
     }
 
     private var recentlyDeletedCard: some View {
         NavigationLink(destination: RecentlyDeletedTravelPlansView().environmentObject(travelPlanViewModel)) {
-            ProfileMenuRow(icon: "trash.fill", color: .gray, title: "最近削除した旅行計画",
+            ProfileMenuRow(icon: "trash.fill", color: .gray, title: String(localized: "最近削除した旅行計画"),
                            value: travelPlanViewModel.recentlyDeleted.isEmpty
-                               ? nil : "\(travelPlanViewModel.recentlyDeleted.count)件")
+                               ? nil : String(localized: "\(travelPlanViewModel.recentlyDeleted.count)件"))
         }
     }
 
     private var helpSupportCard: some View {
         NavigationLink(destination: HelpSupportView()) {
-            ProfileMenuRow(icon: "questionmark.circle.fill", color: .cyan, title: "ヘルプ・ご意見")
+            ProfileMenuRow(icon: "questionmark.circle.fill", color: .cyan, title: String(localized: "ヘルプ・ご意見"))
         }
     }
 
     /// 公式サイト（3.4）。使い方や機能の紹介を、アプリの外の Safari で開く
     private var websiteCard: some View {
         Link(destination: TravoryLinks.website) {
-            ProfileMenuRow(icon: "safari.fill", color: .blue, title: "公式サイト",
-                           value: "使い方・機能の紹介", opensOutside: true)
+            ProfileMenuRow(icon: "safari.fill", color: .blue, title: String(localized: "公式サイト"),
+                           value: String(localized: "使い方・機能の紹介"), opensOutside: true)
         }
     }
 
     private var tipJarCard: some View {
         NavigationLink(destination: TipJarView()) {
-            ProfileMenuRow(icon: "heart.fill", color: .pink, title: "開発者を応援する")
+            ProfileMenuRow(icon: "heart.fill", color: .pink, title: String(localized: "開発者を応援する"))
         }
     }
 
     private var accountCard: some View {
         NavigationLink(destination: AccountActionView(vm: vm)) {
-            ProfileMenuRow(icon: "person.crop.circle", color: .gray, title: "アカウント管理",
-                           value: "サインアウト・削除")
+            ProfileMenuRow(icon: "person.crop.circle", color: .gray, title: String(localized: "アカウント管理"),
+                           value: String(localized: "サインアウト・削除"))
         }
     }
 
@@ -359,8 +360,8 @@ struct ProfileView: View {
                 icon: proStore.isPurchased ? "checkmark.seal.fill" : "sparkles",
                 title: "Travory Pro",
                 subtitle: proStore.isPurchased
-                    ? "ご利用中です"
-                    : "予約メールの取り込み・テーマ・写真の保管",
+                    ? String(localized: "ご利用中です")
+                    : String(localized: "予約メールの取り込み・テーマ・写真の保管"),
                 gradientColors: [Color.yellow, Color.orange.opacity(0.8)]
             )
         }
@@ -376,8 +377,8 @@ struct ProfileView: View {
         NavigationLink(destination: CloudKitTestView()) {
             GlassMenuCard(
                 icon: "icloud.fill",
-                title: "CloudKit テスト",
-                subtitle: "iCloud接続確認、データ同期",
+                title: String(localized: "CloudKit テスト"),
+                subtitle: String(localized: "iCloud接続確認、データ同期"),
                 gradientColors: [Color.purple, Color.pink]
             )
         }
@@ -1036,8 +1037,8 @@ struct HelpSupportView: View {
                         Button(action: { showUserGuide = true }) {
                             HelpCard(
                                 icon: "book.fill",
-                                title: "使い方ガイド",
-                                description: "アプリの基本的な使い方を確認できます",
+                                title: String(localized: "使い方ガイド"),
+                                description: String(localized: "アプリの基本的な使い方を確認できます"),
                                 color: .blue
                             )
                         }
@@ -1049,8 +1050,8 @@ struct HelpSupportView: View {
                         Button(action: { showFeedbackForm = true }) {
                             HelpCard(
                                 icon: "lightbulb.fill",
-                                title: "ご意見・ご要望",
-                                description: "欲しい機能や不具合をこの場で送れます。いただいた声をもとに改善しています",
+                                title: String(localized: "ご意見・ご要望"),
+                                description: String(localized: "欲しい機能や不具合をこの場で送れます。いただいた声をもとに改善しています"),
                                 color: .yellow
                             )
                         }
@@ -1062,8 +1063,8 @@ struct HelpSupportView: View {
                         Button(action: { showDataDiagnostics = true }) {
                             HelpCard(
                                 icon: "stethoscope",
-                                title: "データの診断",
-                                description: "旅行計画が見当たらないときに、端末とiCloudのどちらに残っているかを確かめます",
+                                title: String(localized: "データの診断"),
+                                description: String(localized: "旅行計画が見当たらないときに、端末とiCloudのどちらに残っているかを確かめます"),
                                 color: .teal
                             )
                         }
@@ -1081,8 +1082,8 @@ struct HelpSupportView: View {
                         Button(action: { showContactAlert = true }) {
                             HelpCard(
                                 icon: "envelope.fill",
-                                title: "メールでお問い合わせ",
-                                description: "個別のご相談はこちらから",
+                                title: String(localized: "メールでお問い合わせ"),
+                                description: String(localized: "個別のご相談はこちらから"),
                                 color: .green
                             )
                         }
@@ -1095,7 +1096,7 @@ struct HelpSupportView: View {
                             HelpCard(
                                 icon: "camera.fill",
                                 title: "Instagram",
-                                description: "@\(TravoryLinks.accountName)  旅のアイデアやアプリの使い方を発信しています",
+                                description: String(localized: "@\(TravoryLinks.accountName)  旅のアイデアやアプリの使い方を発信しています"),
                                 color: .pink
                             )
                         }
@@ -1107,7 +1108,7 @@ struct HelpSupportView: View {
                             HelpCard(
                                 icon: "at",
                                 title: "Threads",
-                                description: "@\(TravoryLinks.accountName)  新しい機能のお知らせもこちらで",
+                                description: String(localized: "@\(TravoryLinks.accountName)  新しい機能のお知らせもこちらで"),
                                 color: .indigo
                             )
                         }
@@ -1119,8 +1120,8 @@ struct HelpSupportView: View {
                         Button(action: { requestReview() }) {
                             HelpCard(
                                 icon: "star.fill",
-                                title: "レビューを書く",
-                                description: "アプリの評価をお願いします",
+                                title: String(localized: "レビューを書く"),
+                                description: String(localized: "アプリの評価をお願いします"),
                                 color: .orange
                             )
                         }
@@ -1131,7 +1132,7 @@ struct HelpSupportView: View {
                         // Version Info
                         HelpCard(
                             icon: "info.circle.fill",
-                            title: "バージョン情報",
+                            title: String(localized: "バージョン情報"),
                             description: "Version \(appVersionString)",
                             color: .purple
                         )
@@ -1184,7 +1185,7 @@ struct HelpSupportView: View {
 
     private func openEmail() {
         let email = TravoryLinks.supportEmail
-        let subject = "Travoryについてのお問い合わせ"
+        let subject = String(localized: "Travoryについてのお問い合わせ")
         let urlString = "mailto:\(email)?subject=\(subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
 
         if let url = URL(string: urlString) {
@@ -1399,8 +1400,8 @@ struct AppSettingView: View {
                 .tint(themeManager.currentTheme.actionFill)
 
                 Text(switchesTabBySwipe
-                     ? "旅行計画の画面で、日程や持ち物を横にスライドすると隣のタブへ移ります。"
-                     : "タブは上のボタンで切り替えます。日程を横になぞっても、地図のタブへ移りません。")
+                     ? String(localized: "旅行計画の画面で、日程や持ち物を横にスライドすると隣のタブへ移ります。")
+                     : String(localized: "タブは上のボタンで切り替えます。日程を横になぞっても、地図のタブへ移りません。"))
                     .font(.caption)
                     .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme).opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1670,69 +1671,69 @@ struct UserGuideView: View {
 
     let guideSections = [
         GuideSection(
-            title: "旅行計画の作成",
+            title: String(localized: "旅行計画の作成"),
             icon: "airplane.departure",
             color: .blue,
             steps: [
-                "「計画」タブから「+」ボタンをタップ",
-                "旅行のタイトル、目的地、日程を入力",
-                "写真を追加（オプション）",
-                "「保存」をタップして完了"
+                String(localized: "「計画」タブから「+」ボタンをタップ"),
+                String(localized: "旅行のタイトル、目的地、日程を入力"),
+                String(localized: "写真を追加（オプション）"),
+                String(localized: "「保存」をタップして完了")
             ]
         ),
         GuideSection(
-            title: "スケジュール管理",
+            title: String(localized: "スケジュール管理"),
             icon: "calendar",
             color: .orange,
             steps: [
-                "旅行計画の詳細画面を開く",
-                "日付タブを選択",
-                "「+」ボタンでスケジュールを追加",
-                "時間、場所、メモ、費用を入力"
+                String(localized: "旅行計画の詳細画面を開く"),
+                String(localized: "日付タブを選択"),
+                String(localized: "「+」ボタンでスケジュールを追加"),
+                String(localized: "時間、場所、メモ、費用を入力")
             ]
         ),
         GuideSection(
-            title: "訪問済み場所の保存",
+            title: String(localized: "訪問済み場所の保存"),
             icon: "mappin.circle",
             color: .green,
             steps: [
-                "「場所保存」タブを開く",
-                "「場所を追加」からマップを開く",
-                "場所を検索または選択",
-                "写真やメモを追加",
-                "タグを設定して保存"
+                String(localized: "「場所保存」タブを開く"),
+                String(localized: "「場所を追加」からマップを開く"),
+                String(localized: "場所を検索または選択"),
+                String(localized: "写真やメモを追加"),
+                String(localized: "タグを設定して保存")
             ]
         ),
         GuideSection(
-            title: "天気予報の確認",
+            title: String(localized: "天気予報の確認"),
             icon: "cloud.sun",
             color: .cyan,
             steps: [
-                "旅行計画で目的地を設定",
-                "詳細画面で自動的に天気予報を表示",
-                "気温、降水確率、UV指数を確認"
+                String(localized: "旅行計画で目的地を設定"),
+                String(localized: "詳細画面で自動的に天気予報を表示"),
+                String(localized: "気温、降水確率、UV指数を確認")
             ]
         ),
         GuideSection(
-            title: "持ち物リスト",
+            title: String(localized: "持ち物リスト"),
             icon: "checklist",
             color: .purple,
             steps: [
-                "旅行計画の詳細画面を開く",
-                "持ち物リストセクションを表示",
-                "「+」ボタンでアイテムを追加",
-                "チェックボックスで完了を管理"
+                String(localized: "旅行計画の詳細画面を開く"),
+                String(localized: "持ち物リストセクションを表示"),
+                String(localized: "「+」ボタンでアイテムを追加"),
+                String(localized: "チェックボックスで完了を管理")
             ]
         ),
         GuideSection(
-            title: "計画の共有",
+            title: String(localized: "計画の共有"),
             icon: "person.2",
             color: .pink,
             steps: [
-                "旅行計画の詳細画面を開く",
-                "共有ボタン（人アイコン）をタップ",
-                "共有コードを作成",
-                "友達に共有コードを送信"
+                String(localized: "旅行計画の詳細画面を開く"),
+                String(localized: "共有ボタン（人アイコン）をタップ"),
+                String(localized: "共有コードを作成"),
+                String(localized: "友達に共有コードを送信")
             ]
         )
     ]
@@ -1804,11 +1805,11 @@ struct UserGuideView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                TipRow(icon: "star.fill", text: "目的地を入力すると自動的に座標が設定され、天気予報が表示されます", color: .orange)
-                TipRow(icon: "photo.fill", text: "写真を追加すると旅行の思い出を振り返りやすくなります", color: .blue)
-                TipRow(icon: "tag.fill", text: "タグを使って訪問済み場所を整理しましょう", color: .green)
-                TipRow(icon: "yensign.circle.fill", text: "スケジュールに費用を入力すると自動的に合計金額が計算されます", color: .cyan)
-                TipRow(icon: "map.fill", text: "マップから場所を探して旅行プランに追加できます", color: .orange)
+                TipRow(icon: "star.fill", text: String(localized: "目的地を入力すると自動的に座標が設定され、天気予報が表示されます"), color: .orange)
+                TipRow(icon: "photo.fill", text: String(localized: "写真を追加すると旅行の思い出を振り返りやすくなります"), color: .blue)
+                TipRow(icon: "tag.fill", text: String(localized: "タグを使って訪問済み場所を整理しましょう"), color: .green)
+                TipRow(icon: "yensign.circle.fill", text: String(localized: "スケジュールに費用を入力すると自動的に合計金額が計算されます"), color: .cyan)
+                TipRow(icon: "map.fill", text: String(localized: "マップから場所を探して旅行プランに追加できます"), color: .orange)
             }
         }
         .padding()

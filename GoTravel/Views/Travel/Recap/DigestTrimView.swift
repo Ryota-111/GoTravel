@@ -1,3 +1,4 @@
+import Foundation
 import AVFoundation
 import Photos
 import SwiftUI
@@ -53,8 +54,8 @@ struct DigestTrimView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(isVideo ? "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。"
-                 : "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。")
+            Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
+                 : String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。"))
                 .font(.footnote)
                 .foregroundColor(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
@@ -286,7 +287,7 @@ struct DigestTrimView: View {
             .offset(x: x - 18)
             .gesture(rangeDrag(width: width, part: part))
             .accessibilityElement()
-            .accessibilityLabel(part == .start ? "使いはじめ" : "使い終わり")
+            .accessibilityLabel(part == .start ? String(localized: "使いはじめ") : String(localized: "使い終わり"))
             .accessibilityValue(Self.timeText(part == .start ? start : start + length))
             .accessibilityAdjustableAction { direction in
                 let step = direction == .increment ? 0.5 : -0.5

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 住んでいる地域の時間帯を選ぶ（3.3）。
@@ -48,7 +49,7 @@ struct HomeTimeZoneSettingView: View {
             Section {
                 ForEach(suggestions, id: \.identifier) { zone in
                     row(zone, note: zone.identifier == TimeZone.current.identifier
-                        && zone.identifier != ScheduleClock.legacyTimeZone.identifier ? "この iPhone の時間帯" : nil)
+                        && zone.identifier != ScheduleClock.legacyTimeZone.identifier ? String(localized: "この iPhone の時間帯") : nil)
                 }
             }
 
@@ -60,7 +61,7 @@ struct HomeTimeZoneSettingView: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "都市の名前で探す")
+        .searchable(text: $query, prompt: String(localized: "都市の名前で探す"))
         .navigationTitle("住んでいる地域の時間帯")
         .navigationBarTitleDisplayMode(.inline)
     }

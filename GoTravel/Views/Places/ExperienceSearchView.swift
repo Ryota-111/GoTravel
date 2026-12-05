@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CoreLocation
 
@@ -68,7 +69,7 @@ struct ExperienceSearchView: View {
         .onChange(of: locationManager.didFailToLocate) { _, failed in
             guard failed, isResolvingLocation else { return }
             isResolvingLocation = false
-            locationErrorMessage = "設定アプリで位置情報の利用を許可すると、現在地の周辺から探せます。"
+            locationErrorMessage = String(localized: "設定アプリで位置情報の利用を許可すると、現在地の周辺から探せます。")
         }
     }
 
@@ -114,7 +115,7 @@ struct ExperienceSearchView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isResolvingLocation ? "現在地を確認しています…" : "現在地の周辺から探す")
+                    Text(isResolvingLocation ? String(localized: "現在地を確認しています…") : String(localized: "現在地の周辺から探す"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(titleColor)
                     Text("いまいる都道府県の体験を表示します")
@@ -200,7 +201,7 @@ struct ExperienceSearchView: View {
             presentedURL = url
         } else {
             // アソビューは国内専用なので、国外だと該当ページが無い
-            locationErrorMessage = "現在地に対応するページが見つかりませんでした。日本国内でお試しいただくか、都道府県から選んでください。"
+            locationErrorMessage = String(localized: "現在地に対応するページが見つかりませんでした。日本国内でお試しいただくか、都道府県から選んでください。")
         }
     }
 }

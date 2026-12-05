@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import Charts
 import CoreLocation
@@ -31,9 +32,9 @@ struct TripStatsView: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .trips: return "回数"
-            case .days: return "日数"
-            case .spend: return "金額"
+            case .trips: return String(localized: "回数")
+            case .days: return String(localized: "日数")
+            case .spend: return String(localized: "金額")
             }
         }
     }
@@ -61,8 +62,8 @@ struct TripStatsView: View {
 
     private var periodTitle: String {
         switch period {
-        case .all: return "これまで全部"
-        case .year(let year): return "\(String(year))年"
+        case .all: return String(localized: "これまで全部")
+        case .year(let year): return String(localized: "\(String(year))年")
         }
     }
 
@@ -219,15 +220,15 @@ struct TripStatsView: View {
     private func numbers(_ s: TripStats.Summary) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .top, spacing: 0) {
-                figure("\(s.tripCount)", "TRIPS", "旅行")
-                figure("\(s.dayCount)", "DAYS", "のべ日数")
-                figure("\(s.prefectures.count)", "PREFECTURES", "都道府県")
+                figure("\(s.tripCount)", "TRIPS", String(localized: "旅行"))
+                figure("\(s.dayCount)", "DAYS", String(localized: "のべ日数"))
+                figure("\(s.prefectures.count)", "PREFECTURES", String(localized: "都道府県"))
             }
             VStack(spacing: 10) {
-                if s.countries.count > 1 { detail("国と地域", "\(s.countries.count)") }
-                detail("使った金額", TravelPlanTextExporter.currency(s.spend, code: s.spendCurrency))
-                detail("保存した場所", "\(s.placeCount)か所")
-                detail("おでかけ", "\(s.outingCount)回")
+                if s.countries.count > 1 { detail(String(localized: "国と地域"), "\(s.countries.count)") }
+                detail(String(localized: "使った金額"), TravelPlanTextExporter.currency(s.spend, code: s.spendCurrency))
+                detail(String(localized: "保存した場所"), String(localized: "\(s.placeCount)か所"))
+                detail(String(localized: "おでかけ"), String(localized: "\(s.outingCount)回"))
             }
         }
         .padding(.top, 28)
@@ -272,7 +273,7 @@ struct TripStatsView: View {
     private func mapSection(_ s: TripStats.Summary) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                sectionMark("JAPAN", "行った都道府県")
+                sectionMark("JAPAN", String(localized: "行った都道府県"))
                 Spacer()
                 Text("\(s.prefectures.count)")
                     .font(.system(size: 28, weight: .thin).width(.condensed))
@@ -348,7 +349,7 @@ struct TripStatsView: View {
             VStack(alignment: .leading, spacing: 14) {
                 hairline
                 HStack {
-                    sectionMark("BY YEAR", "年ごと")
+                    sectionMark("BY YEAR", String(localized: "年ごと"))
                     Spacer()
                     Picker("", selection: $metric) {
                         ForEach(Metric.allCases) { Text($0.label).tag($0) }
@@ -358,7 +359,7 @@ struct TripStatsView: View {
                 }
                 .padding(.top, 24)
                 Chart(rows) { row in
-                    BarMark(x: .value("年", String(row.year)), y: .value(metric.label, value(of: row)), width: 18)
+                    BarMark(x: .value(String(localized: "年"), String(row.year)), y: .value(metric.label, value(of: row)), width: 18)
                         .foregroundStyle(accent)
                         .clipShape(Capsule())
                         .annotation(position: .top) {
@@ -385,15 +386,15 @@ struct TripStatsView: View {
 
     private func valueText(of row: TripStats.YearRow) -> String {
         switch metric {
-        case .trips: return "\(row.trips)回"
-        case .days: return "\(row.days)日"
+        case .trips: return String(localized: "\(row.trips)回")
+        case .days: return String(localized: "\(row.days)日")
         case .spend:
             // 円は短く「12万」。ほかの通貨はそのまま（「€1,250」）
             let currency = summary.spendCurrency
             guard currency == CurrencyCatalog.yen else {
                 return CurrencyCatalog.money(row.spend.rounded(), code: currency)
             }
-            return row.spend >= 10_000 ? "\(Int((row.spend / 10_000).rounded()))万" : "¥\(Int(row.spend))"
+            return row.spend >= 10_000 ? String(localized: "\(Int((row.spend / 10_000).rounded()), format: .number.grouping(.never))万") : "¥\(Int(row.spend))"
         }
     }
 
@@ -404,19 +405,19 @@ struct TripStatsView: View {
         if s.longest != nil || s.mostSpent != nil || s.topPrefecture != nil || !s.busyMonths.isEmpty {
             VStack(alignment: .leading, spacing: 16) {
                 hairline
-                sectionMark("HIGHLIGHTS", "いちばん").padding(.top, 24)
+                sectionMark("HIGHLIGHTS", String(localized: "いちばん")).padding(.top, 24)
                 if let longest = s.longest {
-                    best("いちばん長い旅", longest.title, "\(longest.days) DAYS", photo: plan(s.longestPlanId))
+                    best(String(localized: "いちばん長い旅"), longest.title, "\(longest.days) DAYS", photo: plan(s.longestPlanId))
                 }
                 if let most = s.mostSpent {
-                    best("いちばん使った旅", most.title, TravelPlanTextExporter.currency(most.amount, code: s.spendCurrency),
+                    best(String(localized: "いちばん使った旅"), most.title, TravelPlanTextExporter.currency(most.amount, code: s.spendCurrency),
                          photo: plan(s.mostSpentPlanId))
                 }
                 if let top = s.topPrefecture {
-                    best("よく行く県", top.prefecture.name, "\(top.trips) TRIPS", photo: nil)
+                    best(String(localized: "よく行く県"), top.prefecture.name, "\(top.trips) TRIPS", photo: nil)
                 }
                 if !s.busyMonths.isEmpty {
-                    best("よく出かける月", s.busyMonths.map { "\($0)月" }.joined(separator: "・"), nil, photo: nil)
+                    best(String(localized: "よく出かける月"), s.busyMonths.map { String(localized: "\($0)月") }.joined(separator: "・"), nil, photo: nil)
                 }
             }
             .padding(.bottom, 24)
@@ -458,7 +459,7 @@ struct TripStatsView: View {
         if !withPhotos.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 hairline
-                sectionMark("JOURNAL", "旅の写真").padding(.top, 24)
+                sectionMark("JOURNAL", String(localized: "旅の写真")).padding(.top, 24)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(withPhotos.prefix(20), id: \.0.id) { trip, image in
@@ -486,7 +487,7 @@ struct TripStatsView: View {
     private var shareButton: some View {
         Button { sharing = true } label: {
             HStack {
-                Text(period == .all ? "これまでの旅をカードにして送る" : "\(periodTitle)の旅をカードにして送る")
+                Text(period == .all ? String(localized: "これまでの旅をカードにして送る") : String(localized: "\(periodTitle)の旅をカードにして送る"))
                 Spacer()
                 Image(systemName: "arrow.up.right")
             }
@@ -703,7 +704,7 @@ private struct TripStatsShareSheet: View {
                     if let image = images[page] {
                         ShareLink(item: Image(uiImage: image),
                                   message: Text("\(periodTitle)の旅をふり返りました #Travory"),
-                                  preview: SharePreview("\(periodTitle)の旅", image: Image(uiImage: image))) {
+                                  preview: SharePreview(String(localized: "\(periodTitle)の旅"), image: Image(uiImage: image))) {
                             Label("送る・保存", systemImage: "square.and.arrow.up")
                         }
                     }

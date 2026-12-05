@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 import Combine
@@ -20,7 +21,7 @@ final class MemoryEditorModel: ObservableObject {
     let plan: TravelPlan
     let kind: MemoryKind
 
-    @Published private(set) var phase: Phase = .loading("旅行中に撮った写真を選んでいます…")
+    @Published private(set) var phase: Phase = .loading(String(localized: "旅行中に撮った写真を選んでいます…"))
     @Published var project: MemoryProject = MemoryProject(planId: "", kind: .photoDump, templateId: "", aspect: .story)
     @Published private(set) var images: [String: UIImage] = [:]
     @Published private(set) var candidates: [TripPhotoCandidate] = []
@@ -50,7 +51,7 @@ final class MemoryEditorModel: ObservableObject {
         if let saved = MemoryStore.load(planId: plan.id ?? "", kind: kind) {
             project = saved
         } else {
-            phase = .loading("仕上げています…")
+            phase = .loading(String(localized: "仕上げています…"))
             let name = await TripPhotoLibrary.englishPlaceName(for: plan)
             project = MemoryBuilder.newProject(plan: plan, kind: kind, englishName: name, candidates: candidates)
             MemoryStore.save(project)

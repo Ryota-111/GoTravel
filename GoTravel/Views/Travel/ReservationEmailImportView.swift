@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
@@ -99,8 +100,8 @@ struct ReservationEmailImportView: View {
 
     private var pasteSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(kind.map { "\($0.label)の予約確認メールの本文を貼り付けるか、" }
-                 ?? "予約確認メールの本文を貼り付けるか、")
+            Text(kind.map { String(localized: "\($0.label)の予約確認メールの本文を貼り付けるか、") }
+                 ?? String(localized: "予約確認メールの本文を貼り付けるか、"))
                 + Text("予約の確認画面のスクリーンショットや e チケットの PDF を選んでください。予約番号・日時・金額などを読み取り、読み取れたものを入力欄に入れます。書き方や写り方によっては、読み取れない項目もあります。")
             .font(.system(size: 13))
             .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -119,7 +120,7 @@ struct ReservationEmailImportView: View {
                 // スクリーンショットや e チケットの画像から読む。
                 // 予約サイトのアプリの中だけで確認していて、メールが無い予約もあるため
                 PhotosPicker(selection: $pickedPhoto, matching: .images) {
-                    outlinedLabel("写真から読み取る", systemImage: "photo")
+                    outlinedLabel(String(localized: "写真から読み取る"), systemImage: "photo")
                 }
                 .disabled(isReadingImage)
 
@@ -127,7 +128,7 @@ struct ReservationEmailImportView: View {
                 Button {
                     showsPDFImporter = true
                 } label: {
-                    outlinedLabel("PDFから読み取る", systemImage: "doc.richtext")
+                    outlinedLabel(String(localized: "PDFから読み取る"), systemImage: "doc.richtext")
                 }
                 .buttonStyle(.plain)
                 .disabled(isReadingImage)
@@ -208,7 +209,7 @@ struct ReservationEmailImportView: View {
                         ProgressView()
                             .tint(ThemePreset.readableText(on: accent))
                     }
-                    Text(isReading ? "読み取っています…" : "読み取る")
+                    Text(isReading ? String(localized: "読み取っています…") : String(localized: "読み取る"))
                 }
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(ThemePreset.readableText(on: accent))
@@ -261,9 +262,9 @@ struct ReservationEmailImportView: View {
 
             if showsGmailHelp {
                 VStack(alignment: .leading, spacing: 6) {
-                    helpStep(1, "Gmail で予約確認メールを開き、メールの右上の「︙」から「印刷」を選ぶ")
-                    helpStep(2, "印刷の画面の右上にある共有ボタン（四角から矢印）を押す")
-                    helpStep(3, "「Travory」を選ぶ。次に Travory を開くと、どの旅行の予約か選んで取り込めます")
+                    helpStep(1, String(localized: "Gmail で予約確認メールを開き、メールの右上の「︙」から「印刷」を選ぶ"))
+                    helpStep(2, String(localized: "印刷の画面の右上にある共有ボタン（四角から矢印）を押す"))
+                    helpStep(3, String(localized: "「Travory」を選ぶ。次に Travory を開くと、どの旅行の予約か選んで取り込めます"))
                     Text("本文を長押しして選び、「共有」から「Travory」を選んでも送れます。")
                         .font(.system(size: 12))
                         .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -368,7 +369,7 @@ struct ReservationEmailImportView: View {
         }
         // 往復の航空券などは、メールの金額が全部の合計になっている
         if results.count > 1, results[0].reservation.cost != nil || results[0].reservation.foreignCost != nil {
-            results[0].notes.append("金額はメールの合計です。ほかの\(results.count - 1)件の分も含まれています")
+            results[0].notes.append(String(localized: "金額はメールの合計です。ほかの\(results.count - 1)件の分も含まれています"))
         }
         onImport(results)
         dismiss()

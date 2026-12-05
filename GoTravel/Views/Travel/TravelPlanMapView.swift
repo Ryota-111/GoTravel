@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -568,11 +569,12 @@ struct TravelPlanMapView: View {
     private func pinAccessibilityLabel(_ group: PinGroup) -> String {
         if let only = group.items.first, group.isSingle {
             guard only.isOnRoute else {
-                return "\(participantLabels[only.item.id] ?? "")の予定 \(only.item.title)"
+                let who = participantLabels[only.item.id] ?? ""
+                return String(localized: "\(who)の予定 \(only.item.title)")
             }
-            return "\(only.order)番目 \(only.item.title)"
+            return String(localized: "\(only.order)番目 \(only.item.title)")
         }
-        return "\(group.displayTitle) \(group.items.count)件の予定"
+        return String(localized: "\(group.displayTitle) \(group.items.count)件の予定")
     }
 
     // MARK: - Top Bar
@@ -630,7 +632,7 @@ struct TravelPlanMapView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 // primary は白黒テーマだと白。選択すると白い丸に白い文字になって消える
-                scopeChip(title: "全日程", scopeValue: .all, color: themeManager.currentTheme.actionFill)
+                scopeChip(title: String(localized: "全日程"), scopeValue: .all, color: themeManager.currentTheme.actionFill)
 
                 ForEach(1...tripDuration, id: \.self) { day in
                     scopeChip(title: "Day \(day)", scopeValue: .day(day), color: Self.dayColor(for: day))

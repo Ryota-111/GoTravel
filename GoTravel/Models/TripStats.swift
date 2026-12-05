@@ -209,25 +209,25 @@ enum TripStats {
         for trip in finishedTrips(plans, now: now, calendar: calendar).filter({ inPeriod($0.startDate) })
             .sorted(by: { $0.startDate < $1.startDate }) {
             if let lat = trip.latitude, let lon = trip.longitude {
-                add(lat, lon, "\(trip.title)（目的地：\(trip.destination)）")
+                add(lat, lon, String(localized: "\(trip.title)（目的地：\(trip.destination)）"))
             } else {
-                unresolved.append("\(trip.title)（目的地の場所が空）")
+                unresolved.append(String(localized: "\(trip.title)（目的地の場所が空）"))
             }
             for item in trip.daySchedulesInRange.flatMap(\.scheduleItems) {
                 if let lat = item.latitude, let lon = item.longitude {
-                    add(lat, lon, "\(trip.title)（予定：\(item.title)）")
+                    add(lat, lon, String(localized: "\(trip.title)（予定：\(item.title)）"))
                 }
             }
         }
         if period == .all {
             for prefecture in photoMapPrefectures where result[prefecture] == nil {
-                result[prefecture] = ["フォトマップの写真"]
+                result[prefecture] = [String(localized: "フォトマップの写真")]
             }
         }
         for (prefecture, years) in visitedPrefectures {
             if case .year(let year) = period, !years.contains(year) { continue }
-            let when = years.isEmpty ? "年は分からない" : years.sorted().map { "\($0)年" }.joined(separator: "・")
-            result[prefecture, default: []].append("自分で足した（\(when)）")
+            let when = years.isEmpty ? String(localized: "年は分からない") : years.sorted().map { String(localized: "\($0, format: .number.grouping(.never))年") }.joined(separator: "・")
+            result[prefecture, default: []].append(String(localized: "自分で足した（\(when)）"))
         }
         return (result, unresolved)
     }

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 思い出タブの右下の「＋」（3.8）。
@@ -16,8 +17,8 @@ struct MemoriesAddMenu: View {
             case .collage: return MemoryKind.photoDump.title
             case .poster: return MemoryKind.poster.title
             case .diary: return MemoryKind.diary.title
-            case .digest: return "旅のダイジェスト"
-            case .album: return "アルバム"
+            case .digest: return String(localized: "旅のダイジェスト")
+            case .album: return String(localized: "アルバム")
             }
         }
 
@@ -48,10 +49,10 @@ struct MemoriesAddMenu: View {
             isOpen: $isOpen,
             entries: Item.allCases.map { item in
                 .init(id: item.title, english: item.english, title: item.title, icon: item.icon,
-                      spokenLabel: "\(item.title)を作る") { onSelect(item) }
+                      spokenLabel: String(localized: "\(item.title)を作る")) { onSelect(item) }
             },
-            buttonLabel: "作る",
-            accessibilityHint: "写真コラージュ・ポスター・日記・ダイジェスト・アルバムから選べます",
+            buttonLabel: String(localized: "作る"),
+            accessibilityHint: String(localized: "写真コラージュ・ポスター・日記・ダイジェスト・アルバムから選べます"),
             identifier: "memoriesAddButton")
     }
 }

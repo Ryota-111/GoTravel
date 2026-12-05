@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 共有メニューから送られた予約確認メールや画像を、どの旅行に入れるか選ぶ画面。
@@ -78,7 +79,7 @@ struct SharedImportInboxView: View {
                     }
                 }
             }
-            .navigationTitle(items.count > 1 ? "共有された予約（あと\(items.count)件）" : "共有された予約")
+            .navigationTitle(items.count > 1 ? String(localized: "共有された予約（あと\(items.count)件）") : String(localized: "共有された予約"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -109,7 +110,7 @@ struct SharedImportInboxView: View {
 
     private func preview(_ item: SharedImportInbox.Item) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + " に送った内容")
+            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + String(localized: " に送った内容"))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(themeManager.currentTheme.secondaryText)
 

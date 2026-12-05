@@ -49,7 +49,7 @@ enum CurrencyCatalog {
     static let common = ["JPY", "USD", "EUR", "KRW", "TWD", "CNY", "HKD", "THB", "SGD", "VND",
                          "PHP", "IDR", "MYR", "AUD", "NZD", "GBP", "CAD", "CHF"]
 
-    private static let locale = Locale(identifier: "ja_JP")
+    private static let locale = AppLanguage.locale
 
     /// 「米ドル」「ユーロ」
     static func name(of code: String) -> String {
@@ -80,7 +80,7 @@ enum CurrencyCatalog {
 
     /// 金額の欄のうしろに置く呼び名。円は「円」、ほかは "EUR" のようにコードで
     static func unitLabel(of code: String) -> String {
-        code == yen ? "円" : code
+        code == yen ? String(localized: "円") : code
     }
 
     /// 小数の桁（円・ウォンは 0、ユーロ・ドルは 2）

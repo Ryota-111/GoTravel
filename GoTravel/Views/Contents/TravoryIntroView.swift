@@ -22,6 +22,8 @@ struct TravoryIntroView: View {
     var onFinish: () -> Void = {}
     /// 背景色（Launch Screen の背景色と同じにすると、切り替わりがちらつきません）
     var background: Color = .white
+    /// 速さ。1 でふつう（約2.8秒）、2 なら半分の時間（約1.4秒）。2回目からの起動は速くする（4.1）
+    var speed: Double = 1
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draw: CGFloat = 0     // 文字を書く進み具合 0→1
@@ -46,13 +48,14 @@ struct TravoryIntroView: View {
             return
         }
 
-        withAnimation(TravoryIntroTiming.drawAnimation) { draw = 1 }
-        try? await Task.sleep(for: .seconds(TravoryIntroTiming.takeoff))
+        let speed = max(speed, 0.1)
+        withAnimation(TravoryIntroTiming.drawAnimation.speed(speed)) { draw = 1 }
+        try? await Task.sleep(for: .seconds(TravoryIntroTiming.takeoff / speed))
 
-        withAnimation(TravoryIntroTiming.flightAnimation) { flight = 1 }
-        withAnimation(TravoryIntroTiming.fillAnimation) { fill = 1 }
-        withAnimation(TravoryIntroTiming.trailAnimation) { trail = 0 }
-        try? await Task.sleep(for: .seconds(TravoryIntroTiming.total - TravoryIntroTiming.takeoff))
+        withAnimation(TravoryIntroTiming.flightAnimation.speed(speed)) { flight = 1 }
+        withAnimation(TravoryIntroTiming.fillAnimation.speed(speed)) { fill = 1 }
+        withAnimation(TravoryIntroTiming.trailAnimation.speed(speed)) { trail = 0 }
+        try? await Task.sleep(for: .seconds((TravoryIntroTiming.total - TravoryIntroTiming.takeoff) / speed))
 
         onFinish()
     }

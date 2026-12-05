@@ -281,11 +281,14 @@ enum ItineraryTextParser {
                                   title: rest, notes: notes, location: location)
     }
 
-    /// 「場所:首里城公園」「場所 : 首里城公園」の場所の名前。違う書き方なら nil
+    /// 「場所:首里城公園」「場所 : 首里城公園」の場所の名前。違う書き方なら nil。
+    /// 英語のお願いの文（4.1）で頼んだ「Place: Shuri Castle Park」「Location: …」も読む
     static func placeName(in text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasPrefix("場所") else { return nil }
-        let after = trimmed.dropFirst(2).trimmingCharacters(in: .whitespaces)
+        guard let word = ["場所", "Place", "Location"].first(where: {
+            trimmed.range(of: $0, options: [.anchored, .caseInsensitive]) != nil
+        }) else { return nil }
+        let after = trimmed.dropFirst(word.count).trimmingCharacters(in: .whitespaces)
         guard after.hasPrefix(":") else { return nil }
         let name = after.dropFirst().trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? nil : String(name.prefix(maxTitleLength))

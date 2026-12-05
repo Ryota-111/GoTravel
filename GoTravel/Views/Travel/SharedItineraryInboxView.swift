@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -63,7 +64,7 @@ struct SharedItineraryInboxView: View {
                     }
                 }
             }
-            .navigationTitle(items.count > 1 ? "共有された旅程（あと\(items.count)件）" : "共有された旅程")
+            .navigationTitle(items.count > 1 ? String(localized: "共有された旅程（あと\(items.count)件）") : String(localized: "共有された旅程"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -93,7 +94,7 @@ struct SharedItineraryInboxView: View {
 
     private func preview(_ item: SharedImportInbox.Item) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + " に送った旅程")
+            Text(item.sentAt.formatted(.dateTime.month().day().hour().minute()) + String(localized: " に送った旅程"))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(theme.secondaryText)
             Text(currentText.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -240,7 +241,7 @@ private struct NewPlanFromItineraryForm: View {
                 }
                 Section {
                     DatePicker("出発日", selection: $startDate, displayedComponents: .date)
-                        .environment(\.locale, Locale(identifier: "ja_JP"))
+                        .environment(\.locale, AppLanguage.locale)
                     Stepper("\(days)日間", value: $days, in: 1...30)
                 } footer: {
                     Text("旅程の「1日目」が出発日に入ります。")

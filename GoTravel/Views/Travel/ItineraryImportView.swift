@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 旅程の文章から予定を取り込む画面（4.0、ご要望から）。
@@ -53,7 +54,7 @@ struct ItineraryImportView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { bottomButton }
-            .navigationTitle(isPreview ? (isNewPlan ? "\(plan.title)に入れる予定" : "取り込む予定を選ぶ") : "旅程を取り込む")
+            .navigationTitle(isPreview ? (isNewPlan ? String(localized: "\(plan.title)に入れる予定") : String(localized: "取り込む予定を選ぶ")) : String(localized: "旅程を取り込む"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -211,7 +212,7 @@ struct ItineraryImportView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityValue(isOn ? "入れる" : "入れない")
+        .accessibilityValue(isOn ? String(localized: "入れる") : String(localized: "入れない"))
     }
 
     // MARK: - 下のボタン
@@ -222,8 +223,8 @@ struct ItineraryImportView: View {
         } label: {
             HStack(spacing: 8) {
                 if isReading { ProgressView().tint(.white) }
-                Text(isPreview ? (isReading ? "場所を探しています…" : "\(selectableCount)件を日程に入れる")
-                               : (isReading ? "読み取っています…" : "読み取る"))
+                Text(isPreview ? (isReading ? String(localized: "場所を探しています…") : String(localized: "\(selectableCount)件を日程に入れる"))
+                               : (isReading ? String(localized: "読み取っています…") : String(localized: "読み取る")))
             }
             .font(.system(size: 16, weight: .semibold))
             .foregroundColor(ThemePreset.readableText(on: accent))
@@ -290,8 +291,8 @@ struct ItineraryImportView: View {
 
     static func dateText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d（E）"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d（E）", template: "MdE")
         return formatter.string(from: date)
     }
 }

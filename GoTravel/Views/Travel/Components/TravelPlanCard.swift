@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Travel Plan Card
@@ -191,9 +192,9 @@ struct TravelPlanCard: View {
 
     private var stampText: String {
         switch status {
-        case .ongoing: return "進行中"
-        case .upcoming(let days): return days == 1 ? "明日" : "あと\(days)日"
-        case .past: return "終了"
+        case .ongoing: return String(localized: "進行中")
+        case .upcoming(let days): return days == 1 ? String(localized: "明日") : String(localized: "あと\(days)日")
+        case .past: return String(localized: "終了")
         }
     }
 
@@ -235,13 +236,13 @@ struct TravelPlanCard: View {
 
     private var ticketDateRange: String {
         let f = DateFormatter.japanese
-        f.dateFormat = "M/d"
+        f.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(f.string(from: plan.startDate)) — \(f.string(from: plan.endDate))"
     }
 
     private var nightsText: String {
         let days = Calendar.current.dayDifference(from: plan.startDate, to: plan.endDate)
-        return days <= 0 ? "日帰り" : "\(days)泊\(days + 1)日"
+        return days <= 0 ? String(localized: "日帰り") : String(localized: "\(days)泊\(days + 1)日")
     }
 
     // MARK: - Status
@@ -271,11 +272,11 @@ struct TravelPlanCard: View {
     private var statusBadge: some View {
         switch status {
         case .ongoing:
-            statusChip(text: "旅行中", dotColor: themeManager.currentTheme.success)
+            statusChip(text: String(localized: "旅行中"), dotColor: themeManager.currentTheme.success)
         case .upcoming(let days):
-            statusChip(text: days == 1 ? "明日から" : "あと\(days)日", dotColor: themeManager.currentTheme.warning)
+            statusChip(text: days == 1 ? String(localized: "明日から") : String(localized: "あと\(days)日"), dotColor: themeManager.currentTheme.warning)
         case .past:
-            statusChip(text: "終了", dotColor: Color.gray)
+            statusChip(text: String(localized: "終了"), dotColor: Color.gray)
         }
     }
 
@@ -446,7 +447,7 @@ struct TravelPlanCard: View {
 
     private func dateRangeString(from start: Date, to end: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(formatter.string(from: start)) - \(formatter.string(from: end))"
     }
 }

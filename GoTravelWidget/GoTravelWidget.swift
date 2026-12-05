@@ -1,3 +1,4 @@
+import Foundation
 import WidgetKit
 import SwiftUI
 
@@ -91,8 +92,8 @@ struct GoTravelWidget: Widget {
                 // 透明化も不可なので、システム標準の塗りを使う
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("旅行と予定")
-        .description("次の旅行までの日数や、これからの予定を表示します。")
+        .configurationDisplayName(String(localized: "旅行と予定"))
+        .description(String(localized: "次の旅行までの日数や、これからの予定を表示します。"))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
@@ -225,8 +226,8 @@ private struct SmallView: View {
         } else {
             EmptyStateView(
                 icon: "airplane.departure",
-                title: "旅行の予定なし",
-                message: "旅行を計画しましょう"
+                title: String(localized: "旅行の予定なし"),
+                message: String(localized: "旅行を計画しましょう")
             )
         }
     }
@@ -238,8 +239,8 @@ private struct SmallView: View {
         if snapshot.upcomingPlans.isEmpty {
             EmptyStateView(
                 icon: "calendar",
-                title: "予定はありません",
-                message: "予定を追加しましょう"
+                title: String(localized: "予定はありません"),
+                message: String(localized: "予定を追加しましょう")
             )
         } else {
             Text("これからの予定")
@@ -273,7 +274,7 @@ private struct MediumView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(snapshot.isTravelOngoing(asOf: referenceDate) ? "ここからの予定" : "これからの予定")
+                Text(snapshot.isTravelOngoing(asOf: referenceDate) ? String(localized: "ここからの予定") : String(localized: "これからの予定"))
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.secondary)
 
@@ -445,7 +446,7 @@ private struct LockScreenView: View {
 
     /// 「次の予定 · 今日 14:00」のような見出し行
     private func metaLine(for item: WidgetSnapshot.Item) -> String {
-        var parts = ["次の予定"]
+        var parts = [String(localized: "次の予定")]
         if let label = TravoryWidgetFormatter.dayLabel(for: item.date, asOf: referenceDate) {
             parts.append(label)
         }
@@ -542,8 +543,8 @@ private struct ItemRow: View {
 
 private struct EmptyStateView: View {
     var icon: String = "airplane.departure"
-    var title: String = "予定はありません"
-    var message: String = "旅行を計画しましょう"
+    var title: String = String(localized: "予定はありません")
+    var message: String = String(localized: "旅行を計画しましょう")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -562,15 +563,15 @@ private struct EmptyStateView: View {
 enum TravoryWidgetFormatter {
     static let time: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = "HH:mm"
         return formatter
     }()
 
     private static let monthDay: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return formatter
     }()
 
@@ -585,8 +586,8 @@ enum TravoryWidgetFormatter {
         let diff = calendar.dateComponents([.day], from: baseDay, to: targetDay).day ?? 0
 
         switch diff {
-        case 0: return "今日"
-        case 1: return "明日"
+        case 0: return String(localized: "今日")
+        case 1: return String(localized: "明日")
         default: return monthDay.string(from: date)
         }
     }
@@ -597,14 +598,14 @@ enum TravoryWidgetFormatter {
 extension WidgetSnapshot {
     static var preview: WidgetSnapshot {
         var snapshot = WidgetSnapshot()
-        snapshot.travelTitle = "沖縄旅行"
-        snapshot.travelDestination = "沖縄県那覇市"
+        snapshot.travelTitle = String(localized: "沖縄旅行")
+        snapshot.travelDestination = String(localized: "沖縄県那覇市")
         snapshot.travelStartDate = Calendar.current.date(byAdding: .day, value: 3, to: Date())
         snapshot.travelEndDate = Calendar.current.date(byAdding: .day, value: 5, to: Date())
         let calendar = Calendar.current
         snapshot.upcomingPlans = [
-            .init(id: "1", date: Date(), time: Date(), title: "ジム", subtitle: "日常"),
-            .init(id: "2", date: calendar.date(byAdding: .day, value: 1, to: Date()), time: nil, title: "美術館へ", subtitle: "おでかけ")
+            .init(id: "1", date: Date(), time: Date(), title: String(localized: "ジム"), subtitle: String(localized: "日常")),
+            .init(id: "2", date: calendar.date(byAdding: .day, value: 1, to: Date()), time: nil, title: String(localized: "美術館へ"), subtitle: String(localized: "おでかけ"))
         ]
         snapshot.prefectureCount = 12
         return snapshot

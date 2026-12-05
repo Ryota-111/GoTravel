@@ -21,13 +21,13 @@ enum TransportMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .walk: return "徒歩"
-        case .train: return "電車"
-        case .bus: return "バス"
-        case .car: return "車"
-        case .taxi: return "タクシー"
-        case .plane: return "飛行機"
-        case .ship: return "船"
+        case .walk: return String(localized: "徒歩")
+        case .train: return String(localized: "電車")
+        case .bus: return String(localized: "バス")
+        case .car: return String(localized: "車")
+        case .taxi: return String(localized: "タクシー")
+        case .plane: return String(localized: "飛行機")
+        case .ship: return String(localized: "船")
         }
     }
 

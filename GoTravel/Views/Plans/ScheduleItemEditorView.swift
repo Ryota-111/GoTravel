@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -124,18 +125,18 @@ struct ScheduleItemEditorView: View {
                 VStack(spacing: 0) {
                     // 2日以上の予定のときだけ、何日目かを選べるようにする
                     if plan.isMultiDay {
-                        section("日付", icon: "calendar") {
+                        section(String(localized: "日付"), icon: "calendar") {
                             daySelection
                         }
                     }
 
                     // 予定か移動か（3.5。旅行の日程と同じ）
-                    section("種類", icon: "square.grid.2x2") {
+                    section(String(localized: "種類"), icon: "square.grid.2x2") {
                         ScheduleEntryKindPicker(isMove: $isMove.animation(.easeInOut(duration: 0.2)), tint: accentColor)
                     }
 
                     if isMove {
-                        section("移動", icon: moveInput.mode.systemImage) {
+                        section(String(localized: "移動"), icon: moveInput.mode.systemImage) {
                             ScheduleMoveFields(
                                 input: $moveInput,
                                 searchRegion: placeSearchRegion,
@@ -147,7 +148,7 @@ struct ScheduleItemEditorView: View {
                         }
                     }
 
-                    section(isMove ? "出発の時刻" : "時刻", icon: "clock") {
+                    section(isMove ? String(localized: "出発の時刻") : String(localized: "時刻"), icon: "clock") {
                         VStack(spacing: 10) {
                             UndecidedTimeFields(
                                 isUndecided: $isUndecided,
@@ -170,8 +171,8 @@ struct ScheduleItemEditorView: View {
                         }
                     }
 
-                    section(isMove ? "名前（任意）" : "予定名", icon: "pencil") {
-                        TextField(isMove ? "例：\(moveInput.move.defaultTitle)" : "例：浅草寺を観光", text: $title)
+                    section(isMove ? String(localized: "名前（任意）") : String(localized: "予定名"), icon: "pencil") {
+                        TextField(isMove ? String(localized: "例：\(moveInput.move.defaultTitle)") : String(localized: "例：浅草寺を観光"), text: $title)
                             .font(.body)
                             .foregroundColor(textColor)
                             .padding(14)
@@ -193,12 +194,12 @@ struct ScheduleItemEditorView: View {
                     // 先に訪問場所を足しておかないとここで場所を付けられなかった
                     // 移動は出発地・到着地を持つので、場所は選ばない
                     if !isMove {
-                        section("場所（任意）", icon: "mappin.circle.fill") {
+                        section(String(localized: "場所（任意）"), icon: "mappin.circle.fill") {
                             placePicker
                         }
                     }
 
-                    section("メモ（任意）", icon: "text.alignleft") {
+                    section(String(localized: "メモ（任意）"), icon: "text.alignleft") {
                         noteEditor
                     }
                 }
@@ -213,7 +214,7 @@ struct ScheduleItemEditorView: View {
             // 地図で探す。地図に出ている施設を押しても、長押しでピンを立てても選べる（`MapPlaceSearchView`）。
             // 前は文字で検索するだけの画面で、「地図から」と書いてあるのに地図が出なかった
             .fullScreenCover(isPresented: $showPlaceSearch) {
-                MapPlaceSearchView(title: "地図から検索", startRegion: placeSearchRegion, accent: accentColor) { picked in
+                MapPlaceSearchView(title: String(localized: "地図から検索"), startRegion: placeSearchRegion, accent: accentColor) { picked in
                     let place = PlannedPlace(name: picked.name,
                                              latitude: picked.coordinate.latitude,
                                              longitude: picked.coordinate.longitude,
@@ -226,7 +227,7 @@ struct ScheduleItemEditorView: View {
             .onChange(of: selectedDay) { _, _ in
                 anchorID = otherDayItems.last?.id
             }
-            .navigationTitle(isEditing ? "スケジュール編集" : "スケジュール追加")
+            .navigationTitle(isEditing ? String(localized: "スケジュール編集") : String(localized: "スケジュール追加"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -452,8 +453,8 @@ struct ScheduleItemEditorView: View {
 
     private func dayLabel(for day: Int) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter.string(from: plan.date(forDay: day))
     }
 

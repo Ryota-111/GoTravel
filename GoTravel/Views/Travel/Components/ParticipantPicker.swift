@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 予定に「参加する人」を選ぶ。共有していて2人以上のときだけ出す。
@@ -39,15 +40,15 @@ struct ParticipantPicker: View {
                 }
 
                 FlowChips(spacing: 8) {
-                    chip("全員", isSelected: selected.isEmpty) { selected = [] }
+                    chip(String(localized: "全員"), isSelected: selected.isEmpty) { selected = [] }
                     ForEach(members, id: \.self) { member in
                         chip(name(of: member), isSelected: selected.contains(member)) { toggle(member) }
                     }
                 }
 
                 Text(isEveryone
-                     ? "全員の時間軸に出ます"
-                     : "選んだ人の時間軸と、「全員」の見方にだけ出ます")
+                     ? String(localized: "全員の時間軸に出ます")
+                     : String(localized: "選んだ人の時間軸と、「全員」の見方にだけ出ます"))
                     .font(.caption)
                     .foregroundColor(secondaryText)
             }
@@ -62,7 +63,7 @@ struct ParticipantPicker: View {
                                              names: viewModel.memberNames(for: plan.id),
                                              members: members,
                                              myUserId: authVM.userId)
-        return member == authVM.userId && name != "自分" ? "\(name)（自分）" : name
+        return member == authVM.userId && name != String(localized: "自分") ? String(localized: "\(name)（自分）") : name
     }
 
     private func toggle(_ member: String) {

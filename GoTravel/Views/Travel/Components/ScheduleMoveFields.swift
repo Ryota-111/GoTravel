@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -87,14 +88,14 @@ struct ScheduleMoveFields: View {
         VStack(alignment: .leading, spacing: 12) {
             modePicker
             routeFields
-            detailField("便・系統", text: $input.line, placeholder: linePlaceholder, icon: "number")
+            detailField(String(localized: "便・系統"), text: $input.line, placeholder: linePlaceholder, icon: "number")
             HStack(spacing: 10) {
-                detailField("のりば・番線", text: $input.platform, placeholder: platformPlaceholder, icon: "signpost.right")
-                detailField("座席", text: $input.seat, placeholder: "例：5A", icon: "chair")
+                detailField(String(localized: "のりば・番線"), text: $input.platform, placeholder: platformPlaceholder, icon: "signpost.right")
+                detailField(String(localized: "座席"), text: $input.seat, placeholder: String(localized: "例：5A"), icon: "chair")
             }
         }
         .fullScreenCover(item: $searching) { target in
-            MapPlaceSearchView(title: target == .from ? "出発地を探す" : "到着地を探す",
+            MapPlaceSearchView(title: target == .from ? String(localized: "出発地を探す") : String(localized: "到着地を探す"),
                                startRegion: searchRegion, accent: tint) { picked in
                 let place = MovePlace(name: picked.name, address: picked.address,
                                       latitude: picked.latitude, longitude: picked.longitude)
@@ -177,7 +178,7 @@ struct ScheduleMoveFields: View {
                     .foregroundColor(tint)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(target == .from ? "出発地を地図で探す" : "到着地を地図で探す")
+            .accessibilityLabel(target == .from ? String(localized: "出発地を地図で探す") : String(localized: "到着地を地図で探す"))
         }
         .padding(14)
         .background(fieldBackground)
@@ -205,37 +206,37 @@ struct ScheduleMoveFields: View {
 
     private var fromPlaceholder: String {
         switch input.mode {
-        case .plane: return "出発地（例：羽田空港）"
-        case .bus: return "出発地（例：大阪梅田）"
-        case .ship: return "出発地（例：神戸港）"
-        default: return "出発地（例：京都駅）"
+        case .plane: return String(localized: "出発地（例：羽田空港）")
+        case .bus: return String(localized: "出発地（例：大阪梅田）")
+        case .ship: return String(localized: "出発地（例：神戸港）")
+        default: return String(localized: "出発地（例：京都駅）")
         }
     }
 
     private var toPlaceholder: String {
         switch input.mode {
-        case .plane: return "到着地（例：那覇空港）"
-        case .bus: return "到着地（例：清水寺）"
-        case .ship: return "到着地（例：小豆島）"
-        default: return "到着地（例：嵐山）"
+        case .plane: return String(localized: "到着地（例：那覇空港）")
+        case .bus: return String(localized: "到着地（例：清水寺）")
+        case .ship: return String(localized: "到着地（例：小豆島）")
+        default: return String(localized: "到着地（例：嵐山）")
         }
     }
 
     private var linePlaceholder: String {
         switch input.mode {
-        case .plane: return "例：ANA123"
-        case .bus: return "例：市バス 206系統"
-        case .ship: return "例：高速船 3便"
-        case .train: return "例：JR嵯峨野線・のぞみ21号"
-        default: return "例：〇〇タクシー"
+        case .plane: return String(localized: "例：ANA123")
+        case .bus: return String(localized: "例：市バス 206系統")
+        case .ship: return String(localized: "例：高速船 3便")
+        case .train: return String(localized: "例：JR嵯峨野線・のぞみ21号")
+        default: return String(localized: "例：〇〇タクシー")
         }
     }
 
     private var platformPlaceholder: String {
         switch input.mode {
-        case .bus: return "例：D2のりば"
-        case .plane: return "例：搭乗口 12"
-        default: return "例：14番線"
+        case .bus: return String(localized: "例：D2のりば")
+        case .plane: return String(localized: "例：搭乗口 12")
+        default: return String(localized: "例：14番線")
         }
     }
 }
@@ -308,11 +309,11 @@ struct UndecidedTimeFields: View {
 
     private var positionMenu: some View {
         Menu {
-            Button { anchorID = nil } label: { choiceLabel("いちばん前", selected: anchorID == nil) }
+            Button { anchorID = nil } label: { choiceLabel(String(localized: "いちばん前"), selected: anchorID == nil) }
             if !dayItems.isEmpty { Divider() }
             ForEach(dayItems) { item in
                 Button { anchorID = item.id } label: {
-                    choiceLabel("\(item.timeText)　\(item.title) のあと", selected: anchorID == item.id)
+                    choiceLabel(String(localized: "\(item.timeText)　\(item.title) のあと"), selected: anchorID == item.id)
                 }
             }
         } label: {
@@ -339,8 +340,8 @@ struct UndecidedTimeFields: View {
     }
 
     private var positionText: String {
-        guard let anchorID, let anchor = dayItems.first(where: { $0.id == anchorID }) else { return "いちばん前" }
-        return "\(anchor.title) のあと"
+        guard let anchorID, let anchor = dayItems.first(where: { $0.id == anchorID }) else { return String(localized: "いちばん前") }
+        return String(localized: "\(anchor.title) のあと")
     }
 
     @ViewBuilder
@@ -377,8 +378,8 @@ struct ReservationNumberField: View {
             .background(fieldBackground)
             .cornerRadius(AppRadius.medium)
             Text(isLinked
-                 ? "予約とつながっています。ここで直した時刻・発着地・便は、予約にも入ります"
-                 : "入れると予約の一覧にも入ります。時刻・発着地・便はそのまま引き継ぎます")
+                 ? String(localized: "予約とつながっています。ここで直した時刻・発着地・便は、予約にも入ります")
+                 : String(localized: "入れると予約の一覧にも入ります。時刻・発着地・便はそのまま引き継ぎます"))
                 .font(.caption2)
                 .foregroundColor(secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -214,7 +215,7 @@ struct EditTravelPlanBasicInfoView: View {
                 }
                 Spacer()
                 Button(action: { showImagePicker = true }) {
-                    Label(selectedImage == nil ? "写真を追加" : "写真を変更", systemImage: "camera.fill")
+                    Label(selectedImage == nil ? String(localized: "写真を追加") : String(localized: "写真を変更"), systemImage: "camera.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
@@ -235,7 +236,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("タイトル", icon: "pencil")
+                sectionLabel(String(localized: "タイトル"), icon: "pencil")
                 TextField("例：夏の北海道旅行", text: $title)
                     .font(.body)
                     .foregroundColor(textColor)
@@ -254,7 +255,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var destinationSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("目的地", icon: "mappin.circle.fill")
+                sectionLabel(String(localized: "目的地"), icon: "mappin.circle.fill")
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 12) {
                         Image(systemName: "mappin.circle.fill")
@@ -310,10 +311,10 @@ struct EditTravelPlanBasicInfoView: View {
     private var dateSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("日程", icon: "calendar")
+                sectionLabel(String(localized: "日程"), icon: "calendar")
                 VStack(spacing: 8) {
-                    dateRow("出発日", icon: "airplane.departure", date: $startDate)
-                    dateRow("帰宅日", icon: "airplane.arrival", date: $endDate)
+                    dateRow(String(localized: "出発日"), icon: "airplane.departure", date: $startDate)
+                    dateRow(String(localized: "帰宅日"), icon: "airplane.arrival", date: $endDate)
 
                     if endDate < startDate {
                         Label("帰宅日は出発日以降にしてください", systemImage: "exclamationmark.triangle.fill")
@@ -428,7 +429,7 @@ struct EditTravelPlanBasicInfoView: View {
     private var leavingRangeMessage: String {
         let dayList = daysLeavingRange.map { "Day \($0.dayNumber)" }.joined(separator: "・")
         let count = daySLeavingItemCount
-        return "\(dayList) に入れた予定\(count)件が旅行期間の外になるため、表示されなくなります。\n\n予定は消えません。日数を元に戻せばまた表示されます。"
+        return String(localized: "\(dayList) に入れた予定\(count)件が旅行期間の外になるため、表示されなくなります。\n\n予定は消えません。日数を元に戻せばまた表示されます。")
     }
 
     private var daySLeavingItemCount: Int {

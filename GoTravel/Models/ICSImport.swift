@@ -112,7 +112,7 @@ enum ICSParser {
 
         return ICSEvent(
             uid: prop("UID")?.value.trimmingCharacters(in: .whitespaces),
-            summary: summary.isEmpty ? "（題名なし）" : summary,
+            summary: summary.isEmpty ? String(localized: "（題名なし）") : summary,
             description: prop("DESCRIPTION").map { unescape($0.value) }.flatMap(nonEmpty),
             location: prop("LOCATION").map { unescape($0.value) }.flatMap(nonEmpty),
             url: prop("URL").map(\.value).flatMap(nonEmpty),
@@ -272,7 +272,7 @@ enum ICSImportRule {
     static func candidate(from event: ICSEvent, now: Date = Date(), calendar: Calendar = .current) -> Candidate {
         var notes: [String] = []
         let id = planId(for: event)
-        let description = [event.location.map { "場所：\($0)" }, event.description]
+        let description = [event.location.map { String(localized: "場所：\($0)") }, event.description]
             .compactMap { $0 }.joined(separator: "\n")
         let linkURL = event.url
 
@@ -302,7 +302,7 @@ enum ICSImportRule {
                 start = next
                 end = next.addingTimeInterval(span)
             case .none:
-                notes.append("「\(rule.label)」の繰り返しは Travory に無いため、1回目だけ入れます")
+                notes.append(String(localized: "「\(rule.label)」の繰り返しは Travory に無いため、1回目だけ入れます"))
             }
         }
 
@@ -317,7 +317,7 @@ enum ICSImportRule {
                             planType: .anniversary, description: nonEmpty(description), linkURL: linkURL, recurrence: .yearly)
             } else {
                 if recurrence != .none {
-                    notes.append("何日かにわたる予定の繰り返しは入れません（1回目だけ）")
+                    notes.append(String(localized: "何日かにわたる予定の繰り返しは入れません（1回目だけ）"))
                 }
                 plan = Plan(id: id, title: event.summary, startDate: firstDay, endDate: lastDay, places: [],
                             planType: .outing, description: nonEmpty(description), linkURL: linkURL)
@@ -325,7 +325,7 @@ enum ICSImportRule {
         } else if duration >= 86_400 {
             // 24時間以上つづく予定は、日付の範囲を持つ「おでかけ」にする
             if recurrence != .none {
-                notes.append("何日かにわたる予定の繰り返しは入れません（1回目だけ）")
+                notes.append(String(localized: "何日かにわたる予定の繰り返しは入れません（1回目だけ）"))
             }
             plan = Plan(id: id, title: event.summary, startDate: calendar.startOfDay(for: start),
                         endDate: calendar.startOfDay(for: end), places: [], planType: .outing,
@@ -395,11 +395,11 @@ enum ICSImportRule {
 
         let label: String
         switch freq {
-        case "DAILY": label = interval == 1 ? "毎日" : "\(interval)日ごと"
-        case "WEEKLY": label = interval == 1 ? (manyDays ? "毎週（何曜日か）" : "毎週") : "\(interval)週ごと"
-        case "MONTHLY": label = interval == 1 ? "毎月" : "\(interval)か月ごと"
-        case "YEARLY": label = interval == 1 ? "毎年" : "\(interval)年ごと"
-        default: label = "この"
+        case "DAILY": label = interval == 1 ? String(localized: "毎日") : String(localized: "\(interval)日ごと")
+        case "WEEKLY": label = interval == 1 ? (manyDays ? String(localized: "毎週（何曜日か）") : String(localized: "毎週")) : String(localized: "\(interval)週ごと")
+        case "MONTHLY": label = interval == 1 ? String(localized: "毎月") : String(localized: "\(interval)か月ごと")
+        case "YEARLY": label = interval == 1 ? String(localized: "毎年") : String(localized: "\(interval)年ごと")
+        default: label = String(localized: "この")
         }
         guard interval == 1, !manyDays else { return RRule(recurrence: nil, label: label, until: until, count: count) }
         let recurrence: PlanRecurrence? = switch freq {

@@ -21,15 +21,15 @@ struct CustomPlaceCategory: Identifiable, Codable, Equatable {
     }
 
     static let defaults: [CustomPlaceCategory] = [
-        CustomPlaceCategory(id: "hotel",       name: "ホテル",     icon: "bed.double.fill",  isDefault: true),
-        CustomPlaceCategory(id: "restaurant",  name: "レストラン", icon: "fork.knife",       isDefault: true),
-        CustomPlaceCategory(id: "sightseeing", name: "風景",       icon: "mountain.2.fill",  isDefault: true)
+        CustomPlaceCategory(id: "hotel",       name: String(localized: "ホテル"),     icon: "bed.double.fill",  isDefault: true),
+        CustomPlaceCategory(id: "restaurant",  name: String(localized: "レストラン"), icon: "fork.knife",       isDefault: true),
+        CustomPlaceCategory(id: "sightseeing", name: String(localized: "風景"),       icon: "mountain.2.fill",  isDefault: true)
     ]
 
     /// 定義が見つからないカテゴリーの表示用。
     /// IDをそのまま名前に出すとUUIDが画面に出てしまうため、専用の見た目を返す
     static func unknown(id: String) -> CustomPlaceCategory {
-        CustomPlaceCategory(id: id, name: "未分類", icon: "mappin.circle.fill")
+        CustomPlaceCategory(id: id, name: String(localized: "未分類"), icon: "mappin.circle.fill")
     }
 }
 

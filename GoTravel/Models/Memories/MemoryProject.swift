@@ -18,17 +18,17 @@ enum MemoryKind: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .photoDump: return "写真コラージュ"
-        case .poster: return "旅行ポスター"
-        case .diary: return "旅行日記"
+        case .photoDump: return String(localized: "写真コラージュ")
+        case .poster: return String(localized: "旅行ポスター")
+        case .diary: return String(localized: "旅行日記")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .photoDump: return "旅の写真をおしゃれな1枚に"
-        case .poster: return "旅の記念ポスターを1枚に"
-        case .diary: return "1日ずつ、写真と一言で振り返る"
+        case .photoDump: return String(localized: "旅の写真をおしゃれな1枚に")
+        case .poster: return String(localized: "旅の記念ポスターを1枚に")
+        case .diary: return String(localized: "1日ずつ、写真と一言で振り返る")
         }
     }
 
@@ -51,9 +51,9 @@ enum MemoryAspect: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .story: return "ストーリー（9:16）"
-        case .feed: return "投稿（4:5）"
-        case .square: return "正方形（1:1）"
+        case .story: return String(localized: "ストーリー（9:16）")
+        case .feed: return String(localized: "投稿（4:5）")
+        case .square: return String(localized: "正方形（1:1）")
         }
     }
 

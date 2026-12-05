@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// 共有中の旅行計画に出す、同期の様子と更新ボタン。
@@ -157,19 +158,19 @@ struct SharedPlanSyncBar: View {
 
     private var memberText: String {
         let count = max(plan.sharedWith.count, 1)
-        return count > 1 ? "\(count)人で共有中" : "共有中"
+        return count > 1 ? String(localized: "\(count)人で共有中") : String(localized: "共有中")
     }
 
     private var message: String {
         switch state {
         case .syncing:
-            return "更新しています…"
+            return String(localized: "更新しています…")
         case .failed:
-            return "更新できませんでした"
+            return String(localized: "更新できませんでした")
         case .unshared:
-            return "この共有は解除されました"
+            return String(localized: "この共有は解除されました")
         case .updated where showsResult:
-            return "最新の内容にしました"
+            return String(localized: "最新の内容にしました")
         default:
             return "\(memberText)・\(lastSyncedText)"
         }
@@ -200,15 +201,15 @@ struct SharedPlanSyncBar: View {
     /// 「3分前に更新」。これが古ければ、押せばよいと分かる
     private var lastSyncedText: String {
         guard let date = SharedPlanBaseStore.lastSyncedAt(planId: planId) else {
-            return "まだ更新していません"
+            return String(localized: "まだ更新していません")
         }
 
         let seconds = Date().timeIntervalSince(date)
-        if seconds < 60 { return "たった今更新" }
+        if seconds < 60 { return String(localized: "たった今更新") }
 
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.unitsStyle = .short
-        return "\(formatter.localizedString(for: date, relativeTo: Date()))に更新"
+        return String(localized: "\(formatter.localizedString(for: date, relativeTo: Date()))に更新")
     }
 }

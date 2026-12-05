@@ -1,3 +1,4 @@
+import Foundation
 import MapKit
 import SwiftUI
 
@@ -35,7 +36,7 @@ struct MapFeatureInfoCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name ?? "名称なし")
+                    Text(item.name ?? String(localized: "名称なし"))
                         .font(.headline)
                     if let address = item.placemark.title {
                         Text(address)

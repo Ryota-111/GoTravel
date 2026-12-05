@@ -76,6 +76,57 @@ struct ItineraryPrompt: Equatable {
     // MARK: - お願いの文
 
     var text: String {
+        AppLanguage.isEnglish ? englishText : japaneseText
+    }
+
+    /// 英語で開いているときのお願いの文（4.1）。返事の形は日本語と同じで、「｜場所：」だけ「| Place:」にする
+    /// （取り込みはどちらも読める。`ItineraryTextParser.placeName`）
+    var englishText: String {
+        var lines: [String] = []
+        let place = destination.isEmpty ? "my destination" : destination
+        let length = dayCount <= 1 ? "a day trip" : "a \(dayCount)-day trip"
+        lines.append("Please plan \(length) to \(place).")
+        lines.append("")
+        lines.append("[Conditions]")
+        if let first = dates.first {
+            lines.append("- Dates: \(Self.englishDay(first)) to \(Self.englishDay(dates.last ?? first)) (\(dayCount) days)")
+        }
+        if let party { lines.append("- Traveling with: \(party.rawValue.localizedForDisplay)") }
+        lines.append("- Pace: \(pace.rawValue.localizedForDisplay)")
+        if !interests.isEmpty { lines.append("- Interests: \(interests.map(\.localizedForDisplay).joined(separator: ", "))") }
+        let wish = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !wish.isEmpty { lines.append("- Requests: \(wish)") }
+
+        if existing.contains(where: { !$0.isEmpty }) {
+            lines.append("")
+            lines.append("[Plans already decided] (keep these times free and plan around them)")
+            for (index, items) in existing.enumerated() where !items.isEmpty {
+                lines.append(Self.header(day: index + 1, date: dates.indices.contains(index) ? dates[index] : nil, english: true))
+                for item in items { lines.append("\(item.time) \(item.title)") }
+            }
+        }
+
+        lines.append("")
+        lines.append("[How to reply]")
+        lines.append("Reply in a normal conversational way: why you recommend things, what to watch out for, and any questions you have.")
+        lines.append("Then, so I can import it into the travel app Travory, put the whole itinerary at the end of your reply in a code block wrapped in ```.")
+        lines.append("Whenever I ask for changes, always end with the whole updated itinerary in the same kind of code block.")
+        lines.append("")
+        lines.append("Inside the code block:")
+        lines.append("- Write each day heading on its own line, like \"Day 1 (12/2)\"")
+        lines.append("- One plan per line. Start the line with the start time only (24-hour, like \"09:00\"), then the name of the plan")
+        lines.append("- If a plan has a place to go, add \"| Place:\" after the name, with the official name of the place or restaurant as it appears on a map")
+        lines.append("- Put a short description or how to get there after another \"|\" on the same line")
+        lines.append("- Don't include the plans that are already decided")
+        lines.append("")
+        lines.append("Example:")
+        lines.append(Self.header(day: 1, date: dates.first, english: true))
+        lines.append("09:00 Visit Shuri Castle | Place: Shuri Castle Park | 15 min walk from Shuri Station")
+        lines.append("12:00 Okinawa soba lunch | Place: Shuri Soba | Popular, so go early")
+        return lines.joined(separator: "\n")
+    }
+
+    private var japaneseText: String {
         var lines: [String] = []
         let place = destination.isEmpty ? "旅行先" : destination
         lines.append("\(place)への\(Self.lengthText(dayCount))の旅行の日程を考えてください。")
@@ -125,9 +176,16 @@ struct ItineraryPrompt: Equatable {
         days <= 1 ? "日帰り" : "\(days - 1)泊\(days)日"
     }
 
-    private static func header(day: Int, date: Date?) -> String {
+    private static func header(day: Int, date: Date?, english: Bool = false) -> String {
         guard let date else { return "Day \(day)" }
-        return "Day \(day)（\(slashDate(date))）"
+        return english ? "Day \(day) (\(slashDate(date)))" : "Day \(day)（\(slashDate(date))）"
+    }
+
+    private static func englishDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "EEE, MMM d"
+        return formatter.string(from: date)
     }
 
     private static func slashDate(_ date: Date) -> String {

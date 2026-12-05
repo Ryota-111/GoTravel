@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// しおりの配色と文字（デザインごと）
@@ -107,7 +108,7 @@ struct BookletPageView: View {
                 coverPattern.frame(height: 300)
             }
             VStack(spacing: 14) {
-                Text(context.style == .japanese ? "旅のしおり" : "TRAVEL BOOKLET")
+                Text(context.style == .japanese ? String(localized: "旅のしおり") : "TRAVEL BOOKLET")
                     .font(p.font(11, .semibold))
                     .tracking(context.style == .japanese ? 6 : 4)
                     .foregroundColor(p.accent)
@@ -233,7 +234,7 @@ struct BookletPageView: View {
         let items = itemIDs.compactMap { id in all.first { $0.id == id } }
         let numbers = Self.mapNumbers(all)
         return VStack(alignment: .leading, spacing: 0) {
-            heading("Day \(dayNumber)\(isContinued ? "（つづき）" : "")",
+            heading("Day \(dayNumber)\(isContinued ? String(localized: "（つづき）") : "")",
                     sub: TravelPlanTextExporter.dateString(plan.date(forDay: dayNumber)))
             if showsMap, let map = context.maps[dayNumber] {
                 Image(uiImage: map)
@@ -310,12 +311,12 @@ struct BookletPageView: View {
         let souvenirs = TravelBooklet.souvenirItems(of: plan).filter { souvenirIDs.contains($0.id) }
         return VStack(alignment: .leading, spacing: 0) {
             if !packing.isEmpty {
-                heading("持ち物", sub: "\(packing.count)個")
+                heading(String(localized: "持ち物"), sub: String(localized: "\(packing.count)個"))
                 checklist(packing)
                     .padding(.bottom, 18)
             }
             if !souvenirs.isEmpty {
-                heading("お土産", sub: "\(souvenirs.count)個")
+                heading(String(localized: "お土産"), sub: String(localized: "\(souvenirs.count)個"))
                 checklist(souvenirs)
             }
         }
@@ -362,7 +363,7 @@ struct BookletPageView: View {
         let totals = TravelBooklet.dayTotals(of: plan)
         let total = TravelBooklet.costTotal(of: plan)
         return VStack(alignment: .leading, spacing: 0) {
-            heading("費用")
+            heading(String(localized: "費用"))
             VStack(spacing: 9) {
                 ForEach(totals, id: \.dayNumber) { row in
                     HStack {
@@ -402,7 +403,7 @@ struct BookletPageView: View {
     private func memoPage(id: String) -> some View {
         let memo = plan.sharedMemos.first { $0.id == id }
         return VStack(alignment: .leading, spacing: 0) {
-            heading(memo?.displayTitle ?? "メモ")
+            heading(memo?.displayTitle ?? String(localized: "メモ"))
             Text(memo?.bodyBelowTitle ?? "")
                 .font(p.font(12))
                 .foregroundColor(p.ink)

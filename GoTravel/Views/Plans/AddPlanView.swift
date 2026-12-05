@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -195,7 +196,7 @@ struct AddPlanView: View {
         }
         // 地図で探す。地図に出ている施設を押しても、長押しでピンを立てても選べる（`MapPlaceSearchView`）
         .fullScreenCover(isPresented: $showMapPicker) {
-            MapPlaceSearchView(title: "地図から検索", startRegion: TravelPlan.japanRegion, accent: uiAccentColor) { picked in
+            MapPlaceSearchView(title: String(localized: "地図から検索"), startRegion: TravelPlan.japanRegion, accent: uiAccentColor) { picked in
                 let item = MKMapItem(placemark: MKPlacemark(coordinate: picked.coordinate))
                 item.name = picked.name
                 addPlaceFromMapResult(item, address: picked.address)
@@ -266,7 +267,7 @@ struct AddPlanView: View {
                     .frame(width: 38, height: 38)
                     .background(uiAccentColor.opacity(0.08), in: Circle())
             }
-            .accessibilityLabel(currentStep > 0 ? "前の質問へ" : "閉じる")
+            .accessibilityLabel(currentStep > 0 ? String(localized: "前の質問へ") : String(localized: "閉じる"))
 
             Spacer()
 
@@ -424,15 +425,15 @@ struct AddPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 stepHeading(
-                    "名前とタグ",
-                    question: "何の予定を\n作りますか？"
+                    String(localized: "名前とタグ"),
+                    question: String(localized: "何の予定を\n作りますか？")
                 )
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        typeSegment(type: .outing, icon: "figure.walk", title: "おでかけ")
-                        typeSegment(type: .daily, icon: "house.fill", title: "日常")
-                        typeSegment(type: .anniversary, icon: "heart.fill", title: "記念日")
+                        typeSegment(type: .outing, icon: "figure.walk", title: String(localized: "おでかけ"))
+                        typeSegment(type: .daily, icon: "house.fill", title: String(localized: "日常"))
+                        typeSegment(type: .anniversary, icon: "heart.fill", title: String(localized: "記念日"))
                     }
 
                     // 選んだ結果をその場に出す。3つの違いは入力項目そのものなので、
@@ -637,10 +638,10 @@ struct AddPlanView: View {
     /// 記念日は日付だけ。時刻も期間も持たない
     private var anniversaryDateStep: some View {
         VStack(alignment: .leading, spacing: 20) {
-            stepHeading("日付", question: "いつの記念日ですか？", sub: "毎年この日に知らせます。")
+            stepHeading(String(localized: "日付"), question: String(localized: "いつの記念日ですか？"), sub: String(localized: "毎年この日に知らせます。"))
 
             VStack(spacing: 0) {
-                dateField(.dailyDate, label: "日付", date: $dailyDate)
+                dateField(.dailyDate, label: String(localized: "日付"), date: $dailyDate)
             }
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -660,18 +661,18 @@ struct AddPlanView: View {
 
     private var outingDateStep: some View {
         VStack(alignment: .leading, spacing: 20) {
-            stepHeading("日程", question: "いつ行きますか？")
+            stepHeading(String(localized: "日程"), question: String(localized: "いつ行きますか？"))
 
             // 同じ体裁の行を2本置くと、開始と終了のつながりが読めない。
             // 1枚にまとめて、間に矢印を置く
             VStack(spacing: 0) {
-                dateField(.start, label: "開始", date: $startDate)
+                dateField(.start, label: String(localized: "開始"), date: $startDate)
 
                 Divider()
                     .background(uiAccentColor.opacity(0.08))
                     .padding(.leading, 16)
 
-                dateField(.end, label: "終了", date: $endDate, range: startDate...)
+                dateField(.end, label: String(localized: "終了"), date: $endDate, range: startDate...)
             }
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -701,15 +702,15 @@ struct AddPlanView: View {
     /// その場で返す
     private var nightsText: String {
         let nights = Calendar.current.dayDifference(from: startDate, to: endDate)
-        return nights <= 0 ? "日帰りの予定です" : "\(nights)泊\(nights + 1)日の日程になります"
+        return nights <= 0 ? String(localized: "日帰りの予定です") : String(localized: "\(nights)泊\(nights + 1)日の日程になります")
     }
 
     private var dailyDateTimeStep: some View {
         VStack(alignment: .leading, spacing: 20) {
-            stepHeading("日時", question: "いつですか？")
+            stepHeading(String(localized: "日時"), question: String(localized: "いつですか？"))
 
             VStack(spacing: 0) {
-                dateField(.dailyDate, label: "日付", date: $dailyDate)
+                dateField(.dailyDate, label: String(localized: "日付"), date: $dailyDate)
 
                 Divider()
                     .background(uiAccentColor.opacity(0.08))
@@ -726,7 +727,7 @@ struct AddPlanView: View {
                         .background(uiAccentColor.opacity(0.08))
                         .padding(.leading, 16)
 
-                    dateField(.dailyTime, label: "始まり", date: $dailyTime, components: .hourAndMinute)
+                    dateField(.dailyTime, label: String(localized: "始まり"), date: $dailyTime, components: .hourAndMinute)
                 }
 
                 if hasDailyEndTime && !isDailyTimeUndecided {
@@ -736,7 +737,7 @@ struct AddPlanView: View {
 
                     dateField(
                         .dailyEndTime,
-                        label: "終わり",
+                        label: String(localized: "終わり"),
                         date: $dailyEndTime,
                         components: .hourAndMinute,
                         onClear: {
@@ -925,12 +926,12 @@ struct AddPlanView: View {
             : Self.monthDayFormatter.string(from: date)
     }
 
-    private static let monthDayFormatter = japaneseFormatter("M月d日")
+    private static let monthDayFormatter = japaneseFormatter(AppLanguage.dateFormat("M月d日", template: "MMMd"))
     private static let weekdayFormatter = japaneseFormatter("EEEE")
 
     private static func japaneseFormatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = format
         return formatter
     }
@@ -939,9 +940,9 @@ struct AddPlanView: View {
     private var step2Places: some View {
         VStack(alignment: .leading, spacing: 20) {
             stepHeading(
-                "場所",
-                question: selectedPlanType == .outing ? "行きたい場所は\nありますか？" : "行く場所は\nありますか？",
-                sub: selectedPlanType == .outing ? "いくつでも追加できます。" : "あとから追加もできます。"
+                String(localized: "場所"),
+                question: selectedPlanType == .outing ? String(localized: "行きたい場所は\nありますか？") : String(localized: "行く場所は\nありますか？"),
+                sub: selectedPlanType == .outing ? String(localized: "いくつでも追加できます。") : String(localized: "あとから追加もできます。")
             )
 
             ScrollView {
@@ -1012,9 +1013,9 @@ struct AddPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 stepHeading(
-                    "内容とリンク",
-                    question: "何をしますか？",
-                    sub: "どちらも任意です。このまま保存できます。"
+                    String(localized: "内容とリンク"),
+                    question: String(localized: "何をしますか？"),
+                    sub: String(localized: "どちらも任意です。このまま保存できます。")
                 )
 
                 ZStack(alignment: .topLeading) {
@@ -1194,7 +1195,7 @@ struct AddPlanView: View {
 
     private func addPlaceFromMapResult(_ result: MKMapItem, address: String? = nil) {
         places.append(PlannedPlace(
-            name: result.name ?? "名称不明",
+            name: result.name ?? String(localized: "名称不明"),
             latitude: result.placemark.coordinate.latitude,
             longitude: result.placemark.coordinate.longitude,
             // 地図で選んだ住所だけを使う。緯度・経度から作り直した場所の「住所」は国名になる

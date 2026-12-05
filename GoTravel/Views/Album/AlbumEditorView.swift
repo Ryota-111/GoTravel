@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - Album Editor
@@ -115,7 +116,7 @@ struct AlbumEditorView: View {
                     .foregroundColor(.white)
             }
 
-            Text(title.isEmpty ? "アルバム名" : title)
+            Text(title.isEmpty ? String(localized: "アルバム名") : title)
                 .font(.system(.headline, design: .rounded).weight(.bold))
                 .foregroundColor(accentColor)
                 .lineLimit(1)
@@ -135,7 +136,7 @@ struct AlbumEditorView: View {
 
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("名前", icon: "textformat")
+            sectionLabel(String(localized: "名前"), icon: "textformat")
 
             TextField("アルバム名", text: $title)
                 .font(.body)
@@ -151,7 +152,7 @@ struct AlbumEditorView: View {
 
     private var colorSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("色", icon: "paintpalette.fill")
+            sectionLabel(String(localized: "色"), icon: "paintpalette.fill")
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5), spacing: 12) {
                 ForEach(Array(Self.colorChoices.enumerated()), id: \.offset) { _, color in
@@ -185,7 +186,7 @@ struct AlbumEditorView: View {
 
     private var iconSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("アイコン", icon: "square.grid.2x2.fill")
+            sectionLabel(String(localized: "アイコン"), icon: "square.grid.2x2.fill")
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 ForEach(Self.iconChoices, id: \.self) { icon in

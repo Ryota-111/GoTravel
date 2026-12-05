@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import CloudKit
 
@@ -49,17 +50,17 @@ struct ShareTravelPlanView: View {
 
     /// 招待メッセージ（共有シートで送る本文）。ウェブで見られるなら、そのリンクも添える
     private var inviteMessage: String {
-        var message = "「\(currentPlan.title)」の旅行計画に招待します！\n"
+        var message = String(localized: "「\(currentPlan.title)」の旅行計画に招待します！\n")
         // 招待のリンク（3.8）。Travory が無い人は App Store へ、ある人はコードが入った参加の画面へ
         if let join = JoinInvite.url(code: shareCode) {
-            message += "このリンクから参加できます（Travory を持っていなければ、入れ方も出ます）：\n\(join.absoluteString)\n\n"
+            message += String(localized: "このリンクから参加できます（Travory を持っていなければ、入れ方も出ます）：\n\(join.absoluteString)\n\n")
         }
         message += """
         開かないときは、Travoryアプリの「共有に参加」から、この共有コードを入力してください。
         共有コード: \(shareCode)
         """
         if let url = webPageURL {
-            message += "\n\nアプリが無くても（Androidでも）、ここから見られます：\n\(url.absoluteString)"
+            message += String(localized: "\n\nアプリが無くても（Androidでも）、ここから見られます：\n\(url.absoluteString)")
         }
         return message
     }
@@ -208,7 +209,7 @@ struct ShareTravelPlanView: View {
                         showWebLinkCopied = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { showWebLinkCopied = false }
                     } label: {
-                        Label(showWebLinkCopied ? "コピーしました" : "リンクをコピー",
+                        Label(showWebLinkCopied ? String(localized: "コピーしました") : String(localized: "リンクをコピー"),
                               systemImage: showWebLinkCopied ? "checkmark.circle.fill" : "link")
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
@@ -365,7 +366,7 @@ struct ShareTravelPlanView: View {
                     Image(systemName: showCopiedAlert ? "checkmark.circle.fill" : "doc.on.doc.fill")
                         .font(.title3)
 
-                    Text(showCopiedAlert ? "コピーしました！" : "コードをコピー")
+                    Text(showCopiedAlert ? String(localized: "コピーしました！") : String(localized: "コードをコピー"))
                         .font(.headline)
                 }
                 .foregroundColor(themeManager.currentTheme.dark)
@@ -408,7 +409,7 @@ struct ShareTravelPlanView: View {
                                 .font(.subheadline)
                         }
 
-                        Text(isStoppingSharing ? "ウェブのページを止めています…" : "共有を停止")
+                        Text(isStoppingSharing ? String(localized: "ウェブのページを止めています…") : String(localized: "共有を停止"))
                             .font(.subheadline.weight(.medium))
                     }
                     .foregroundColor(themeManager.currentTheme.error)
@@ -548,11 +549,11 @@ struct ShareTravelPlanView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                InfoRow(icon: "checkmark.circle", text: "共有コードを他のユーザーに送信できます")
-                InfoRow(icon: "checkmark.circle", text: "コードを入力したユーザーが計画に参加できます")
-                InfoRow(icon: "checkmark.circle", text: "全員がスケジュールを編集できます")
-                InfoRow(icon: "checkmark.circle", text: "変更内容は自動的に同期されます")
-                InfoRow(icon: "checkmark.circle", text: "オンにすると、アプリの無い人（Android）もウェブで見られます")
+                InfoRow(icon: "checkmark.circle", text: String(localized: "共有コードを他のユーザーに送信できます"))
+                InfoRow(icon: "checkmark.circle", text: String(localized: "コードを入力したユーザーが計画に参加できます"))
+                InfoRow(icon: "checkmark.circle", text: String(localized: "全員がスケジュールを編集できます"))
+                InfoRow(icon: "checkmark.circle", text: String(localized: "変更内容は自動的に同期されます"))
+                InfoRow(icon: "checkmark.circle", text: String(localized: "オンにすると、アプリの無い人（Android）もウェブで見られます"))
             }
         }
         .padding()
@@ -619,7 +620,7 @@ struct ShareTravelPlanView: View {
         if ICloudGuidanceText.isAccountProblem(error) {
             return ICloudGuidanceText.sharingUnavailable
         }
-        return "通信環境をご確認のうえ、もう一度お試しください。"
+        return String(localized: "通信環境をご確認のうえ、もう一度お試しください。")
     }
 
     private func stopSharing() {

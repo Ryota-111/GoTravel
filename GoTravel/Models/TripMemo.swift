@@ -33,7 +33,7 @@ struct TripMemo: Identifiable, Codable, Equatable {
         if !trimmed.isEmpty { return trimmed }
         let firstLine = body.split(whereSeparator: \.isNewline).first.map(String.init)?
             .trimmingCharacters(in: .whitespaces) ?? ""
-        return firstLine.isEmpty ? "メモ" : firstLine
+        return firstLine.isEmpty ? String(localized: "メモ") : firstLine
     }
 
     /// 題名の下に出す本文。題名が無く本文の1行目を題名にしているときは、その行を除く
@@ -124,7 +124,7 @@ enum TripMemoLegacy {
         let legacyText = legacy.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
         guard let legacyText else { return memos }
         guard let index = memos.firstIndex(where: { !$0.isPrivate }) else {
-            return [TripMemo(id: TripMemo.legacyId, title: "メモ", body: legacyText,
+            return [TripMemo(id: TripMemo.legacyId, title: String(localized: "メモ"), body: legacyText,
                              createdAt: legacyDate, updatedAt: legacyDate)] + memos
         }
         guard memos[index].body != legacyText else { return memos }

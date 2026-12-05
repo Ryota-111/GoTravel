@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -37,7 +38,7 @@ enum TravelBookletRenderer {
         try? FileManager.default.removeItem(at: url)
         var box = CGRect(origin: .zero, size: TravelBooklet.pageSize)
         guard let pdf = CGContext(url as CFURL, mediaBox: &box, [
-            kCGPDFContextTitle as String: "\(plan.title)のしおり",
+            kCGPDFContextTitle as String: String(localized: "\(plan.title)のしおり"),
             kCGPDFContextCreator as String: "Travory"
         ] as CFDictionary) else { throw BookletError.failed }
 
@@ -58,8 +59,8 @@ enum TravelBookletRenderer {
 
         var errorDescription: String? {
             switch self {
-            case .empty: return "入れるものがありません。日程や持ち物を入れてから作ってください。"
-            case .failed: return "しおりを作れませんでした。もう一度お試しください。"
+            case .empty: return String(localized: "入れるものがありません。日程や持ち物を入れてから作ってください。")
+            case .failed: return String(localized: "しおりを作れませんでした。もう一度お試しください。")
             }
         }
     }

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 
@@ -73,7 +74,7 @@ struct DestinationFoundLabel: View {
             Image(systemName: isPicked ? "checkmark.circle.fill" : "mappin.and.ellipse")
                 .foregroundColor(tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text(isPicked ? label : "見つかった場所：\(label)")
+                Text(isPicked ? label : String(localized: "見つかった場所：\(label)"))
                     .font(.caption.weight(.semibold))
                     .foregroundColor(tint)
                     .fixedSize(horizontal: false, vertical: true)

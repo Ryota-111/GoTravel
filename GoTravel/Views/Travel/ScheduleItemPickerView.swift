@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// タイムスケジュールの予定を1つ選ぶ。
@@ -143,7 +144,7 @@ struct ScheduleItemPickerView: View {
 
     private func dayLabel(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 

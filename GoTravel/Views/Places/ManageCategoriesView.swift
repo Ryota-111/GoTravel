@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct ManageCategoriesView: View {
@@ -181,7 +182,7 @@ struct CategoryEditorView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 40)
             }
-            .navigationTitle(editing == nil ? "カテゴリーを追加" : "カテゴリーを編集")
+            .navigationTitle(editing == nil ? String(localized: "カテゴリーを追加") : String(localized: "カテゴリーを編集"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -189,7 +190,7 @@ struct CategoryEditorView: View {
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(editing == nil ? "追加" : "保存", action: save)
+                    Button(editing == nil ? String(localized: "追加") : String(localized: "保存"), action: save)
                         .foregroundColor(trimmedName.isEmpty ? themeManager.currentTheme.secondaryText : selectedColor)
                         .disabled(trimmedName.isEmpty)
                 }
@@ -218,7 +219,7 @@ struct CategoryEditorView: View {
                     .foregroundColor(selectedColor)
             }
 
-            Text(trimmedName.isEmpty ? "カテゴリー名" : trimmedName)
+            Text(trimmedName.isEmpty ? String(localized: "カテゴリー名") : trimmedName)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(selectedColor)
                 .padding(.horizontal, 8)

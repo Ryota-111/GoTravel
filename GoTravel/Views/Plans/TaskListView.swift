@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct TaskListView: View {
@@ -105,7 +106,7 @@ struct TaskListView: View {
     private var priorityFilterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterChip(label: "すべて", priority: nil)
+                filterChip(label: String(localized: "すべて"), priority: nil)
                 ForEach(TaskItem.Priority.allCases, id: \.self) { p in
                     filterChip(label: p.displayName, priority: p)
                 }
@@ -252,8 +253,8 @@ struct TaskRow: View {
 
     private func dueDateText(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return formatter.string(from: date)
     }
 
@@ -353,7 +354,7 @@ struct TaskEditView: View {
                     .clipShape(Circle())
             }
             Spacer()
-            Text(task == nil ? "タスクを追加" : "タスクを編集")
+            Text(task == nil ? String(localized: "タスクを追加") : String(localized: "タスクを編集"))
                 .font(.headline)
                 .foregroundColor(accentColor)
             Spacer()
@@ -367,7 +368,7 @@ struct TaskEditView: View {
     private var titleSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("タスク名", icon: "pencil")
+                sectionLabel(String(localized: "タスク名"), icon: "pencil")
                 TextField("例：会議の資料を準備する", text: $title)
                     .font(.body)
                     .foregroundColor(accentColor)
@@ -390,7 +391,7 @@ struct TaskEditView: View {
     private var prioritySection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel("優先度", icon: "flag.fill")
+                sectionLabel(String(localized: "優先度"), icon: "flag.fill")
                 HStack(spacing: 10) {
                     ForEach(TaskItem.Priority.allCases, id: \.self) { p in
                         let isSelected = priority == p
@@ -430,7 +431,7 @@ struct TaskEditView: View {
     private var dueDateSection: some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 10) {
-                sectionLabel("期限（任意）", icon: "calendar")
+                sectionLabel(String(localized: "期限（任意）"), icon: "calendar")
                 HStack {
                     Image(systemName: "calendar.circle")
                         .foregroundColor(themeManager.currentTheme.xprimary.opacity(0.8))
@@ -475,7 +476,7 @@ struct TaskEditView: View {
         Button(action: saveTask) {
             HStack(spacing: 6) {
                 Image(systemName: task == nil ? "plus.circle.fill" : "checkmark.circle.fill")
-                Text(task == nil ? "タスクを追加" : "変更を保存")
+                Text(task == nil ? String(localized: "タスクを追加") : String(localized: "変更を保存"))
             }
             .font(.headline.weight(.bold))
             .foregroundColor(.white)

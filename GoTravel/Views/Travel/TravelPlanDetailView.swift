@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import WeatherKit
 import MapKit
@@ -220,7 +221,7 @@ struct TravelPlanDetailView: View {
     }
 
     private var saveSpotsDialogTitle: String {
-        "日程のスポット\(currentPlan?.scheduleSpots.count ?? 0)か所を場所保存に入れます"
+        String(localized: "日程のスポット\(currentPlan?.scheduleSpots.count ?? 0)か所を場所保存に入れます")
     }
 
     private var tripDuration: Int {
@@ -453,9 +454,9 @@ struct TravelPlanDetailView: View {
                     // 他のアプリへ送った場合は送り先が反応を返すので何も出さない
                     switch activityType {
                     case .saveToCameraRoll:
-                        showToast("写真に保存しました")
+                        showToast(String(localized: "写真に保存しました"))
                     case .copyToPasteboard:
-                        showToast("コピーしました")
+                        showToast(String(localized: "コピーしました"))
                     default:
                         break
                     }
@@ -967,7 +968,7 @@ struct TravelPlanDetailView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: plan.usesYen ? "yensign.circle" : "banknote")
                                     .font(.system(size: 11))
-                                Text(item.actualCost == nil ? plan.money(cost) : "予算 \(plan.money(cost))")
+                                Text(item.actualCost == nil ? plan.money(cost) : String(localized: "予算 \(plan.money(cost))"))
                                     .font(.system(size: 12))
                             }
                             .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -1023,7 +1024,7 @@ struct TravelPlanDetailView: View {
                                      ? themeManager.currentTheme.error
                                      : themeManager.currentTheme.secondaryText.opacity(0.5))
                     .padding(.top, 13)
-                    .accessibilityLabel(isSelected ? "選択中" : "未選択")
+                    .accessibilityLabel(isSelected ? String(localized: "選択中") : String(localized: "未選択"))
             } else {
             Menu {
                 Button {
@@ -1102,9 +1103,9 @@ struct TravelPlanDetailView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    memberChip("全員", isSelected: memberFilter == nil) { memberFilter = nil }
+                    memberChip(String(localized: "全員"), isSelected: memberFilter == nil) { memberFilter = nil }
                     if let me, plan.sharedWith.contains(me) {
-                        memberChip("自分", isSelected: memberFilter == me) { memberFilter = me }
+                        memberChip(String(localized: "自分"), isSelected: memberFilter == me) { memberFilter = me }
                     }
                     ForEach(others, id: \.self) { member in
                         let name = SharedMembers.displayName(of: member, names: names,
@@ -1156,7 +1157,7 @@ struct TravelPlanDetailView: View {
         let allSelected = !items.isEmpty && selectedCount == items.count
 
         return HStack {
-            Button(allSelected ? "選択を解除" : "すべて選択") {
+            Button(allSelected ? String(localized: "選択を解除") : String(localized: "すべて選択")) {
                 selectedItemIDs = allSelected ? [] : Set(items.map(\.id))
             }
             .font(.subheadline)
@@ -1166,7 +1167,7 @@ struct TravelPlanDetailView: View {
 
             // 選んだ予定をまとめて別の日へ（予約から作った予定は動かさない）
             let movableIDs = Set(selectedVisibleItems(plan: plan).filter(\.canMoveToAnotherDay).map(\.id))
-            moveToDayMenu(itemIDs: movableIDs, plan: plan, title: "別の日へ")
+            moveToDayMenu(itemIDs: movableIDs, plan: plan, title: String(localized: "別の日へ"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(movableIDs.isEmpty
                                  ? themeManager.currentTheme.secondaryText.opacity(0.5)
@@ -1177,7 +1178,7 @@ struct TravelPlanDetailView: View {
             Button {
                 showBulkItemDeleteConfirmation = true
             } label: {
-                Label(selectedCount == 0 ? "削除" : "\(selectedCount)件を削除", systemImage: "trash")
+                Label(selectedCount == 0 ? String(localized: "削除") : String(localized: "\(selectedCount)件を削除"), systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(selectedCount == 0
@@ -1207,7 +1208,7 @@ struct TravelPlanDetailView: View {
             selectedItemIDs = []
             isSelectingItems = false
         }
-        showToast("\(ids.count)件の予定を削除しました")
+        showToast(String(localized: "\(ids.count)件の予定を削除しました"))
     }
 
     // MARK: - その日の一番上に出すもの
@@ -1265,7 +1266,7 @@ struct TravelPlanDetailView: View {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) { showsAllDayPins.toggle() }
                     } label: {
-                        Text(showsAllDayPins ? "たたむ" : "ほか\(pins.count - Self.visibleDayPinLimit)件")
+                        Text(showsAllDayPins ? String(localized: "たたむ") : String(localized: "ほか\(pins.count - Self.visibleDayPinLimit)件"))
                             .font(.caption.weight(.semibold))
                             .foregroundColor(scheduleAccentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1369,7 +1370,7 @@ struct TravelPlanDetailView: View {
 
     /// 移す先の日を選ぶメニュー。いま見ている日は出さない
     @ViewBuilder
-    private func moveToDayMenu(itemIDs: Set<String>, plan: TravelPlan, title: String = "別の日へ移す") -> some View {
+    private func moveToDayMenu(itemIDs: Set<String>, plan: TravelPlan, title: String = String(localized: "別の日へ移す")) -> some View {
         let days = plan.daySchedules
             .filter { $0.dayNumber != selectedDay }
             .sorted { $0.dayNumber < $1.dayNumber }
@@ -1459,8 +1460,8 @@ struct TravelPlanDetailView: View {
 
     private static let moveDayFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M/d(E)"
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d(E)", template: "MdE")
         return formatter
     }()
 
@@ -1560,7 +1561,7 @@ struct TravelPlanDetailView: View {
                     Button {
                         if proStore.isPurchased { showsBooklet = true } else { showsProForBooklet = true }
                     } label: {
-                        Label(proStore.isPurchased ? "旅のしおり（PDF）" : "旅のしおり（PDF）・Pro",
+                        Label(proStore.isPurchased ? String(localized: "旅のしおり（PDF）") : String(localized: "旅のしおり（PDF）・Pro"),
                               systemImage: "book.closed")
                     }
 
@@ -1800,7 +1801,7 @@ struct TravelPlanDetailView: View {
 
                 // その日の予定があるときだけ出す
                 if !plan.timelineScheduleItems(onDay: selectedDay, for: memberFilter).isEmpty || isSelectingItems {
-                    Button(isSelectingItems ? "完了" : "選択") {
+                    Button(isSelectingItems ? String(localized: "完了") : String(localized: "選択")) {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             isSelectingItems.toggle()
                             selectedItemIDs = []
@@ -2027,7 +2028,7 @@ struct TravelPlanDetailView: View {
                         withAnimation(.easeInOut(duration: 0.2)) { selectedTab = tab }
                     } label: {
                         VStack(spacing: 6) {
-                            Text(tab.rawValue)
+                            Text(tab.rawValue.localizedForDisplay)
                                 .font(.system(size: 15, weight: selectedTab == tab ? .bold : .regular))
                                 .foregroundColor(selectedTab == tab ? scheduleAccentColor : themeManager.currentTheme.secondaryText)
 
@@ -2367,7 +2368,7 @@ struct TravelPlanDetailView: View {
                             .font(.system(size: 16))
                             .foregroundColor(scheduleAccentColor)
 
-                        Text(asoviewAreaName.map { "\($0)の遊び・体験を探す" } ?? "遊び・体験を探す")
+                        Text(asoviewAreaName.map { String(localized: "\($0)の遊び・体験を探す") } ?? String(localized: "遊び・体験を探す"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(accentColor)
 
@@ -2441,7 +2442,7 @@ struct TravelPlanDetailView: View {
                     // 「その場所に天気が無い」のではなく「位置が分からない」。
                     // 以前は天気が無い場所と同じ文言で、利用者には直しようが無かった
                     Button { showBasicInfoEditor = true } label: {
-                        weatherNote("目的地「\(plan.destination)」の位置が分からないため、天気を表示できません。タップして目的地を入れ直してください",
+                        weatherNote(String(localized: "目的地「\(plan.destination)」の位置が分からないため、天気を表示できません。タップして目的地を入れ直してください"),
                                     icon: "mappin.slash")
                     }
                     .buttonStyle(.plain)
@@ -2469,7 +2470,7 @@ struct TravelPlanDetailView: View {
                 // 予報が届く前（開いた直後）はここに来ない（何も出さない）
                 if WeatherService.isWithinForecast(plan.startDate) {
                     Button { fetchPlanWeather(ignoringCache: true) } label: {
-                        weatherNote("天気を取得できませんでした。タップすると取り直します", icon: "arrow.clockwise")
+                        weatherNote(String(localized: "天気を取得できませんでした。タップすると取り直します"), icon: "arrow.clockwise")
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -2646,7 +2647,7 @@ struct TravelPlanDetailView: View {
     /// 「11:10」。今日でなければ「10/14 11:10」
     static func weatherUpdatedText(_ date: Date, now: Date = Date()) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.locale = AppLanguage.locale
         formatter.dateFormat = Calendar.current.isDate(date, inSameDayAs: now) ? "H:mm" : "M/d H:mm"
         return formatter.string(from: date)
     }
@@ -2744,21 +2745,21 @@ struct TravelPlanDetailView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(accentColor)
                     Text(suggestion.isTraveling
-                         ? "いまいる場所（\(city)）の時刻に合わせますか？"
-                         : "現地（\(city)）の時刻に合わせますか？")
+                         ? String(localized: "いまいる場所（\(city)）の時刻に合わせますか？")
+                         : String(localized: "現地（\(city)）の時刻に合わせますか？"))
                         .font(.caption)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
-            localTimeOption(title: "時刻の数字はそのまま、\(city)の時刻にする",
-                            detail: "現地の時刻のつもりで入れていたとき（\(example(.keepWallClock))）",
+            localTimeOption(title: String(localized: "時刻の数字はそのまま、\(city)の時刻にする"),
+                            detail: String(localized: "現地の時刻のつもりで入れていたとき（\(example(.keepWallClock))）"),
                             primary: true) {
                 applyLocalTime(plan: plan, suggestion: suggestion, mode: .keepWallClock)
             }
-            localTimeOption(title: "同じ時刻の、\(city)の時計に直す",
-                            detail: "日本時間で正しく入れていたとき（\(example(.keepMoment))）",
+            localTimeOption(title: String(localized: "同じ時刻の、\(city)の時計に直す"),
+                            detail: String(localized: "日本時間で正しく入れていたとき（\(example(.keepMoment))）"),
                             primary: false) {
                 applyLocalTime(plan: plan, suggestion: suggestion, mode: .keepMoment)
             }
@@ -2815,7 +2816,7 @@ struct TravelPlanDetailView: View {
         withAnimation(.easeInOut(duration: 0.2)) {
             viewModel.update(updated, userId: userId)
         }
-        showToast("予定を\(ScheduleClock.cityName(of: suggestion.zone))の時刻にしました")
+        showToast(String(localized: "予定を\(ScheduleClock.cityName(of: suggestion.zone))の時刻にしました"))
     }
 
     // MARK: - 日の時間帯
@@ -2876,25 +2877,25 @@ struct TravelPlanDetailView: View {
 
     private func formatTotalCost(plan: TravelPlan) -> String {
         let total = plan.totalPlannedCost
-        return total == 0 ? "まだ金額が登録されていません" : "合計: \(plan.money(total))"
+        return total == 0 ? String(localized: "まだ金額が登録されていません") : String(localized: "合計: \(plan.money(total))")
     }
 
     private func formatDateWithWeekday(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "yyyy年MM月dd日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年MM月dd日(E)", template: "yMMMdE")
         return formatter.string(from: date)
     }
 
     private func dateRangeString(plan: TravelPlan) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M/d"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
         return "\(formatter.string(from: plan.startDate)) - \(formatter.string(from: plan.endDate))"
     }
 
     /// Day のタブの日付。「10月1日(木)」。曜日があると、旅行中にどの日か分かりやすい（ご要望から）
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter.japanese
-        formatter.dateFormat = "M月d日(E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
     }
 
@@ -2905,12 +2906,12 @@ struct TravelPlanDetailView: View {
         let currentYear = calendar.component(.year, from: Date())
         let startYear = calendar.component(.year, from: plan.startDate)
 
-        formatter.dateFormat = startYear == currentYear ? "M/d (E)" : "yyyy/M/d (E)"
+        formatter.dateFormat = startYear == currentYear ? AppLanguage.dateFormat("M/d (E)", template: "MdE") : AppLanguage.dateFormat("yyyy/M/d (E)", template: "yMdE")
         let start = formatter.string(from: plan.startDate)
 
         guard !calendar.isDate(plan.startDate, inSameDayAs: plan.endDate) else { return start }
 
-        formatter.dateFormat = "M/d (E)"
+        formatter.dateFormat = AppLanguage.dateFormat("M/d (E)", template: "MdE")
         return "\(start) — \(formatter.string(from: plan.endDate))"
     }
 
@@ -2923,11 +2924,11 @@ struct TravelPlanDetailView: View {
 
         if today < start {
             let days = calendar.dayDifference(from: today, to: start)
-            return ("旅行まで", days == 1 ? "明日" : "\(days)日")
+            return (String(localized: "旅行まで"), days == 1 ? String(localized: "明日") : String(localized: "\(days)日"))
         }
         if today <= end {
             let elapsed = calendar.dayDifference(from: start, to: today)
-            return ("旅行中", "Day \(elapsed + 1)")
+            return (String(localized: "旅行中"), "Day \(elapsed + 1)")
         }
         return nil
     }
@@ -2987,9 +2988,9 @@ struct TravelPlanDetailView: View {
 
     private func formatTripDuration() -> String {
         if tripDuration == 1 {
-            return "1日"
+            return String(localized: "1日")
         } else {
-            return "\(tripDuration)日間"
+            return String(localized: "\(tripDuration)日間")
         }
     }
 
@@ -3033,11 +3034,11 @@ struct TravelPlanDetailView: View {
     }
 
     private func shareButtonAccessibilityLabel(plan: TravelPlan) -> String {
-        guard plan.isShared else { return "共有" }
+        guard plan.isShared else { return String(localized: "共有") }
         switch syncState(of: plan) {
-        case .syncing: return "共有中。更新しています"
-        case .failed: return "共有中。更新できませんでした"
-        default: return "共有中"
+        case .syncing: return String(localized: "共有中。更新しています")
+        case .failed: return String(localized: "共有中。更新できませんでした")
+        default: return String(localized: "共有中")
         }
     }
 
@@ -3152,7 +3153,7 @@ struct TravelPlanDetailView: View {
     ///
     /// 天気が見られるようになる日の案内。予報の範囲に合わせる（以前は1日ずれて「10日前」と出ていた）
     private static var notYetAvailableText: String {
-        "出発の\(WeatherService.availableDaysBefore)日前になると天気が表示されます"
+        String(localized: "出発の\(WeatherService.availableDaysBefore)日前になると天気が表示されます")
     }
 
     /// 以前はどんな失敗でも「10日前になると天気が表示されます」と出していたため、
@@ -3166,11 +3167,11 @@ struct TravelPlanDetailView: View {
         case .dateTooFarInFuture:
             return WeatherNote(text: Self.notYetAvailableText, icon: "calendar")
         case .networkError:
-            return WeatherNote(text: "通信できないため天気を取得できませんでした", icon: "wifi.slash")
+            return WeatherNote(text: String(localized: "通信できないため天気を取得できませんでした"), icon: "wifi.slash")
         case .locationNotAvailable, .invalidCoordinates:
-            return WeatherNote(text: "設定された場所には天気の情報がありませんでした", icon: "exclamationmark.icloud")
+            return WeatherNote(text: String(localized: "設定された場所には天気の情報がありませんでした"), icon: "exclamationmark.icloud")
         default:
-            return WeatherNote(text: "天気を取得できませんでした", icon: "exclamationmark.icloud")
+            return WeatherNote(text: String(localized: "天気を取得できませんでした"), icon: "exclamationmark.icloud")
         }
     }
 }
@@ -3185,9 +3186,9 @@ struct TravelPlanDetailView: View {
         ScheduleItem(
             id: UUID().uuidString,
             time: Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!,
-            title: "東京タワー観光",
-            location: "東京タワー",
-            notes: "展望台からの眺めを楽しむ",
+            title: String(localized: "東京タワー観光"),
+            location: String(localized: "東京タワー"),
+            notes: String(localized: "展望台からの眺めを楽しむ"),
             latitude: 35.6586,
             longitude: 139.7454,
             cost: 1200,
@@ -3197,9 +3198,9 @@ struct TravelPlanDetailView: View {
         ScheduleItem(
             id: UUID().uuidString,
             time: Calendar.current.date(bySettingHour: 12, minute: 30, second: 0, of: Date())!,
-            title: "ランチ",
-            location: "レストラン芝",
-            notes: "和食のコース料理",
+            title: String(localized: "ランチ"),
+            location: String(localized: "レストラン芝"),
+            notes: String(localized: "和食のコース料理"),
             latitude: 35.6560,
             longitude: 139.7470,
             cost: 3500,
@@ -3209,9 +3210,9 @@ struct TravelPlanDetailView: View {
         ScheduleItem(
             id: UUID().uuidString,
             time: Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!,
-            title: "浅草観光",
-            location: "浅草寺",
-            notes: "雷門と仲見世通りを散策",
+            title: String(localized: "浅草観光"),
+            location: String(localized: "浅草寺"),
+            notes: String(localized: "雷門と仲見世通りを散策"),
             latitude: 35.7148,
             longitude: 139.7967,
             cost: 0,
@@ -3234,9 +3235,9 @@ struct TravelPlanDetailView: View {
                 ScheduleItem(
                     id: UUID().uuidString,
                     time: Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: Date())!,
-                    title: "スカイツリー",
-                    location: "東京スカイツリー",
-                    notes: "展望デッキと水族館",
+                    title: String(localized: "スカイツリー"),
+                    location: String(localized: "東京スカイツリー"),
+                    notes: String(localized: "展望デッキと水族館"),
                     latitude: 35.7101,
                     longitude: 139.8107,
                     cost: 2500,
@@ -3250,10 +3251,10 @@ struct TravelPlanDetailView: View {
     // サンプルのTravelPlanを作成
     let samplePlan = TravelPlan(
         id: UUID().uuidString,
-        title: "東京旅行",
+        title: String(localized: "東京旅行"),
         startDate: Date(),
         endDate: Calendar.current.date(byAdding: .day, value: 2, to: Date())!,
-        destination: "東京",
+        destination: String(localized: "東京"),
         latitude: 35.6762,
         longitude: 139.6503,
         localImageFileName: nil,

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import MapKit
 import UIKit
@@ -13,9 +14,9 @@ enum MapApp: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .ask: return "毎回選ぶ"
-        case .apple: return "Apple マップ"
-        case .google: return "Google マップ"
+        case .ask: return String(localized: "毎回選ぶ")
+        case .apple: return String(localized: "Apple マップ")
+        case .google: return String(localized: "Google マップ")
         }
     }
 }

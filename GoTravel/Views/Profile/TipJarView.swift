@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import StoreKit
 
@@ -334,10 +335,10 @@ struct TipProductRow: View {
 
     private var label: String {
         switch product.id {
-        case _ where product.id.hasSuffix(".small"):   return "コーヒー1杯"
-        case _ where product.id.hasSuffix(".medium"):  return "ジュース1本"
-        case _ where product.id.hasSuffix(".large"):   return "ランチ半分"
-        case _ where product.id.hasSuffix(".xlarge"):  return "ランチ1食"
+        case _ where product.id.hasSuffix(".small"):   return String(localized: "コーヒー1杯")
+        case _ where product.id.hasSuffix(".medium"):  return String(localized: "ジュース1本")
+        case _ where product.id.hasSuffix(".large"):   return String(localized: "ランチ半分")
+        case _ where product.id.hasSuffix(".xlarge"):  return String(localized: "ランチ1食")
         default: return product.displayName
         }
     }
@@ -353,7 +354,7 @@ struct TipProductRow: View {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(accentColor)
-                    Text(product.displayName.isEmpty ? "応援する" : product.displayName)
+                    Text(product.displayName.isEmpty ? String(localized: "応援する") : product.displayName)
                         .font(.caption)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }

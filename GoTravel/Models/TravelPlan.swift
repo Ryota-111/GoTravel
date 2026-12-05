@@ -22,17 +22,17 @@ struct PackingItem: Identifiable, Codable {
 
         var title: String {
             switch self {
-            case .packing:  return "持ち物"
-            case .souvenir: return "お土産"
-            case .wish:     return "やりたいこと"
+            case .packing:  return String(localized: "持ち物")
+            case .souvenir: return String(localized: "お土産")
+            case .wish:     return String(localized: "やりたいこと")
             }
         }
 
         var addPlaceholder: String {
             switch self {
-            case .packing:  return "持ち物を追加"
-            case .souvenir: return "買うものを追加"
-            case .wish:     return "やりたいことを追加"
+            case .packing:  return String(localized: "持ち物を追加")
+            case .souvenir: return String(localized: "買うものを追加")
+            case .wish:     return String(localized: "やりたいことを追加")
             }
         }
 
@@ -46,25 +46,25 @@ struct PackingItem: Identifiable, Codable {
 
         var emptyMessage: String {
             switch self {
-            case .packing:  return "忘れ物を防ぐために、持ち物を書き出しておきましょう"
-            case .souvenir: return "誰に何を買うか決めておくと、お店で迷いません"
-            case .wish:     return "行く前にやりたいことを並べておくと、予定を立てやすくなります"
+            case .packing:  return String(localized: "忘れ物を防ぐために、持ち物を書き出しておきましょう")
+            case .souvenir: return String(localized: "誰に何を買うか決めておくと、お店で迷いません")
+            case .wish:     return String(localized: "行く前にやりたいことを並べておくと、予定を立てやすくなります")
             }
         }
 
         /// 済んだときの言い方。持ち物は「入れた」、お土産は「買った」
         var doneLabel: String {
             switch self {
-            case .packing:  return "準備完了"
-            case .souvenir: return "買い終えました"
-            case .wish:     return "ぜんぶ叶いました"
+            case .packing:  return String(localized: "準備完了")
+            case .souvenir: return String(localized: "買い終えました")
+            case .wish:     return String(localized: "ぜんぶ叶いました")
             }
         }
 
         /// 補足を入れる欄を出すか。お土産は渡すものごとにメモを書ける
         var usesNote: Bool { self == .souvenir }
 
-        var notePlaceholder: String { "メモ" }
+        var notePlaceholder: String { String(localized: "メモ") }
 
         /// 渡す相手ごとにまとめるか（3.5、ご要望から）。
         /// 「お母さん」「会社」の下に、その人に渡すものを並べて、相手ごとに開け閉めできる
@@ -81,18 +81,18 @@ struct PackingItem: Identifiable, Codable {
         /// 同行者と分け合う欄の名前
         var sharedSectionTitle: String {
             switch self {
-            case .packing:  return "みんなで持っていく物"
-            case .souvenir: return "みんなのお土産"
-            case .wish:     return "みんなでやりたいこと"
+            case .packing:  return String(localized: "みんなで持っていく物")
+            case .souvenir: return String(localized: "みんなのお土産")
+            case .wish:     return String(localized: "みんなでやりたいこと")
             }
         }
 
         /// 自分だけの欄の名前
         var privateSectionTitle: String {
             switch self {
-            case .packing:  return "自分の持ち物"
-            case .souvenir: return "自分だけのお土産"
-            case .wish:     return "自分だけのやりたいこと"
+            case .packing:  return String(localized: "自分の持ち物")
+            case .souvenir: return String(localized: "自分だけのお土産")
+            case .wish:     return String(localized: "自分だけのやりたいこと")
             }
         }
 
@@ -101,7 +101,7 @@ struct PackingItem: Identifiable, Codable {
 
         /// 共有中の旅行で、このリストの分け方を一言で説明する
         var sharingNote: String {
-            "「\(sharedSectionTitle)」は同行者も見て書けます。「\(privateSectionTitle)」は自分だけに見えます"
+            String(localized: "「\(sharedSectionTitle)」は同行者も見て書けます。「\(privateSectionTitle)」は自分だけに見えます")
         }
     }
 
@@ -136,7 +136,7 @@ struct PackingItem: Identifiable, Codable {
     /// 渡す相手とメモを1行に（「お母さんへ ・ 小さめのもの」）。どちらも無ければ nil。
     /// 相手ごとにまとめない所（しおり・前の旅行から取り込む画面）で使う
     var recipientAndNote: String? {
-        let parts = [recipient.map { "\($0)へ" }, note]
+        let parts = [recipient.map { String(localized: "\($0)へ") }, note]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
@@ -239,7 +239,7 @@ enum SouvenirGrouping {
     }
 
     /// 相手の候補のはじめの分。まだ誰も書いていなくても、押すだけで選べるように
-    static let starterRecipients = ["家族", "職場", "友人", "自分用"]
+    static let starterRecipients = [String(localized: "家族"), String(localized: "職場"), String(localized: "友人"), String(localized: "自分用")]
 
     /// 追加の欄に出す相手の候補。書いたことのある相手を先に、まだ使っていないはじめの候補をあとに
     static func suggestedRecipients(_ items: [PackingItem]) -> [String] {
