@@ -42,6 +42,16 @@
         }
       }
     },
+    "${applicationName}で次の予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next plan in ${applicationName}"
+          }
+        }
+      }
+    },
     "${applicationName}で次の旅行" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -85,6 +95,16 @@
         }
       }
     },
+    "${applicationName}の次の予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's my next plan in ${applicationName}"
+          }
+        }
+      }
+    },
     "${applicationName}の次の旅行" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -103,6 +123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show today's trip plans in ${applicationName}"
+          }
+        }
+      }
+    },
+    "次の予定を${applicationName}で" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my next plan in ${applicationName}"
           }
         }
       }
