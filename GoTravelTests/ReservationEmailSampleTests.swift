@@ -24,6 +24,13 @@ struct ReservationEmailSampleTests {
 
     static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic"]
 
+    /// 精度を測るのは、頼んだときだけ（4.1）。
+    /// 全部のテストと一緒に流すと、AI の読み取り（1回で約2分半）がほかのテストと取り合って、テストの実行ごと止まっていたため。
+    /// 測るときは `TEST_RUNNER_TRAVORY_MEASURE=1 xcodebuild test … -only-testing:GoTravelTests/ReservationEmailSampleTests`
+    static var measures: Bool {
+        ProcessInfo.processInfo.environment["TRAVORY_MEASURE"] == "1" && !sampleFiles.isEmpty
+    }
+
     /// サブフォルダ（「予約メールサンプル」など）の中も読む
     static var sampleFiles: [URL] {
         guard let enumerator = FileManager.default.enumerator(at: samplesFolder, includingPropertiesForKeys: nil) else { return [] }
@@ -48,7 +55,7 @@ struct ReservationEmailSampleTests {
     private static let fields = ["kind", "title", "confirmationNumber", "transportNumber",
                                  "departurePlace", "arrivalPlace", "start", "arrival", "end", "cost", "seat"]
 
-    @Test("実際のメールで精度を測る", .enabled(if: !sampleFiles.isEmpty))
+    @Test("実際のメールで精度を測る", .enabled(if: measures))
     func measureAccuracy() async throws {
         try await measure(reportName: "report.md", title: "予約メールの読み取り精度") { text, date in
             ReservationEmailParser.parse(text, referenceDate: date)
@@ -56,7 +63,7 @@ struct ReservationEmailSampleTests {
     }
 
     /// 端末の中の AI（Foundation Models）で埋めたときの精度。AI が使えない環境では何もしない
-    @Test("ルール＋AI で精度を測る", .enabled(if: !sampleFiles.isEmpty))
+    @Test("ルール＋AI で精度を測る", .enabled(if: measures))
     func measureAccuracyWithAI() async throws {
         guard #available(iOS 26.0, *), ReservationAIReader.isAvailable else {
             try? "AI（Foundation Models）が使えない環境のため測っていません\n"
