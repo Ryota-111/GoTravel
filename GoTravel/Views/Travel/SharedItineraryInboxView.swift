@@ -12,7 +12,6 @@ struct SharedItineraryInboxView: View {
 
     @EnvironmentObject var viewModel: TravelPlanViewModel
     @EnvironmentObject var authVM: AuthViewModel
-    @ObservedObject private var proStore = ProStore.shared
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
@@ -23,7 +22,6 @@ struct SharedItineraryInboxView: View {
     @State private var showsNewPlanForm = false
     /// 新しい旅行の形が決まったら、フォームを閉じてから確かめる画面を開く（シートを2枚同時には出せない）
     @State private var pendingNewPlan: TravelPlan?
-    @State private var showsProSheet = false
 
     private struct ImportTarget: Identifiable {
         let plan: TravelPlan
@@ -57,12 +55,9 @@ struct SharedItineraryInboxView: View {
                     ScrollView(showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 18) {
                             preview(current)
-                            if proStore.isPurchased {
-                                newPlanButton
-                                planChooser
-                            } else {
-                                proNotice
-                            }
+                            // 旅程の取り込みは無料（4.0.1 から）
+                            newPlanButton
+                            planChooser
                             discardButton(current)
                         }
                         .padding(20)
@@ -91,9 +86,6 @@ struct SharedItineraryInboxView: View {
                                     isNewPlan: target.isNew) { count in importedCount = count }
                     .environmentObject(viewModel)
                     .environmentObject(authVM)
-            }
-            .sheet(isPresented: $showsProSheet) {
-                ProSheet(highlighted: nil, dismissesOnPurchase: true)
             }
         }
     }
@@ -193,32 +185,6 @@ struct SharedItineraryInboxView: View {
         let start = plan.startDate.formatted(.dateTime.month().day())
         let end = plan.endDate.formatted(.dateTime.month().day())
         return start == end ? start : "\(start)〜\(end)"
-    }
-
-    // MARK: - 買っていない人
-
-    private var proNotice: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("旅程の文章からの取り込みは、Travory Pro の機能です。")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(theme.adaptiveText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-            Text("買うと、このまま新しい旅行を作るか、今ある旅行に予定を入れられます。予定は手で入れることもできます（無料）。")
-                .font(.system(size: 12))
-                .foregroundColor(theme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                showsProSheet = true
-            } label: {
-                Text("Travory Pro について")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(ThemePreset.readableText(on: accent))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(accent))
-            }
-            .buttonStyle(.plain)
-        }
     }
 
     private func discardButton(_ item: SharedImportInbox.Item) -> some View {

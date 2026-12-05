@@ -54,7 +54,7 @@ struct ItineraryImportView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { bottomButton }
-            .navigationTitle(isPreview ? (isNewPlan ? String(localized: "\(plan.title)に入れる予定") : String(localized: "取り込む予定を選ぶ")) : String(localized: "旅程の文章から取り込む"))
+            .navigationTitle(isPreview ? (isNewPlan ? String(localized: "\(plan.title)に入れる予定") : String(localized: "取り込む予定を選ぶ")) : String(localized: "旅程を取り込む"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -71,7 +71,7 @@ struct ItineraryImportView: View {
             }
             .task {
                 if let initialText, text.isEmpty {
-                    text = initialText
+                    text = ItineraryTextParser.cleanedPaste(initialText)
                     await read()
                 }
                 if let zone = await DestinationTimeZoneService.shared.timeZone(for: plan),
@@ -86,7 +86,7 @@ struct ItineraryImportView: View {
 
     private var inputSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("ChatGPT などで作った旅程の文章を貼り付けてください。「1日目」「12/1」などの見出しで日を分け、「9:00 首里城」のように時刻から始まる行を予定として読み取ります。")
+            Text("AI で作った旅程の文章を貼り付けてください。「1日目」「12/1」などの見出しで日を分け、「9:00 首里城」のように時刻から始まる行を予定として読み取ります。")
                 .font(.system(size: 13))
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -94,7 +94,7 @@ struct ItineraryImportView: View {
             PasteButton(payloadType: String.self) { strings in
                 guard let pasted = strings.first else { return }
                 Task { @MainActor in
-                    text = pasted
+                    text = ItineraryTextParser.cleanedPaste(pasted)
                     foundNothing = false
                 }
             }
@@ -138,7 +138,7 @@ struct ItineraryImportView: View {
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("入れない予定は、押して外してください。場所や費用は、入れたあとに予定を押して足せます。")
+            Text("入れない予定は、押して外してください。場所が書いてある予定は、地図で探して場所も入れます。費用は、入れたあとに予定を押して足せます。")
                 .font(.system(size: 13))
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -189,6 +189,12 @@ struct ItineraryImportView: View {
                     Text(item.title)
                         .font(.system(size: 15, weight: .semibold))
                         .multilineTextAlignment(.leading)
+                    if let location = item.location {
+                        Label(location, systemImage: "mappin.and.ellipse")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(accent)
+                            .lineLimit(1)
+                    }
                     if let notes = item.notes {
                         Text(notes)
                             .font(.system(size: 12))
@@ -213,11 +219,12 @@ struct ItineraryImportView: View {
 
     private var bottomButton: some View {
         Button {
-            if isPreview { importSelected() } else { Task { await read() } }
+            if isPreview { Task { await importSelected() } } else { Task { await read() } }
         } label: {
             HStack(spacing: 8) {
                 if isReading { ProgressView().tint(.white) }
-                Text(isPreview ? String(localized: "\(selectableCount)件を日程に入れる") : (isReading ? String(localized: "読み取っています…") : String(localized: "読み取る")))
+                Text(isPreview ? (isReading ? String(localized: "場所を探しています…") : String(localized: "\(selectableCount)件を日程に入れる"))
+                               : (isReading ? String(localized: "読み取っています…") : String(localized: "読み取る")))
             }
             .font(.system(size: 16, weight: .semibold))
             .foregroundColor(ThemePreset.readableText(on: accent))
@@ -226,7 +233,7 @@ struct ItineraryImportView: View {
             .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(accent))
         }
         .buttonStyle(.plain)
-        .disabled(isPreview ? selectableCount == 0 : (isReading || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
+        .disabled(isReading || (isPreview ? selectableCount == 0 : text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
         .opacity((isPreview ? selectableCount == 0 : text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) ? 0.5 : 1)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
@@ -253,10 +260,15 @@ struct ItineraryImportView: View {
         }
     }
 
-    private func importSelected() {
+    private func importSelected() async {
         guard let userId = authVM.userId else { return }
+        isReading = true
+        let coordinates = await ItineraryPlaceFinder.coordinates(for: days.flatMap(\.items).filter { selected.contains($0.id) },
+                                                                 near: latestPlan)
+        isReading = false
         let base = latestPlan
-        let result = ItineraryImport.apply(days, dayNumbers: dayNumbers, selected: selected, to: base) { number in
+        let result = ItineraryImport.apply(days, dayNumbers: dayNumbers, selected: selected, to: base,
+                                           coordinates: coordinates) { number in
             base.dayTimeZone(number) ?? destinationZone ?? .current
         }
         guard result.added > 0 else { return }

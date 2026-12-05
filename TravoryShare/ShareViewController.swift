@@ -411,7 +411,7 @@ private extension ShareInboxWriter.Kind {
         switch self {
         case .place: return String(localized: "地図・お店のリンク、Instagram・TikTok のスクショ")
         case .reservation: return String(localized: "予約確認メール、予約画面のスクショ、PDF")
-        case .itinerary: return String(localized: "ChatGPT などで作った予定表。新しい旅行を作るか、今の旅行に入れる")
+        case .itinerary: return String(localized: "AI で作った予定表。新しい旅行を作るか、今の旅行に入れる")
         }
     }
 }
