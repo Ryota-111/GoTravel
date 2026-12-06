@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import WidgetKit
 
 /// アプリ側のデータからウィジェット用スナップショットを作り、共有領域へ書き出す。
@@ -15,7 +16,9 @@ enum WidgetSnapshotBuilder {
 
     @MainActor
     static func update(travelPlans: [TravelPlan], plans: [Plan]) {
-        let snapshot = build(travelPlans: travelPlans, plans: plans)
+        var snapshot = build(travelPlans: travelPlans, plans: plans)
+        snapshot.travelCoverVersion = writeCover(of: travelPlans.first { $0.title == snapshot.travelTitle
+            && $0.startDate == snapshot.travelStartDate })
 
         // 旅行中のライブアクティビティも同じ中身から出し入れする。
         // 中身が同じでも時間は進んでいる（次の予定が変わる）ので、下の「変わっていなければ戻る」より前で呼ぶ
@@ -62,6 +65,40 @@ enum WidgetSnapshotBuilder {
 
         snapshot.upcomingPlans = upcomingPlanItems(from: plans, now: now)
         return snapshot
+    }
+
+    // MARK: - 表紙の写真（4.2）
+
+    /// ウィジェットに出す旅行の表紙を、ウィジェットの大きさ（長い辺 800px）に縮めて共有領域に書く。
+    /// 版（ファイル名）が前と同じなら書き直さない。表紙が無ければ消して nil
+    @MainActor
+    private static func writeCover(of travel: TravelPlan?) -> String? {
+        guard let url = WidgetDataStore.coverURL else { return nil }
+        guard let fileName = travel?.localImageFileName else {
+            try? FileManager.default.removeItem(at: url)
+            return nil
+        }
+        let previous = WidgetDataStore.load().travelCoverVersion
+        if previous == fileName, FileManager.default.fileExists(atPath: url.path) { return fileName }
+        guard let image = FileManager.documentsImage(named: fileName),
+              let data = resized(image, longSide: 800)?.jpegData(compressionQuality: 0.8) else { return nil }
+        do {
+            try data.write(to: url, options: .atomic)
+            return fileName
+        } catch {
+            return nil
+        }
+    }
+
+    private static func resized(_ image: UIImage, longSide: CGFloat) -> UIImage? {
+        let size = image.size
+        let scale = min(1, longSide / max(size.width, size.height, 1))
+        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
     }
 
     // MARK: - Helpers

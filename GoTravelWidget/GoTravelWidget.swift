@@ -76,6 +76,34 @@ struct TravoryProvider: AppIntentTimelineProvider {
     }
 }
 
+/// 中・大サイズで写真を敷くときは写真、それ以外はシステム標準の塗り
+struct TravoryWidgetBackground: View {
+    let snapshot: WidgetSnapshot
+    let contentType: WidgetContentType
+    let referenceDate: Date
+    @Environment(\.widgetFamily) private var family
+
+    /// 小サイズで写真（無ければ青）を敷くか。旅行を出すとき（「自動」で旅行が近いときも）
+    static func smallShowsPhoto(snapshot: WidgetSnapshot, contentType: WidgetContentType, asOf date: Date) -> Bool {
+        contentType.resolved(for: snapshot, asOf: date) == .travel
+            && (snapshot.isTravelOngoing(asOf: date) || snapshot.daysUntilTravel(asOf: date) != nil)
+    }
+
+    var body: some View {
+        let cover = WidgetCover.image(for: snapshot)
+        switch family {
+        case .systemSmall where Self.smallShowsPhoto(snapshot: snapshot, contentType: contentType, asOf: referenceDate):
+            WidgetCoverBackground(image: cover)
+        case .systemLarge where snapshot.travelTitle != nil:
+            WidgetCoverBackground(image: cover)
+        case .systemMedium where snapshot.travelTitle != nil:
+            WidgetCoverBackground(image: cover, darkensLeading: true)
+        default:
+            Rectangle().fill(.fill.tertiary)
+        }
+    }
+}
+
 // MARK: - Widget
 
 struct GoTravelWidget: Widget {
@@ -89,12 +117,14 @@ struct GoTravelWidget: Widget {
                 referenceDate: entry.date
             )
                 // ウィジェットは壁紙と切り離して描画されるため Material のぼかしは効かない。
-                // 透明化も不可なので、システム標準の塗りを使う
-                .containerBackground(.fill.tertiary, for: .widget)
+                // 透明化も不可なので、システム標準の塗りを使う。表紙の写真を敷く形では写真（4.2）
+                .containerBackground(for: .widget) {
+                    TravoryWidgetBackground(snapshot: entry.snapshot, contentType: entry.contentType, referenceDate: entry.date)
+                }
         }
         .configurationDisplayName(String(localized: "旅行と予定"))
         .description(String(localized: "次の旅行までの日数や、これからの予定を表示します。"))
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
 
@@ -125,14 +155,31 @@ struct TravoryWidgetView: View {
                 referenceDate: referenceDate
             )
         case .systemMedium:
-            // 中サイズは旅行と予定の両方を並べるので設定に関わらず同じ
-            MediumView(snapshot: snapshot, referenceDate: referenceDate)
+            // 中サイズは旅行と予定の両方を並べるので設定に関わらず同じ。
+            // 旅行があれば、表紙の写真（無ければ青の色）を敷いた形にする（4.2）
+            if snapshot.travelTitle != nil {
+                WidgetPhotoMedium(snapshot: snapshot, referenceDate: referenceDate)
+            } else {
+                MediumView(snapshot: snapshot, referenceDate: referenceDate)
+            }
+        case .systemLarge:
+            // 大サイズは旅行の表紙の写真（無ければ青の色）を全面に敷く（4.2）
+            if snapshot.travelTitle != nil {
+                WidgetPhotoLarge(snapshot: snapshot, referenceDate: referenceDate)
+            } else {
+                MediumView(snapshot: snapshot, referenceDate: referenceDate)
+            }
         default:
-            SmallView(
-                snapshot: snapshot,
-                contentType: contentType.resolved(for: snapshot, asOf: referenceDate),
-                referenceDate: referenceDate
-            )
+            // 旅行を出すときは、表紙の写真（無ければ青の色）を敷いた形にする（4.2）
+            if TravoryWidgetBackground.smallShowsPhoto(snapshot: snapshot, contentType: contentType, asOf: referenceDate) {
+                WidgetPhotoSmall(snapshot: snapshot, referenceDate: referenceDate)
+            } else {
+                SmallView(
+                    snapshot: snapshot,
+                    contentType: contentType.resolved(for: snapshot, asOf: referenceDate),
+                    referenceDate: referenceDate
+                )
+            }
         }
     }
 }

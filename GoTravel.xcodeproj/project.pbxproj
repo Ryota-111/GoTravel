@@ -90,6 +90,7 @@
 			membershipExceptions = (
 				Helpers/AppLanguage.swift,
 				Widget/TravelActivityAttributes.swift,
+				Widget/WidgetPhotoViews.swift,
 				Widget/WidgetSnapshot.swift,
 			);
 			target = 6CE7BFAA3018E05700D30B9F /* GoTravelWidgetExtension */;

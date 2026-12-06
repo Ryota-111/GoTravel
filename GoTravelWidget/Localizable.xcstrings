@@ -11,6 +11,9 @@
         }
       }
     },
+    "Travory" : {
+
+    },
     "iPhoneで更新" : {
       "localizations" : {
         "en" : {
@@ -351,6 +354,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naha, Okinawa"
+          }
+        }
+      }
+    },
+    "終日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All day"
           }
         }
       }
