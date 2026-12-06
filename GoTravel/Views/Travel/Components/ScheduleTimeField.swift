@@ -55,12 +55,8 @@ struct ScheduleTimeField: View {
                     .font(.subheadline)
                     .foregroundColor(textColor)
                 Spacer()
-                DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
-                    // 選んだ時計で時:分を出し入れする。これが無いと端末の時計になる
-                    .environment(\.timeZone, timeZone)
-                    .colorMultiply(tint)
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
+                // 選んだ時計で時:分を出し入れする。押すと「完了」の付いた選びが下から出る（4.2）
+                TimePickerButton(time: $time, timeZone: timeZone, tint: tint, title: label)
             }
             .padding(14)
             .background(fieldBackground)
@@ -79,6 +75,18 @@ struct ScheduleTimeField: View {
                     onPick: { pick($0) },
                     onSearch: { showsSearch = true }
                 )
+            } else {
+                // 国内の旅行に見えるときも、時間帯は選べるようにしておく（4.2）。
+                // 目的地や場所から海外と分からないと選ぶ口が出ず、「時差を考えた日程が作れない」とご意見をいただいた
+                Button {
+                    showsSearch = true
+                } label: {
+                    Label("海外の時刻で入れる（時間帯を選ぶ）", systemImage: "globe")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(tint)
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 4)
             }
         }
         .task(id: placeKey) { await followPlace() }
@@ -394,11 +402,7 @@ struct ScheduleEndTimeField: View {
                 .font(.subheadline)
                 .foregroundColor(textColor)
             Spacer()
-            DatePicker("", selection: $endTime, displayedComponents: .hourAndMinute)
-                .environment(\.timeZone, effectiveEndZone)
-                .colorMultiply(tint)
-                .datePickerStyle(.compact)
-                .labelsHidden()
+            TimePickerButton(time: $endTime, timeZone: effectiveEndZone, tint: tint, title: label)
             Button {
                 hasEndTime = false
                 endZone?.wrappedValue = nil

@@ -847,6 +847,8 @@ struct AddPlanView: View {
 
         return VStack(spacing: 0) {
             Button {
+                // 日付や時刻を選ぶあいだは、予定名のキーボードを閉じる（4.2）
+                hideKeyboard()
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                     expandedField = isExpanded ? nil : field
                 }
