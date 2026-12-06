@@ -61,20 +61,31 @@ struct NextTripIntent: AppIntent {
 
 // MARK: - 今日の予定
 
+/// 旅行中ならその日の旅行の予定、それに加えて普段の予定（日常・おでかけ・記念日。4.1）を時刻の順に。
+/// 型の名前は 4.0 のまま（ショートカットに入れてくれた人の分が消えないように）
 struct TodayTripPlansIntent: AppIntent {
-    static let title: LocalizedStringResource = "今日の旅行の予定"
-    static let description = IntentDescription("旅行中の日に、その日の予定を時刻の順に教えます。")
+    static let title: LocalizedStringResource = "今日の予定"
+    static let description = IntentDescription("旅行中の日の予定と、普段の予定を時刻の順に教えます。")
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date()
-        let today = TripIntentData.plans().filter { $0.dayNumber(forDate: now) != nil }
-        guard !today.isEmpty else {
-            return .result(dialog: IntentDialog(stringLiteral: String(localized: "今日は旅行の予定がありません。")))
-        }
-        let text = today.map { plan in
-            TripIntentText.day(plan, dayNumber: plan.dayNumber(forDate: now) ?? 1, now: now)
-        }.joined(separator: "\n\n")
+        let trips = TripIntentData.plans().filter { $0.dayNumber(forDate: now) != nil }
+        let text = PlanIntentText.today(trips: trips, plans: TripIntentData.everydayPlans(), now: now)
+        return .result(dialog: IntentDialog(stringLiteral: text))
+    }
+}
+
+// MARK: - 次の予定（4.1）
+
+/// 普段の予定と旅行の予定のうち、いちばん近いもの
+struct NextPlanIntent: AppIntent {
+    static let title: LocalizedStringResource = "次の予定"
+    static let description = IntentDescription("普段の予定と旅行の予定のうち、いちばん近い予定を教えます。")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let text = PlanIntentText.next(trips: TripIntentData.plans(), plans: TripIntentData.everydayPlans(), now: Date())
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
 }
@@ -116,6 +127,9 @@ struct TravoryShortcuts: AppShortcutsProvider {
         AppShortcut(intent: TodayTripPlansIntent(),
                     phrases: ["\(.applicationName)で今日の予定", "\(.applicationName)の今日の予定", "今日の旅行の予定を\(.applicationName)で"],
                     shortTitle: "今日の予定", systemImageName: "calendar")
+        AppShortcut(intent: NextPlanIntent(),
+                    phrases: ["\(.applicationName)で次の予定", "\(.applicationName)の次の予定", "次の予定を\(.applicationName)で"],
+                    shortTitle: "次の予定", systemImageName: "clock")
         AppShortcut(intent: TripItineraryIntent(),
                     phrases: ["\(.applicationName)で\(\.$trip)の日程", "\(.applicationName)の\(\.$trip)の予定"],
                     shortTitle: "旅行の日程", systemImageName: "list.bullet.rectangle")
@@ -134,6 +148,14 @@ enum TripIntentData {
         request.sortDescriptors = [NSSortDescriptor(key: "startDate", ascending: true)]
         let entities = (try? CoreDataManager.shared.viewContext.fetch(request)) ?? []
         return entities.map { $0.toTravelPlan() }
+    }
+
+    /// サインインしている人の普段の予定（日常・おでかけ・記念日。4.1）。サインインしていなければ空。
+    /// 繰り返しの予定は1回ずつ別の予定として入っている（`PlansViewModel.generateNextOccurrencesIfNeeded`）
+    static func everydayPlans() -> [Plan] {
+        guard let userId = UserDefaults.standard.string(forKey: "appleSignInUserId"), !userId.isEmpty else { return [] }
+        let entities = (try? PlanEntity.fetchByUser(userId: userId, context: CoreDataManager.shared.viewContext)) ?? []
+        return entities.map { $0.toPlan() }
     }
 
     /// 旅行中・これからを近い順に、そのあと終わった旅行を新しい順に
@@ -206,6 +228,112 @@ enum TripIntentText {
         let formatter = DateFormatter()
         formatter.locale = AppLanguage.locale
         formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
+        return formatter.string(from: date)
+    }
+}
+
+// MARK: - 普段の予定を読み上げる文（4.1）
+
+enum PlanIntentText {
+
+    /// 読み上げる予定1つ。`date` は始まる瞬間（終日なら、その日の 0:00）
+    struct Entry: Equatable {
+        let date: Date
+        /// 「20:00」。終日なら nil
+        let time: String?
+        let title: String
+    }
+
+    /// その日にかかる普段の予定。時刻のあるものは時刻の順、終日のものは先に
+    static func entries(on day: Date, plans: [Plan]) -> [Entry] {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: day)
+        return plans
+            .filter { calendar.startOfDay(for: $0.startDate) <= start && start <= calendar.startOfDay(for: $0.endDate) }
+            .map { plan in
+                // 何日かにわたる予定の2日目からは、時刻を言わない（始まりの日の時刻なので）
+                let startsToday = calendar.isDate(plan.startDate, inSameDayAs: start)
+                guard let time = plan.time, startsToday else { return Entry(date: start, time: nil, title: plan.title) }
+                let hm = calendar.dateComponents([.hour, .minute], from: time)
+                let at = calendar.date(bySettingHour: hm.hour ?? 0, minute: hm.minute ?? 0, second: 0, of: start) ?? start
+                return Entry(date: at, time: timeText(at), title: plan.title)
+            }
+            .sorted { ($0.time == nil ? 0 : 1, $0.date, $0.title) < ($1.time == nil ? 0 : 1, $1.date, $1.title) }
+    }
+
+    /// 「今日の予定」の答え。旅行中ならその日の旅行の予定を先に、そのあと普段の予定
+    static func today(trips: [TravelPlan], plans: [Plan], now: Date) -> String {
+        var parts = trips.map { TripIntentText.day($0, dayNumber: $0.dayNumber(forDate: now) ?? 1, now: now) }
+        // 済んだ時刻の予定は飛ばす（30分は残す。旅行の予定と同じ）
+        let everyday = entries(on: now, plans: plans).filter { $0.time == nil || $0.date >= now.addingTimeInterval(-30 * 60) }
+        if !everyday.isEmpty {
+            let lines = everyday.prefix(8).map { entry in
+                entry.time.map { "\($0) \(entry.title)" } ?? String(localized: "終日 \(entry.title)")
+            }
+            parts.append(String(localized: "今日の予定") + "\n" + lines.joined(separator: "\n"))
+        }
+        guard !parts.isEmpty else {
+            return entries(on: now, plans: plans).isEmpty
+                ? String(localized: "今日の予定はありません。")
+                : String(localized: "今日はこのあとの予定はありません。")
+        }
+        return parts.joined(separator: "\n\n")
+    }
+
+    /// 「次の予定」の答え。普段の予定と旅行の予定のうち、まだ始まっていない（終日なら今日以降の）いちばん近いもの
+    static func next(trips: [TravelPlan], plans: [Plan], now: Date) -> String {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        var candidates: [Entry] = []
+        // 普段の予定は、始まりの日で数える。もう始まって続いている予定は、今日の終日として
+        for plan in plans where calendar.startOfDay(for: plan.endDate) >= today {
+            let startDay = calendar.startOfDay(for: plan.startDate)
+            guard startDay >= today else {
+                candidates.append(Entry(date: today, time: nil, title: plan.title))
+                continue
+            }
+            if let entry = entries(on: startDay, plans: [plan]).first {
+                if entry.time == nil || entry.date >= now { candidates.append(entry) }
+            }
+        }
+        // 旅行の予定（時刻があるもの）
+        for trip in trips where calendar.startOfDay(for: trip.endDate) >= today {
+            for day in trip.daySchedulesInRange {
+                for item in day.scheduleItems where !item.hasUndecidedTime && item.time >= now {
+                    let time = ScheduleClock.timeText(item.time, in: ScheduleClock.timeZone(identifier: item.timeZoneIdentifier))
+                    candidates.append(Entry(date: item.time, time: time, title: item.title))
+                }
+            }
+        }
+        // 日の順。同じ日なら、今日の終日の予定（もう始まっている）より、これから始まる時刻の予定を先に
+        func key(_ entry: Entry) -> (Date, Int, Date) {
+            let day = calendar.startOfDay(for: entry.date)
+            return (day, entry.time == nil && day == today ? 1 : 0, entry.date)
+        }
+        guard let first = candidates.min(by: { key($0) < key($1) }) else {
+            return String(localized: "これからの予定はまだありません。")
+        }
+        let when = dayWord(first.date, now: now)
+        if let time = first.time {
+            return String(localized: "次の予定は\(when) \(time) の\(first.title)です。")
+        }
+        return String(localized: "次の予定は\(when)（終日）の\(first.title)です。")
+    }
+
+    /// 「今日」「明日」「12月8日(火)」
+    static func dayWord(_ date: Date, now: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "今日") }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(date, inSameDayAs: tomorrow) {
+            return String(localized: "明日")
+        }
+        return TripIntentText.dayText(date)
+    }
+
+    static func timeText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("H:mm", template: "jmm")
         return formatter.string(from: date)
     }
 }

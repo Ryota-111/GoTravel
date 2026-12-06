@@ -3,7 +3,8 @@
 新しくインストールするか迷っている人が読む文章。大きな機能を足したときに見直す
 （リリースごとの変更は `リリースノート.md`）。
 
-- 最終更新：2026年12月3日（4.0.1：AI の旅程の読み取りを無料にしたので、AI の段落を「無料」にし、Pro の一覧から外した）
+- 最終更新：2026年12月6日（4.1：予算を自分で決められる・Siri に普段の予定も聞けることを足した。英語の説明文を 4.1 の中身に直した）
+- 2026年12月3日（4.0.1：AI の旅程の読み取りを無料にしたので、AI の段落を「無料」にし、Pro の一覧から外した）
 - 2026年12月3日（4.0：App Store Connect に入っている文章に揃え、AI と一緒に旅程を作る・Siri を足し、Travory Pro を年額・月額・買い切りに直した）
 - 2026年11月21日（3.8：予約の読み取りが必ずできるとは取れないよう、「読み取れた項目を入れる」「読み取れない項目もある」と書いた）
 - 2026年10月4日（2.9：スクリーンショット・共有からの取り込み、外貨、メモ帳などを足した）
@@ -47,7 +48,8 @@ Travoryは、旅行の計画から当日の行動、帰ってからの振り返�
 
 ■ 予約・費用をまとめる
 ・予約番号を一か所に集約。タップでコピーできる
-・費用を入れると旅行全体の予算に自動集計。外貨は両替レートで円換算
+・予定や予約に入れた金額を、旅行全体で自動集計。外貨は両替レートで円換算
+・予算を決めると、使った金額と比べて、あといくら使えるかがわかる
 ・人数で割った一人あたりの金額も表示。割り勘もラクラク
 
 ■ 同行者と共有
@@ -65,7 +67,7 @@ Travoryは、旅行の計画から当日の行動、帰ってからの振り返�
 ・日帰りのおでかけや普段のスケジュールもカレンダーで一元管理
 ・記念日・繰り返しの予定・リマインダー通知に対応
 ・ホーム画面ウィジェットで次の旅行までの日数をチェック
-・Siriに「Travoryで次の旅行」「Travoryで今日の予定」と聞くと、日にちや次の予定を教えてくれます
+・Siriに「Travoryで今日の予定」「Travoryで次の予定」と聞くと、旅行も普段の予定も時刻の順に教えてくれます
 
 ■ Travory Pro（年額・月額・買い切り）
 年額（1週間無料で試せます）・月額・買い切りから選べます。前に買い切りを購入された方は、そのままお使いいただけます。
@@ -94,9 +96,9 @@ https://ryota-111.github.io/Travory_PrivacyPolicy/
 
 使っていない（4.0 時点）。
 
-## English (U.S.)（4.1 で英語に対応したときの下書き）
+## English (U.S.)（4.1）
 
-App Store Connect の「English (U.S.)」に入れる。日本語の説明文を、4.0 の Pro（年額・月額・買い切り）に合わせて英語にしたもの。
+App Store Connect の「English (U.S.)」に入れる。日本語の説明文を 4.1 の中身（AI と一緒に作るは無料、予算、Siri の普段の予定、共有の言語）に合わせて英語にしたもの。
 日本だけの機能（日本全国フォトマップ、アソビュー）は、ふれる程度にしている。
 プライバシーポリシーのページ（GitHub Pages）は今は日本語だけ。英語の版も用意したほうがよい。
 
@@ -115,13 +117,26 @@ travel,trip,planner,itinerary,booking,packing,budget,split,japan,share,schedule,
 ### Promotional Text（上限170字）
 
 ```
-Plan your trip in one place: itinerary, bookings, costs and packing. Share it with your travel companions and edit the same plan together.
+Plan your itinerary with AI for free, paste booking emails, and keep costs, packing, and photos in one trip plan you share with your companions.
 ```
 
 ### Description
 
 ```
-Travory brings your trip's itinerary, bookings, costs, and packing list together in one trip plan. Share it with the people you travel with and get ready while looking at the same plan.
+Paste a booking confirmation email and your trip plan fills itself in. Plan your itinerary together with AI, too.
+Travory brings your trip's itinerary, bookings, costs, packing list, and photos together in one trip plan, and you can share it with the people you travel with.
+
+PLAN WITH AI (FREE)
+- Choose who you're traveling with, your pace, and what you'd like to do, and Travory writes a request for you to send to an AI like ChatGPT or Claude
+- Paste the AI's reply, and plans are added to each day, with places found on the map
+- Choose which plans to add before they go into your trip
+- Already have an itinerary from AI? Just paste it, or send it from the AI app's share menu
+- Text is read only on your device
+
+PASTE A BOOKING EMAIL (TRAVORY PRO)
+- Paste a confirmation email for a flight, train, hotel, restaurant, or ticket, and the confirmation number, date and time, flight or train number, and amount are filled in where they can be read
+- Works with screenshots and the share menu too
+- Emails and images are read only on your device and never sent anywhere
 
 PLAN YOUR ITINERARY
 - Build multi-day trips with a timetable for each day
@@ -129,45 +144,37 @@ PLAN YOUR ITINERARY
 - Follow each day's route on the map, and get directions in Apple Maps or Google Maps
 - See the weather at your destination for each day of the trip
 - Time zone support for trips abroad: plans entered in local time stay correct when you arrive
-- Paste an itinerary made with ChatGPT or similar, and add it as plans for each day (Travory Pro)
 
-KEEP YOUR BOOKINGS TOGETHER
-- Flights, trains, hotels, rental cars, parking, restaurants, and tickets in one place
-- Tap a confirmation number to copy it
-- Paste a booking confirmation email or choose a screenshot, and the details that can be read are filled in (Travory Pro). Emails and images are read only on your device and never sent anywhere
-
-COSTS AND SPLITTING
-- Costs on plans and bookings add up to a budget for the whole trip
-- Enter costs in foreign currencies and convert them at your exchange rate
-- Compare with the amounts you actually spent
+BOOKINGS, COSTS, AND SPLITTING
+- Keep flights, trains, hotels, rental cars, restaurants, and tickets in one place, and tap a confirmation number to copy it
+- Amounts on plans and bookings add up for the whole trip, and costs in foreign currencies are converted at your exchange rate
+- Set a budget for the trip to see how much you have left
 - See who owes whom when you split costs
 
 SHARE WITH YOUR COMPANIONS
 - Send a share code to edit the same trip together
-- Choose who joins each plan, and filter the timetable by person
+- Choose who joins each plan
 - Share packing lists, souvenirs, things to do, trip notes, and photos
+- Shared trips appear in the language of each person's iPhone
 - People without the app can view the trip on the web
 
-OUTINGS AND EVERYDAY PLANS
-- Manage day trips and everyday plans with the calendar
-- Anniversaries, repeating plans, and reminder notifications
+EVERYDAY PLANS
+- Manage day trips, errands, and anniversaries in the calendar, with repeating plans and reminders
+- Ask Siri "Today's plans in Travory" or "Next plan in Travory" to hear your trips and everyday plans in order
+- See the days until your next trip and your upcoming plans in Home Screen widgets
 
 MEMORIES
 - Save places you visited with photos, notes, and categories
-- Make photo collages, posters, journals, and travel digest videos from your trip photos
+- Turn your trip photos into a travel digest video
+- Make a Travel Booklet PDF of your trip to print or share (Travory Pro)
 - Fill in a photo map of Japan, prefecture by prefecture
 
-WIDGETS
-See the days until your next trip and your upcoming plans on your Home Screen.
-
 TRAVORY PRO
-Choose yearly (with a 1-week free trial), monthly, or a one-time purchase.
-- Import from booking emails, screenshots, and itinerary text
-- Additional themes that change fonts and shapes too
-- iCloud photo backup, so your photos stay when you change devices
-- All memory designs, with no watermark
-Trips, entering bookings by hand, plans, saved places, albums, sharing, to-do lists, and costs and splitting are free.
-Yearly and monthly subscriptions renew automatically unless canceled at least 24 hours before the end of the period. You can manage or cancel them in your Apple Account settings.
+Choose yearly (with a 1-week free trial), monthly, or a one-time purchase. If you bought the one-time purchase before, you can keep using it.
+- Import from booking emails and screenshots
+- 19 additional themes, Travel Booklet PDF, all memory designs, iCloud photo backup, and more photo maps
+Trips, plans, AI itineraries, sharing, to-do lists, and costs and splitting are free. If you stop a subscription, your trips and memories stay.
+Yearly and monthly subscriptions renew automatically unless canceled at least 24 hours before the end of the period. Payment is charged to your Apple Account. You can manage or cancel them in Settings at any time. If you cancel during the free trial, you won't be charged.
 
 YOUR DATA
 - Your data is saved in your own iCloud and syncs across devices with the same Apple Account

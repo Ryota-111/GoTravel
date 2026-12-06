@@ -102,6 +102,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "iPhone の言語が英語のときは、アプリが英語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ英語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。")),
                 Item(icon: "person.2", title: String(localized: "海外の友達とも計画を共有できます"),
                      detail: String(localized: "共有した旅行計画は、相手の iPhone の言語で表示されます。日付や金額の書き方も、それぞれの言語に合わせます。")),
+                Item(icon: "mic", title: String(localized: "Siri に今日の予定・次の予定を聞けます"),
+                     detail: String(localized: "「Travory で今日の予定」「Travory で次の予定」と話しかけると、旅行の予定だけでなく、日常の用事やおでかけ、記念日も時刻の順に教えます。")),
                 Item(icon: "yensign.circle", title: String(localized: "旅行の予算を自分で決められます"),
                      detail: String(localized: "費用の画面の「予算を決める」から、旅行に使うつもりの金額を入れられます。使った金額と比べて、あといくら使えるかを出します。決めていないときは、予定や予約に入れた金額の合計を「予定の金額」として比べます。レビューでいただいたご意見から直しました。")),
                 Item(icon: "hare", title: String(localized: "起動のアニメーションを短くしました"),

@@ -27,7 +27,7 @@ struct ReservationEmailDetailReportTests {
         }
     }
 
-    @Test("見本を全部読み、項目ごとの表を書き出す", .enabled(if: !ReservationEmailSampleTests.sampleFiles.isEmpty))
+    @Test("見本を全部読み、項目ごとの表を書き出す", .enabled(if: ReservationEmailSampleTests.measures))
     func writeDetailedReport() async throws {
         let folder = ReservationEmailSampleTests.samplesFolder
         var html: [String] = []

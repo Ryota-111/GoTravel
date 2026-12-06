@@ -178,6 +178,16 @@
         }
       }
     },
+    "Siri に今日の予定・次の予定を聞けます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Siri about today's plans and your next plan"
+          }
+        }
+      }
+    },
     "Siri に次の旅行を聞けます" : {
       "localizations" : {
         "en" : {
@@ -288,6 +298,16 @@
         }
       }
     },
+    "「Travory で今日の予定」「Travory で次の予定」と話しかけると、旅行の予定だけでなく、日常の用事やおでかけ、記念日も時刻の順に教えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Today's plans in Travory” or “Next plan in Travory,” and Siri tells you your errands, outings, and anniversaries too, not just your trip plans."
+          }
+        }
+      }
+    },
     "「Travory で次の旅行」「Travory で今日の予定」と話しかけると、日にちや次の予定を教えます。ショートカットのアプリからも使えます。" : {
       "localizations" : {
         "en" : {
@@ -354,6 +374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This text isn't sent anywhere until you copy it and send it to an AI yourself."
+          }
+        }
+      }
+    },
+    "これからの予定はまだありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any upcoming plans yet."
           }
         }
       }
@@ -555,6 +585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No plans yet."
+          }
+        }
+      }
+    },
+    "今日の予定はありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any plans today."
           }
         }
       }
@@ -789,6 +829,16 @@
         }
       }
     },
+    "旅行中の日の予定と、普段の予定を時刻の順に教えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you today's plans in order of time, including your trip plans on trip days."
+          }
+        }
+      }
+    },
     "旅行日記の時刻を直せます" : {
       "localizations" : {
         "en" : {
@@ -819,6 +869,16 @@
         }
       }
     },
+    "普段の予定と旅行の予定のうち、いちばん近い予定を教えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you your next plan, from your everyday plans and your trips."
+          }
+        }
+      }
+    },
     "条件を選ぶ" : {
       "localizations" : {
         "en" : {
@@ -845,6 +905,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose conditions, ask an AI, and paste the reply to add plans for each day"
+          }
+        }
+      }
+    },
+    "次の予定は%@ %@ の%@です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up — %1$@, %2$@: %3$@."
+          }
+        }
+      }
+    },
+    "次の予定は%@（終日）の%@です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up — %1$@ (all day): %2$@."
           }
         }
       }
@@ -907,6 +987,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If empty, today during the trip, otherwise Day 1"
+          }
+        }
+      }
+    },
+    "終日 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All day: %@"
           }
         }
       }

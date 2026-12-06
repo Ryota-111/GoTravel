@@ -58,3 +58,49 @@ struct TripIntentTextTests {
         #expect(order == ["t1", "l", "p"])
     }
 }
+
+/// Siri の「今日の予定」「次の予定」に、普段の予定（日常・おでかけ・記念日）も入ること（4.1）
+@MainActor
+struct PlanIntentTextTests {
+
+    private func at(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    private func plan(_ title: String, _ month: Int, _ day: Int, time: (Int, Int)? = nil, endDay: Int? = nil,
+                      type: PlanType = .daily) -> Plan {
+        var plan = Plan(title: title, startDate: at(month, day, 0), endDate: at(month, endDay ?? day, 0), places: [],
+                        createdAt: at(1, 1, 0))
+        plan.planType = type
+        plan.time = time.map { at(month, day, $0.0, $0.1) }
+        return plan
+    }
+
+    @Test func todayListsEverydayPlansInOrder() {
+        let plans = [plan("ジム", 12, 5, time: (20, 0)), plan("歯医者", 12, 5, time: (10, 30)),
+                     plan("結婚記念日", 12, 5, type: .anniversary), plan("明日の用事", 12, 6, time: (9, 0))]
+        let text = PlanIntentText.today(trips: [], plans: plans, now: at(12, 5, 9))
+        #expect(text == "今日の予定\n終日 結婚記念日\n10:30 歯医者\n20:00 ジム")
+    }
+
+    @Test func todaySkipsFinishedPlans() {
+        let plans = [plan("歯医者", 12, 5, time: (10, 30)), plan("ジム", 12, 5, time: (20, 0))]
+        #expect(PlanIntentText.today(trips: [], plans: plans, now: at(12, 5, 12)) == "今日の予定\n20:00 ジム")
+        #expect(PlanIntentText.today(trips: [], plans: plans, now: at(12, 5, 22)) == "今日はこのあとの予定はありません。")
+        #expect(PlanIntentText.today(trips: [], plans: [], now: at(12, 5, 9)) == "今日の予定はありません。")
+    }
+
+    @Test func nextPlan() {
+        let plans = [plan("ジム", 12, 5, time: (20, 0)), plan("鎌倉さんぽ", 12, 7, type: .outing)]
+        #expect(PlanIntentText.next(trips: [], plans: plans, now: at(12, 5, 9)) == "次の予定は今日 20:00 のジムです。")
+        #expect(PlanIntentText.next(trips: [], plans: plans, now: at(12, 5, 21)).hasPrefix("次の予定は12月7日(月)（終日）の鎌倉さんぽ"))
+        #expect(PlanIntentText.next(trips: [], plans: plans, now: at(12, 6, 21)) == "次の予定は明日（終日）の鎌倉さんぽです。")
+        #expect(PlanIntentText.next(trips: [], plans: [], now: at(12, 5, 9)) == "これからの予定はまだありません。")
+    }
+
+    /// 今日ずっと続いている予定より、これから始まる時刻の予定を先に
+    @Test func timedPlanBeatsOngoingAllDay() {
+        let plans = [plan("北海道の出張", 12, 4, endDay: 12, type: .outing), plan("ジム", 12, 5, time: (20, 0))]
+        #expect(PlanIntentText.next(trips: [], plans: plans, now: at(12, 5, 9)) == "次の予定は今日 20:00 のジムです。")
+    }
+}
