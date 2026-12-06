@@ -31,9 +31,14 @@ final class JapanPhotoManager {
 
     /// 写真を保存して、ファイル名を返す。書けなければ nil
     func store(_ image: UIImage, for prefecture: Prefecture) -> String? {
+        store(image, area: .prefecture(prefecture))
+    }
+
+    /// 都道府県でも国でも（4.2）。世界のフォトマップの写真も同じフォルダーに置く
+    func store(_ image: UIImage, area: PhotoMapArea) -> String? {
         guard let data = image.storedPhotoData() else { return nil }
 
-        let fileName = PhotoMapFiles.newFileName(for: prefecture)
+        let fileName = PhotoMapFiles.newFileName(for: area)
         do {
             try data.write(to: photosDirectory.appendingPathComponent(fileName))
         } catch {
@@ -87,6 +92,20 @@ final class JapanPhotoManager {
         let image = UIImage(cgImage: cgImage)
         thumbnailCache.setObject(image, forKey: fileName as NSString)
         return image
+    }
+
+    /// 世界地図を大きく広げたとき用（4.2）。キャッシュはしない（持つ数は呼ぶ側が絞る）
+    nonisolated func largeImage(_ fileName: String, maxPixel: CGFloat) -> UIImage? {
+        let fileURL = PhotoFolder.japanPhotos.url().appendingPathComponent(fileName)
+        guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: cgImage)
     }
 
     /// アルバムカードの表紙用。最近足した順

@@ -18,6 +18,10 @@ struct Album: Identifiable, Codable, Equatable {
 
     /// 日本全国フォトマップかどうか（専用画面へ遷移する判定に使う）
     var isJapanPhotoMap: Bool { type == .japan }
+    /// 世界各国フォトマップ（4.2）
+    var isWorldPhotoMap: Bool { type == .world }
+    /// 日本か世界のフォトマップ。写真は `JapanPhotos` のフォルダーにある
+    var isPhotoMap: Bool { isJapanPhotoMap || isWorldPhotoMap }
 
     enum CodingKeys: String, CodingKey {
         case id, title, photoFileNames, coverColorHex, icon, createdAt, updatedAt, travelPlanId, isDefaultAlbum, type, userId
@@ -72,7 +76,7 @@ struct Album: Identifiable, Codable, Equatable {
            let decodedType = AlbumType(rawValue: rawType) {
             type = decodedType
         } else {
-            type = title == AlbumType.japan.title ? .japan : .custom
+            type = title == AlbumType.legacyJapanTitle || title == AlbumType.japan.title ? .japan : .custom
         }
 
         if let hex = try container.decodeIfPresent(String.self, forKey: .coverColorHex) {
@@ -99,9 +103,27 @@ struct Album: Identifiable, Codable, Equatable {
     }
 }
 
+// MARK: - 表示する名前
+
+extension Album {
+    /// 画面に出す名前。4.1 までに作られた既定のフォトマップは「日本全国フォトマップ」という名前で保存されているので、
+    /// 名前を変えていなければ「日本地図」と出す（保存している名前は書き換えない。古い版の端末と同期で取り合わないように）
+    var displayTitle: String {
+        if type == .japan, title == AlbumType.legacyJapanTitle || title == String(localized: "日本全国フォトマップ") {
+            return AlbumType.japan.title
+        }
+        return title
+    }
+}
+
 // MARK: - Predefined Album Types
 enum AlbumType: String, Codable, CaseIterable {
+    /// 4.1 までの既定のフォトマップの名前（保存されている値）
+    static let legacyJapanTitle = "日本全国フォトマップ"
+
     case japan
+    /// 世界各国フォトマップ（4.2）。4.1 以前の版では、ふつうのアルバム（カスタム）として出る
+    case world
     case travel
     case family
     case landscape
@@ -110,7 +132,9 @@ enum AlbumType: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .japan: return String(localized: "日本全国フォトマップ")
+        // 4.2 で「日本全国フォトマップ」「世界各国フォトマップ」から短くした
+        case .japan: return String(localized: "日本地図")
+        case .world: return String(localized: "世界地図")
         case .travel: return String(localized: "旅行")
         case .family: return String(localized: "家族")
         case .landscape: return String(localized: "風景")
@@ -122,6 +146,7 @@ enum AlbumType: String, Codable, CaseIterable {
     var icon: String {
         switch self {
         case .japan: return "map.fill"
+        case .world: return "globe.asia.australia.fill"
         case .travel: return "airplane"
         case .family: return "person.3.fill"
         case .landscape: return "mountain.2.fill"
@@ -133,7 +158,7 @@ enum AlbumType: String, Codable, CaseIterable {
     var coverColor: Color {
         let themeManager = ThemeManager.shared
         switch self {
-        case .japan: return themeManager.currentTheme.japan
+        case .japan, .world: return themeManager.currentTheme.japan
         case .travel: return themeManager.currentTheme.travel
         case .family: return themeManager.currentTheme.family
         case .landscape: return themeManager.currentTheme.landscape
@@ -147,6 +172,7 @@ enum AlbumType: String, Codable, CaseIterable {
     var defaultCoverColor: Color {
         switch self {
         case .japan: return .blue
+        case .world: return .teal
         case .travel: return .orange
         case .family: return .pink
         case .landscape: return .green

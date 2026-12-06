@@ -415,7 +415,7 @@ private struct PhotoMapFullScreen: View {
 }
 
 /// 写真アプリと同じ拡大・移動（UIScrollView）。中身は SwiftUI のまま
-private struct ZoomableScrollView<Content: View>: UIViewRepresentable {
+struct ZoomableScrollView<Content: View>: UIViewRepresentable {
     @ViewBuilder var content: () -> Content
 
     func makeCoordinator() -> Coordinator { Coordinator(hosting: UIHostingController(rootView: content())) }
@@ -479,7 +479,7 @@ private struct ZoomableScrollView<Content: View>: UIViewRepresentable {
 /// 「一つの県に何枚も写真を保存したい」という要望から、一覧にした
 struct PrefectureGalleryView: View {
     let albumId: String
-    let prefecture: Prefecture
+    let area: PhotoMapArea
 
     @ObservedObject private var albumManager = AlbumManager.shared
     @ObservedObject var themeManager = ThemeManager.shared
@@ -491,7 +491,6 @@ struct PrefectureGalleryView: View {
     // 選択モード（アルバムの写真と同じ操作感で、まとめて削除できるようにする）
     @State private var isSelecting = false
     @State private var selected: Set<String> = []
-    @State private var showDeleteConfirm = false
 
     private struct PreviewTarget: Identifiable {
         let fileName: String
@@ -503,11 +502,11 @@ struct PrefectureGalleryView: View {
     }
 
     private var fileNames: [String] {
-        PhotoMapFiles.photos(of: prefecture, in: allFileNames)
+        PhotoMapFiles.photos(of: area, in: allFileNames)
     }
 
     private var remaining: Int {
-        PhotoMapFiles.remainingSlots(for: prefecture, in: allFileNames)
+        PhotoMapFiles.remainingSlots(for: area, in: allFileNames)
     }
 
     private var accentColor: Color {
@@ -567,33 +566,28 @@ struct PrefectureGalleryView: View {
                     deleteBar
                 }
             }
-            .confirmationDialog(
-                selected.count == 1 ? "この写真を削除しますか？" : "\(selected.count)枚の写真を削除しますか？",
-                isPresented: $showDeleteConfirm,
-                titleVisibility: .visible
-            ) {
-                Button("削除", role: .destructive) { deleteSelected() }
-                Button("キャンセル", role: .cancel) {}
-            } message: {
-                Text(deleteMessage)
+            // 消したあとの「元に戻す」（4.2。確認は出さず、すぐ消して戻せるようにした）
+            .overlay(alignment: .bottom) {
+                PhotoMapUndoBanner().padding(.bottom, 12)
             }
+            .onDisappear { PhotoMapUndo.shared.commit() }
         }
         .sheet(isPresented: $showPicker) {
             MultiPhotoPicker(selectionLimit: remaining) { images in
-                let added = albumManager.addJapanPhotos(images, prefecture: prefecture, to: albumId)
+                let added = albumManager.addPhotoMapPhotos(images, area: area, to: albumId)
                 // 写真を入れた県は、年は分からない行った県として旅の記録にも足す（年はあとから足せる）
-                if added > 0 { VisitedPrefectureStore.shared.add(prefecture) }
+                if added > 0, case .prefecture(let prefecture) = area { VisitedPrefectureStore.shared.add(prefecture) }
                 // フォトマップの写真が3枚になったら、評価を頼む（3.8）
                 if added > 0 { ReviewRequestManager.shared.photoMapPhotosAdded(albumId: albumId) }
             }
         }
         .sheet(item: $previewing) { target in
             PhotoMapPhotoPreview(
-                prefecture: prefecture,
+                area: area,
                 fileName: target.fileName,
                 isCover: fileNames.first == target.fileName,
                 onMakeCover: { albumManager.makeJapanCover(target.fileName, in: albumId) },
-                onDelete: { albumManager.removeJapanPhoto(target.fileName, from: albumId) }
+                onDelete: { PhotoMapUndo.shared.delete([target.fileName], from: albumId) }
             )
         }
     }
@@ -601,22 +595,13 @@ struct PrefectureGalleryView: View {
     // MARK: - 選択
 
     private var navigationTitleText: String {
-        guard isSelecting else { return prefecture.name }
+        guard isSelecting else { return area.name }
         return selected.isEmpty ? "写真を選択" : "\(selected.count)枚を選択中"
-    }
-
-    /// 代表の写真を消すと、残った写真の先頭が地図に出る。何が起きるかを先に伝える
-    private var deleteMessage: String {
-        let removesCover = fileNames.first.map(selected.contains) ?? false
-        let removesAll = selected.count == fileNames.count
-        if removesAll { return "\(prefecture.name)の写真がなくなり、地図から消えます。元に戻せません。" }
-        if removesCover { return "代表の写真も含まれます。残った写真の先頭が地図に出ます。元に戻せません。" }
-        return "削除した写真は元に戻せません"
     }
 
     private var deleteBar: some View {
         Button {
-            showDeleteConfirm = true
+            deleteSelected()
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "trash.fill")
@@ -655,7 +640,7 @@ struct PrefectureGalleryView: View {
     }
 
     private func deleteSelected() {
-        albumManager.removeJapanPhotos(Array(selected), from: albumId)
+        PhotoMapUndo.shared.delete(Array(selected), from: albumId)
         exitSelection()
     }
 
@@ -702,6 +687,23 @@ struct PrefectureGalleryView: View {
                 }
         }
         .buttonStyle(.plain)
+        // 長押しで、1枚をすぐ消せる・代表にできる（4.2。それまでは選択モードか、1枚ずつ開いて消すしかなかった）
+        .contextMenu {
+            if !isSelecting {
+                if !isCover {
+                    Button {
+                        albumManager.makeJapanCover(fileName, in: albumId)
+                    } label: {
+                        Label("代表にする（地図に出す）", systemImage: "star")
+                    }
+                }
+                Button(role: .destructive) {
+                    PhotoMapUndo.shared.delete([fileName], from: albumId)
+                } label: {
+                    Label("写真を削除", systemImage: "trash")
+                }
+            }
+        }
         .accessibilityLabel(isCover ? "代表の写真" : "写真")
         .accessibilityAddTraits(isSelecting && isSelected ? .isSelected : [])
     }
@@ -736,7 +738,7 @@ struct PrefectureGalleryView: View {
 /// 県の写真を、横にスライドして見返す。右上の「編集」で、追加・代表・削除の一覧を開く
 struct PrefectureSlideView: View {
     let albumId: String
-    let prefecture: Prefecture
+    let area: PhotoMapArea
 
     @ObservedObject private var albumManager = AlbumManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -744,7 +746,7 @@ struct PrefectureSlideView: View {
     @State private var showsEditor = false
 
     private var fileNames: [String] {
-        PhotoMapFiles.photos(of: prefecture,
+        PhotoMapFiles.photos(of: area,
                              in: albumManager.albums.first { $0.id == albumId }?.photoFileNames ?? [])
     }
 
@@ -757,7 +759,7 @@ struct PrefectureSlideView: View {
                         Image(systemName: "photo.badge.plus")
                             .font(.system(size: 40))
                             .foregroundColor(.white.opacity(0.7))
-                        Text("\(prefecture.name)の写真はまだありません")
+                        Text("\(area.name)の写真はまだありません")
                             .foregroundColor(.white.opacity(0.8))
                         Button("写真を追加") { showsEditor = true }
                             .buttonStyle(.borderedProminent)
@@ -773,8 +775,8 @@ struct PrefectureSlideView: View {
                     .ignoresSafeArea(edges: .bottom)
                 }
             }
-            .navigationTitle(fileNames.isEmpty ? prefecture.name
-                             : "\(prefecture.name)  \(min(page, fileNames.count - 1) + 1) / \(fileNames.count)")
+            .navigationTitle(fileNames.isEmpty ? area.name
+                             : "\(area.name)  \(min(page, fileNames.count - 1) + 1) / \(fileNames.count)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -786,11 +788,30 @@ struct PrefectureSlideView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("編集") { showsEditor = true }
                 }
+                // いま見ている写真を、その場で消す（4.2）
+                ToolbarItem(placement: .bottomBar) {
+                    if !fileNames.isEmpty {
+                        // 確認なしですぐ消し、「元に戻す」を出す（4.2）
+                        Button(role: .destructive) {
+                            let index = min(page, fileNames.count - 1)
+                            if index >= 0 { PhotoMapUndo.shared.delete([fileNames[index]], from: albumId) }
+                        } label: {
+                            Label("この写真を削除", systemImage: "trash")
+                        }
+                        .tint(.white)
+                    }
+                }
+            }
+            .toolbarBackground(.visible, for: .bottomBar)
+            .toolbarBackground(Color.black.opacity(0.6), for: .bottomBar)
+            .overlay(alignment: .bottom) {
+                PhotoMapUndoBanner().padding(.bottom, 12)
             }
         }
         .sheet(isPresented: $showsEditor) {
-            PrefectureGalleryView(albumId: albumId, prefecture: prefecture)
+            PrefectureGalleryView(albumId: albumId, area: area)
         }
+        .onDisappear { PhotoMapUndo.shared.commit() }
         .onAppear {
             // 写真が無い県は、足すための一覧をすぐ開く
             if fileNames.isEmpty { showsEditor = true }
@@ -833,7 +854,7 @@ struct PrefectureSlideView: View {
 
 /// フォトマップの写真を大きく見る。代表にする・削除する
 struct PhotoMapPhotoPreview: View {
-    let prefecture: Prefecture
+    let area: PhotoMapArea
     let fileName: String
     let isCover: Bool
     let onMakeCover: () -> Void
@@ -842,7 +863,6 @@ struct PhotoMapPhotoPreview: View {
     @ObservedObject var themeManager = ThemeManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
-    @State private var showDeleteConfirm = false
 
     var body: some View {
         NavigationStack {
@@ -879,8 +899,10 @@ struct PhotoMapPhotoPreview: View {
                     .buttonStyle(.plain)
                 }
 
+                // 確認なしですぐ消す。前の画面に「元に戻す」が出る（4.2）
                 Button(role: .destructive) {
-                    showDeleteConfirm = true
+                    onDelete()
+                    dismiss()
                 } label: {
                     Label("写真を削除", systemImage: "trash")
                         .font(.subheadline.weight(.semibold))
@@ -892,27 +914,27 @@ struct PhotoMapPhotoPreview: View {
                 .buttonStyle(.plain)
             }
             .padding(20)
-            .navigationTitle(prefecture.name)
+            .navigationTitle(area.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("閉じる") { dismiss() }
                 }
             }
-            .confirmationDialog("この写真を削除しますか？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-                Button("削除", role: .destructive) {
-                    onDelete()
-                    dismiss()
-                }
-                Button("キャンセル", role: .cancel) {}
-            } message: {
-                Text(isCover ? "代表の写真です。削除すると、次の写真が地図に出ます。元に戻せません。" : "削除した写真は元に戻せません")
-            }
             .task {
                 image = JapanPhotoManager.shared.loadImage(fileName)
             }
         }
     }
+}
+
+// 日本のフォトマップからは、県を渡して開く
+extension PrefectureGalleryView {
+    init(albumId: String, prefecture: Prefecture) { self.init(albumId: albumId, area: .prefecture(prefecture)) }
+}
+
+extension PrefectureSlideView {
+    init(albumId: String, prefecture: Prefecture) { self.init(albumId: albumId, area: .prefecture(prefecture)) }
 }
 
 // MARK: - Prefecture Enum (No changes - kept as is)
@@ -1221,7 +1243,7 @@ final class JapanPhotoViewModel: ObservableObject {
 
     private func apply(_ album: Album?) {
         guard let album else { return }
-        title = album.title
+        title = album.displayTitle
         guard album.photoFileNames != fileNames || covers.isEmpty else { return }
         fileNames = album.photoFileNames
 
