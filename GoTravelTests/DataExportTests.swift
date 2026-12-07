@@ -225,9 +225,34 @@ struct DataExportTests {
     func safeImagePaths() {
         #expect(DataExportService.isSafeImagePath("Documents/a.jpg"))
         #expect(DataExportService.isSafeImagePath("Albums/japan/b.jpg"))
+        #expect(DataExportService.isSafeImagePath("JapanPhotos/country-FR__x.jpg"))
+        #expect(!DataExportService.isSafeImagePath("JapanPhotos/../../x"))
         #expect(!DataExportService.isSafeImagePath("Documents/../Library/x"))
         #expect(!DataExportService.isSafeImagePath("/etc/passwd"))
         #expect(!DataExportService.isSafeImagePath("Library/x.jpg"))
+    }
+
+    @Test("フォトマップ（日本地図・世界地図）の写真も書き出す。ふつうのアルバムの写真は Albums から")
+    func photoMapImagePaths() throws {
+        let documents = FileManager.documentsDirectory()
+        let mapFile = "country-FR__\(UUID().uuidString).jpg", albumFile = "\(UUID().uuidString).jpg"
+        let mapURL = DataExportService.localURL(for: "JapanPhotos/\(mapFile)")
+        let albumURL = DataExportService.localURL(for: "Albums/\(albumFile)")
+        #expect(mapURL == documents.appendingPathComponent("JapanPhotos").appendingPathComponent(mapFile))
+        for url in [mapURL, albumURL] {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data([1, 2, 3]).write(to: url)
+        }
+        defer { [mapURL, albumURL].forEach { try? FileManager.default.removeItem(at: $0) } }
+
+        var export = TravoryExport()
+        export.albums = [
+            Album(title: AlbumType.world.title, photoFileNames: [mapFile], type: .world),
+            Album(title: "旅行", photoFileNames: [albumFile])
+        ]
+        let paths = DataExportService.imagePaths(for: export)
+        #expect(paths.contains("JapanPhotos/\(mapFile)"))
+        #expect(paths.contains("Albums/\(albumFile)"))
     }
 
     // MARK: - 毎日の控え

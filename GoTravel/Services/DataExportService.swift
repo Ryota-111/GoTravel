@@ -62,7 +62,10 @@ enum DataExportService {
         names += export.travelPlans.compactMap(\.plan.localImageFileName).map { "Documents/\($0)" }
         names += export.places.compactMap(\.localPhotoFileName).map { "Documents/\($0)" }
         names += export.plans.compactMap(\.localImageFileName).map { "Documents/\($0)" }
-        names += export.albums.flatMap(\.photoFileNames).map { "Albums/\($0)" }
+        // フォトマップ（日本地図・世界地図）の写真は JapanPhotos に置いてある（4.2 まで書き出しから抜けていた）
+        names += export.albums.flatMap { album in
+            album.photoFileNames.map { album.isPhotoMap ? "JapanPhotos/\($0)" : "Albums/\($0)" }
+        }
         var seen = Set<String>()
         return names.filter { path in
             guard !seen.contains(path), FileManager.default.fileExists(atPath: localURL(for: path).path) else { return false }
@@ -80,9 +83,9 @@ enum DataExportService {
     }
 
     /// 写真の場所として受け付けるか。ファイルの中身は外から来るので、
-    /// "Documents/" か "Albums/" の下の、上の階層へ出ない名前だけを受け付ける
+    /// "Documents/"・"Albums/"・"JapanPhotos/" の下の、上の階層へ出ない名前だけを受け付ける
     static func isSafeImagePath(_ path: String) -> Bool {
-        guard path.hasPrefix("Documents/") || path.hasPrefix("Albums/") else { return false }
+        guard path.hasPrefix("Documents/") || path.hasPrefix("Albums/") || path.hasPrefix("JapanPhotos/") else { return false }
         let parts = path.split(separator: "/")
         return parts.count >= 2 && !parts.contains("..") && !parts.contains(".") && !path.contains("\\")
     }
@@ -90,7 +93,7 @@ enum DataExportService {
     /// "Documents/xxx.jpg" → 端末の中の場所
     static func localURL(for path: String) -> URL {
         let documents = FileManager.documentsDirectory()
-        if path.hasPrefix("Albums/") {
+        if path.hasPrefix("Albums/") || path.hasPrefix("JapanPhotos/") {
             return documents.appendingPathComponent(path)
         }
         return documents.appendingPathComponent(String(path.dropFirst("Documents/".count)))
@@ -318,7 +321,7 @@ enum DataExportService {
     }
 
     private static func defaultAlbum(like album: Album, in locals: [AlbumEntity]) -> AlbumEntity? {
-        guard album.isDefaultAlbum || album.type == .japan else { return nil }
+        guard album.isDefaultAlbum || album.type == .japan || album.type == .world else { return nil }
         return locals.first { $0.isDefaultAlbum == album.isDefaultAlbum && $0.albumType == album.type.rawValue }
     }
 
