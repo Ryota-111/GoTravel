@@ -76,7 +76,54 @@ struct ItineraryPrompt: Equatable {
     // MARK: - お願いの文
 
     var text: String {
-        AppLanguage.isEnglish ? englishText : japaneseText
+        if AppLanguage.isKorean { return koreanText }
+        return AppLanguage.isEnglish ? englishText : japaneseText
+    }
+
+    /// 韓国語で開いているときのお願いの文（4.2）。返事の形は日本語・英語と同じで、「｜場所：」だけ「| 장소:」にする
+    var koreanText: String {
+        var lines: [String] = []
+        let place = destination.isEmpty ? "여행지" : destination
+        let length = dayCount <= 1 ? "당일치기" : "\(dayCount - 1)박 \(dayCount)일"
+        lines.append("\(place) \(length) 여행 일정을 짜 주세요.")
+        lines.append("")
+        lines.append("[조건]")
+        if let first = dates.first {
+            lines.append("- 날짜: \(Self.koreanDay(first)) ~ \(Self.koreanDay(dates.last ?? first)) (\(dayCount)일간)")
+        }
+        if let party { lines.append("- 함께 가는 사람: \(party.rawValue.localizedForDisplay)") }
+        lines.append("- 페이스: \(pace.rawValue.localizedForDisplay)")
+        if !interests.isEmpty { lines.append("- 하고 싶은 것: \(interests.map(\.localizedForDisplay).joined(separator: ", "))") }
+        let wish = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !wish.isEmpty { lines.append("- 요청 사항: \(wish)") }
+
+        if existing.contains(where: { !$0.isEmpty }) {
+            lines.append("")
+            lines.append("[이미 정해진 일정] (이 시간은 비워 두고, 앞뒤로 일정을 넣어 주세요)")
+            for (index, items) in existing.enumerated() where !items.isEmpty {
+                lines.append(Self.header(day: index + 1, date: dates.indices.contains(index) ? dates[index] : nil, english: true))
+                for item in items { lines.append("\(item.time) \(item.title)") }
+            }
+        }
+
+        lines.append("")
+        lines.append("[답변 방법]")
+        lines.append("평소처럼 대화하듯이, 추천하는 이유와 주의할 점, 고민되는 부분에 대한 질문 등을 써 주세요.")
+        lines.append("그다음, 여행 앱 Travory에 가져올 수 있도록 답변 마지막에 전체 일정을 ```로 감싼 코드 블록으로 정리해 주세요.")
+        lines.append("앞으로 제가 수정을 부탁할 때도 매번, 수정한 전체 일정을 같은 형식의 코드 블록으로 마지막에 써 주세요.")
+        lines.append("")
+        lines.append("코드 블록 안에 쓰는 방법:")
+        lines.append("- 날짜 제목은 \"Day 1 (12/2)\" 형식으로 한 줄에 쓴다")
+        lines.append("- 일정은 한 줄에 하나. 줄 맨 앞에 \"09:00\"처럼 시작 시각(24시간제)만 쓰고, 그 뒤에 일정 이름")
+        lines.append("- 가는 곳이 있는 일정은 이름 뒤에 \"| 장소:\"와 지도에서 찾을 수 있는 정식 시설명이나 가게 이름을 쓴다")
+        lines.append("- 설명이나 이동 방법은 그 뒤에 \"|\"로 구분해 같은 줄에 짧게 쓴다")
+        lines.append("- 이미 정해진 일정은 쓰지 않는다")
+        lines.append("")
+        lines.append("예:")
+        lines.append(Self.header(day: 1, date: dates.first, english: true))
+        lines.append("09:00 슈리성 관람 | 장소: 슈리성 공원 | 유이레일 슈리역에서 걸어서 15분")
+        lines.append("12:00 오키나와 소바 점심 | 장소: 슈리 소바 | 인기 가게라서 일찍 가기")
+        return lines.joined(separator: "\n")
     }
 
     /// 英語で開いているときのお願いの文（4.1）。返事の形は日本語と同じで、「｜場所：」だけ「| Place:」にする
@@ -185,6 +232,13 @@ struct ItineraryPrompt: Equatable {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US")
         formatter.dateFormat = "EEE, MMM d"
+        return formatter.string(from: date)
+    }
+
+    private static func koreanDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.dateFormat = "M월 d일(E)"
         return formatter.string(from: date)
     }
 

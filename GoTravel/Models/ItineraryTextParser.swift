@@ -174,7 +174,8 @@ enum ItineraryTextParser {
 
         var header = ItineraryDraftDay()
         var found = false
-        if let n = firstInt(#"(?i)day\s*(\d{1,2})"#, in: line) ?? firstInt(#"(\d{1,2})\s*日目"#, in: line) {
+        if let n = firstInt(#"(?i)day\s*(\d{1,2})"#, in: line) ?? firstInt(#"(\d{1,2})\s*日目"#, in: line)
+            ?? firstInt(#"(\d{1,2})\s*일\s*차"#, in: line) {
             header.dayNumber = n
             found = true
         }
@@ -285,7 +286,8 @@ enum ItineraryTextParser {
     /// 英語のお願いの文（4.1）で頼んだ「Place: Shuri Castle Park」「Location: …」も読む
     static func placeName(in text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard let word = ["場所", "Place", "Location"].first(where: {
+        // 韓国語のお願いの文（4.2）で頼んだ「장소: …」も読む
+        guard let word = ["場所", "Place", "Location", "장소"].first(where: {
             trimmed.range(of: $0, options: [.anchored, .caseInsensitive]) != nil
         }) else { return nil }
         let after = trimmed.dropFirst(word.count).trimmingCharacters(in: .whitespaces)

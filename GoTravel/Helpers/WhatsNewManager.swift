@@ -98,6 +98,8 @@ struct WhatsNew: Identifiable {
         WhatsNew(
             version: "4.2",
             items: [
+                Item(icon: "character.bubble", title: String(localized: "Travory を韓国語でも使えます"),
+                     detail: String(localized: "iPhone の言語が韓国語のときは、アプリが韓国語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ韓国語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。")),
                 Item(icon: "globe.asia.australia.fill", title: String(localized: "世界地図のフォトマップができました"),
                      detail: String(localized: "アルバムの「＋」から「世界地図」を選ぶと作れます。行った国に写真を入れると、国の形に写真が出ます。1つ目は無料です。「日本全国フォトマップ」は「日本地図」という名前にしました。")),
                 Item(icon: "photo", title: String(localized: "ウィジェットに旅行の表紙の写真"),

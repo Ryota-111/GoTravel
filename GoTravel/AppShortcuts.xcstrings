@@ -18,6 +18,15 @@
               "${applicationName}の${trip}の予定"
             ]
           }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${trip} 일정",
+              "${applicationName}의 ${trip} 일정"
+            ]
+          }
         }
       }
     },
@@ -39,6 +48,16 @@
               "今日の旅行の予定を${applicationName}で"
             ]
           }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 오늘 일정",
+              "${applicationName}의 오늘 일정",
+              "오늘 여행 일정을 ${applicationName}에서"
+            ]
+          }
         }
       }
     },
@@ -48,6 +67,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next plan in ${applicationName}"
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 다음 일정",
+              "${applicationName}의 다음 일정",
+              "다음 일정을 ${applicationName}에서"
+            ]
           }
         }
       }
@@ -68,6 +97,16 @@
               "${applicationName}で次の旅行",
               "${applicationName}の次の旅行",
               "次の旅行を${applicationName}で"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 다음 여행",
+              "${applicationName}의 다음 여행",
+              "다음 여행을 ${applicationName}에서"
             ]
           }
         }
