@@ -25,8 +25,8 @@ extension ReservationDraft {
     /// - Parameter yenRate: その旅行で前に入れた「1 円 = いくら」。無ければレートは空のまま
     func makeReservation(destinationTimeZone: TimeZone?, tripCurrency: String = CurrencyCatalog.yen,
                          yenRate: Double? = nil) -> ImportedReservation {
-        let japan = ScheduleClock.legacyTimeZone
-        let local = destinationTimeZone ?? japan
+        // 目的地が海外でなければ、住んでいる地域の時計（選んでいなければ日本時間。4.2）
+        let local = destinationTimeZone ?? ScheduleClock.referenceTimeZone
         var notes: [String] = []
 
         var reservation = Reservation(kind: kind)
@@ -50,7 +50,8 @@ extension ReservationDraft {
         let arrivalZone: TimeZone
         if kind.usesRoute {
             // 出発地が分からなければ日本から出る便とみなす（編集画面の既定と同じ）
-            startZone = Self.placeTimeZone(departurePlace, kind: kind) ?? japan
+            // 住んでいる地域を選んだ人は、その地域から出る便とみなす（4.2）
+            startZone = Self.placeTimeZone(departurePlace, kind: kind) ?? ScheduleClock.referenceTimeZone
             arrivalZone = Self.placeTimeZone(arrivalPlace, kind: kind) ?? local
         } else {
             startZone = local
@@ -137,8 +138,18 @@ extension ReservationDraft {
     static func placeTimeZone(_ place: String?, kind: Reservation.Kind) -> TimeZone? {
         guard let place, !place.isEmpty else { return nil }
         if let identifier = foreignAirportZones[place] { return TimeZone(identifier: identifier) }
-        // 読み取りで出てくる空港は、海外の一覧に無ければ国内。新幹線・電車の駅も国内
-        return ScheduleClock.legacyTimeZone
+        // 読み取りで出てくる空港は、海外の一覧に無ければ国内。新幹線・電車の駅も国内。
+        // 住んでいる地域を日本の外にした人では、日本語の地名（「羽田」など）だけを日本とみなし、
+        // 「JFK」のような英語の地名は分からないものとして扱う（4.2。前は日本時間になっていた）
+        if ScheduleClock.referenceIsJapan || place.unicodeScalars.contains(where: isJapaneseScript) {
+            return ScheduleClock.legacyTimeZone
+        }
+        return nil
+    }
+
+    /// ひらがな・カタカナ・漢字か
+    private static func isJapaneseScript(_ scalar: Unicode.Scalar) -> Bool {
+        (0x3040...0x30FF).contains(scalar.value) || (0x4E00...0x9FFF).contains(scalar.value)
     }
 }
 

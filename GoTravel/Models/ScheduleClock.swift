@@ -25,7 +25,50 @@ enum ScheduleClock {
     /// （ロサンゼルスの夜 20:00 に入れた「11月10日」は、日本時間では 11日の昼）。
     /// 何日目かの数え方・ウィジェット・カレンダーへの書き出しが1日ずれていたので、選べるようにした
     static var homeTimeZone: TimeZone {
-        UserDefaults.standard.string(forKey: homeTimeZoneKey).flatMap(TimeZone.init(identifier:)) ?? legacyTimeZone
+        if let homeTimeZoneOverride { return homeTimeZoneOverride }
+        return UserDefaults.standard.string(forKey: homeTimeZoneKey).flatMap(TimeZone.init(identifier:)) ?? legacyTimeZone
+    }
+
+    /// テストで、ほかのテストに影響させずに住んでいる地域を決めるため（4.2）
+    @TaskLocal static var homeTimeZoneOverride: TimeZone?
+
+    // MARK: 基準の時計（4.2）
+
+    /// 「日本時間」「日本より8時間遅い」の基準にする時計。住んでいる地域（`homeTimeZone`）で、選んでいなければ日本。
+    ///
+    /// 4.1 までは基準がいつも日本で、日本の外に住む人には、自分の国の予定まで「日本との時差」や
+    /// 「日本時間では…」の説明が付き、新しい予約が日本時間で入っていた。
+    /// 住んでいる地域を選んでいない人（日本の人はみなそう）は、これまでと1文字も変わらない
+    static var referenceTimeZone: TimeZone { homeTimeZone }
+
+    /// 基準が日本か。日本なら、画面の言葉はこれまでどおり（「日本時間」「日本」）
+    static var referenceIsJapan: Bool { homeTimeZone.identifier == legacyTimeZone.identifier }
+
+    /// 基準の場所の短い名前（「日本」/「ロサンゼルス」）
+    static var referenceName: String {
+        referenceIsJapan ? String(localized: "日本") : cityName(of: homeTimeZone)
+    }
+
+    /// 基準の時計の名前（「日本時間」/「ロサンゼルスの時間」）
+    static var referenceClockName: String {
+        referenceIsJapan ? String(localized: "日本時間") : String(localized: "\(cityName(of: homeTimeZone))の時間")
+    }
+
+    /// 初めて使う人の、住んでいる地域を決める（4.2）。
+    ///
+    /// 日本語以外で開いていて、iPhone の時間帯が日本でなければ、その時間帯を住んでいる地域にする。
+    /// **前から使っている人（サインインや初回の案内の記録がある人）には何もしない。** 日本語で開いている人も、
+    /// 海外旅行中に入れ直した人を海外在住と取り違えないよう、何もしない
+    static func setUpHomeTimeZoneIfNeeded(defaults: UserDefaults = .standard,
+                                          current: TimeZone = .current,
+                                          isJapanese: Bool = AppLanguage.isJapanese) {
+        guard defaults.object(forKey: homeTimeZoneKey) == nil,
+              defaults.object(forKey: "hasCompletedOnboarding") == nil,
+              defaults.object(forKey: "appleSignInUserId") == nil,
+              defaults.object(forKey: "lastShownWhatsNewVersion") == nil,
+              !isJapanese,
+              current.identifier != legacyTimeZone.identifier else { return }
+        defaults.set(current.identifier, forKey: homeTimeZoneKey)
     }
 
     static func calendar(in timeZone: TimeZone) -> Calendar {
@@ -82,8 +125,8 @@ enum ScheduleClock {
         if let destination, showsSameTime(zone, destination, at: date) {
             return String(localized: "現地")
         }
-        if showsSameTime(zone, legacyTimeZone, at: date) {
-            return String(localized: "日本")
+        if showsSameTime(zone, referenceTimeZone, at: date) {
+            return referenceName
         }
         // 何ヶ国も回る旅行では「現地」が1つに決まらないので、都市名で出す
         return cityName(of: zone)
@@ -110,9 +153,9 @@ enum ScheduleClock {
         lhs.secondsFromGMT(for: date) == rhs.secondsFromGMT(for: date)
     }
 
-    /// 日本と時差がある時間帯か。現地時間・日本時間の切り替えを出すかどうかに使う
+    /// 基準の時計（日本、または住んでいる地域）と時差がある時間帯か。現地時間・日本時間の切り替えを出すかどうかに使う
     static func isForeign(_ timeZone: TimeZone, at date: Date) -> Bool {
-        !showsSameTime(timeZone, legacyTimeZone, at: date)
+        !showsSameTime(timeZone, referenceTimeZone, at: date)
     }
 
     /// 「中央ヨーロッパ時間」のような名前。取れなければ "Europe/Paris" のまま
@@ -128,13 +171,22 @@ enum ScheduleClock {
         return m == 0 ? String(localized: "\(h)時間") : String(localized: "\(h)時間\(m)分")
     }
 
-    /// 日本との時差の説明（"日本より8時間遅い"）。時差が無ければ nil
+    /// 基準の時計との時差の説明（"日本より8時間遅い"、住んでいる地域を選んだ人は "ロサンゼルスより…"）。時差が無ければ nil
     static func offsetFromJapanText(_ timeZone: TimeZone, at date: Date) -> String? {
-        let diff = timeZone.secondsFromGMT(for: date) - legacyTimeZone.secondsFromGMT(for: date)
+        let diff = timeZone.secondsFromGMT(for: date) - referenceTimeZone.secondsFromGMT(for: date)
         guard diff != 0 else { return nil }
         let hours = Double(abs(diff)) / 3600
         let amount = hours == hours.rounded() ? String(localized: "\(Int(hours))時間") : String(localized: "\(hours, format: .number.precision(.fractionLength(1)).grouping(.never))時間")
-        return diff < 0 ? String(localized: "日本より\(amount)遅い") : String(localized: "日本より\(amount)早い")
+        if referenceIsJapan {
+            return diff < 0 ? String(localized: "日本より\(amount)遅い") : String(localized: "日本より\(amount)早い")
+        }
+        let home = cityName(of: referenceTimeZone)
+        return diff < 0 ? String(localized: "\(home)より\(amount)遅い") : String(localized: "\(home)より\(amount)早い")
+    }
+
+    /// 「日本と同じ」/「ロサンゼルスと同じ」
+    static var sameAsReferenceText: String {
+        referenceIsJapan ? String(localized: "日本と同じ") : String(localized: "\(cityName(of: referenceTimeZone))と同じ")
     }
 }
 

@@ -23,6 +23,118 @@
     " " : {
 
     },
+    "%@%@。%@では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@. In %3$@: %4$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@. %3$@으로는 %4$@예요"
+          }
+        }
+      }
+    },
+    "%@で入力しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@으로 입력하고 있어요"
+          }
+        }
+      }
+    },
+    "%@で入力しています。%@では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@. In %2$@ it's %3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 입력하고 있어요. %2$@에서는 %3$@예요"
+          }
+        }
+      }
+    },
+    "%@で入力しています。現地では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@. Local time is %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 입력하고 있어요. 현지에서는 %2$@예요"
+          }
+        }
+      }
+    },
+    "%@で正しく入れていたとき。%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it was correctly entered in %1$@. %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 바르게 넣었을 때. %2$@"
+          }
+        }
+      }
+    },
+    "%@で正しく入れていたとき（%@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it was correctly entered in %1$@ (%2$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 바르게 넣었을 때(%2$@)"
+          }
+        }
+      }
+    },
+    "%@と同じ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@과(와) 같음"
+          }
+        }
+      }
+    },
     "%@の写真がなくなり、地図から消えます。元に戻せません。" : {
       "localizations" : {
         "en" : {
@@ -35,6 +147,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@의 사진이 모두 없어져 지도에서 사라져요. 되돌릴 수 없어요."
+          }
+        }
+      }
+    },
+    "%@の時刻で入れています（%@では %@）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@ time (%3$@ in %2$@)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 시각으로 입력했어요(%2$@으로는 %3$@)."
+          }
+        }
+      }
+    },
+    "%@の時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 시간"
+          }
+        }
+      }
+    },
+    "%@より%@早い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ ahead of %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@보다 %2$@ 빠름"
+          }
+        }
+      }
+    },
+    "%@より%@遅い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ behind %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@보다 %2$@ 느림"
           }
         }
       }
@@ -318,6 +494,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ".ics 파일인지 확인하고 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "予定が%@で入っています（%lld件）" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld plan is entered in %1$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld plans are entered in %1$@"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 %2$lld개가 %1$@으로 들어가 있어요"
           }
         }
       }

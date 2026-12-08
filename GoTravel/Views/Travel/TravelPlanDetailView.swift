@@ -2741,7 +2741,9 @@ struct TravelPlanDetailView: View {
                     .foregroundColor(scheduleAccentColor)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("予定が日本時間で入っています（\(suggestion.items.count)件）")
+                    Text(ScheduleClock.referenceIsJapan
+                         ? String(localized: "予定が日本時間で入っています（\(suggestion.items.count)件）")
+                         : String(localized: "予定が\(ScheduleClock.referenceClockName)で入っています（\(suggestion.items.count)件）"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(accentColor)
                     Text(suggestion.isTraveling
@@ -2759,7 +2761,9 @@ struct TravelPlanDetailView: View {
                 applyLocalTime(plan: plan, suggestion: suggestion, mode: .keepWallClock)
             }
             localTimeOption(title: String(localized: "同じ時刻の、\(city)の時計に直す"),
-                            detail: String(localized: "日本時間で正しく入れていたとき（\(example(.keepMoment))）"),
+                            detail: ScheduleClock.referenceIsJapan
+                                ? String(localized: "日本時間で正しく入れていたとき（\(example(.keepMoment))）")
+                                : String(localized: "\(ScheduleClock.referenceClockName)で正しく入れていたとき（\(example(.keepMoment))）"),
                             primary: false) {
                 applyLocalTime(plan: plan, suggestion: suggestion, mode: .keepMoment)
             }
@@ -2812,7 +2816,7 @@ struct TravelPlanDetailView: View {
     private func applyLocalTime(plan: TravelPlan, suggestion: LocalTimeSuggestion, mode: ScheduleZoneConversion) {
         guard let userId = authVM.userId else { return }
         let updated = plan.settingTimeZone(suggestion.zone, onDays: suggestion.days, mode: mode,
-                                           onlyFrom: ScheduleClock.legacyTimeZone)
+                                           onlyFrom: ScheduleClock.referenceTimeZone)
         withAnimation(.easeInOut(duration: 0.2)) {
             viewModel.update(updated, userId: userId)
         }
@@ -2843,7 +2847,7 @@ struct TravelPlanDetailView: View {
                     .foregroundColor(scheduleAccentColor)
                 if let zone {
                     let offset = ScheduleClock.offsetFromJapanText(zone, at: plan.date(forDay: selectedDay))
-                    Text("Day \(selectedDay) の時間帯：\(ScheduleClock.isForeign(zone, at: plan.date(forDay: selectedDay)) ? ScheduleClock.cityName(of: zone) : "日本")\(offset.map { "・\($0)" } ?? "")")
+                    Text("Day \(selectedDay) の時間帯：\(ScheduleClock.isForeign(zone, at: plan.date(forDay: selectedDay)) ? ScheduleClock.cityName(of: zone) : ScheduleClock.referenceName)\(offset.map { "・\($0)" } ?? "")")
                         .foregroundColor(accentColor)
                 } else {
                     Text("Day \(selectedDay) の時間帯を決める")

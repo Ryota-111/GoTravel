@@ -8,6 +8,8 @@ struct GoTravelApp: App {
     @ObservedObject private var coreData = CoreDataManager.shared
 
     init() {
+        // 日本の外で初めて使う人は、住んでいる地域をその iPhone の時間帯にする（前から使っている人には何もしない。4.2）
+        ScheduleClock.setUpHomeTimeZoneIfNeeded()
         let avm = AuthViewModel()
         _authViewModel = StateObject(wrappedValue: avm)
 

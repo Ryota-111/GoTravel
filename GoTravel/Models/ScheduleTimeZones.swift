@@ -70,7 +70,7 @@ extension ScheduleClock {
         add(place, .place)
         add(day, .day)
         add(destination, .destination)
-        add(legacyTimeZone, .japan)
+        add(referenceTimeZone, .japan)
         // 海外にいるときだけ、いまいる場所も出す（日本にいれば「日本」と同じ）
         if let current, isForeign(current, at: date) { add(current, .current) }
         for zone in recents { add(zone, .recent) }
@@ -164,7 +164,7 @@ extension ScheduleClock {
     /// 「パリ（中央ヨーロッパ時間）」。一覧に出す名前
     static func choiceTitle(of zone: TimeZone) -> String {
         let city = cityName(of: zone)
-        if zone.identifier == legacyTimeZone.identifier { return String(localized: "日本時間") }
+        if zone.identifier == referenceTimeZone.identifier { return referenceClockName }
         return String(localized: "\(city)（\(displayName(of: zone))）")
     }
 
@@ -345,7 +345,7 @@ extension TravelPlan {
             .sorted { $0.dayNumber < $1.dayNumber }
             .flatMap { $0.scheduleItems.sorted(by: ScheduleItem.chronologically) }
             .filter {
-                ScheduleClock.showsSameTime($0.timeZone, ScheduleClock.legacyTimeZone, at: $0.time)
+                ScheduleClock.showsSameTime($0.timeZone, ScheduleClock.referenceTimeZone, at: $0.time)
                     && !ScheduleClock.showsSameTime($0.timeZone, target, at: $0.time)
             }
     }
