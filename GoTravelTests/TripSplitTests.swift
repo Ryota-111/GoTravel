@@ -145,4 +145,50 @@ struct TripSplitTests {
         #expect(merged?.split.companions.map(\.id) == ["c-kid"])
         #expect(merged?.split.expenses.map(\.id) == ["e1"])
     }
+
+    @Test("支払い済みにした費用と、現地で払う分を分けて足す。予算からは支払い済みを引いた額が現地で使える（4.2）")
+    func paymentBreakdown() {
+        var p = plan(items: [
+            ScheduleItem(time: start, title: "ホテル", cost: 30_000, reservationId: "r-hotel"),
+            ScheduleItem(time: start, title: "夕食", cost: 5_000, actualCost: 6_000),
+            ScheduleItem(time: start, title: "水族館", cost: 2_000),
+        ], expenses: [
+            TripExpense(title: "前売り券", amount: 1_500, date: start, prepaid: true),
+            TripExpense(title: "おみやげ", amount: 3_000, date: start),
+            .settlement(from: "a", to: "me", amount: 999, date: start),
+        ])
+        var hotel = Reservation(id: "r-hotel", kind: .hotel, title: "ホテル", date: start)
+        hotel.cost = 30_000
+        hotel.prepaid = true
+        var flight = Reservation(kind: .flight, title: "羽田 → 那覇")
+        flight.cost = 20_000
+        flight.prepaid = true
+        p.reservations = [hotel, flight]
+        p.split.budget = 80_000
+
+        let breakdown = p.paymentBreakdown
+        // ホテル（予約のものを使う）30,000 + 飛行機（行程に無い予約）20,000 + 前売り券 1,500
+        #expect(breakdown.prepaid == 51_500)
+        // 夕食は実際の 6,000、水族館 2,000、おみやげ 3,000。精算の受け渡しは入れない
+        #expect(breakdown.onSite == 11_000)
+        #expect(breakdown.hasPrepaid)
+        #expect(breakdown.remainingForTrip(budget: p.split.budget) == 28_500)
+
+        // 予定の側で決めたら、予約より予定のほうを使う
+        p.daySchedules[0].scheduleItems[0].prepaid = false
+        #expect(p.paymentBreakdown.prepaid == 21_500)
+
+        // 何も支払い済みにしていなければ、分けて出さない
+        #expect(!plan(items: [ScheduleItem(time: start, title: "夕食", cost: 5_000)]).paymentBreakdown.hasPrepaid)
+    }
+
+    @Test("支払い済みの印は保存して読み直しても残り、古いデータ（印なし）は現地で払う分になる")
+    func prepaidRoundTrip() throws {
+        var item = ScheduleItem(time: start, title: "ホテル", cost: 30_000)
+        item.prepaid = true
+        let data = try JSONEncoder().encode(item)
+        #expect(try JSONDecoder().decode(ScheduleItem.self, from: data).prepaid == true)
+        let old = try JSONEncoder().encode(ScheduleItem(time: start, title: "夕食", cost: 5_000))
+        #expect(try JSONDecoder().decode(ScheduleItem.self, from: old).prepaid == nil)
+    }
 }

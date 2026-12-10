@@ -89,6 +89,8 @@ struct TripExpense: Codable, Equatable, Identifiable {
     var isSettlement: Bool?
     /// メモ（「〇〇カードで支払い」「現金」「手数料込み」など。4.0、ご要望から）
     var note: String?
+    /// もう払ってあるか（旅行の前に買ったチケットなど。`ScheduleItem.prepaid` と同じ。4.2）
+    var prepaid: Bool?
 
     var settles: Bool { isSettlement == true }
 

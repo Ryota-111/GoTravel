@@ -115,6 +115,10 @@ struct ScheduleItem: Identifiable, Codable, Equatable {
     var splitWith: [String]?
     /// 割り勘（3.1）：人ごとに決めた金額（円）。決めていない人は、残りを同じ額ずつ分ける。nil なら均等
     var splitAmounts: [String: Double]?
+    /// もう払ってあるか（旅行の前に払った宿や航空券など）。**true のときだけ支払い済み。** nil は現地で払う。
+    /// 予算の画面で「支払い済み」と「現地で払う」の合計を分けて出す（4.2、ご要望から）。予約から作った予定で nil なら、予約のものを使う。
+    /// JSON の中の項目なので、CloudKit のスキーマ変更は要らない
+    var prepaid: Bool?
 
     /// 次の予定までの移動手段（`TransportMode` の rawValue）。無ければ出さない（3.2、ご要望から）。
     /// JSON の中の項目なので、CloudKit のスキーマ変更は要らない
@@ -132,7 +136,7 @@ struct ScheduleItem: Identifiable, Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case id, time, title, location, notes, latitude, longitude, cost, actualCost, mapURL, linkURL, reservationId, timeZoneIdentifier, isPinned, participantIds, foreignCost, reservationPart, costNote, endTime, endTimeZoneIdentifier, address, dayShift
-        case paidBy, splitWith, splitAmounts
+        case paidBy, splitWith, splitAmounts, prepaid
         case transportToNext
         case move, isTimeUndecided
     }
