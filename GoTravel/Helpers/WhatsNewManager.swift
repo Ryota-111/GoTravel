@@ -102,6 +102,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "iPhone の言語が韓国語のときは、アプリが韓国語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ韓国語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。")),
                 Item(icon: "globe.asia.australia.fill", title: String(localized: "世界地図のフォトマップができました"),
                      detail: String(localized: "アルバムの「＋」から「世界地図」を選ぶと作れます。行った国に写真を入れると、国の形に写真が出ます。1つ目は無料です。「日本全国フォトマップ」は「日本地図」という名前にしました。")),
+                Item(icon: "map", title: String(localized: "日本・韓国・アメリカの地図も作れます"),
+                     detail: String(localized: "アルバムの「＋」から、日本地図・韓国地図・アメリカ地図のどれでも作れます。住んでいる国の地図が先に並びます。それぞれ1つ目は無料です。")),
                 Item(icon: "plus.magnifyingglass", title: String(localized: "世界地図を大きく広げられます"),
                      detail: String(localized: "2本の指で広げると、シンガポールのような小さな国まで写真が見られます。")),
                 Item(icon: "arrow.uturn.backward", title: String(localized: "フォトマップの写真を消しても元に戻せます"),
@@ -112,6 +114,10 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "予定の時刻の下の「海外の時刻で入れる」から時間帯を選べます。目的地からは海外と分からない旅行でも、時差を考えた日程を作れます。")),
                 Item(icon: "clock", title: String(localized: "時刻を入れやすくしました"),
                      detail: String(localized: "時刻を押すと、キーボードを閉じて、下から時刻の選びが出ます。「完了」で閉じられます。")),
+                Item(icon: "creditcard", title: String(localized: "支払い済みと現地で払う分を分けて出します"),
+                     detail: String(localized: "費用の画面で費用を押し、「支払い済み」を選ぶと、支払い済みと現地で払う分の合計を分けて出します。予算を決めていれば、予算のうち現地で使える額も出るので、持っていくお金の目安になります。ご要望をいただいて追加しました。")),
+                Item(icon: "sparkles", title: String(localized: "AI に営業時間と入場料も聞きます"),
+                     detail: String(localized: "「AI と一緒に作る」のお願いの文に、観光地やお店の営業時間と入場料も書いてもらうよう足しました。返事を取り込むと、予定のメモに入ります。ご要望をいただいて追加しました。")),
             ]
         ),
         WhatsNew(
