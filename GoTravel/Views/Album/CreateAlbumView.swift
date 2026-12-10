@@ -19,8 +19,9 @@ struct CreateAlbumView: View {
     @State private var planCovers: [String: UIImage] = [:]
 
     let travelPlans: [TravelPlan]
-    /// 国の地図は、その人の国のもの（日本語の人は日本地図、韓国語の人は韓国地図、アメリカの人はアメリカ地図。4.2）
-    let albumTypes: [AlbumType] = [.travel, .family, .landscape, .food, .custom, AlbumType.homeMap, .world]
+    /// 国の地図は、どの言語の人も日本・韓国・アメリカのどれでも作れる。その人の国の地図を先に並べる
+    /// （日本語の人は日本地図、韓国語の人は韓国地図、アメリカの人はアメリカ地図が先頭。世界地図は最後。4.2）
+    let albumTypes: [AlbumType] = AlbumType.creatableTypes
 
     /// 2つ目以降のフォトマップは Travory Pro。1つ目（既定）は誰でも持っている
     private var isPhotoMapLocked: Bool {
@@ -246,15 +247,69 @@ struct CreateAlbumView: View {
     }
 
     // MARK: - Type Section
+    /// ふつうのアルバムと地図（フォトマップ）を分けて並べる（4.2）
     private var typeSection: some View {
+        VStack(spacing: 14) {
+            typeGroup(String(localized: "アルバムの種類"), icon: "tag.fill",
+                      types: albumTypes.filter { !$0.isPhotoMap })
+            typeGroup(String(localized: "地図"), icon: "map.fill",
+                      types: albumTypes.filter(\.isPhotoMap),
+                      note: String(localized: "行ったところに写真を入れると、地図の形に写真が出ます。"))
+        }
+    }
+
+    private func typeGroup(_ title: String, icon: String, types: [AlbumType], note: String? = nil) -> some View {
         sectionCard {
             VStack(alignment: .leading, spacing: 12) {
-                sectionLabel(String(localized: "アルバムの種類"), icon: "tag.fill")
+                sectionLabel(title, icon: icon)
+                if let note {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 10) {
-                    ForEach(albumTypes, id: \.self) { type in
+                    ForEach(types, id: \.self) { type in
                         typeCard(type)
                     }
                 }
+            }
+        }
+    }
+
+    /// 種類の絵。地図は、写真の入っていない地図の形そのものを出す（4.2）
+    @ViewBuilder
+    private func typeIcon(_ type: AlbumType, isSelected: Bool) -> some View {
+        let color = type.defaultCoverColor
+        if type.isPhotoMap {
+            let ink = isSelected ? Color.white : color
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(color.opacity(isSelected ? 0.9 : 0.08))
+                    .shadow(color: isSelected ? color.opacity(0.4) : .clear, radius: 6, x: 0, y: 3)
+                Group {
+                    if type == .japan {
+                        PhotoMapCanvas(covers: [:], ink: ink, emptyOpacity: 0.75, onTap: { _ in })
+                    } else {
+                        WorldMapCanvas(map: type.regionMap ?? .world, covers: [:], ink: ink, accent: ink,
+                                       landOpacity: 0.75, drawsBorders: false, onTap: { _ in })
+                    }
+                }
+                .padding(5)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .frame(width: 72, height: 54)
+        } else {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(isSelected ? 0.9 : 0.18))
+                    .frame(width: 50, height: 50)
+                    .shadow(color: isSelected ? color.opacity(0.4) : .clear,
+                            radius: 6, x: 0, y: 3)
+                Image(systemName: type.icon)
+                    .font(.system(size: 20))
+                    .foregroundColor(isSelected ? .white : color)
             }
         }
     }
@@ -272,17 +327,8 @@ struct CreateAlbumView: View {
             }
         }) {
             VStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(type.defaultCoverColor.opacity(isSelected ? 0.9 : 0.18))
-                        .frame(width: 50, height: 50)
-                        .shadow(color: isSelected ? type.defaultCoverColor.opacity(0.4) : .clear,
-                                radius: 6, x: 0, y: 3)
-                    Image(systemName: type.icon)
-                        .font(.system(size: 20))
-                        .foregroundColor(isSelected ? .white : type.defaultCoverColor)
-                }
-                .scaleEffect(isSelected ? 1.08 : 1.0)
+                typeIcon(type, isSelected: isSelected)
+                    .scaleEffect(isSelected ? 1.08 : 1.0)
                 .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
 
                 Text(type.title)

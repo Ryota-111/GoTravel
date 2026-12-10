@@ -281,6 +281,8 @@ struct PrefectureTile: View {
 struct PhotoMapCanvas: View {
     let covers: [Prefecture: UIImage]
     let ink: Color
+    /// 写真の無い県の濃さ。小さな絵（新しいアルバムの種類）では濃くする（4.2）
+    var emptyOpacity: Double = 0.1
     let onTap: (Prefecture) -> Void
 
     /// 47都道府県がちょうど入る四角（370 × 600 の中）
@@ -318,9 +320,9 @@ struct PhotoMapCanvas: View {
                 MaskedPrefectureImage(prefecture: prefecture, photo: photo, size: size)
             } else if let mask = prefecture.maskImage {
                 Image(uiImage: mask).renderingMode(.template).resizable().aspectRatio(contentMode: .fit)
-                    .foregroundColor(ink.opacity(0.1))
+                    .foregroundColor(ink.opacity(emptyOpacity))
             } else {
-                prefecture.shape.fill(ink.opacity(0.1))
+                prefecture.shape.fill(ink.opacity(emptyOpacity))
             }
         }
         .frame(width: size.width, height: size.height)

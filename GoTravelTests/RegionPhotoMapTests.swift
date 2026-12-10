@@ -61,6 +61,14 @@ struct RegionPhotoMapTests {
         #expect(AlbumType(rawValue: "korea") == .korea)
     }
 
+    @Test("新しいアルバムでは、どの言語の人も日本・韓国・アメリカの地図を全部選べる。その人の国の地図が先、世界地図が最後")
+    func creatableMaps() {
+        let base: [AlbumType] = [.travel, .family, .landscape, .food, .custom]
+        #expect(AlbumType.creatableTypes(home: .japan) == base + [.japan, .korea, .usa, .world])
+        #expect(AlbumType.creatableTypes(home: .korea) == base + [.korea, .japan, .usa, .world])
+        #expect(AlbumType.creatableTypes(home: .usa) == base + [.usa, .japan, .korea, .world])
+    }
+
     private func freshDefaults() -> UserDefaults {
         let name = "RegionPhotoMapTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
