@@ -63,12 +63,17 @@ enum ScheduleClock {
                                           current: TimeZone = .current,
                                           isJapanese: Bool = AppLanguage.isJapanese) {
         guard defaults.object(forKey: homeTimeZoneKey) == nil,
-              defaults.object(forKey: "hasCompletedOnboarding") == nil,
-              defaults.object(forKey: "appleSignInUserId") == nil,
-              defaults.object(forKey: "lastShownWhatsNewVersion") == nil,
+              isFirstLaunch(defaults),
               !isJapanese,
               current.identifier != legacyTimeZone.identifier else { return }
         defaults.set(current.identifier, forKey: homeTimeZoneKey)
+    }
+
+    /// 初めて開いたところか（サインイン・初回の案内・新機能のお知らせのどれの記録も無い）。
+    /// 前から使っている人の設定を、版を上げたときに勝手に変えないために使う
+    static func isFirstLaunch(_ defaults: UserDefaults = .standard) -> Bool {
+        ["hasCompletedOnboarding", "appleSignInUserId", "lastShownWhatsNewVersion"]
+            .allSatisfy { defaults.object(forKey: $0) == nil }
     }
 
     static func calendar(in timeZone: TimeZone) -> Calendar {

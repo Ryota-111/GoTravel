@@ -132,7 +132,23 @@ extension CurrencyCatalog {
     /// 新しい旅行の通貨。前に作った旅行で円以外を選んでいれば、それを引き継ぐ
     /// （海外に住んでいる人が、毎回選び直さなくて済むように）
     static var preferredTripCurrency: String {
-        get { UserDefaults.standard.string(forKey: "tripCurrency.preferred") ?? yen }
-        set { UserDefaults.standard.set(newValue, forKey: "tripCurrency.preferred") }
+        get { UserDefaults.standard.string(forKey: preferredTripCurrencyKey) ?? yen }
+        set { UserDefaults.standard.set(newValue, forKey: preferredTripCurrencyKey) }
+    }
+
+    static let preferredTripCurrencyKey = "tripCurrency.preferred"
+
+    /// 日本の外で初めて使う人は、新しい旅行の通貨を iPhone の地域の通貨にする（アメリカならドル。4.2）。
+    ///
+    /// 住んでいる地域の時間帯と同じく、**前から使っている人・日本語の人には何もしない**（円のまま）
+    static func setUpPreferredCurrencyIfNeeded(defaults: UserDefaults = .standard,
+                                               regionCurrency: String? = Locale.current.currency?.identifier,
+                                               isJapanese: Bool = AppLanguage.isJapanese) {
+        guard defaults.object(forKey: preferredTripCurrencyKey) == nil,
+              ScheduleClock.isFirstLaunch(defaults),
+              !isJapanese,
+              let code = regionCurrency, code != yen,
+              Locale.commonISOCurrencyCodes.contains(code) else { return }
+        defaults.set(code, forKey: preferredTripCurrencyKey)
     }
 }
