@@ -186,6 +186,26 @@ struct ItineraryPromptTests {
         #expect(days[0].items[0].notes == nil)
     }
 
+    /// 韓国語のお願いの文（4.2）で頼んだ形の返事も、場所まで読めること。「2일차」の見出しも読む
+    @Test func koreanReplyIsReadable() {
+        let text = ItineraryPrompt(destination: "오키나와", dates: [date(12, 2), date(12, 3)]).koreanText
+        #expect(text.hasPrefix("오키나와 1박 2일 여행 일정을 짜 주세요."))
+        #expect(text.contains("Day 1 (12/2)"))
+        let reply = """
+        좋아요!
+        ```
+        Day 1 (12/2)
+        09:00 슈리성 관람 | 장소: 슈리성 공원 | 유이레일 슈리역에서 걸어서 15분
+        2일차
+        12:00 오키나와 소바 점심 | 장소 : 슈리 소바
+        ```
+        """
+        let days = ItineraryTextParser.parse(reply)
+        #expect(days.map(\.dayNumber) == [1, 2])
+        #expect(days.flatMap(\.items).map(\.title) == ["슈리성 관람", "오키나와 소바 점심"])
+        #expect(days.flatMap(\.items).map(\.location) == ["슈리성 공원", "슈리 소바"])
+    }
+
     /// 英語のお願いの文（4.1）で頼んだ形の返事も、場所まで読めること
     @Test func englishReplyIsReadable() {
         let text = ItineraryPrompt(destination: "Okinawa", dates: [date(12, 2), date(12, 3)]).englishText

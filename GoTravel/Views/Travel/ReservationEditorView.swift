@@ -20,11 +20,11 @@ struct ReservationEditorView: View {
     @State private var hasArrivalDate = false
     @State private var arrivalDate = Date()
     /// 日時をどこの時計で入れるか。飛行機は出発と到着で違う
-    @State private var dateZone = ScheduleClock.legacyTimeZone
+    @State private var dateZone = ScheduleClock.referenceTimeZone
     /// 期間の終わり（チェックアウト・返却など）。時間帯は始まりと同じ（場所は1か所）
     @State private var hasEndDate = false
     @State private var endDate = Date()
-    @State private var arrivalZone = ScheduleClock.legacyTimeZone
+    @State private var arrivalZone = ScheduleClock.referenceTimeZone
     /// 目的地の時間帯。日本と時差があるときだけ入る
     @State private var destinationTimeZone: TimeZone?
 
@@ -259,8 +259,12 @@ struct ReservationEditorView: View {
             hasArrivalDate = true
             arrivalDate = existing
         }
-        dateZone = reservation.dateTimeZone
-        arrivalZone = reservation.arrivalTimeZone
+        // 日時がまだ無い予約は、住んでいる地域の時計で入れ始める（選んでいなければ日本時間。4.2）。
+        // 日時の入った予約は、時間帯が無ければこれまでどおり日本時間で読む
+        dateZone = reservation.date == nil && reservation.timeZoneIdentifier == nil
+            ? ScheduleClock.referenceTimeZone : reservation.dateTimeZone
+        arrivalZone = reservation.arrivalDate == nil && reservation.arrivalTimeZoneIdentifier == nil
+            ? ScheduleClock.referenceTimeZone : reservation.arrivalTimeZone
         if let existing = reservation.endDate {
             hasEndDate = true
             endDate = existing
@@ -863,7 +867,7 @@ struct ReservationEditorView: View {
 
         // 行程から取り込んだ直後なら、予定の時計を引き継いでいるので触らない
         guard isNewReservation, !hasDate else { return }
-        let departureZone = reservation.kind.usesRoute ? ScheduleClock.legacyTimeZone : zone
+        let departureZone = reservation.kind.usesRoute ? ScheduleClock.referenceTimeZone : zone
         date = ScheduleClock.keepingWallClock(date, from: dateZone, to: departureZone)
         dateZone = departureZone
         arrivalDate = ScheduleClock.keepingWallClock(arrivalDate, from: arrivalZone, to: zone)

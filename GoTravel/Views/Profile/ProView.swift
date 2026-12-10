@@ -458,7 +458,7 @@ struct ProView: View {
             featureHeading(
                 icon: "sparkle.magnifyingglass",
                 title: String(localized: "カメラロールから、行った県を自動で追加"),
-                detail: String(localized: "日本全国フォトマップの「カメラロールから自動追加」で、写真に残っている場所から行った県を見つけます。")
+                detail: String(localized: "日本地図のフォトマップの「カメラロールから自動追加」で、写真に残っている場所から行った県を見つけます。")
                       + String(localized: "県ごと・撮った年ごとに写真が並ぶので、選んでまとめて地図に入れられます。")
             )
             bullet(String(localized: "入れた県は、写真を撮った年で旅の記録にも入ります。Travory を使う前の旅行も、写真があれば記録に残せます。"))
@@ -750,7 +750,7 @@ enum ProFeature: Hashable, CaseIterable {
         case .booklet: return String(localized: "印刷したり、家族に送ったり")
         case .digest: return String(localized: "レトロ・シネマなど8種、正方形と横長も")
         case .memories: return String(localized: "コラージュ・ポスター・日記、印なし")
-        case .photoMap: return String(localized: "写真の場所から、日本全国フォトマップへ")
+        case .photoMap: return String(localized: "写真の場所から、日本地図のフォトマップへ")
         case .photoSync: return String(localized: "機種変更しても写真が残る")
         case .themes: return String(localized: "色も書体も変わる19種と、アイコン")
         }

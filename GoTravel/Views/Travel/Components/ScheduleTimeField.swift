@@ -55,12 +55,8 @@ struct ScheduleTimeField: View {
                     .font(.subheadline)
                     .foregroundColor(textColor)
                 Spacer()
-                DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
-                    // 選んだ時計で時:分を出し入れする。これが無いと端末の時計になる
-                    .environment(\.timeZone, timeZone)
-                    .colorMultiply(tint)
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
+                // 選んだ時計で時:分を出し入れする。押すと「完了」の付いた選びが下から出る（4.2）
+                TimePickerButton(time: $time, timeZone: timeZone, tint: tint, title: label)
             }
             .padding(14)
             .background(fieldBackground)
@@ -79,6 +75,18 @@ struct ScheduleTimeField: View {
                     onPick: { pick($0) },
                     onSearch: { showsSearch = true }
                 )
+            } else {
+                // 国内の旅行に見えるときも、時間帯は選べるようにしておく（4.2）。
+                // 目的地や場所から海外と分からないと選ぶ口が出ず、「時差を考えた日程が作れない」とご意見をいただいた
+                Button {
+                    showsSearch = true
+                } label: {
+                    Label("海外の時刻で入れる（時間帯を選ぶ）", systemImage: "globe")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(tint)
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 4)
             }
         }
         .task(id: placeKey) { await followPlace() }
@@ -164,7 +172,7 @@ struct ScheduleZoneMenu: View {
                         .font(.subheadline)
                         .foregroundColor(textColor)
                     Spacer()
-                    Text(ScheduleClock.isForeign(timeZone, at: time) ? ScheduleClock.cityName(of: timeZone) : String(localized: "日本時間"))
+                    Text(ScheduleClock.isForeign(timeZone, at: time) ? ScheduleClock.cityName(of: timeZone) : ScheduleClock.referenceClockName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(tint)
                     Image(systemName: "chevron.up.chevron.down")
@@ -184,16 +192,24 @@ struct ScheduleZoneMenu: View {
     }
 
     private var caption: String {
-        let japan = ScheduleClock.legacyTimeZone
+        let home = ScheduleClock.referenceTimeZone
+        let isJapan = ScheduleClock.referenceIsJapan
+        let clock = ScheduleClock.referenceClockName
         if ScheduleClock.isForeign(timeZone, at: time) {
             let offset = ScheduleClock.offsetFromJapanText(timeZone, at: time).map { "・\($0)" } ?? ""
-            return String(localized: "\(ScheduleClock.displayName(of: timeZone))\(offset)。日本時間では \(ScheduleClock.timeText(time, in: japan)) です")
+            let homeTime = ScheduleClock.timeText(time, in: home)
+            return isJapan
+                ? String(localized: "\(ScheduleClock.displayName(of: timeZone))\(offset)。日本時間では \(homeTime) です")
+                : String(localized: "\(ScheduleClock.displayName(of: timeZone))\(offset)。\(clock)では \(homeTime) です")
         }
-        // 日本時間で入れているときは、勧めの海外の時計での時刻を添える
+        // 基準の時計（日本時間）で入れているときは、勧めの海外の時計での時刻を添える
         if let foreign = choices.first(where: { ScheduleClock.isForeign($0.zone, at: time) })?.zone {
-            return String(localized: "日本時間で入力しています。\(ScheduleClock.cityName(of: foreign))では \(ScheduleClock.timeText(time, in: foreign)) です")
+            let city = ScheduleClock.cityName(of: foreign), there = ScheduleClock.timeText(time, in: foreign)
+            return isJapan
+                ? String(localized: "日本時間で入力しています。\(city)では \(there) です")
+                : String(localized: "\(clock)で入力しています。\(city)では \(there) です")
         }
-        return String(localized: "日本時間で入力しています")
+        return isJapan ? String(localized: "日本時間で入力しています") : String(localized: "\(clock)で入力しています")
     }
 }
 
@@ -222,7 +238,7 @@ struct TimeZoneSearchView: View {
                                 .foregroundColor(.secondary)
                         }
                         Spacer()
-                        Text(ScheduleClock.offsetFromJapanText(zone, at: Date()) ?? String(localized: "日本と同じ"))
+                        Text(ScheduleClock.offsetFromJapanText(zone, at: Date()) ?? ScheduleClock.sameAsReferenceText)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -262,7 +278,7 @@ struct LocalTimeZoneChooser: View {
         VStack(alignment: .leading, spacing: 6) {
             Picker("", selection: choice) {
                 Text("現地時間").tag(Choice.local)
-                Text("日本時間").tag(Choice.japan)
+                Text(ScheduleClock.referenceClockName).tag(Choice.japan)
             }
             .pickerStyle(.segmented)
 
@@ -281,7 +297,7 @@ struct LocalTimeZoneChooser: View {
         Binding(
             get: { isLocal ? .local : .japan },
             set: { newValue in
-                let target = newValue == .local ? destination : ScheduleClock.legacyTimeZone
+                let target = newValue == .local ? destination : ScheduleClock.referenceTimeZone
                 time = ScheduleClock.keepingWallClock(time, from: timeZone, to: target)
                 timeZone = target
             }
@@ -293,12 +309,20 @@ struct LocalTimeZoneChooser: View {
     }
 
     private var caption: String {
+        let isJapan = ScheduleClock.referenceIsJapan
+        let clock = ScheduleClock.referenceClockName
         if isLocal {
             let name = ScheduleClock.displayName(of: destination)
             let offset = ScheduleClock.offsetFromJapanText(destination, at: time).map { "・\($0)" } ?? ""
-            return String(localized: "\(name)\(offset)。日本時間では \(otherClockText(in: ScheduleClock.legacyTimeZone)) です")
+            let homeTime = otherClockText(in: ScheduleClock.referenceTimeZone)
+            return isJapan
+                ? String(localized: "\(name)\(offset)。日本時間では \(homeTime) です")
+                : String(localized: "\(name)\(offset)。\(clock)では \(homeTime) です")
         }
-        return String(localized: "日本時間で入力しています。現地では \(otherClockText(in: destination)) です")
+        let there = otherClockText(in: destination)
+        return isJapan
+            ? String(localized: "日本時間で入力しています。現地では \(there) です")
+            : String(localized: "\(clock)で入力しています。現地では \(there) です")
     }
 }
 
@@ -394,11 +418,7 @@ struct ScheduleEndTimeField: View {
                 .font(.subheadline)
                 .foregroundColor(textColor)
             Spacer()
-            DatePicker("", selection: $endTime, displayedComponents: .hourAndMinute)
-                .environment(\.timeZone, effectiveEndZone)
-                .colorMultiply(tint)
-                .datePickerStyle(.compact)
-                .labelsHidden()
+            TimePickerButton(time: $endTime, timeZone: effectiveEndZone, tint: tint, title: label)
             Button {
                 hasEndTime = false
                 endZone?.wrappedValue = nil
@@ -477,8 +497,11 @@ struct ScheduleEndTimeField: View {
             return String(localized: "飛行機など時差のある場所への移動は、終わりの時刻を着いた先の時計で入れられます")
         }
         let arrival = ScheduleItem.endTime(hourAndMinuteOf: endTime, after: startTime, in: timeZone, endZone: zone)
-        let japan = ScheduleClock.timeText(arrival, in: ScheduleClock.legacyTimeZone)
-        return String(localized: "\(ScheduleClock.cityName(of: zone))の時刻で入れています（日本時間では \(japan)）。")
+        let home = ScheduleClock.timeText(arrival, in: ScheduleClock.referenceTimeZone)
+        let city = ScheduleClock.cityName(of: zone)
+        return (ScheduleClock.referenceIsJapan
+                ? String(localized: "\(city)の時刻で入れています（日本時間では \(home)）。")
+                : String(localized: "\(city)の時刻で入れています（\(ScheduleClock.referenceClockName)では \(home)）。"))
             + String(localized: "かかる時間は \(ScheduleClock.durationText(arrival.timeIntervalSince(startTime)))です")
     }
 

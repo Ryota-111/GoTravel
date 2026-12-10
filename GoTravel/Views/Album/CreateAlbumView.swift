@@ -19,11 +19,24 @@ struct CreateAlbumView: View {
     @State private var planCovers: [String: UIImage] = [:]
 
     let travelPlans: [TravelPlan]
-    let albumTypes: [AlbumType] = [.travel, .family, .landscape, .food, .custom, .japan]
+    /// 国の地図は、その人の国のもの（日本語の人は日本地図、韓国語の人は韓国地図、アメリカの人はアメリカ地図。4.2）
+    let albumTypes: [AlbumType] = [.travel, .family, .landscape, .food, .custom, AlbumType.homeMap, .world]
 
     /// 2つ目以降のフォトマップは Travory Pro。1つ目（既定）は誰でも持っている
     private var isPhotoMapLocked: Bool {
         !proStore.isPurchased && albumManager.albums.contains { $0.isJapanPhotoMap }
+    }
+
+    /// 世界各国フォトマップも、1つ目は無料で、2つ目からは Travory Pro（4.2）
+    private var isWorldMapLocked: Bool {
+        !proStore.isPurchased && albumManager.albums.contains { $0.isWorldPhotoMap }
+    }
+
+    private func isLocked(_ type: AlbumType) -> Bool {
+        if type == .japan { return isPhotoMapLocked }
+        if type == .world { return isWorldMapLocked }
+        // 韓国・アメリカの地図も、1つ目は無料で、2つ目からは Travory Pro（4.2）
+        return type.regionMap != nil && !proStore.isPurchased && albumManager.albums.contains { $0.type == type }
     }
 
     enum CreationMode {
@@ -248,7 +261,7 @@ struct CreateAlbumView: View {
 
     private func typeCard(_ type: AlbumType) -> some View {
         let isSelected = selectedType == type
-        let isLocked = type == .japan && isPhotoMapLocked
+        let isLocked = isLocked(type)
         return Button(action: {
             if isLocked {
                 showProSheet = true
@@ -272,7 +285,7 @@ struct CreateAlbumView: View {
                 .scaleEffect(isSelected ? 1.08 : 1.0)
                 .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
 
-                Text(type == .japan ? String(localized: "フォトマップ") : type.title)
+                Text(type.title)
                     .font(.caption.weight(.medium))
                     .foregroundColor(isSelected ? type.defaultCoverColor : accentColor.opacity(0.6))
                     .lineLimit(1)
@@ -465,7 +478,7 @@ struct CreateAlbumView: View {
     private func createAlbum() {
         if creationMode == .manual {
             // 念のため、作る直前にも確かめる（選んだあとに別の端末で作られた場合など）
-            if selectedType == .japan && isPhotoMapLocked {
+            if isLocked(selectedType) {
                 showProSheet = true
                 return
             }

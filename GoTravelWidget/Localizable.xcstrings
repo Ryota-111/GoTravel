@@ -8,8 +8,17 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
         }
       }
+    },
+    "Travory" : {
+
     },
     "iPhoneで更新" : {
       "localizations" : {
@@ -17,6 +26,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated on iPhone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서 업데이트"
           }
         }
       }
@@ -40,6 +55,12 @@
               }
             }
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 더"
+          }
         }
       }
     },
@@ -62,6 +83,12 @@
               }
             }
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 남음"
+          }
         }
       }
     },
@@ -71,6 +98,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outing"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외출"
           }
         }
       }
@@ -82,6 +115,12 @@
             "state" : "translated",
             "value" : "Outings & everyday plans"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외출·일상 일정"
+          }
         }
       }
     },
@@ -91,6 +130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plans from here"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기부터의 일정"
           }
         }
       }
@@ -102,6 +147,12 @@
             "state" : "translated",
             "value" : "Upcoming plans"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로의 일정"
+          }
         }
       }
     },
@@ -111,6 +162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gym"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "헬스장"
           }
         }
       }
@@ -122,6 +179,12 @@
             "state" : "translated",
             "value" : "Updates the Live Activity's “Next plan” to match the current time."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 액티비티의 “다음 일정”을 지금 시각에 맞춰 바꿔요."
+          }
         }
       }
     },
@@ -131,6 +194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
           }
         }
       }
@@ -142,6 +211,12 @@
             "state" : "translated",
             "value" : "No plans"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정이 없어요"
+          }
         }
       }
     },
@@ -151,6 +226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 추가해 보세요"
           }
         }
       }
@@ -162,6 +243,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
+          }
         }
       }
     },
@@ -171,6 +258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No plans today"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 일정이 없어요"
           }
         }
       }
@@ -182,6 +275,12 @@
             "state" : "translated",
             "value" : "Today's plans are done"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 일정은 끝났어요"
+          }
         }
       }
     },
@@ -191,6 +290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행"
           }
         }
       }
@@ -202,6 +307,12 @@
             "state" : "translated",
             "value" : "Trips & Plans"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행과 일정"
+          }
         }
       }
     },
@@ -211,6 +322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose whether to show trips or plans. “Auto” shows whichever comes next. The medium size always shows both."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행과 일정 중 무엇을 보여 줄지 골라요. “자동”은 다음에 오는 것을 보여 줘요. 중간 크기는 늘 둘 다 보여 줘요."
           }
         }
       }
@@ -222,6 +339,12 @@
             "state" : "translated",
             "value" : "No trip plans"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정 없음"
+          }
         }
       }
     },
@@ -231,6 +354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Trip Plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정 업데이트"
           }
         }
       }
@@ -242,6 +371,12 @@
             "state" : "translated",
             "value" : "Plan a trip"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 계획해 보세요"
+          }
         }
       }
     },
@@ -251,6 +386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traveling"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 중"
           }
         }
       }
@@ -262,6 +403,12 @@
             "state" : "translated",
             "value" : "Everyday"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일상"
+          }
         }
       }
     },
@@ -271,6 +418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일 후"
           }
         }
       }
@@ -282,6 +435,12 @@
             "state" : "translated",
             "value" : "Tomorrow"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일"
+          }
         }
       }
     },
@@ -291,6 +450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트"
           }
         }
       }
@@ -302,6 +467,12 @@
             "state" : "translated",
             "value" : "Show whichever comes next"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음에 오는 것 보여 주기"
+          }
         }
       }
     },
@@ -311,6 +482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정"
           }
         }
       }
@@ -322,6 +499,12 @@
             "state" : "translated",
             "value" : "Shows days until your next trip and your upcoming plans."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 여행까지 남은 날짜와 앞으로의 일정을 보여 줘요."
+          }
         }
       }
     },
@@ -331,6 +514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days until your next trip, or plans during your trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 여행까지 남은 날짜나 여행 중 일정"
           }
         }
       }
@@ -342,6 +531,12 @@
             "state" : "translated",
             "value" : "Okinawa Trip"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오키나와 여행"
+          }
         }
       }
     },
@@ -351,6 +546,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naha, Okinawa"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오키나와현 나하시"
+          }
+        }
+      }
+    },
+    "終日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종일"
           }
         }
       }
@@ -362,6 +579,12 @@
             "state" : "translated",
             "value" : "To the museum"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미술관에"
+          }
         }
       }
     },
@@ -372,6 +595,12 @@
             "state" : "translated",
             "value" : "Auto"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동"
+          }
         }
       }
     },
@@ -381,6 +610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What to show"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시할 내용"
           }
         }
       }

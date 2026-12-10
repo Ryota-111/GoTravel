@@ -113,6 +113,10 @@ struct WidgetSnapshot: Codable, Equatable {
     /// 旅行がないときに出す直近の予定
     var upcomingPlans: [Item] = []
 
+    /// 旅行の表紙の写真の版（4.2）。写真そのものは App Group の `WidgetDataStore.coverURL` に置く。
+    /// 写真を変えたらこの値が変わり、ウィジェットを描き直す。表紙が無ければ nil
+    var travelCoverVersion: String?
+
     /// 日本全国フォトマップの登録済み都道府県数
     var prefectureCount: Int = 0
 
@@ -241,6 +245,12 @@ enum WidgetDataStore {
         guard let defaults else { return }
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: snapshotKey)
+    }
+
+    /// 旅行の表紙の写真（ウィジェットの大きさに縮めた JPEG）。ウィジェットからはここを読む（4.2）
+    static var coverURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupId)?
+            .appendingPathComponent("WidgetTravelCover.jpg")
     }
 
     static func load() -> WidgetSnapshot {

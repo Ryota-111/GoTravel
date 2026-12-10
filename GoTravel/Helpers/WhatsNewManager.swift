@@ -96,6 +96,25 @@ struct WhatsNew: Identifiable {
     private static let all: [WhatsNew] = [
         // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
         WhatsNew(
+            version: "4.2",
+            items: [
+                Item(icon: "character.bubble", title: String(localized: "Travory を韓国語でも使えます"),
+                     detail: String(localized: "iPhone の言語が韓国語のときは、アプリが韓国語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ韓国語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。")),
+                Item(icon: "globe.asia.australia.fill", title: String(localized: "世界地図のフォトマップができました"),
+                     detail: String(localized: "アルバムの「＋」から「世界地図」を選ぶと作れます。行った国に写真を入れると、国の形に写真が出ます。1つ目は無料です。「日本全国フォトマップ」は「日本地図」という名前にしました。")),
+                Item(icon: "plus.magnifyingglass", title: String(localized: "世界地図を大きく広げられます"),
+                     detail: String(localized: "2本の指で広げると、シンガポールのような小さな国まで写真が見られます。")),
+                Item(icon: "arrow.uturn.backward", title: String(localized: "フォトマップの写真を消しても元に戻せます"),
+                     detail: String(localized: "写真を消すと、下に「元に戻す」が数秒出ます。間違えて消しても、押せば戻ります。写真を長押しすると、すぐに消したり代表にしたりできます。")),
+                Item(icon: "photo", title: String(localized: "ウィジェットに旅行の表紙の写真"),
+                     detail: String(localized: "ウィジェットに次の旅行の表紙の写真が出ます。大きいサイズも足したので、あと何日かと、これからの予定を一緒に見られます。")),
+                Item(icon: "globe", title: String(localized: "国内の旅行でも、海外の時刻で予定を入れられます"),
+                     detail: String(localized: "予定の時刻の下の「海外の時刻で入れる」から時間帯を選べます。目的地からは海外と分からない旅行でも、時差を考えた日程を作れます。")),
+                Item(icon: "clock", title: String(localized: "時刻を入れやすくしました"),
+                     detail: String(localized: "時刻を押すと、キーボードを閉じて、下から時刻の選びが出ます。「完了」で閉じられます。")),
+            ]
+        ),
+        WhatsNew(
             version: "4.1",
             items: [
                 Item(icon: "globe", title: String(localized: "Travory を英語でも使えます"),

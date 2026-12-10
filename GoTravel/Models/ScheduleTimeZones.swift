@@ -70,7 +70,7 @@ extension ScheduleClock {
         add(place, .place)
         add(day, .day)
         add(destination, .destination)
-        add(legacyTimeZone, .japan)
+        add(referenceTimeZone, .japan)
         // 海外にいるときだけ、いまいる場所も出す（日本にいれば「日本」と同じ）
         if let current, isForeign(current, at: date) { add(current, .current) }
         for zone in recents { add(zone, .recent) }
@@ -122,10 +122,41 @@ extension ScheduleClock {
         "Australia/Darwin": "ダーウィン", "Indian/Maldives": "モルディブ", "Indian/Mauritius": "モーリシャス"
     ]
 
+    /// 韓国語の都市名（4.2）。並びは日本語と同じ
+    private static let koreanCityNames: [String: String] = [
+        "Asia/Tokyo": "일본", "Asia/Seoul": "서울", "Asia/Taipei": "타이베이", "Asia/Shanghai": "상하이",
+        "Asia/Hong_Kong": "홍콩", "Asia/Macau": "마카오", "Asia/Bangkok": "방콕", "Asia/Singapore": "싱가포르",
+        "Asia/Ho_Chi_Minh": "호찌민", "Asia/Saigon": "호찌민", "Asia/Manila": "마닐라",
+        "Asia/Jakarta": "자카르타", "Asia/Makassar": "발리", "Asia/Kuala_Lumpur": "쿠알라룸푸르",
+        "Asia/Kolkata": "인도", "Asia/Calcutta": "인도", "Asia/Dubai": "두바이", "Asia/Kathmandu": "카트만두",
+        "Asia/Phnom_Penh": "프놈펜", "Asia/Yangon": "양곤", "Asia/Ulaanbaatar": "울란바토르",
+        "Asia/Colombo": "콜롬보", "Asia/Vladivostok": "블라디보스토크", "Asia/Qatar": "도하",
+        "Europe/London": "런던", "Europe/Paris": "파리", "Europe/Berlin": "베를린", "Europe/Rome": "로마",
+        "Europe/Madrid": "마드리드", "Europe/Amsterdam": "암스테르담",
+        "Europe/Brussels": "브뤼셀", "Europe/Vienna": "빈", "Europe/Zurich": "취리히",
+        "Europe/Prague": "프라하", "Europe/Budapest": "부다페스트", "Europe/Warsaw": "바르샤바",
+        "Europe/Copenhagen": "코펜하겐", "Europe/Stockholm": "스톡홀름", "Europe/Oslo": "오슬로",
+        "Europe/Helsinki": "헬싱키", "Europe/Lisbon": "리스본", "Europe/Athens": "아테네",
+        "Europe/Istanbul": "이스탄불", "Europe/Dublin": "더블린", "Europe/Moscow": "모스크바",
+        "Atlantic/Reykjavik": "레이캬비크", "Africa/Cairo": "카이로", "Africa/Casablanca": "카사블랑카",
+        "Africa/Johannesburg": "요하네스버그", "Africa/Nairobi": "나이로비",
+        "America/New_York": "뉴욕", "America/Chicago": "시카고", "America/Denver": "덴버",
+        "America/Los_Angeles": "로스앤젤레스", "America/Phoenix": "피닉스", "America/Anchorage": "앵커리지",
+        "America/Toronto": "토론토", "America/Vancouver": "밴쿠버", "America/Mexico_City": "멕시코시티",
+        "America/Cancun": "칸쿤", "America/Sao_Paulo": "상파울루", "America/Lima": "리마",
+        "America/Buenos_Aires": "부에노스아이레스", "America/Argentina/Buenos_Aires": "부에노스아이레스",
+        "Pacific/Honolulu": "호놀룰루", "Pacific/Guam": "괌", "Pacific/Saipan": "사이판",
+        "Pacific/Auckland": "오클랜드", "Pacific/Tahiti": "타히티", "Pacific/Palau": "팔라우",
+        "Pacific/Fiji": "피지", "Australia/Sydney": "시드니", "Australia/Melbourne": "멜버른",
+        "Australia/Brisbane": "브리즈번", "Australia/Perth": "퍼스", "Australia/Adelaide": "애들레이드",
+        "Australia/Darwin": "다윈", "Indian/Maldives": "몰디브", "Indian/Mauritius": "모리셔스"
+    ]
+
     /// 「パリ」「ロサンゼルス」。知らない都市は "Europe/Paris" の "Paris"
     static func cityName(of zone: TimeZone) -> String {
         // 英語のときは "Europe/Paris" の "Paris" をそのまま使う（日本語の都市名は日本語のときだけ）
-        if !AppLanguage.isEnglish, let name = japaneseCityNames[zone.identifier] { return name }
+        if AppLanguage.isKorean, let name = koreanCityNames[zone.identifier] { return name }
+        if AppLanguage.isJapanese, let name = japaneseCityNames[zone.identifier] { return name }
         let city = zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier
         return city.replacingOccurrences(of: "_", with: " ")
     }
@@ -133,7 +164,7 @@ extension ScheduleClock {
     /// 「パリ（中央ヨーロッパ時間）」。一覧に出す名前
     static func choiceTitle(of zone: TimeZone) -> String {
         let city = cityName(of: zone)
-        if zone.identifier == legacyTimeZone.identifier { return String(localized: "日本時間") }
+        if zone.identifier == referenceTimeZone.identifier { return referenceClockName }
         return String(localized: "\(city)（\(displayName(of: zone))）")
     }
 
@@ -314,7 +345,7 @@ extension TravelPlan {
             .sorted { $0.dayNumber < $1.dayNumber }
             .flatMap { $0.scheduleItems.sorted(by: ScheduleItem.chronologically) }
             .filter {
-                ScheduleClock.showsSameTime($0.timeZone, ScheduleClock.legacyTimeZone, at: $0.time)
+                ScheduleClock.showsSameTime($0.timeZone, ScheduleClock.referenceTimeZone, at: $0.time)
                     && !ScheduleClock.showsSameTime($0.timeZone, target, at: $0.time)
             }
     }

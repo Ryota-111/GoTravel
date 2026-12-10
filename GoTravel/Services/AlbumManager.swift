@@ -433,7 +433,7 @@ final class AlbumManager: NSObject, ObservableObject {
     /// 普通のアルバムと同じ消し方をすると、別の場所を探して何も消えない
     private func deleteFiles(of album: Album) {
         for fileName in album.photoFileNames {
-            if album.isJapanPhotoMap {
+            if album.isPhotoMap {
                 JapanPhotoManager.shared.removeFile(fileName)
             } else {
                 deletePhotoFile(fileName: fileName)
@@ -459,6 +459,20 @@ final class AlbumManager: NSObject, ObservableObject {
         return fileNames.count
     }
 
+    /// 都道府県でも国でも（4.2）。戻り値は足せた枚数
+    @discardableResult
+    func addPhotoMapPhotos(_ images: [UIImage], area: PhotoMapArea, to albumId: String) -> Int {
+        if case .prefecture(let prefecture) = area { return addJapanPhotos(images, prefecture: prefecture, to: albumId) }
+        guard let album = albums.first(where: { $0.id == albumId }) ?? fetchAlbum(id: albumId) else { return 0 }
+        let room = PhotoMapFiles.remainingSlots(for: area, in: album.photoFileNames)
+        let fileNames = images.prefix(room).compactMap { JapanPhotoManager.shared.store($0, area: area) }
+        guard !fileNames.isEmpty else { return 0 }
+        mutateAlbum(id: albumId) { album in
+            album.photoFileNames.append(contentsOf: fileNames)
+        }
+        return fileNames.count
+    }
+
     func removeJapanPhoto(_ fileName: String, from albumId: String) {
         removeJapanPhotos([fileName], from: albumId)
     }
@@ -473,10 +487,33 @@ final class AlbumManager: NSObject, ObservableObject {
         }
     }
 
+    /// 並びからだけ外す（ファイルは残す）。「元に戻す」のため、外した写真と元の位置を返す（4.2）
+    func detachPhotoMapPhotos(_ fileNames: [String], from albumId: String) -> [(fileName: String, index: Int)] {
+        guard let album = albums.first(where: { $0.id == albumId }) ?? fetchAlbum(id: albumId) else { return [] }
+        let removed = album.photoFileNames.enumerated()
+            .filter { fileNames.contains($0.element) }
+            .map { (fileName: $0.element, index: $0.offset) }
+        guard !removed.isEmpty else { return [] }
+        let targets = Set(fileNames)
+        mutateAlbum(id: albumId) { album in
+            album.photoFileNames.removeAll { targets.contains($0) }
+        }
+        return removed
+    }
+
+    /// 外した写真を、元の位置に戻す
+    func reattachPhotoMapPhotos(_ removed: [(fileName: String, index: Int)], to albumId: String) {
+        mutateAlbum(id: albumId) { album in
+            for entry in removed.sorted(by: { $0.index < $1.index }) where !album.photoFileNames.contains(entry.fileName) {
+                album.photoFileNames.insert(entry.fileName, at: min(entry.index, album.photoFileNames.count))
+            }
+        }
+    }
+
     /// 地図に出す代表写真にする
     func makeJapanCover(_ fileName: String, in albumId: String) {
         mutateAlbum(id: albumId) { album in
-            album.photoFileNames = PhotoMapFiles.makingCover(fileName, in: album.photoFileNames)
+            album.photoFileNames = PhotoMapFiles.makingCover(fileName, inArea: album.photoFileNames)
         }
     }
 
@@ -536,9 +573,11 @@ final class AlbumManager: NSObject, ObservableObject {
     // MARK: - Default Albums
 
     private func initializeDefaultAlbums(userId: String) {
-        // 種別で判定するのでタイトルを変更されても重複作成されない
-        guard !albums.contains(where: { $0.type == .japan }) else { return }
-        createAlbum(title: AlbumType.japan.title, type: .japan, isDefaultAlbum: true)
+        // 種別で判定するのでタイトルを変更されても重複作成されない。
+        // 国の地図はその人の国のもの（日本語の人はこれまでどおり日本地図。韓国語の人は韓国地図、アメリカの人はアメリカ地図。4.2）
+        let home = AlbumType.homeMap
+        guard !albums.contains(where: { $0.type == home }) else { return }
+        createAlbum(title: home.title, type: home, isDefaultAlbum: true)
     }
 }
 

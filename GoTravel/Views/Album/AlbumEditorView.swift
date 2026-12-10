@@ -27,7 +27,7 @@ struct AlbumEditorView: View {
 
     init(album: Album) {
         self.album = album
-        _title = State(initialValue: album.title)
+        _title = State(initialValue: album.displayTitle)
         _selectedColor = State(initialValue: album.coverColor ?? .blue)
         _selectedIcon = State(initialValue: album.icon)
     }

@@ -202,6 +202,10 @@ struct AlbumHomeView: View {
             Group {
                 if album.isJapanPhotoMap {
                     JapanPhotoView(albumId: album.id)
+                } else if album.isWorldPhotoMap {
+                    WorldPhotoView(albumId: album.id)
+                } else if let map = album.type.regionMap {
+                    RegionPhotoView(albumId: album.id, map: map)
                 } else {
                     AlbumDetailView(album: album, sharedPlan: sharedPlan(for: album), userId: authVM.userId)
                 }
@@ -669,6 +673,8 @@ struct AlbumCard: View {
     @State private var recentPhotos: [UIImage] = []
     /// フォトマップの、写真のある県の代表写真（3.8。表紙の地図に使う）
     @State private var prefectureCovers: [Prefecture: UIImage] = [:]
+    /// 世界各国フォトマップの、国ごとの代表写真（4.2）
+    @State private var countryCovers: [String: UIImage] = [:]
 
     private var photoCount: Int {
         album.photoFileNames.count
@@ -677,7 +683,13 @@ struct AlbumCard: View {
     /// フォトマップの写真は `JapanPhotos` にあるので、読み出し先だけ分ける。
     /// フォトマップの表紙は日本地図にするので、県ごとの代表写真を読む（3.8）
     private func loadRecentPhotos() {
-        if album.isJapanPhotoMap {
+        if album.isWorldPhotoMap || album.isRegionPhotoMap {
+            var covers: [String: UIImage] = [:]
+            for (code, files) in (album.type.regionMap ?? .world).grouped(album.photoFileNames) {
+                if let name = files.first, let image = JapanPhotoManager.shared.thumbnail(name) { covers[code] = image }
+            }
+            countryCovers = covers
+        } else if album.isJapanPhotoMap {
             var covers: [Prefecture: UIImage] = [:]
             for prefecture in Prefecture.allCases {
                 if let name = PhotoMapFiles.cover(of: prefecture, in: album.photoFileNames),
@@ -797,7 +809,9 @@ struct AlbumCard: View {
         Color.clear
             .aspectRatio(4.0 / 3.0, contentMode: .fit)
             .overlay {
-                if album.isJapanPhotoMap {
+                if album.isWorldPhotoMap || album.isRegionPhotoMap {
+                    worldMapPreview
+                } else if album.isJapanPhotoMap {
                     photoMapPreview
                 } else if recentPhotos.isEmpty {
                     emptyPhotoPreview
@@ -806,7 +820,7 @@ struct AlbumCard: View {
                 }
             }
             .overlay(alignment: .bottomLeading) {
-                if !album.isJapanPhotoMap { photoCountBadge }
+                if !album.isPhotoMap { photoCountBadge }
             }
             .clipped()
     }
@@ -880,6 +894,40 @@ struct AlbumCard: View {
     // MARK: - フォトマップの表紙（3.8）
 
     /// 日本地図（写真のある県は写真で、無い県は薄く）と、埋まった県の数
+    /// 世界各国フォトマップの表紙（4.2）。世界地図を横いっぱいに、左下に国の数
+    private var worldMapPreview: some View {
+        ZStack(alignment: .bottomLeading) {
+            LinearGradient(
+                colors: [resolvedCoverColor.opacity(0.22), resolvedCoverColor.opacity(0.06)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            WorldMapCanvas(map: album.type.regionMap ?? .world, covers: countryCovers, ink: accentColor,
+                           accent: resolvedCoverColor, onTap: { _ in })
+                .allowsHitTesting(false)
+                .padding(8)
+                .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(countryCovers.count)")
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .foregroundColor(resolvedCoverColor)
+                    .monospacedDigit()
+                if let map = album.type.regionMap {
+                    Text("/ \(map.shapes.count)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(themeManager.currentTheme.secondaryText)
+                } else {
+                    Text("か国・地域")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(themeManager.currentTheme.secondaryText)
+                }
+            }
+            .padding(12)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(WorldMapRenderer.accessibilityText(map: album.type.regionMap ?? .world, count: countryCovers.count)))
+    }
+
     private var photoMapPreview: some View {
         let filled = prefectureCovers.count
         let total = Prefecture.allCases.count
@@ -934,7 +982,7 @@ struct AlbumCard: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("日本全国フォトマップ、47都道府県のうち\(filled)")
+        .accessibilityLabel("日本地図、47都道府県のうち\(filled)")
     }
 
     @ViewBuilder
@@ -962,7 +1010,7 @@ struct AlbumCard: View {
                 Image(systemName: album.icon)
                     .font(.caption.weight(.semibold))
                     .foregroundColor(resolvedCoverColor)
-                Text(album.title)
+                Text(album.displayTitle)
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundColor(accentColor)
                     .lineLimit(1)

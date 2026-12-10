@@ -48,7 +48,7 @@ struct TimeZoneSettingsSheet: View {
         let current: TimeZone? = ScheduleClock.isForeign(.current, at: Date()) ? .current : nil
         _zone = State(initialValue: plan.dayTimeZone(day)
                       ?? plan.foreignZonesUsed(onDay: day).first
-                      ?? destination ?? current ?? ScheduleClock.legacyTimeZone)
+                      ?? destination ?? current ?? ScheduleClock.referenceTimeZone)
     }
 
     private var days: Set<Int> {
@@ -139,7 +139,9 @@ struct TimeZoneSettingsSheet: View {
                             conversionRow(.keepWallClock, title: String(localized: "時刻の数字はそのまま"),
                                           detail: String(localized: "現地の時刻のつもりで入れていたとき。\(example(.keepWallClock))"))
                             conversionRow(.keepMoment, title: String(localized: "同じ時刻に直す"),
-                                          detail: String(localized: "日本時間で正しく入れていたとき。\(example(.keepMoment))"))
+                                          detail: ScheduleClock.referenceIsJapan
+                                            ? String(localized: "日本時間で正しく入れていたとき。\(example(.keepMoment))")
+                                            : String(localized: "\(ScheduleClock.referenceClockName)で正しく入れていたとき。\(example(.keepMoment))"))
                         }
                         .pickerStyle(.inline)
                         .labelsHidden()
@@ -199,13 +201,13 @@ struct TimeZoneSettingsSheet: View {
     }
 
     private func zoneName(_ zone: TimeZone, at date: Date) -> String {
-        ScheduleClock.isForeign(zone, at: date) ? ScheduleClock.cityName(of: zone) : String(localized: "日本")
+        ScheduleClock.isForeign(zone, at: date) ? ScheduleClock.cityName(of: zone) : ScheduleClock.referenceName
     }
 
     private func apply() {
         RecentTimeZones.record(zone)
         let updated = plan.settingTimeZone(zone, onDays: days, mode: conversion.mode)
-        let city = ScheduleClock.isForeign(zone, at: Date()) ? ScheduleClock.cityName(of: zone) : String(localized: "日本")
+        let city = ScheduleClock.isForeign(zone, at: Date()) ? ScheduleClock.cityName(of: zone) : ScheduleClock.referenceName
         onApply(updated, conversion == .none || affectedCount == 0
                 ? String(localized: "時間帯を\(city)にしました") : String(localized: "予定を\(city)の時刻にしました"))
         dismiss()

@@ -904,13 +904,10 @@ struct PlanDetailView: View {
                 .font(.subheadline)
                 .foregroundColor(editTextColor)
             Spacer()
-            DatePicker("", selection: Binding(
+            TimePickerButton(time: Binding(
                 get: { time.wrappedValue ?? Date() },
                 set: { time.wrappedValue = $0 }
-            ), displayedComponents: .hourAndMinute)
-            .colorMultiply(planColor)
-            .datePickerStyle(.compact)
-            .labelsHidden()
+            ), tint: planColor, title: label)
             Button(action: { time.wrappedValue = nil }) {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundColor(themeManager.currentTheme.secondaryText)

@@ -457,15 +457,17 @@ struct PlacesListView: View {
             }
             .accessibilityLabel(showMap ? String(localized: "リスト表示に切り替え") : String(localized: "マップ表示に切り替え"))
 
-            // 旅行計画（しおり）には提携リンクを置かないので、ここを入口にする
-            NavigationLink(destination: ExperienceSearchView()) {
-                Image(systemName: "ticket.fill")
-                    .foregroundColor(textColor)
-                    .padding(8)
-                    .background(textColor.opacity(0.1))
-                    .clipShape(Circle())
+            // 旅行計画（しおり）には提携リンクを置かないので、ここを入口にする。日本語の人だけ（4.2）
+            if AffiliateLink.isAsoviewAvailable {
+                NavigationLink(destination: ExperienceSearchView()) {
+                    Image(systemName: "ticket.fill")
+                        .foregroundColor(textColor)
+                        .padding(8)
+                        .background(textColor.opacity(0.1))
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel(Text("あそび・体験を探す"))
             }
-            .accessibilityLabel(Text("あそび・体験を探す"))
 
             Button(action: { showManageCategories = true }) {
                 HStack(spacing: 4) {
