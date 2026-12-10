@@ -27,8 +27,9 @@ enum AffiliateLink {
     /// **そのまま**貼る。`a8ejpredirect` は付いたままでよく、こちらで差し替える
     private static let asoviewGeneratedLink = "https://px.a8.net/svt/ejp?a8mat=4B9ZD9+2P1ODU+455G+BW8O2&a8ejpredirect=https%3A%2F%2Fwww.asoview.com%2Fsearch%2F%3Fkeyword%3D%E6%9D%B1%E4%BA%AC"
 
+    /// アソビューは日本の中の遊び・体験の、日本語のサイト。日本語で開いている人にだけ出す（4.2）
     static var isAsoviewAvailable: Bool {
-        !asoviewGeneratedLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        AppLanguage.isJapanese && !asoviewGeneratedLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// 都道府県を直接指定してリンクを作る（一覧から選んだとき）
