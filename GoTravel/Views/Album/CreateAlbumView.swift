@@ -19,7 +19,8 @@ struct CreateAlbumView: View {
     @State private var planCovers: [String: UIImage] = [:]
 
     let travelPlans: [TravelPlan]
-    let albumTypes: [AlbumType] = [.travel, .family, .landscape, .food, .custom, .japan, .world]
+    /// 国の地図は、その人の国のもの（日本語の人は日本地図、韓国語の人は韓国地図、アメリカの人はアメリカ地図。4.2）
+    let albumTypes: [AlbumType] = [.travel, .family, .landscape, .food, .custom, AlbumType.homeMap, .world]
 
     /// 2つ目以降のフォトマップは Travory Pro。1つ目（既定）は誰でも持っている
     private var isPhotoMapLocked: Bool {
@@ -32,7 +33,10 @@ struct CreateAlbumView: View {
     }
 
     private func isLocked(_ type: AlbumType) -> Bool {
-        (type == .japan && isPhotoMapLocked) || (type == .world && isWorldMapLocked)
+        if type == .japan { return isPhotoMapLocked }
+        if type == .world { return isWorldMapLocked }
+        // 韓国・アメリカの地図も、1つ目は無料で、2つ目からは Travory Pro（4.2）
+        return type.regionMap != nil && !proStore.isPurchased && albumManager.albums.contains { $0.type == type }
     }
 
     enum CreationMode {
@@ -281,7 +285,7 @@ struct CreateAlbumView: View {
                 .scaleEffect(isSelected ? 1.08 : 1.0)
                 .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
 
-                Text(type == .japan ? String(localized: "日本地図") : type == .world ? String(localized: "世界地図") : type.title)
+                Text(type.title)
                     .font(.caption.weight(.medium))
                     .foregroundColor(isSelected ? type.defaultCoverColor : accentColor.opacity(0.6))
                     .lineLimit(1)

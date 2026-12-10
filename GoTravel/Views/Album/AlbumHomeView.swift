@@ -204,6 +204,8 @@ struct AlbumHomeView: View {
                     JapanPhotoView(albumId: album.id)
                 } else if album.isWorldPhotoMap {
                     WorldPhotoView(albumId: album.id)
+                } else if let map = album.type.regionMap {
+                    RegionPhotoView(albumId: album.id, map: map)
                 } else {
                     AlbumDetailView(album: album, sharedPlan: sharedPlan(for: album), userId: authVM.userId)
                 }
@@ -681,9 +683,9 @@ struct AlbumCard: View {
     /// フォトマップの写真は `JapanPhotos` にあるので、読み出し先だけ分ける。
     /// フォトマップの表紙は日本地図にするので、県ごとの代表写真を読む（3.8）
     private func loadRecentPhotos() {
-        if album.isWorldPhotoMap {
+        if album.isWorldPhotoMap || album.isRegionPhotoMap {
             var covers: [String: UIImage] = [:]
-            for (code, files) in PhotoMapFiles.groupedCountries(album.photoFileNames) {
+            for (code, files) in (album.type.regionMap ?? .world).grouped(album.photoFileNames) {
                 if let name = files.first, let image = JapanPhotoManager.shared.thumbnail(name) { covers[code] = image }
             }
             countryCovers = covers
@@ -807,7 +809,7 @@ struct AlbumCard: View {
         Color.clear
             .aspectRatio(4.0 / 3.0, contentMode: .fit)
             .overlay {
-                if album.isWorldPhotoMap {
+                if album.isWorldPhotoMap || album.isRegionPhotoMap {
                     worldMapPreview
                 } else if album.isJapanPhotoMap {
                     photoMapPreview
@@ -900,7 +902,8 @@ struct AlbumCard: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
-            WorldMapCanvas(covers: countryCovers, ink: accentColor, accent: resolvedCoverColor, onTap: { _ in })
+            WorldMapCanvas(map: album.type.regionMap ?? .world, covers: countryCovers, ink: accentColor,
+                           accent: resolvedCoverColor, onTap: { _ in })
                 .allowsHitTesting(false)
                 .padding(8)
                 .accessibilityHidden(true)
@@ -909,14 +912,20 @@ struct AlbumCard: View {
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                     .foregroundColor(resolvedCoverColor)
                     .monospacedDigit()
-                Text("か国・地域")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(themeManager.currentTheme.secondaryText)
+                if let map = album.type.regionMap {
+                    Text("/ \(map.shapes.count)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(themeManager.currentTheme.secondaryText)
+                } else {
+                    Text("か国・地域")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(themeManager.currentTheme.secondaryText)
+                }
             }
             .padding(12)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("世界地図、写真を入れた国と地域は \(countryCovers.count)"))
+        .accessibilityLabel(Text(WorldMapRenderer.accessibilityText(map: album.type.regionMap ?? .world, count: countryCovers.count)))
     }
 
     private var photoMapPreview: some View {

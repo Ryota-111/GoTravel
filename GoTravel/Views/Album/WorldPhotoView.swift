@@ -213,6 +213,10 @@ struct CountryTile: View {
     let photo: UIImage?
     var photoCount: Int = 0
     let ink: Color
+    /// 国の代わりに出す名前（韓国・アメリカの地図の道・州。4.2）。nil なら国旗と国名
+    var title: String? = nil
+
+    private var label: String { title ?? PhotoMapArea.countryName(code) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -237,14 +241,14 @@ struct CountryTile: View {
                             .padding(5)
                     }
                 }
-            Text("\(PhotoMapArea.flag(code)) \(PhotoMapArea.countryName(code))")
+            Text(title ?? "\(PhotoMapArea.flag(code)) \(PhotoMapArea.countryName(code))")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(ink)
                 .lineLimit(1)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(PhotoMapArea.countryName(code))、写真\(max(photoCount, 1))枚"))
+        .accessibilityLabel(Text(photo == nil ? label : String(localized: "\(label)、写真\(max(photoCount, 1))枚")))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -257,6 +261,7 @@ struct CountryTile: View {
 enum WorldMapRenderer {
     /// 地図の点 → 画面の点は `offset + 点 × scale`
     static func draw(in context: GraphicsContext, size: CGSize, scale: CGFloat, offset: CGPoint,
+                     map: PhotoMapShapes = .world,
                      covers: [String: UIImage], large: [String: UIImage] = [:], ink: Color, accent: Color) {
         var context = context
         context.translateBy(x: offset.x, y: offset.y)
@@ -265,11 +270,26 @@ enum WorldMapRenderer {
         let visible = CGRect(x: -offset.x / scale, y: -offset.y / scale,
                              width: size.width / scale, height: size.height / scale)
         let land = ink.opacity(0.12)
-        for country in WorldMapData.countries where covers[country.code] == nil && country.bounds.intersects(visible) {
-            context.fill(country.path, with: .color(land))
+        // 離して描いた島（アラスカ・ハワイなど）の枠
+        for inset in map.insets where inset.intersects(visible) {
+            context.stroke(Path(roundedRect: inset, cornerRadius: 4 / scale), with: .color(ink.opacity(0.25)), lineWidth: 0.8 / scale)
         }
-        for country in WorldMapData.countries where country.bounds.intersects(visible) {
-            guard let thumbnail = covers[country.code] else { continue }
+        // 面積の大きい順に1つずつ描く（囲まれた国や市が、まわりの写真に隠れないように）
+        for (index, country) in map.shapes.enumerated() where country.bounds.intersects(visible) {
+            guard let thumbnail = covers[country.code] else {
+                context.fill(country.path, with: .color(land))
+                // 区画の地図（韓国・アメリカ）は、隣との境が分かるよう線を引く
+                if !map.isWorld {
+                    context.stroke(country.path, with: .color(ink.opacity(0.22)), lineWidth: 0.6 / scale)
+                }
+                continue
+            }
+            // 中に囲まれた、写真の無いところ（京畿道の中のソウルなど）は写真をくり抜く。写真が透けて、入っているように見えないように
+            var holes = Path()
+            for inner in map.shapes[(index + 1)...]
+            where covers[inner.code] == nil && country.bounds.contains(inner.bounds) {
+                holes.addPath(inner.path)
+            }
             let photo = large[country.code] ?? thumbnail
             let image = Image(uiImage: photo)
             for part in country.parts where part.bounds.intersects(visible) {
@@ -280,6 +300,7 @@ enum WorldMapRenderer {
                 }
                 context.drawLayer { layer in
                     layer.clip(to: part.path)
+                    if !holes.isEmpty { layer.clip(to: holes, options: .inverse) }
                     layer.draw(image, in: fill(photo.size, in: part.bounds))
                 }
             }
@@ -296,13 +317,20 @@ enum WorldMapRenderer {
     }
 
     /// 押した場所（地図の座標）の国
-    static func country(at point: CGPoint) -> String? {
-        WorldMapData.countries.first { $0.bounds.contains(point) && $0.path.contains(point) }?.code
+    static func country(at point: CGPoint, map: PhotoMapShapes = .world) -> String? {
+        map.code(at: point)
+    }
+
+    /// 読み上げに使う地図の説明
+    static func accessibilityText(map: PhotoMapShapes, count: Int) -> String {
+        map.isWorld ? String(localized: "世界地図。写真を入れた国と地域は \(count)")
+            : String(localized: "地図。写真を入れたところは \(count)")
     }
 }
 
 /// 画面の幅に合わせた、動かない世界地図（フォトマップの画面とアルバムのカード）
 struct WorldMapCanvas: View {
+    var map: PhotoMapShapes = .world
     let covers: [String: UIImage]
     let ink: Color
     let accent: Color
@@ -310,21 +338,21 @@ struct WorldMapCanvas: View {
 
     var body: some View {
         GeometryReader { geo in
-            let scale = min(geo.size.width / WorldMapData.canvas.width, geo.size.height / WorldMapData.canvas.height)
-            let offset = CGPoint(x: (geo.size.width - WorldMapData.canvas.width * scale) / 2,
-                                 y: (geo.size.height - WorldMapData.canvas.height * scale) / 2)
+            let scale = min(geo.size.width / map.canvas.width, geo.size.height / map.canvas.height)
+            let offset = CGPoint(x: (geo.size.width - map.canvas.width * scale) / 2,
+                                 y: (geo.size.height - map.canvas.height * scale) / 2)
             Canvas { context, size in
                 WorldMapRenderer.draw(in: context, size: size, scale: scale, offset: offset,
-                                      covers: covers, ink: ink, accent: accent)
+                                      map: map, covers: covers, ink: ink, accent: accent)
             }
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { value in
                 let point = CGPoint(x: (value.location.x - offset.x) / scale, y: (value.location.y - offset.y) / scale)
-                if let code = WorldMapRenderer.country(at: point) { onTap(code) }
+                if let code = WorldMapRenderer.country(at: point, map: map) { onTap(code) }
             })
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("世界地図。写真を入れた国と地域は \(covers.count)"))
+        .accessibilityLabel(Text(WorldMapRenderer.accessibilityText(map: map, count: covers.count)))
     }
 }
 
@@ -334,6 +362,7 @@ struct WorldMapCanvas: View {
 /// シンガポールが画面いっぱいになるくらい（約400倍）まで広げられ、画面で大きく見えている国は
 /// 写真を大きい画像で読み直す
 struct WorldMapZoomView: View {
+    var map: PhotoMapShapes = .world
     let covers: [String: UIImage]
     let fileNames: [String]
     let ink: Color
@@ -350,7 +379,7 @@ struct WorldMapZoomView: View {
     @StateObject private var large = WorldMapLargePhotos()
 
     private func fit(_ size: CGSize) -> CGFloat {
-        min(size.width / WorldMapData.canvas.width, size.height / WorldMapData.canvas.height)
+        min(size.width / map.canvas.width, size.height / map.canvas.height)
     }
 
     var body: some View {
@@ -358,7 +387,7 @@ struct WorldMapZoomView: View {
             let scale = fit(geo.size) * zoom
             Canvas { context, size in
                 WorldMapRenderer.draw(in: context, size: size, scale: scale, offset: offset,
-                                      covers: covers, large: large.images, ink: ink, accent: accent)
+                                      map: map, covers: covers, large: large.images, ink: ink, accent: accent)
             }
             .contentShape(Rectangle())
             .gesture(
@@ -373,7 +402,7 @@ struct WorldMapZoomView: View {
                         .onEnded { _ in
                             gestureStart = nil
                             large.update(for: covers, fileNames: fileNames, scale: fit(geo.size) * zoom,
-                                         offset: offset, size: geo.size)
+                                         offset: offset, size: geo.size, map: map)
                         },
                     DragGesture(minimumDistance: 4)
                         .onChanged { value in
@@ -386,7 +415,7 @@ struct WorldMapZoomView: View {
                         .onEnded { _ in
                             dragStart = nil
                             large.update(for: covers, fileNames: fileNames, scale: fit(geo.size) * zoom,
-                                         offset: offset, size: geo.size)
+                                         offset: offset, size: geo.size, map: map)
                         }
                 )
             )
@@ -396,11 +425,11 @@ struct WorldMapZoomView: View {
                 withAnimation(.easeInOut(duration: 0.25)) {
                     zoomAround(value.location, from: (zoom, offset), to: target, size: geo.size)
                 }
-                large.update(for: covers, fileNames: fileNames, scale: fit(geo.size) * target, offset: offset, size: geo.size)
+                large.update(for: covers, fileNames: fileNames, scale: fit(geo.size) * target, offset: offset, size: geo.size, map: map)
             })
             .simultaneousGesture(SpatialTapGesture().onEnded { value in
                 let point = CGPoint(x: (value.location.x - offset.x) / scale, y: (value.location.y - offset.y) / scale)
-                if let code = WorldMapRenderer.country(at: point) { onTap(code) }
+                if let code = WorldMapRenderer.country(at: point, map: map) { onTap(code) }
             })
             .onAppear {
                 viewSize = geo.size
@@ -411,7 +440,7 @@ struct WorldMapZoomView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("世界地図。写真を入れた国と地域は \(covers.count)"))
+        .accessibilityLabel(Text(WorldMapRenderer.accessibilityText(map: map, count: covers.count)))
     }
 
     /// 指を置いた場所が動かないように広げる
@@ -425,7 +454,7 @@ struct WorldMapZoomView: View {
 
     /// 地図が画面から外れないように。地図が画面より小さい向きは真ん中に置く
     private func clamped(_ point: CGPoint, scale: CGFloat, size: CGSize) -> CGPoint {
-        let width = WorldMapData.canvas.width * scale, height = WorldMapData.canvas.height * scale
+        let width = map.canvas.width * scale, height = map.canvas.height * scale
         let x = width <= size.width ? (size.width - width) / 2 : min(0, max(size.width - width, point.x))
         let y = height <= size.height ? (size.height - height) / 2 : min(0, max(size.height - height, point.y))
         return CGPoint(x: x, y: y)
@@ -439,15 +468,16 @@ final class WorldMapLargePhotos: ObservableObject {
     @Published private(set) var images: [String: UIImage] = [:]
     private var loading: Set<String> = []
 
-    func update(for covers: [String: UIImage], fileNames: [String], scale: CGFloat, offset: CGPoint, size: CGSize) {
+    func update(for covers: [String: UIImage], fileNames: [String], scale: CGFloat, offset: CGPoint, size: CGSize,
+                map: PhotoMapShapes = .world) {
         let visible = CGRect(x: -offset.x / scale, y: -offset.y / scale, width: size.width / scale, height: size.height / scale)
-        let wanted = WorldMapData.countries
+        let wanted = map.shapes
             .filter { covers[$0.code] != nil && $0.bounds.intersects(visible)
                 && max($0.bounds.width, $0.bounds.height) * scale > 200 }
             .map(\.code)
         let keep = Set(wanted.prefix(12))
         images = images.filter { keep.contains($0.key) }
-        let groups = PhotoMapFiles.groupedCountries(fileNames)
+        let groups = map.grouped(fileNames)
         for code in keep where images[code] == nil && !loading.contains(code) {
             guard let fileName = groups[code]?.first else { continue }
             loading.insert(code)
@@ -463,7 +493,7 @@ final class WorldMapLargePhotos: ObservableObject {
 }
 
 /// 地図を全画面で、つまんで大きく広げて見る
-private struct WorldMapFullScreen: View {
+struct WorldMapFullScreen: View {
     let albumId: String
     @ObservedObject var viewModel: WorldPhotoViewModel
 
@@ -484,8 +514,10 @@ private struct WorldMapFullScreen: View {
     var body: some View {
         ZStack(alignment: .top) {
             ground.ignoresSafeArea()
-            WorldMapZoomView(covers: viewModel.covers, fileNames: viewModel.fileNames, ink: ink, accent: accent) { code in
-                if viewModel.covers[code] == nil { addingArea = .country(code) } else { selectedArea = .country(code) }
+            WorldMapZoomView(map: viewModel.map, covers: viewModel.covers, fileNames: viewModel.fileNames,
+                             ink: ink, accent: accent) { code in
+                let area = viewModel.map.area(code)
+                if viewModel.covers[code] == nil { addingArea = area } else { selectedArea = area }
             }
             .ignoresSafeArea(edges: .bottom)
             .padding(.top, 54)
@@ -507,7 +539,8 @@ private struct WorldMapFullScreen: View {
             .padding(.top, 8)
         }
         .overlay(alignment: .bottom) {
-            Text("2本の指で広げると、小さな国の写真も見られます")
+            Text(viewModel.map.isWorld ? String(localized: "2本の指で広げると、小さな国の写真も見られます")
+                 : String(localized: "2本の指で広げると、小さなところの写真も見られます"))
                 .font(.caption)
                 .foregroundColor(ink.opacity(0.6))
                 .padding(.horizontal, 12)
@@ -591,12 +624,15 @@ final class WorldPhotoViewModel: ObservableObject {
     @Published private(set) var covers: [String: UIImage] = [:]
     @Published private(set) var title: String = AlbumType.world.title
     private(set) var fileNames: [String] = []
+    /// 世界地図か、韓国・アメリカの地図か（4.2）
+    let map: PhotoMapShapes
 
     private let albumId: String
     private var cancellable: AnyCancellable?
 
-    init(albumId: String) {
+    init(albumId: String, map: PhotoMapShapes = .world) {
         self.albumId = albumId
+        self.map = map
         cancellable = AlbumManager.shared.$albums
             .receive(on: DispatchQueue.main)
             .sink { [weak self] albums in
@@ -606,7 +642,7 @@ final class WorldPhotoViewModel: ObservableObject {
     }
 
     func photoCount(of code: String) -> Int {
-        PhotoMapFiles.photos(of: .country(code), in: fileNames).count
+        PhotoMapFiles.photos(of: map.area(code), in: fileNames).count
     }
 
     private func apply(_ album: Album?) {
@@ -616,7 +652,7 @@ final class WorldPhotoViewModel: ObservableObject {
         fileNames = album.photoFileNames
 
         var result: [String: UIImage] = [:]
-        for (code, files) in PhotoMapFiles.groupedCountries(fileNames) {
+        for (code, files) in map.grouped(fileNames) {
             if let cover = files.first, let image = JapanPhotoManager.shared.thumbnail(cover) {
                 result[code] = image
             }

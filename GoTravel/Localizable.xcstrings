@@ -231,6 +231,22 @@
         }
       }
     },
+    "2本の指で広げると、小さなところの写真も見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to zoom in and see photos of small places"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 손가락으로 벌리면 작은 곳의 사진도 볼 수 있어요"
+          }
+        }
+      }
+    },
     "Travory を韓国語でも使えます" : {
       "localizations" : {
         "en" : {
@@ -423,6 +439,22 @@
         }
       }
     },
+    "アメリカ地図" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 지도"
+          }
+        }
+      }
+    },
     "・" : {
       "localizations" : {
         "en" : {
@@ -526,6 +558,22 @@
         }
       }
     },
+    "写真を入れたところ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PLACES WITH PHOTOS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 넣은 곳"
+          }
+        }
+      }
+    },
     "写真を削除しました" : {
       "localizations" : {
         "en" : {
@@ -538,6 +586,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진을 삭제했어요"
+          }
+        }
+      }
+    },
+    "地図。写真を入れたところは %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map, %lld places with photos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도. 사진을 넣은 곳은 %lld곳"
+          }
+        }
+      }
+    },
+    "韓国地図" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korea Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국 지도"
           }
         }
       }

@@ -573,9 +573,11 @@ final class AlbumManager: NSObject, ObservableObject {
     // MARK: - Default Albums
 
     private func initializeDefaultAlbums(userId: String) {
-        // 種別で判定するのでタイトルを変更されても重複作成されない
-        guard !albums.contains(where: { $0.type == .japan }) else { return }
-        createAlbum(title: AlbumType.japan.title, type: .japan, isDefaultAlbum: true)
+        // 種別で判定するのでタイトルを変更されても重複作成されない。
+        // 国の地図はその人の国のもの（日本語の人はこれまでどおり日本地図。韓国語の人は韓国地図、アメリカの人はアメリカ地図。4.2）
+        let home = AlbumType.homeMap
+        guard !albums.contains(where: { $0.type == home }) else { return }
+        createAlbum(title: home.title, type: home, isDefaultAlbum: true)
     }
 }
 

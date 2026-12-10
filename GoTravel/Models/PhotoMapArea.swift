@@ -7,11 +7,14 @@ enum PhotoMapArea: Hashable, Identifiable {
     case prefecture(Prefecture)
     /// ISO 3166-1 の2文字（"JP" "FR"）
     case country(String)
+    /// 韓国の道・広域市、アメリカの州。ISO 3166-2（"KR-11" "US-CA"）（4.2）
+    case region(String)
 
     var id: String {
         switch self {
         case .prefecture(let prefecture): return prefecture.rawValue
         case .country(let code): return "country-" + code
+        case .region(let code): return "region-" + code
         }
     }
 
@@ -20,6 +23,9 @@ enum PhotoMapArea: Hashable, Identifiable {
         switch self {
         case .prefecture(let prefecture): return prefecture.name
         case .country(let code): return Self.countryName(code)
+        case .region(let code):
+            let prefix = String(code.prefix(2))
+            return PhotoMapShapes.forRegion(prefix)?.name(of: code) ?? code
         }
     }
 
@@ -35,7 +41,7 @@ enum PhotoMapArea: Hashable, Identifiable {
 
 // MARK: - 写真のファイル名と区画
 
-/// 世界のフォトマップの写真は `country-FR__<UUID>.jpg`。日本のフォトマップの `tokyo__<UUID>.jpg` と同じ並べ方で、
+/// 世界のフォトマップの写真は `country-FR__<UUID>.jpg`、韓国・アメリカの地図は `region-KR-11__<UUID>.jpg`。日本のフォトマップの `tokyo__<UUID>.jpg` と同じ並べ方で、
 /// アルバムの `photoFileNames` に入れる（CloudKit のスキーマは変えない）
 extension PhotoMapFiles {
 
@@ -48,9 +54,23 @@ extension PhotoMapFiles {
         if let prefecture = prefecture(of: fileName) { return .prefecture(prefecture) }
         let base = fileName.hasSuffix(".jpg") ? String(fileName.dropLast(4)) : fileName
         let key = base.components(separatedBy: "__").first ?? base
+        if key.hasPrefix("region-") {
+            let code = String(key.dropFirst("region-".count))
+            return code.count >= 4 && code.dropFirst(2).hasPrefix("-") ? .region(code) : nil
+        }
         guard key.hasPrefix("country-") else { return nil }
         let code = String(key.dropFirst("country-".count))
         return code.count == 2 ? .country(code) : nil
+    }
+
+    /// 道・州ごとに、並びの順のまま分ける（"KR" なら韓国の区画だけ）
+    static func groupedRegions(_ fileNames: [String], prefix: String) -> [String: [String]] {
+        var result: [String: [String]] = [:]
+        for fileName in fileNames {
+            guard case .region(let code)? = area(of: fileName), code.hasPrefix(prefix + "-") else { continue }
+            result[code, default: []].append(fileName)
+        }
+        return result
     }
 
     /// その区画の写真（先頭が代表）

@@ -321,7 +321,7 @@ enum DataExportService {
     }
 
     private static func defaultAlbum(like album: Album, in locals: [AlbumEntity]) -> AlbumEntity? {
-        guard album.isDefaultAlbum || album.type == .japan || album.type == .world else { return nil }
+        guard album.isDefaultAlbum || album.isPhotoMap else { return nil }
         return locals.first { $0.isDefaultAlbum == album.isDefaultAlbum && $0.albumType == album.type.rawValue }
     }
 

@@ -20,8 +20,10 @@ struct Album: Identifiable, Codable, Equatable {
     var isJapanPhotoMap: Bool { type == .japan }
     /// 世界各国フォトマップ（4.2）
     var isWorldPhotoMap: Bool { type == .world }
-    /// 日本か世界のフォトマップ。写真は `JapanPhotos` のフォルダーにある
-    var isPhotoMap: Bool { isJapanPhotoMap || isWorldPhotoMap }
+    /// 韓国・アメリカの地図のフォトマップ（4.2）
+    var isRegionPhotoMap: Bool { type.regionMap != nil }
+    /// フォトマップ（日本・世界・韓国・アメリカ）。写真は `JapanPhotos` のフォルダーにある
+    var isPhotoMap: Bool { type.isPhotoMap }
 
     enum CodingKeys: String, CodingKey {
         case id, title, photoFileNames, coverColorHex, icon, createdAt, updatedAt, travelPlanId, isDefaultAlbum, type, userId
@@ -124,6 +126,10 @@ enum AlbumType: String, Codable, CaseIterable {
     case japan
     /// 世界各国フォトマップ（4.2）。4.1 以前の版では、ふつうのアルバム（カスタム）として出る
     case world
+    /// 韓国の地図（道・広域市ごと）・アメリカの地図（州ごと）のフォトマップ（4.2）。
+    /// 韓国語の人・アメリカの人には、日本地図の代わりにこちらを出す。4.1 以前の版ではカスタムとして出る
+    case korea
+    case usa
     case travel
     case family
     case landscape
@@ -135,6 +141,8 @@ enum AlbumType: String, Codable, CaseIterable {
         // 4.2 で「日本全国フォトマップ」「世界各国フォトマップ」から短くした
         case .japan: return String(localized: "日本地図")
         case .world: return String(localized: "世界地図")
+        case .korea: return String(localized: "韓国地図")
+        case .usa: return String(localized: "アメリカ地図")
         case .travel: return String(localized: "旅行")
         case .family: return String(localized: "家族")
         case .landscape: return String(localized: "風景")
@@ -147,6 +155,7 @@ enum AlbumType: String, Codable, CaseIterable {
         switch self {
         case .japan: return "map.fill"
         case .world: return "globe.asia.australia.fill"
+        case .korea, .usa: return "map.fill"
         case .travel: return "airplane"
         case .family: return "person.3.fill"
         case .landscape: return "mountain.2.fill"
@@ -158,7 +167,7 @@ enum AlbumType: String, Codable, CaseIterable {
     var coverColor: Color {
         let themeManager = ThemeManager.shared
         switch self {
-        case .japan, .world: return themeManager.currentTheme.japan
+        case .japan, .world, .korea, .usa: return themeManager.currentTheme.japan
         case .travel: return themeManager.currentTheme.travel
         case .family: return themeManager.currentTheme.family
         case .landscape: return themeManager.currentTheme.landscape
@@ -173,6 +182,7 @@ enum AlbumType: String, Codable, CaseIterable {
         switch self {
         case .japan: return .blue
         case .world: return .teal
+        case .korea, .usa: return .blue
         case .travel: return .orange
         case .family: return .pink
         case .landscape: return .green
@@ -212,5 +222,36 @@ extension Album {
         // 知覚輝度 > 0.85 は白に近すぎるためパレットを使用
         let brightness = 0.299 * r + 0.587 * g + 0.114 * b
         return brightness < 0.85 ? color : fallback
+    }
+}
+
+// MARK: - フォトマップの種類（4.2）
+
+extension AlbumType {
+    /// フォトマップか
+    var isPhotoMap: Bool { [.japan, .world, .korea, .usa].contains(self) }
+
+    /// 韓国・アメリカの地図の形。ほかは nil
+    var regionMap: PhotoMapShapes? {
+        switch self {
+        case .korea: return .korea
+        case .usa: return .usa
+        default: return nil
+        }
+    }
+
+    /// その人の国の地図。韓国語の人（または韓国の人）は韓国地図、アメリカの人はアメリカ地図、ほかは日本地図。
+    ///
+    /// **日本語で開いている人は、いつも日本地図**（これまでと変わらない）
+    static var homeMap: AlbumType {
+        homeMap(isJapanese: AppLanguage.isJapanese, isKorean: AppLanguage.isKorean,
+                region: Locale.current.region?.identifier)
+    }
+
+    static func homeMap(isJapanese: Bool, isKorean: Bool, region: String?) -> AlbumType {
+        if isJapanese { return .japan }
+        if isKorean || region == "KR" { return .korea }
+        if region == "US" { return .usa }
+        return .japan
     }
 }
