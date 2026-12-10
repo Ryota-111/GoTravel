@@ -256,6 +256,13 @@ enum ItineraryTextParser {
         }
         guard !rest.isEmpty else { return nil }
         var notes: String?
+        // 「｜」で区切ってあれば、最初を名前、残りをメモにする。メモに「8:30〜18:00」のような営業時間が入っても、
+        // そこの「:」で名前を切らないように、先に分ける（4.2、営業時間・入場料も書いてもらうようにしたので）
+        if let bar = rest.firstIndex(where: { "|｜".contains($0) }), rest.distance(from: rest.startIndex, to: bar) >= 2 {
+            let tail = String(rest[rest.index(after: bar)...]).trimmingCharacters(in: .whitespaces)
+            notes = tail.isEmpty ? nil : tail
+            rest = String(rest[..<bar]).trimmingCharacters(in: .whitespaces)
+        }
         // 「首里城見学：琉球王国の…」「首里城 - 琉球王国の…」は、前を名前、後ろをメモに
         for separator in [":", " - ", " – ", "｜", "|", "（", "("] {
             if let r = rest.range(of: separator), rest.distance(from: rest.startIndex, to: r.lowerBound) >= 2 {
@@ -265,7 +272,7 @@ enum ItineraryTextParser {
                     tail = tail.trimmingCharacters(in: CharacterSet(charactersIn: "）)"))
                 }
                 rest = head
-                notes = tail.isEmpty ? nil : tail
+                notes = [tail.isEmpty ? nil : tail, notes].compactMap { $0 }.joined(separator: "\n")
                 break
             }
         }
