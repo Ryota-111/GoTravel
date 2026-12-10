@@ -28,6 +28,7 @@ struct ItineraryPromptTests {
         // 会話の文は残してもらい、旅程は毎回最後にコードブロックで
         #expect(text.contains("ふだんどおりの会話の文"))
         #expect(text.contains("毎回、直したあとの旅程の全体"))
+        #expect(text.contains("営業時間と入場料"))
         #expect(!text.contains("前置きやまとめ"))
     }
 
@@ -233,5 +234,19 @@ struct ItineraryPromptTests {
         let items = URLComponents(url: url!, resolvingAgainstBaseURL: false)?.queryItems
         #expect(items?.first { $0.name == "q" }?.value == "沖縄 2泊3日")
         #expect(AIService.claude.url(prompt: "x")?.absoluteString == "https://claude.ai/new?q=x")
+    }
+
+    @Test("営業時間と入場料もお願いし、返事のメモに「8:30〜18:00」のような時刻があっても名前で切らない（4.2）")
+    func hoursAndFeesInNotes() {
+        let reply = """
+        Day 1（12/2）
+        09:00 首里城を見学｜場所：首里城公園｜8:30〜18:00・入場料400円・ゆいレール首里駅から歩いて15分
+        12:00 Okinawa soba lunch | Place: Shuri Soba | 11:00–15:00 · about ¥900
+        """
+        let days = ItineraryTextParser.parse(reply)
+        #expect(days[0].items.map(\.title) == ["首里城を見学", "Okinawa soba lunch"])
+        #expect(days[0].items[0].notes == "8:30〜18:00・入場料400円・ゆいレール首里駅から歩いて15分")
+        #expect(days[0].items[1].notes == "11:00〜15:00 · about ¥900")
+        #expect(days[0].items.map(\.location) == ["首里城公園", "Shuri Soba"])
     }
 }

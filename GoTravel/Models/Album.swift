@@ -248,6 +248,15 @@ extension AlbumType {
                 region: Locale.current.region?.identifier)
     }
 
+    /// 新しいアルバムで選べる種類。国の地図は3つとも出し、その人の国の地図を先に、世界地図を最後に並べる
+    static var creatableTypes: [AlbumType] { creatableTypes(home: homeMap) }
+
+    static func creatableTypes(home: AlbumType) -> [AlbumType] {
+        [.travel, .family, .landscape, .food, .custom, home]
+            + [AlbumType.japan, .korea, .usa].filter { $0 != home }
+            + [.world]
+    }
+
     static func homeMap(isJapanese: Bool, isKorean: Bool, region: String?) -> AlbumType {
         if isJapanese { return .japan }
         if isKorean || region == "KR" { return .korea }

@@ -748,6 +748,7 @@ struct EditScheduleItemView: View {
         updated.paidBy = item.paidBy
         updated.splitWith = item.splitWith
         updated.splitAmounts = item.splitAmounts
+        updated.prepaid = item.prepaid
         updated.transportToNext = item.transportToNext
         return updated
     }

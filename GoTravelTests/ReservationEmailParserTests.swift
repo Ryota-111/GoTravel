@@ -224,6 +224,33 @@ extension ReservationEmailParserTests {
         #expect(draft.confirmationNumber == "4471829")
     }
 
+    @Test("英語の宿：「Hotel:」のラベルの行は、ラベルを外して名前にする（「Hotel: …」のまま名前になっていた）")
+    func englishHotelLabel() throws {
+        let text = """
+        Thank you for your reservation. Your booking is confirmed.
+
+        Hotel: Hotel Minamo Onna
+        Check-in: Thu, Dec 10, 2026 3:00 PM
+        Check-out: Sun, Dec 13, 2026 11:00 AM
+        Guests: 2 adults
+        Confirmation number: MN-482913
+        Total: JPY 96,000 (pay at the hotel)
+        """
+        let draft = try #require(ReservationEmailParser.parse(text, referenceDate: today).first)
+
+        #expect(draft.kind == .hotel)
+        #expect(draft.title == "Hotel Minamo Onna")
+        #expect(draft.confirmationNumber == "MN-482913")
+        // 「Hotel policies apply」のように、ラベルのあとが区切りでない行は名前にしない
+        let policy = try #require(ReservationEmailParser.parse("""
+        Harbor View Hotel
+        Hotel policies apply to all guests.
+        Check-in: Thu, Oct 8, 2026 from 3:00 PM
+        2 nights
+        """, referenceDate: today).first)
+        #expect(policy.title == "Harbor View Hotel")
+    }
+
     @Test("英語のレストラン：予約の日付と夜の時刻（受付日は使わない）")
     func englishRestaurant() throws {
         let text = """

@@ -1276,7 +1276,7 @@ enum ReservationEmailParser {
         let labels: [String]
         switch kind {
         case .hotel:
-            labels = ["宿泊施設名", "宿泊施設", "施設名", "ホテル名", "宿名", "宿泊先", "施設", "ホテル", "property name", "property", "hotel name"]
+            labels = ["宿泊施設名", "宿泊施設", "施設名", "ホテル名", "宿名", "宿泊先", "施設", "ホテル", "property name", "property", "hotel name", "hotel", "accommodation"]
         case .rentalCar:
             labels = ["貸出店舗", "貸渡店舗", "出発店舗", "出発場所名", "店舗名", "営業所", "pick-up location", "pickup location", "pick up location"]
         case .parking:
@@ -1284,6 +1284,7 @@ enum ReservationEmailParser {
         default:
             labels = ["レストラン名", "店舗名", "店舗", "店名", "施設名", "会場", "イベント名", "公演名", "restaurant name", "venue", "event name"]
         }
+        let colonOnly: Set<String> = ["hotel", "accommodation"]
         let lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
 
         for (index, line) in lines.enumerated() {
@@ -1294,6 +1295,8 @@ enum ReservationEmailParser {
             guard let label = labels.first(where: { label in
                       guard head.lowercased().hasPrefix(label.lowercased()) else { return false }
                       let rest = head.dropFirst(label.count)
+                      // 「Hotel」「Accommodation」は文の頭にもなる（「Hotel policies apply…」）ので、「:」が続くときだけ
+                      if colonOnly.contains(label) { return rest.first.map { ":：".contains($0) } == true }
                       return rest.isEmpty || rest.first.map { ":：】] \t".contains($0) } == true
                   }),
                   let range = head.range(of: label, options: .caseInsensitive) else { continue }

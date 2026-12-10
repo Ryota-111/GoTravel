@@ -359,9 +359,37 @@ struct BudgetSummaryView: View {
                     .foregroundColor(faint)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            paymentBreakdownView
             budgetButton
         }
         .padding(.vertical, 18)
+    }
+
+    /// 支払い済みと現地で払う分（4.2、ご要望から）。支払い済みにした費用があるときだけ出す
+    @ViewBuilder
+    private var paymentBreakdownView: some View {
+        let breakdown = currentPlan.paymentBreakdown
+        if breakdown.hasPrepaid {
+            VStack(spacing: 4) {
+                breakdownRow(String(localized: "支払い済み"), breakdown.prepaid)
+                breakdownRow(String(localized: "現地で払う"), breakdown.onSite)
+                if let remaining = breakdown.remainingForTrip(budget: budget) {
+                    breakdownRow(String(localized: "予算のうち現地で使える額"), remaining,
+                                 color: remaining < breakdown.onSite ? warning : ink)
+                }
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func breakdownRow(_ label: String, _ amount: Double, color: Color? = nil) -> some View {
+        HStack {
+            Text(label).foregroundColor(faint)
+            Spacer()
+            Text(money(amount)).monospacedDigit().foregroundColor(color ?? ink)
+        }
+        .font(.footnote)
+        .accessibilityElement(children: .combine)
     }
 
     /// 予算を決める・直す（4.1）
@@ -616,6 +644,8 @@ struct BudgetSummaryView: View {
         var paidBy: String?
         var splitWith: [String]?
         var splitAmounts: [String: Double]? = nil
+        /// もう払ってあるか（4.2）
+        var prepaid = false
     }
 
     private struct LedgerGroup: Identifiable {
@@ -640,7 +670,7 @@ struct BudgetSummaryView: View {
                               missingRate: item.foreignCost != nil && item.foreignCost?.rate == nil,
                               note: item.costNote ?? item.reservationId.flatMap { id in
                                   currentPlan.reservations.first { $0.id == id }?.costNote }, paidBy: item.paidBy ?? fallback, splitWith: item.splitWith,
-                              splitAmounts: item.splitAmounts)
+                              splitAmounts: item.splitAmounts, prepaid: currentPlan.isPrepaid(item))
                 }
             rows += expenses.filter { currentPlan.dayNumber(of: $0.date) == day.dayNumber }.map(expenseRow)
             guard !rows.isEmpty else { return nil }
@@ -654,7 +684,7 @@ struct BudgetSummaryView: View {
                       foreignText: Self.foreignText(reservation.foreignCost),
                       missingRate: reservation.foreignCost != nil && reservation.foreignCost?.rate == nil,
                       note: reservation.costNote, paidBy: reservation.paidBy ?? fallback, splitWith: reservation.splitWith,
-                      splitAmounts: reservation.splitAmounts)
+                      splitAmounts: reservation.splitAmounts, prepaid: reservation.prepaid == true)
         }
         if !reservations.isEmpty {
             groups.append(LedgerGroup(id: "reservations", title: String(localized: "予約"), subtitle: String(localized: "行程に無いもの"),
@@ -672,7 +702,7 @@ struct BudgetSummaryView: View {
                   amount: expense.amount, isActual: true, budget: nil, foreignText: nil, missingRate: false,
                   note: expense.note,
                   paidBy: expense.paidBy ?? TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId),
-                  splitWith: expense.splitWith, splitAmounts: expense.splitAmounts)
+                  splitWith: expense.splitWith, splitAmounts: expense.splitAmounts, prepaid: expense.prepaid == true)
     }
 
     private var ledgerSection: some View {
@@ -758,12 +788,14 @@ struct BudgetSummaryView: View {
         .contentShape(Rectangle())
         .onTapGesture { editing = row.target }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("押すと、払った人と割り勘する人を選べます")
+        .accessibilityHint(members.count >= 2 ? String(localized: "押すと、払った人と割り勘する人を選べます")
+                                              : String(localized: "押すと、支払い済みか現地で払うかを選べます"))
     }
 
     /// 「自分払い・父をのぞく ・ 2人分 ・ $120」
     private func detailText(_ row: LedgerRow) -> String? {
         var parts: [String] = []
+        if row.prepaid { parts.append(String(localized: "支払い済み")) }
         if members.count >= 2 {
             parts.append(splitText(paidBy: row.paidBy, splitWith: row.splitWith, splitAmounts: row.splitAmounts))
         }
@@ -836,7 +868,7 @@ struct BudgetSummaryView: View {
     private func save(_ result: CostSplitEditor.Result) {
         updatePlan { plan in
             switch result {
-            case .assignment(let target, let paidBy, let splitWith, let splitAmounts):
+            case .assignment(let target, let paidBy, let splitWith, let splitAmounts, let prepaid):
                 switch target {
                 case .scheduleItem(let id):
                     for d in plan.daySchedules.indices {
@@ -844,6 +876,14 @@ struct BudgetSummaryView: View {
                             plan.daySchedules[d].scheduleItems[i].paidBy = paidBy
                             plan.daySchedules[d].scheduleItems[i].splitWith = splitWith
                             plan.daySchedules[d].scheduleItems[i].splitAmounts = splitAmounts
+                            // 予約から作った予定は、予約の側にも入れる（宿の2泊分の予定などがそろうように）
+                            if let reservationId = plan.daySchedules[d].scheduleItems[i].reservationId,
+                               let r = plan.reservations.firstIndex(where: { $0.id == reservationId }) {
+                                plan.reservations[r].prepaid = prepaid
+                                plan.daySchedules[d].scheduleItems[i].prepaid = nil
+                            } else {
+                                plan.daySchedules[d].scheduleItems[i].prepaid = prepaid
+                            }
                         }
                     }
                 case .reservation(let id):
@@ -851,6 +891,7 @@ struct BudgetSummaryView: View {
                         plan.reservations[i].paidBy = paidBy
                         plan.reservations[i].splitWith = splitWith
                         plan.reservations[i].splitAmounts = splitAmounts
+                        plan.reservations[i].prepaid = prepaid
                     }
                 case .expense, .newExpense:
                     break
@@ -947,7 +988,7 @@ extension TripExpense: Hashable {
 /// 払った人と割り勘する人を選ぶ。支出なら、何に・いくら・いつも直せる
 private struct CostSplitEditor: View {
     enum Result {
-        case assignment(CostEditTarget, paidBy: String?, splitWith: [String]?, splitAmounts: [String: Double]?)
+        case assignment(CostEditTarget, paidBy: String?, splitWith: [String]?, splitAmounts: [String: Double]?, prepaid: Bool?)
         case expense(TripExpense)
     }
 
@@ -971,6 +1012,8 @@ private struct CostSplitEditor: View {
     @State private var byAmount = false
     /// 人ごとの金額の入力（空なら、残りを同じ額ずつ）
     @State private var amountTexts: [String: String] = [:]
+    /// もう払ってあるか（4.2）
+    @State private var prepaid = false
     @FocusState private var amountFocused: Bool
 
     private var isExpense: Bool {
@@ -1067,6 +1110,18 @@ private struct CostSplitEditor: View {
                     }
                 }
 
+                Section {
+                    Picker("支払い", selection: $prepaid) {
+                        Text("現地で払う").tag(false)
+                        Text("支払い済み").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("支払い")
+                } footer: {
+                    Text("旅行の前に払った宿や航空券は「支払い済み」にすると、費用の画面で現地で払う分と分けて合計を出します。")
+                }
+
                 if members.count >= 2 {
                     Section {
                         ForEach(members, id: \.self) { member in
@@ -1127,7 +1182,8 @@ private struct CostSplitEditor: View {
                     }
                 }
             }
-            .navigationTitle(isExpense ? (existingExpense == nil ? String(localized: "支出を足す") : String(localized: "支出")) : String(localized: "割り勘"))
+            .navigationTitle(isExpense ? (existingExpense == nil ? String(localized: "支出を足す") : String(localized: "支出"))
+                             : (members.count >= 2 ? String(localized: "割り勘") : String(localized: "支払い")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
@@ -1204,11 +1260,13 @@ private struct CostSplitEditor: View {
             payer = item?.paidBy
             sharers = Set(item?.splitWith ?? [])
             loadAmounts(item?.splitAmounts)
+            prepaid = item.map(plan.isPrepaid) ?? false
         case .reservation(let id):
             let reservation = plan.reservations.first { $0.id == id }
             payer = reservation?.paidBy
             sharers = Set(reservation?.splitWith ?? [])
             loadAmounts(reservation?.splitAmounts)
+            prepaid = reservation?.prepaid == true
         case .expense(let expense):
             title = expense.title
             amountText = CurrencyCatalog.editingText(expense.amount)
@@ -1217,6 +1275,7 @@ private struct CostSplitEditor: View {
             payer = expense.paidBy
             sharers = Set(expense.splitWith ?? [])
             loadAmounts(expense.splitAmounts)
+            prepaid = expense.prepaid == true
         case .newExpense:
             // 旅行中なら今日、そうでなければ旅行の初日
             let today = Date()
@@ -1242,7 +1301,7 @@ private struct CostSplitEditor: View {
         }()
         switch target {
         case .scheduleItem, .reservation:
-            onSave(.assignment(target, paidBy: payer, splitWith: splitWith, splitAmounts: splitAmounts))
+            onSave(.assignment(target, paidBy: payer, splitWith: splitWith, splitAmounts: splitAmounts, prepaid: prepaid ? true : nil))
         case .expense(let expense):
             var updated = expense
             updated.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1252,12 +1311,13 @@ private struct CostSplitEditor: View {
             updated.splitWith = splitWith
             updated.splitAmounts = splitAmounts
             updated.note = trimmedNote
+            updated.prepaid = prepaid ? true : nil
             onSave(.expense(updated))
         case .newExpense:
             guard let amount else { return }
             onSave(.expense(TripExpense(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                         amount: amount, date: date, paidBy: payer, splitWith: splitWith,
-                                        splitAmounts: splitAmounts, note: trimmedNote)))
+                                        splitAmounts: splitAmounts, note: trimmedNote, prepaid: prepaid ? true : nil)))
         }
         dismiss()
     }

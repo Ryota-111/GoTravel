@@ -217,6 +217,8 @@ struct Reservation: Identifiable, Codable, Equatable {
     var paidBy: String?
     var splitWith: [String]?
     var splitAmounts: [String: Double]?
+    /// もう払ってあるか（`ScheduleItem.prepaid` と同じ。4.2）
+    var prepaid: Bool?
 
     /// 乗り物の予約を、行程に「移動」の1件として出すか（3.8、ご要望から）。
     /// true なら出発から到着までを1件の移動にする（行程で足した「移動」と同じ見た目）。
@@ -233,7 +235,7 @@ struct Reservation: Identifiable, Codable, Equatable {
         case transportNumber, departurePlace, arrivalPlace, arrivalDate, seat, terminal
         case timeZoneIdentifier, arrivalTimeZoneIdentifier, endDate, pinsDuringPeriod
         case cost, foreignCost, costNote, location, departureLocation, arrivalLocation
-        case paidBy, splitWith, splitAmounts
+        case paidBy, splitWith, splitAmounts, prepaid
         case itineraryAsMove
     }
 

@@ -23,278 +23,6 @@
     " " : {
 
     },
-    "%@%@。%@では %@ です" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@. In %3$@: %4$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@. %3$@으로는 %4$@예요"
-          }
-        }
-      }
-    },
-    "%@で入力しています" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entered in %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@으로 입력하고 있어요"
-          }
-        }
-      }
-    },
-    "%@で入力しています。%@では %@ です" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entered in %1$@. In %2$@ it's %3$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@으로 입력하고 있어요. %2$@에서는 %3$@예요"
-          }
-        }
-      }
-    },
-    "%@で入力しています。現地では %@ です" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entered in %1$@. Local time is %2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@으로 입력하고 있어요. 현지에서는 %2$@예요"
-          }
-        }
-      }
-    },
-    "%@で正しく入れていたとき。%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If it was correctly entered in %1$@. %2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@으로 바르게 넣었을 때. %2$@"
-          }
-        }
-      }
-    },
-    "%@で正しく入れていたとき（%@）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If it was correctly entered in %1$@ (%2$@)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@으로 바르게 넣었을 때(%2$@)"
-          }
-        }
-      }
-    },
-    "%@と同じ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Same as %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@과(와) 같음"
-          }
-        }
-      }
-    },
-    "%@の写真がなくなり、地図から消えます。元に戻せません。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ will have no photos and will disappear from the map. This can't be undone."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@의 사진이 모두 없어져 지도에서 사라져요. 되돌릴 수 없어요."
-          }
-        }
-      }
-    },
-    "%@の時刻で入れています（%@では %@）。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entered in %1$@ time (%3$@ in %2$@)."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 시각으로 입력했어요(%2$@으로는 %3$@)."
-          }
-        }
-      }
-    },
-    "%@の時間" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ time"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 시간"
-          }
-        }
-      }
-    },
-    "%@より%@早い" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ ahead of %1$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@보다 %2$@ 빠름"
-          }
-        }
-      }
-    },
-    "%@より%@遅い" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ behind %1$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@보다 %2$@ 느림"
-          }
-        }
-      }
-    },
-    "%lld枚の写真を削除しました" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld photos deleted"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진 %lld장을 삭제했어요"
-          }
-        }
-      }
-    },
-    "2本の指で広げると、シンガポールのような小さな国まで写真が見られます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch to zoom in and see photos even in small countries like Singapore."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "두 손가락으로 벌리면 싱가포르처럼 작은 나라의 사진까지 볼 수 있어요."
-          }
-        }
-      }
-    },
-    "2本の指で広げると、小さなところの写真も見られます" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch to zoom in and see photos of small places"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "두 손가락으로 벌리면 작은 곳의 사진도 볼 수 있어요"
-          }
-        }
-      }
-    },
-    "Travory を韓国語でも使えます" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travory is now available in Korean"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travory를 한국어로도 쓸 수 있어요"
-          }
-        }
-      }
-    },
-    "iPhone の言語が韓国語のときは、アプリが韓国語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ韓国語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When your iPhone's language is Korean, the app appears in Korean. You can also switch only Travory to Korean in Settings > Travory > Language. Your trips and plans stay in the words you entered."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone의 언어가 한국어일 때는 앱이 한국어로 표시돼요. 설정 앱의 “Travory” → “언어”에서 Travory만 한국어로 바꿀 수도 있어요. 여행 계획이나 일정의 내용은 입력한 말 그대로 표시돼요."
-          }
-        }
-      }
-    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -354,7 +82,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " 부터"
+            "value" : "부터"
           }
         }
       }
@@ -370,7 +98,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " 에게 보낸 내용"
+            "value" : "에 보낸 내용"
           }
         }
       }
@@ -386,7 +114,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " 에게 보낸 일정"
+            "value" : "에 보낸 일정"
           }
         }
       }
@@ -451,38 +179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~ %@"
-          }
-        }
-      }
-    },
-    "アメリカ地図" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US Map"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미국 지도"
-          }
-        }
-      }
-    },
-    "フォトマップの写真を消しても元に戻せます" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Undo Deleting Photo Map Photos"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "포토맵 사진을 지워도 되돌릴 수 있어요"
           }
         }
       }
@@ -558,130 +254,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ".ics 파일인지 확인하고 다시 시도해 주세요."
-          }
-        }
-      }
-    },
-    "世界地図を大きく広げられます" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom In on the World Map"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세계 지도를 크게 확대할 수 있어요"
-          }
-        }
-      }
-    },
-    "予定が%@で入っています（%lld件）" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%2$lld plan is entered in %1$@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%2$lld plans are entered in %1$@"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일정 %2$lld개가 %1$@으로 들어가 있어요"
-          }
-        }
-      }
-    },
-    "写真を入れたところ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PLACES WITH PHOTOS"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진을 넣은 곳"
-          }
-        }
-      }
-    },
-    "写真を削除しました" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo deleted"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진을 삭제했어요"
-          }
-        }
-      }
-    },
-    "写真を消すと、下に「元に戻す」が数秒出ます。間違えて消しても、押せば戻ります。写真を長押しすると、すぐに消したり代表にしたりできます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you delete a photo, Undo appears at the bottom for a few seconds. Tap it to bring the photo back. Touch and hold a photo to delete it or make it the cover right away."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진을 지우면 아래에 '되돌리기'가 몇 초 동안 나와요. 잘못 지워도 누르면 돌아와요. 사진을 길게 누르면 바로 지우거나 대표 사진으로 할 수 있어요."
-          }
-        }
-      }
-    },
-    "地図。写真を入れたところは %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Map, %lld places with photos"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지도. 사진을 넣은 곳은 %lld곳"
-          }
-        }
-      }
-    },
-    "韓国地図" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korea Map"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한국 지도"
           }
         }
       }
@@ -827,7 +399,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” 다녀오셨어요"
+            "value" : "“%@”, 잘 다녀오셨어요"
           }
         }
       }
@@ -1368,6 +940,22 @@
         }
       }
     },
+    "「AI と一緒に作る」のお願いの文に、観光地やお店の営業時間と入場料も書いてもらうよう足しました。返事を取り込むと、予定のメモに入ります。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request text in Plan with AI now asks for the opening hours and admission fees of sights and shops. When you import the reply, they go into each plan's memo. Added from your feedback."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“AI와 함께 만들기”의 요청 글에 관광지나 가게의 영업시간과 입장료도 써 달라고 추가했어요. 답변을 가져오면 일정 메모에 들어가요. 요청을 받아 추가했어요."
+          }
+        }
+      }
+    },
     "「Travory で今日の予定」「Travory で次の予定」と話しかけると、旅行の予定だけでなく、日常の用事やおでかけ、記念日も時刻の順に教えます。" : {
       "localizations" : {
         "en" : {
@@ -1683,7 +1271,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "[1시간 전] 할 일의 기한이 곧이에요"
+            "value" : "[1시간 전] 할 일 기한이 얼마 남지 않았어요"
           }
         }
       }
@@ -2221,7 +1809,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에 만듦"
+            "value" : "%@에 만들기"
           }
         }
       }
@@ -2760,7 +2348,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, bought %lld of %lld"
+            "value" : "%1$@, bought %3$lld of %2$lld"
           }
         },
         "ja" : {
@@ -2772,7 +2360,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %3$lld개 중 %2$lld개 구매"
+            "value" : "%1$@, %2$lld개 중 %3$lld개 구매"
           }
         }
       }
@@ -3085,6 +2673,22 @@
         }
       }
     },
+    "%@%@。%@では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@. In %3$@: %4$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@. %3$@으로는 %4$@예요"
+          }
+        }
+      }
+    },
     "%@%@。日本時間では %@ です" : {
       "localizations" : {
         "en" : {
@@ -3285,6 +2889,54 @@
         }
       }
     },
+    "%@で入力しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@으로 입력하고 있어요"
+          }
+        }
+      }
+    },
+    "%@で入力しています。%@では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@. In %2$@ it's %3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 입력하고 있어요. %2$@에서는 %3$@예요"
+          }
+        }
+      }
+    },
+    "%@で入力しています。現地では %@ です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@. Local time is %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 입력하고 있어요. 현지에서는 %2$@예요"
+          }
+        }
+      }
+    },
     "%@で撮った写真と動画を、2秒ずつつないだ動画にできます。思い出タブから作れます。" : {
       "localizations" : {
         "en" : {
@@ -3297,6 +2949,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@에 찍은 사진과 동영상을 2초씩 이어 붙인 동영상으로 만들 수 있어요. 추억 탭에서 만들 수 있어요."
+          }
+        }
+      }
+    },
+    "%@で正しく入れていたとき。%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it was correctly entered in %1$@. %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 바르게 넣었을 때. %2$@"
+          }
+        }
+      }
+    },
+    "%@で正しく入れていたとき（%@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it was correctly entered in %1$@ (%2$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 바르게 넣었을 때(%2$@)"
           }
         }
       }
@@ -3345,6 +3029,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@에 구매"
+          }
+        }
+      }
+    },
+    "%@と同じ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@과(와) 같음"
           }
         }
       }
@@ -3666,13 +3366,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the text of a %@ booking confirmation email, or"
+            "value" : "Paste the text of a %@ booking confirmation email, or "
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 예약 확인 메일 본문을 붙여 넣거나,"
+            "value" : "%@ 예약 확인 메일 본문을 붙여 넣거나, "
+          }
+        }
+      }
+    },
+    "%@の写真がなくなり、地図から消えます。元に戻せません。" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will have no photos and will disappear from the map. This can't be undone."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 사진이 모두 없어져 지도에서 사라져요. 되돌릴 수 없어요."
           }
         }
       }
@@ -3839,6 +3556,22 @@
         }
       }
     },
+    "%@の時刻で入れています（%@では %@）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered in %1$@ time (%3$@ in %2$@)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 시각으로 입력했어요(%2$@으로는 %3$@)."
+          }
+        }
+      }
+    },
     "%@の時刻で入れています（日本時間では %@）。" : {
       "localizations" : {
         "en" : {
@@ -3857,6 +3590,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 시각으로 입력했어요(일본 시간으로는 %@)."
+          }
+        }
+      }
+    },
+    "%@の時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 시간"
           }
         }
       }
@@ -4055,6 +3804,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@까지"
+          }
+        }
+      }
+    },
+    "%@より%@早い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ ahead of %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@보다 %2$@ 빠름"
+          }
+        }
+      }
+    },
+    "%@より%@遅い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ behind %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@보다 %2$@ 느림"
           }
         }
       }
@@ -5927,6 +5708,22 @@
         }
       }
     },
+    "%lld枚の写真を削除しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld photos deleted"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 %lld장을 삭제했어요"
+          }
+        }
+      }
+    },
     "%lld枚の写真を削除しますか？" : {
       "localizations" : {
         "en" : {
@@ -6901,6 +6698,38 @@
         }
       }
     },
+    "2本の指で広げると、シンガポールのような小さな国まで写真が見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to zoom in and see photos even in small countries like Singapore."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 손가락으로 벌리면 싱가포르처럼 작은 나라의 사진까지 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "2本の指で広げると、小さなところの写真も見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to zoom in and see photos of small places"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 손가락으로 벌리면 작은 곳의 사진도 볼 수 있어요"
+          }
+        }
+      }
+    },
     "2本の指で広げると、小さな国の写真も見られます" : {
       "localizations" : {
         "en" : {
@@ -7281,6 +7110,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI와 함께 일정을 만들 수 있어요"
+          }
+        }
+      }
+    },
+    "AI に営業時間と入場料も聞きます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI now includes opening hours and fees"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI에게 영업시간과 입장료도 물어봐요"
           }
         }
       }
@@ -8699,6 +8544,22 @@
         }
       }
     },
+    "iPhone の言語が韓国語のときは、アプリが韓国語で表示されます。設定アプリの「Travory」→「言語」から、Travory だけ韓国語にすることもできます。旅行計画や予定の中身は、入れた言葉のまま出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your iPhone's language is Korean, the app appears in Korean. You can also switch only Travory to Korean in Settings > Travory > Language. Your trips and plans stay in the words you entered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone의 언어가 한국어일 때는 앱이 한국어로 표시돼요. 설정 앱의 “Travory” → “언어”에서 Travory만 한국어로 바꿀 수도 있어요. 여행 계획이나 일정의 내용은 입력한 말 그대로 표시돼요."
+          }
+        }
+      }
+    },
     "Make a memory" : {
       "localizations" : {
         "en" : {
@@ -8895,7 +8756,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro 마무리를 고르고 있어요"
+            "value" : "Pro 스타일을 골랐어요"
           }
         }
       }
@@ -9401,6 +9262,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Travory를 영어로도 쓸 수 있어요"
+          }
+        }
+      }
+    },
+    "Travory を韓国語でも使えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory is now available in Korean"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory를 한국어로도 쓸 수 있어요"
           }
         }
       }
@@ -10189,6 +10066,22 @@
         }
       }
     },
+    "アメリカ地図" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 지도"
+          }
+        }
+      }
+    },
     "ありがとうございます" : {
       "localizations" : {
         "en" : {
@@ -10309,6 +10202,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범이 없어요"
+          }
+        }
+      }
+    },
+    "アルバムの「＋」から、日本地図・韓国地図・アメリカ地図のどれでも作れます。住んでいる国の地図が先に並びます。それぞれ1つ目は無料です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + in Albums to create a Japan Map, Korea Map, or US Map, wherever you live. Your home country's map comes first. The first of each is free."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앨범의 “＋”에서 일본 지도·한국 지도·미국 지도 중 무엇이든 만들 수 있어요. 사는 나라의 지도가 먼저 나와요. 각각 첫 번째는 무료예요."
           }
         }
       }
@@ -11598,6 +11507,12 @@
             "state" : "translated",
             "value" : "Cafés"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카페"
+          }
         }
       }
     },
@@ -11916,7 +11831,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키홀더"
+            "value" : "키링"
           }
         }
       }
@@ -12351,7 +12266,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 카테고리에서 나간 뒤 삭제해요. 다른 사람의 일정은 그대로예요. 내 일정과 태그는 “나만의”로 옮겨져요."
+            "value" : "이 카테고리에서 나간 뒤 삭제해요. 다른 사람의 일정은 그대로예요. 내 일정과 태그는 “개인용”으로 옮겨져요."
           }
         }
       }
@@ -15181,7 +15096,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그 기간에 찍은 사진에서\\\n자동으로 골라요"
+            "value" : "그 기간에 찍은 사진에서\\n자동으로 골라요"
           }
         }
       }
@@ -15401,6 +15316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Packed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "많이 돌기"
           }
         }
       }
@@ -16282,7 +16203,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " 와(과)"
+            "value" : ", "
           }
         }
       }
@@ -16555,7 +16476,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "승강장·번선"
+            "value" : "타는 곳·승강장"
           }
         }
       }
@@ -16567,6 +16488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relaxed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여유롭게"
           }
         }
       }
@@ -16756,6 +16683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혼자"
           }
         }
       }
@@ -17096,6 +17029,22 @@
         }
       }
     },
+    "フォトマップの写真を消しても元に戻せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo Deleting Photo Map Photos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포토맵 사진을 지워도 되돌릴 수 있어요"
+          }
+        }
+      }
+    },
     "ふたり" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17103,6 +17052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Two of us"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘이서"
           }
         }
       }
@@ -19811,6 +19766,22 @@
         }
       }
     },
+    "世界地図を大きく広げられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom In on the World Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세계 지도를 크게 확대할 수 있어요"
+          }
+        }
+      }
+    },
     "両替したときのレートを入れてください。その通貨の費用は、すべてこのレートで%@に直して合計します。" : {
       "localizations" : {
         "en" : {
@@ -19903,7 +19874,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중"
+            "value" : "보통"
           }
         }
       }
@@ -20024,6 +19995,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정 %lld개"
+          }
+        }
+      }
+    },
+    "予定が%@で入っています（%lld件）" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld plan is entered in %1$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld plans are entered in %1$@"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 %2$lld개가 %1$@으로 들어가 있어요"
           }
         }
       }
@@ -20851,6 +20850,22 @@
         }
       }
     },
+    "予算のうち現地で使える額" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget left for the trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예산 중 현지에서 쓸 수 있는 금액"
+          }
+        }
+      }
+    },
     "予算の画面の合計に入ります。行程にも追加すると、行程の予定の金額として並びます。" : {
       "localizations" : {
         "en" : {
@@ -21449,13 +21464,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the text of a booking confirmation email, or"
+            "value" : "Paste the text of a booking confirmation email, or "
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예약 확인 메일 본문을 붙여 넣거나,"
+            "value" : "예약 확인 메일 본문을 붙여 넣거나, "
           }
         }
       }
@@ -21932,7 +21947,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대표로 하기(지도에 표시)"
+            "value" : "대표 사진으로 하기(지도에 표시)"
           }
         }
       }
@@ -22057,6 +22072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activities"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체험"
           }
         }
       }
@@ -22264,7 +22285,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "만듦"
+            "value" : "생성됨"
           }
         }
       }
@@ -22329,7 +22350,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쓰고 싶은 사진을\\\n직접 고르기"
+            "value" : "쓰고 싶은 사진을\\n직접 고르기"
           }
         }
       }
@@ -22409,7 +22430,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용 끝"
+            "value" : "사용 종료"
           }
         }
       }
@@ -22607,7 +22628,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예: 14번선"
+            "value" : "예: 14번 승강장"
           }
         }
       }
@@ -24107,7 +24128,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "들어 있는 일정과 태그는 “나만의”로 옮겨져요."
+            "value" : "들어 있는 일정과 태그는 “개인용”으로 옮겨져요."
           }
         }
       }
@@ -24123,7 +24144,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "들어 있는 일정과 태그는 “나만의”로 옮겨져요(사라지지 않아요)."
+            "value" : "들어 있는 일정과 태그는 “개인용”으로 옮겨져요(사라지지 않아요)."
           }
         }
       }
@@ -24454,7 +24475,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "입고"
+            "value" : "입차"
           }
         }
       }
@@ -25204,7 +25225,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공유를 멈춘 뒤 삭제해요. 친구 기기에서는 이 카테고리가 더 이상 업데이트되지 않아요. 내 일정과 태그는 “나만의”로 옮겨져요."
+            "value" : "공유를 멈춘 뒤 삭제해요. 친구 기기에서는 이 카테고리가 더 이상 업데이트되지 않아요. 내 일정과 태그는 “개인용”으로 옮겨져요."
           }
         }
       }
@@ -26248,6 +26269,22 @@
         }
       }
     },
+    "写真を入れたところ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PLACES WITH PHOTOS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 넣은 곳"
+          }
+        }
+      }
+    },
     "写真を入れた国と地域" : {
       "localizations" : {
         "en" : {
@@ -26308,6 +26345,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 삭제"
+          }
+        }
+      }
+    },
+    "写真を削除しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo deleted"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 삭제했어요"
           }
         }
       }
@@ -26420,6 +26473,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진을 세고 있어요…"
+          }
+        }
+      }
+    },
+    "写真を消すと、下に「元に戻す」が数秒出ます。間違えて消しても、押せば戻ります。写真を長押しすると、すぐに消したり代表にしたりできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you delete a photo, Undo appears at the bottom for a few seconds. Tap it to bring the photo back. Touch and hold a photo to delete it or make it the cover right away."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 지우면 아래에 '되돌리기'가 몇 초 동안 나와요. 잘못 지워도 누르면 돌아와요. 사진을 길게 누르면 바로 지우거나 대표 사진으로 할 수 있어요."
           }
         }
       }
@@ -26608,6 +26677,12 @@
             "state" : "translated",
             "value" : "Photo spots"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 명소"
+          }
         }
       }
     },
@@ -26654,7 +26729,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출고"
+            "value" : "출차"
           }
         }
       }
@@ -28075,6 +28150,12 @@
             "state" : "translated",
             "value" : "Friends"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구"
+          }
         }
       }
     },
@@ -28841,7 +28922,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이름과 출발일을 확인하고, 이 일정의 일정을 넣은 여행을 만들어요"
+            "value" : "이름과 출발일을 확인하고, 이 일정을 넣은 여행을 만들어요"
           }
         }
       }
@@ -29220,7 +29301,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "땅 눈보라"
+            "value" : "날림눈"
           }
         }
       }
@@ -29270,6 +29351,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지도·스크린샷·복사한 링크에서 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "地図。写真を入れたところは %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map, %lld places with photos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도. 사진을 넣은 곳은 %lld곳"
           }
         }
       }
@@ -30342,6 +30439,12 @@
             "state" : "translated",
             "value" : "Night views"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "야경"
+          }
         }
       }
     },
@@ -30593,6 +30696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With kids"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이와 함께"
           }
         }
       }
@@ -31884,6 +31993,22 @@
         }
       }
     },
+    "押すと、支払い済みか現地で払うかを選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap to choose Paid or Pay on the trip."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 결제 완료인지 현지에서 결제할지 고를 수 있어요"
+          }
+        }
+      }
+    },
     "押すと、点で見ます" : {
       "localizations" : {
         "en" : {
@@ -32546,6 +32671,22 @@
         }
       }
     },
+    "支払い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제"
+          }
+        }
+      }
+    },
     "支払いごとにレートを決められます" : {
       "localizations" : {
         "en" : {
@@ -32558,6 +32699,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결제마다 환율을 정할 수 있어요"
+          }
+        }
+      }
+    },
+    "支払い済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제 완료"
+          }
+        }
+      }
+    },
+    "支払い済みと現地で払う分を分けて出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what's paid and what's left to pay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제 완료와 현지에서 결제할 금액을 나눠서 보여 줘요"
           }
         }
       }
@@ -33005,7 +33178,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여행 책자를 책자로 만들 수 있어요"
+            "value" : "여행 책자를 PDF로 만들 수 있어요"
           }
         }
       }
@@ -33021,7 +33194,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여행 책자를 책자(PDF)로"
+            "value" : "여행 책자를 PDF로"
           }
         }
       }
@@ -33491,6 +33664,22 @@
         }
       }
     },
+    "旅行の前に払った宿や航空券は「支払い済み」にすると、費用の画面で現地で払う分と分けて合計を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark hotels and flights you paid before the trip as Paid, and the Costs screen totals them separately from what you'll pay on the trip."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 전에 결제한 숙소나 항공권을 “결제 완료”로 하면, 비용 화면에서 현지에서 결제할 금액과 나눠서 합계를 보여 줘요."
+          }
+        }
+      }
+    },
     "旅行の前後" : {
       "localizations" : {
         "en" : {
@@ -33790,7 +33979,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여행 중에 찍은 사진으로 바로 올릴 수 있는 한 장을"
+            "value" : "여행 중에 찍은 사진으로 바로 올릴 수 있는 한 장으로"
           }
         }
       }
@@ -34734,7 +34923,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "날의 시간대를 뺐어요"
+            "value" : "이 날의 시간대를 해제했어요"
           }
         }
       }
@@ -35039,6 +35228,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일본"
+          }
+        }
+      }
+    },
+    "日本・韓国・アメリカの地図も作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Japan, Korea, or US Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일본·한국·미국 지도도 만들 수 있어요"
           }
         }
       }
@@ -35414,7 +35619,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일정의 일정"
+            "value" : "일정표의 일정"
           }
         }
       }
@@ -37664,6 +37869,12 @@
             "state" : "translated",
             "value" : "Hot springs"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "온천"
+          }
         }
       }
     },
@@ -38074,6 +38285,22 @@
         }
       }
     },
+    "現地で払う" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay on the trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현지에서 결제"
+          }
+        }
+      }
+    },
     "現地の時刻のつもりで入れていたとき。%@" : {
       "localizations" : {
         "en" : {
@@ -38181,7 +38408,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "생지 바탕에 모카와 차콜. 사진이 돋보여요"
+            "value" : "미색 바탕에 모카와 차콜. 사진이 돋보여요"
           }
         }
       }
@@ -38197,7 +38424,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "생지 종이에 명조체와 주홍색"
+            "value" : "미색 종이에 명조체와 주홍색"
           }
         }
       }
@@ -39784,7 +40011,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "직장에"
+            "value" : "직장으로"
           }
         }
       }
@@ -39960,7 +40187,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나만의"
+            "value" : "개인용"
           }
         }
       }
@@ -39988,6 +40215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nature & views"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자연·풍경"
           }
         }
       }
@@ -40185,7 +40418,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "색감과 원하는 모양으로 나만의 여행 동영상을"
+            "value" : "색감과 원하는 모양으로 나만의 여행 동영상으로"
           }
         }
       }
@@ -40282,7 +40515,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쪽빛과 생지"
+            "value" : "쪽빛과 미색"
           }
         }
       }
@@ -40347,6 +40580,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가고 싶어요로 되돌리기"
+          }
+        }
+      }
+    },
+    "行ったところに写真を入れると、地図の形に写真が出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photos to the places you've been, and they appear in the shape of the map."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가 본 곳에 사진을 넣으면 지도 모양으로 사진이 표시돼요."
           }
         }
       }
@@ -40491,7 +40740,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가고 싶은 곳이\\\n있나요?"
+            "value" : "가고 싶은 곳이\\n있나요?"
           }
         }
       }
@@ -40620,7 +40869,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "갈 곳이\\\n있나요?"
+            "value" : "갈 곳이\\n있나요?"
           }
         }
       }
@@ -40732,7 +40981,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "간 해 추가"
+            "value" : "방문한 해 추가"
           }
         }
       }
@@ -40748,7 +40997,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "간 날"
+            "value" : "방문한 날"
           }
         }
       }
@@ -41338,6 +41587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sightseeing"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관광지"
           }
         }
       }
@@ -41974,6 +42229,12 @@
             "state" : "translated",
             "value" : "Shopping"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쇼핑"
+          }
         }
       }
     },
@@ -42140,6 +42401,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비용 메모(예: ○○카드·현금·수수료 포함)"
+          }
+        }
+      }
+    },
+    "費用の画面で費用を押し、「支払い済み」を選ぶと、支払い済みと現地で払う分の合計を分けて出します。予算を決めていれば、予算のうち現地で使える額も出るので、持っていくお金の目安になります。ご要望をいただいて追加しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a cost in the Costs screen and choose Paid to see separate totals for what's already paid and what you'll pay on the trip. With a budget, you also see how much of it is left for the trip, so you know how much money to bring. Added from your feedback."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면에서 비용을 누르고 “결제 완료”를 고르면, 결제 완료와 현지에서 결제할 금액의 합계를 나눠서 보여 줘요. 예산을 정했다면 예산 중 현지에서 쓸 수 있는 금액도 나와서 챙겨 갈 돈의 기준이 돼요. 요청을 받아 추가했어요."
           }
         }
       }
@@ -43604,6 +43881,12 @@
             "state" : "translated",
             "value" : "Rainy-day options"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비 와도 즐길 수 있는 곳"
+          }
         }
       }
     },
@@ -43759,6 +44042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "숨김"
+          }
+        }
+      }
+    },
+    "韓国地図" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korea Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국 지도"
           }
         }
       }
@@ -43995,6 +44294,12 @@
             "state" : "translated",
             "value" : "Food"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맛집 탐방"
+          }
         }
       }
     },
@@ -44090,7 +44395,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "알릴 때"
+            "value" : "알림 시점"
           }
         }
       }
@@ -44123,7 +44428,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먹"
+            "value" : "먹색"
           }
         }
       }

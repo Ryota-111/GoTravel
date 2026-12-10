@@ -262,14 +262,15 @@ enum WorldMapRenderer {
     /// 地図の点 → 画面の点は `offset + 点 × scale`
     static func draw(in context: GraphicsContext, size: CGSize, scale: CGFloat, offset: CGPoint,
                      map: PhotoMapShapes = .world,
-                     covers: [String: UIImage], large: [String: UIImage] = [:], ink: Color, accent: Color) {
+                     covers: [String: UIImage], large: [String: UIImage] = [:], ink: Color, accent: Color,
+                     landOpacity: Double = 0.12, drawsBorders: Bool = true) {
         var context = context
         context.translateBy(x: offset.x, y: offset.y)
         context.scaleBy(x: scale, y: scale)
         // 画面に入る範囲（地図の座標）。外の国は描かない
         let visible = CGRect(x: -offset.x / scale, y: -offset.y / scale,
                              width: size.width / scale, height: size.height / scale)
-        let land = ink.opacity(0.12)
+        let land = ink.opacity(landOpacity)
         // 離して描いた島（アラスカ・ハワイなど）の枠
         for inset in map.insets where inset.intersects(visible) {
             context.stroke(Path(roundedRect: inset, cornerRadius: 4 / scale), with: .color(ink.opacity(0.25)), lineWidth: 0.8 / scale)
@@ -279,7 +280,7 @@ enum WorldMapRenderer {
             guard let thumbnail = covers[country.code] else {
                 context.fill(country.path, with: .color(land))
                 // 区画の地図（韓国・アメリカ）は、隣との境が分かるよう線を引く
-                if !map.isWorld {
+                if !map.isWorld && drawsBorders {
                     context.stroke(country.path, with: .color(ink.opacity(0.22)), lineWidth: 0.6 / scale)
                 }
                 continue
@@ -334,6 +335,9 @@ struct WorldMapCanvas: View {
     let covers: [String: UIImage]
     let ink: Color
     let accent: Color
+    /// 写真の無いところの濃さ。小さな絵（新しいアルバムの種類）では濃くして、境の線は引かない（4.2）
+    var landOpacity: Double = 0.12
+    var drawsBorders = true
     let onTap: (String) -> Void
 
     var body: some View {
@@ -343,7 +347,8 @@ struct WorldMapCanvas: View {
                                  y: (geo.size.height - map.canvas.height * scale) / 2)
             Canvas { context, size in
                 WorldMapRenderer.draw(in: context, size: size, scale: scale, offset: offset,
-                                      map: map, covers: covers, ink: ink, accent: accent)
+                                      map: map, covers: covers, ink: ink, accent: accent,
+                                      landOpacity: landOpacity, drawsBorders: drawsBorders)
             }
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { value in
