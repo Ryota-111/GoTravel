@@ -92,27 +92,4 @@ struct RegionPhotoMapTests {
         CurrencyCatalog.setUpPreferredCurrencyIfNeeded(defaults: yen, regionCurrency: "JPY", isJapanese: false)
         #expect(yen.string(forKey: CurrencyCatalog.preferredTripCurrencyKey) == nil)
     }
-
-    nonisolated static var folder: String? { ProcessInfo.processInfo.environment["TRAVORY_WIDGET_SHOTS"] }
-
-    @Test(.enabled(if: folder != nil)) func shot() throws {
-        let photo = try #require(UIImage(contentsOfFile: "/private/tmp/claude-501/-Users-ryotafujitsuka-Library-Mobile-Documents-com-apple-CloudDocs-SwiftUI-GoTravel/6dc18b45-6c95-4751-8c6c-244c09707c48/scratchpad/cover.jpg"))
-        let sets: [(String, PhotoMapShapes, [String])] = [
-            ("korea", .korea, ["KR-41", "KR-49", "KR-26", "KR-27"]),
-            ("usa", .usa, ["US-CA", "US-NY", "US-HI", "US-TX", "US-DC", "US-AK"]),
-        ]
-        for (name, map, codes) in sets {
-            let covers = Dictionary(uniqueKeysWithValues: codes.map { ($0, photo) })
-            for dark in [false, true] {
-                let view = WorldMapCanvas(map: map, covers: covers, ink: dark ? .white : .black, accent: .blue, onTap: { _ in })
-                    .frame(width: 390, height: 390 * map.canvas.height / map.canvas.width)
-                    .padding(8)
-                    .background(dark ? Color.black : Color(white: 0.97))
-                let renderer = ImageRenderer(content: view)
-                renderer.scale = 3
-                let data = try #require(renderer.uiImage?.pngData())
-                try data.write(to: URL(fileURLWithPath: Self.folder!).appendingPathComponent(name + (dark ? "_dark.png" : ".png")))
-            }
-        }
-    }
 }
