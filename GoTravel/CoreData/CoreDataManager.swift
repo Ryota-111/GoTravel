@@ -2,6 +2,7 @@ import Foundation
 import CoreData
 import CloudKit
 import Combine
+import UIKit
 
 /// Core DataとCloudKitの自動同期を管理するマネージャー
 class CoreDataManager: ObservableObject {
@@ -168,15 +169,25 @@ class CoreDataManager: ObservableObject {
         return true
     }
 
+    /// 開発者に送った最後の理由。同じ理由で開き直しに失敗するたびに送らないため
+    private var reportedLoadFailure: StoreLoadFailure?
+
     private func recordLoadFailure(_ error: NSError) {
         let failure = StoreLoadFailure(error, availableCapacity: Self.availableCapacity())
-        let isNew = storeLoadFailure != failure
         storeLoadFailure = failure
-        // 同じ理由で開き直しに失敗するたびに送らない。
-        // 端末のロックで読めなかっただけのとき（ロックが解ければ開ける）は送らない（3.8）
-        if isNew && !failure.isDeviceLocked {
-            DiagnosticsReporter.shared.report(failure.diagnosticText)
-        }
+        // 端末のロックで読めなかっただけのとき（ロックが解ければ開ける）は送らない（3.8）。
+        // SQLite の番号だけでは決めきれない（ロック中は 23 のほかに 4618 も来る）ので、
+        // いまロックで中身が読めない状態かどうかも見る（4.2）。ロックが解けても開けなければ、そのとき送る
+        guard !failure.isDeviceLocked, Self.isProtectedDataAvailable() else { return }
+        guard reportedLoadFailure != failure else { return }
+        reportedLoadFailure = failure
+        DiagnosticsReporter.shared.report(failure.diagnosticText)
+    }
+
+    /// ロックが解けていて、守られたファイルを読める状態か。分からないときは読めるとみなす（報告を止めすぎないため）
+    private static func isProtectedDataAvailable() -> Bool {
+        guard Thread.isMainThread else { return true }
+        return MainActor.assumeIsolated { UIApplication.shared.isProtectedDataAvailable }
     }
 
     private static func availableCapacity() -> Int64? {
