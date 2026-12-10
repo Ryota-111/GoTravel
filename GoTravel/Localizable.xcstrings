@@ -231,6 +231,22 @@
         }
       }
     },
+    "2本の指で広げると、シンガポールのような小さな国まで写真が見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to zoom in and see photos even in small countries like Singapore."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 손가락으로 벌리면 싱가포르처럼 작은 나라의 사진까지 볼 수 있어요."
+          }
+        }
+      }
+    },
     "2本の指で広げると、小さなところの写真も見られます" : {
       "localizations" : {
         "en" : {
@@ -455,6 +471,22 @@
         }
       }
     },
+    "フォトマップの写真を消しても元に戻せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo Deleting Photo Map Photos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포토맵 사진을 지워도 되돌릴 수 있어요"
+          }
+        }
+      }
+    },
     "・" : {
       "localizations" : {
         "en" : {
@@ -530,6 +562,22 @@
         }
       }
     },
+    "世界地図を大きく広げられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom In on the World Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세계 지도를 크게 확대할 수 있어요"
+          }
+        }
+      }
+    },
     "予定が%@で入っています（%lld件）" : {
       "localizations" : {
         "en" : {
@@ -586,6 +634,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진을 삭제했어요"
+          }
+        }
+      }
+    },
+    "写真を消すと、下に「元に戻す」が数秒出ます。間違えて消しても、押せば戻ります。写真を長押しすると、すぐに消したり代表にしたりできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you delete a photo, Undo appears at the bottom for a few seconds. Tap it to bring the photo back. Touch and hold a photo to delete it or make it the cover right away."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 지우면 아래에 '되돌리기'가 몇 초 동안 나와요. 잘못 지워도 누르면 돌아와요. 사진을 길게 누르면 바로 지우거나 대표 사진으로 할 수 있어요."
           }
         }
       }
