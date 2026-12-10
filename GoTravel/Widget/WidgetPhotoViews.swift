@@ -172,16 +172,27 @@ struct WidgetPhotoCompactRow: View {
     var showsDate: Bool
     var referenceDate: Date
 
+    /// 日付の欄でいちばん幅をとる日付（12月28日）を、その言語の書き方にしたもの
+    private static var widestDate: String {
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.dateFormat = AppLanguage.dateFormat("M/d", template: "Md")
+        return formatter.string(from: DateComponents(calendar: Calendar(identifier: .gregorian), year: 2026, month: 12, day: 28).date ?? Date())
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if showsDate, let day = WidgetPhotoRow.dayLabel(item.date, asOf: referenceDate) {
-                // 日付の幅をそろえて、時刻と名前の頭を縦に並べる
-                Text(day)
-                    .font(.caption2.weight(.heavy))
-                    .foregroundStyle(WidgetPhotoPalette.orange)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: 32, alignment: .leading)
+                // 日付の幅をそろえて、時刻と名前の頭を縦に並べる。幅は、いちばん長くなる「明日」か「12/28」に合わせる
+                // （決まった幅 32 では、英語の「Tomorrow」が「Tom…」と切れていた。4.2）
+                ZStack(alignment: .leading) {
+                    Text(String(localized: "明日")).hidden()
+                    Text(Self.widestDate).hidden()
+                    Text(day).foregroundStyle(WidgetPhotoPalette.orange)
+                }
+                .font(.caption2.weight(.heavy))
+                .lineLimit(1)
+                .fixedSize()
             }
             // 時刻の無い予定も、名前の頭がそろうように同じ幅をあける
             Text(item.timeText ?? "")
