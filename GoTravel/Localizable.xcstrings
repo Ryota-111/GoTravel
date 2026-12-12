@@ -42841,6 +42841,22 @@
         }
       }
     },
+    "費用の画面で「支出を足す」から入れた支出は、長押しするとすぐ削除できます。押して開く画面のいちばん下の「この支出を削除」からも消せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Costs screen, press and hold an expense you added with Add Expense to delete it right away. You can still delete it from Delete This Expense at the bottom of the expense."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면에서 “지출 추가”로 넣은 지출은 길게 누르면 바로 삭제할 수 있어요. 눌러서 여는 화면 맨 아래의 “이 지출 삭제”에서도 지울 수 있어요."
+          }
+        }
+      }
+    },
     "費用の画面で費用を押し、「支払い済み」を選ぶと、支払い済みと現地で払う分の合計を分けて出します。予算を決めていれば、予算のうち現地で使える額も出るので、持っていくお金の目安になります。ご要望をいただいて追加しました。" : {
       "localizations" : {
         "en" : {
@@ -43061,6 +43077,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "추가함"
+          }
+        }
+      }
+    },
+    "足した支出は、長押しで削除できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold an expense you added to delete it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 지출은 길게 눌러 삭제할 수 있어요."
+          }
+        }
+      }
+    },
+    "足した支出を長押しで削除できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete an expense with a long press"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 지출을 길게 눌러 삭제할 수 있어요"
           }
         }
       }
