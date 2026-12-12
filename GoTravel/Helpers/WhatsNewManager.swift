@@ -98,6 +98,8 @@ struct WhatsNew: Identifiable {
         WhatsNew(
             version: "4.3",
             items: [
+                Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のふり返りをリプレイで見られます"),
+                     detail: String(localized: "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。")),
                 Item(icon: "envelope.open", title: String(localized: "韓国語の予約メールも読み取れます"),
                      detail: String(localized: "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。")),
                 Item(icon: "airplane.arrival", title: String(localized: "海外の空港の時刻を直しました"),

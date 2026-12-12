@@ -26,6 +26,9 @@ struct TripStatsView: View {
     @State private var sharing = false
     /// 開いたときの期間（3.8。年末のふり返りから開いたときは、その年）
     var initialPeriod: TripStats.Period? = nil
+    /// 年を選んでいるとき、「リプレイで見る」を出すか（リプレイから開いたときは出さない。4.3）
+    var showsReplay = true
+    @State private var replayYear: Int?
 
     enum Metric: String, CaseIterable, Identifiable {
         case trips, days, spend
@@ -108,6 +111,7 @@ struct TripStatsView: View {
                             if period == .all { yearsSection }
                             bestSection(summary)
                             filmStrip(summary)
+                            replayButton
                             shareButton
                         }
                         .padding(.horizontal, 24)
@@ -128,6 +132,12 @@ struct TripStatsView: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .sheet(isPresented: $addingPrefectures) { VisitedPrefecturesEditor() }
+            .fullScreenCover(item: Binding(get: { replayYear.map(RecapYear.init) }, set: { replayYear = $0?.year })) { recap in
+                YearReplayView(year: recap.year, showsStatsLink: false)
+                    .environmentObject(travelPlanViewModel)
+                    .environmentObject(plansViewModel)
+                    .environmentObject(authVM)
+            }
             .sheet(isPresented: $sharing) {
                 TripStatsShareSheet(summary: summary, periodMark: periodMark, periodTitle: periodTitle,
                                     heroPlan: plan(summary.tripIds.first), longestPlan: plan(summary.longestPlanId))
@@ -484,6 +494,27 @@ struct TripStatsView: View {
 
     // MARK: - 送る
 
+    /// 年を選んでいるときだけ、その年をストーリーで見られる（4.3）
+    @ViewBuilder
+    private var replayButton: some View {
+        if showsReplay, case .year(let year) = period {
+            Button { replayYear = year } label: {
+                HStack {
+                    Image(systemName: "play.fill")
+                    Text("\(String(year))年の旅をリプレイで見る")
+                    Spacer()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(ink)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .background(Capsule().strokeBorder(ink.opacity(0.4), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 10)
+        }
+    }
+
     private var shareButton: some View {
         Button { sharing = true } label: {
             HStack {
@@ -661,7 +692,7 @@ struct TripStatsStoryCard: View {
 }
 
 /// カードを1ページずつめくって見て、そのページを送る・保存する
-private struct TripStatsShareSheet: View {
+struct TripStatsShareSheet: View {
     let summary: TripStats.Summary
     let periodMark: String
     let periodTitle: String

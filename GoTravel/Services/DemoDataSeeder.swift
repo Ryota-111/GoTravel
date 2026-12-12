@@ -140,11 +140,27 @@ enum DemoDataSeeder {
                 ScheduleItem(time: time(day(45), 10), title: tr("ロマンスカーで箱根へ", "Romancecar to Hakone", "로망스카로 하코네"), location: tr("新宿駅", "Shinjuku Station", "신주쿠역"), cost: 2470),
                 ScheduleItem(time: time(day(45), 15), title: tr("旅館にチェックイン", "Check in to the ryokan", "료칸 체크인"), location: tr("強羅", "Gora", "고라"), cost: 38000)
             ])])
+        // 起動引数 `-TravoryDemoYearReplay` のときは、その年の終わった旅行を足す（年末のリプレイを見せるため。4.3）
+        func pastTrip(_ id: String, _ title: String, _ start: Int, _ days: Int, _ lat: Double, _ lon: Double,
+                      _ photo: String, _ cost: Double, _ color: Color) -> TravelPlan {
+            TravelPlan(id: id, title: title, startDate: day(start), endDate: day(start + days - 1), destination: title,
+                       latitude: lat, longitude: lon, localImageFileName: cover(photo), cardColor: color, userId: userId,
+                       daySchedules: [DaySchedule(dayNumber: 1, date: day(start), scheduleItems: [
+                           ScheduleItem(time: time(day(start), 11), title: title, cost: cost)])])
+        }
+        let replayTrips: [TravelPlan] = ProcessInfo.processInfo.arguments.contains("-TravoryDemoYearReplay") ? [
+            pastTrip("demo-fuji", tr("富士山 河口湖", "Mt. Fuji & Lake Kawaguchi", "후지산 가와구치코"), -250, 2, 35.50, 138.76, "fuji_1", 18000, .blue),
+            pastTrip("demo-arashiyama", tr("京都 嵐山の春", "Spring in Arashiyama", "교토 아라시야마의 봄"), -230, 3, 35.01, 135.68, "p_arashiyama", 42000, .pink),
+            pastTrip("demo-okinawa-summer", tr("沖縄 夏休み", "Okinawa Summer Break", "오키나와 여름휴가"), -140, 5, 26.69, 127.88, "p_churaumi", 95000, .teal),
+            pastTrip("demo-kamakura", tr("鎌倉 日帰り", "Kamakura Day Trip", "가마쿠라 당일치기"), -110, 1, 35.32, 139.55, "kamakura", 6000, .green),
+            pastTrip("demo-oirase", tr("青森 奥入瀬渓流", "Oirase Gorge, Aomori", "아오모리 오이라세 계류"), -60, 3, 40.57, 140.95, "oirase_1", 54000, .orange),
+            pastTrip("demo-eikando", tr("京都 永観堂の紅葉", "Kyoto Autumn Leaves", "교토 에이칸도 단풍"), -25, 2, 35.01, 135.79, "p_eikando", 30000, .red)
+        ] : []
         // 起動引数 `-TravoryDemoShared` のときは、沖縄を「ゆい」と2人で共有している旅行にする
         // （SNS の紹介画像用。2人で編集・持ち物の「みんなの」と「自分の」・割り勘と精算を見せる）
         let okinawaPlan = ProcessInfo.processInfo.arguments.contains("-TravoryDemoShared")
             ? sharedOkinawa(okinawa, userId: userId, date: day(0)) : okinawa
-        for plan in [okinawaPlan, kyoto, sapporo, osaka, hakone] { _ = TravelPlanEntity.create(from: plan, context: context) }
+        for plan in [okinawaPlan, kyoto, sapporo, osaka, hakone] + replayTrips { _ = TravelPlanEntity.create(from: plan, context: context) }
         // 旅の思い出は、起動のたびにはじめから作る（前に撮ったときの文字やテンプレートが残らないように）
         for plan in [okinawa, kyoto, sapporo, osaka, hakone] {
             for kind in MemoryKind.allCases { MemoryStore.delete(planId: plan.id ?? "", kind: kind) }

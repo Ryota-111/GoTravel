@@ -179,8 +179,9 @@ struct AlbumHomeView: View {
             // 上の旅行名から、ほかの旅行にも切り替えられる
             TripDigestView(plan: plan, otherPlans: digestCandidates)
         }
-        .sheet(item: Binding(get: { recapYear.map(RecapYear.init) }, set: { recapYear = $0?.year })) { recap in
-            TripStatsView(initialPeriod: .year(recap.year))
+        // 年末のふり返りは、1枚ずつ進むリプレイで見せる（4.3）
+        .fullScreenCover(item: Binding(get: { recapYear.map(RecapYear.init) }, set: { recapYear = $0?.year })) { recap in
+            YearReplayView(year: recap.year)
                 .environmentObject(travelPlanViewModel)
                 .environmentObject(plansViewModel)
                 .environmentObject(authVM)
@@ -399,7 +400,7 @@ struct AlbumHomeView: View {
                         Text("\(String(year))年の旅をふり返る")
                             .font(.headline)
                             .foregroundColor(accentColor)
-                        Text("行った県・旅の日数を1枚にまとめて、ストーリーに載せられます")
+                        Text("旅の回数や行った場所を、ランキングでふり返ります")
                             .font(.caption)
                             .foregroundColor(themeManager.currentTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -424,11 +425,6 @@ struct AlbumHomeView: View {
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(mainColor.opacity(0.12)))
-    }
-
-    private struct RecapYear: Identifiable {
-        let year: Int
-        var id: Int { year }
     }
 
     private func sectionTitle(_ title: String) -> some View {

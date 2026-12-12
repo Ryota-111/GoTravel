@@ -4080,6 +4080,38 @@
         }
       }
     },
+    "%@年、旅に出たのは" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@, you took"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년에 떠난 여행은"
+          }
+        }
+      }
+    },
+    "%@年の旅を、ふり返ろう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's look back on your travels in %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년의 여행을 돌아봐요"
+          }
+        }
+      }
+    },
     "%@年の旅をふり返る" : {
       "localizations" : {
         "en" : {
@@ -4092,6 +4124,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@년 여행 돌아보기"
+          }
+        }
+      }
+    },
+    "%@年の旅をリプレイで見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Your %@ Travel Replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년 여행 리플레이 보기"
           }
         }
       }
@@ -6842,6 +6890,22 @@
         }
       }
     },
+    "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In December, the year-in-review in Memories now plays as a replay that moves on by itself. See how many trips you took, rankings of your longest trips and top places, the months you traveled, and what you spent. At the end, share it as a card."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12월에 추억 탭에 나오는 “○년 여행 돌아보기”를 한 장씩 자동으로 넘어가는 리플레이로 바꿨어요. 여행 횟수, 길었던 여행과 자주 간 곳 랭킹, 여행을 떠난 달, 쓴 금액을 차례로 보여 줘요. 마지막에는 카드로 보낼 수 있어요."
+          }
+        }
+      }
+    },
     "19種と、アプリのアイコン" : {
       "localizations" : {
         "en" : {
@@ -9122,6 +9186,22 @@
         }
       }
     },
+    "TRAVORY REPLAY" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVORY REPLAY"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVORY REPLAY"
+          }
+        }
+      }
+    },
     "Travory から入れた予定です。直すときは Travory で直してください。" : {
       "localizations" : {
         "en" : {
@@ -10462,6 +10542,22 @@
         }
       }
     },
+    "いちばん旅に出たのは%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your busiest month was %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 많이 떠난 달은 %@"
+          }
+        }
+      }
+    },
     "いちばん近い旅行の日にちと、次の予定を教えます。" : {
       "localizations" : {
         "en" : {
@@ -10996,6 +11092,34 @@
         }
       }
     },
+    "おでかけも%lld回" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Plus %lld outing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Plus %lld outings"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나들이도 %lld번"
+          }
+        }
+      }
+    },
     "おまかせ" : {
       "localizations" : {
         "en" : {
@@ -11156,6 +11280,22 @@
         }
       }
     },
+    "お金をかけた旅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Biggest Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돈을 많이 쓴 여행"
+          }
+        }
+      }
+    },
     "お願い（あれば）" : {
       "localizations" : {
         "en" : {
@@ -11184,6 +11324,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "요청 글"
+          }
+        }
+      }
+    },
+    "カードにして送る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share as a Card"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드로 보내기"
           }
         }
       }
@@ -16465,6 +16621,34 @@
         }
       }
     },
+    "のべ%lld日、旅先で過ごしました" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld day on the road."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld days on the road."
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 %lld일을 여행지에서 보냈어요"
+          }
+        }
+      }
+    },
     "のべ日数" : {
       "localizations" : {
         "en" : {
@@ -17885,6 +18069,22 @@
         }
       }
     },
+    "また来年も、いい旅を。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's to more great trips next year."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내년에도 좋은 여행 되세요."
+          }
+        }
+      }
+    },
     "まだ金額が登録されていません" : {
       "localizations" : {
         "en" : {
@@ -18558,6 +18758,22 @@
         }
       }
     },
+    "もう一度見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Again"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보기"
+          }
+        }
+      }
+    },
     "もう一度読み込む" : {
       "localizations" : {
         "en" : {
@@ -18875,6 +19091,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "자주 가는 현"
+          }
+        }
+      }
+    },
+    "よく行った場所ランキング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Top Places"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 간 곳 랭킹"
           }
         }
       }
@@ -27646,6 +27878,22 @@
         }
       }
     },
+    "前へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전"
+          }
+        }
+      }
+    },
     "前回 %@" : {
       "localizations" : {
         "en" : {
@@ -29178,6 +29426,22 @@
         }
       }
     },
+    "回の旅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번"
+          }
+        }
+      }
+    },
     "回数" : {
       "localizations" : {
         "en" : {
@@ -29254,6 +29518,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "나라와 지역"
+          }
+        }
+      }
+    },
+    "国と地域 %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld country or region"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld countries & regions"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나라와 지역 %lld곳"
           }
         }
       }
@@ -31273,6 +31565,22 @@
         }
       }
     },
+    "年末のふり返りをリプレイで見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your year in travel as a replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연말 돌아보기를 리플레이로 볼 수 있어요"
+          }
+        }
+      }
+    },
     "年額" : {
       "localizations" : {
         "en" : {
@@ -33135,6 +33443,38 @@
         }
       }
     },
+    "旅に使った金額" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent on Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행에 쓴 금액"
+          }
+        }
+      }
+    },
+    "旅に出た月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Months You Traveled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 떠난 달"
+          }
+        }
+      }
+    },
     "旅のしおり" : {
       "localizations" : {
         "en" : {
@@ -33339,6 +33679,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행 동영상을 원하는 색감과 모양으로"
+          }
+        }
+      }
+    },
+    "旅の回数" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 횟수"
+          }
+        }
+      }
+    },
+    "旅の回数や行った場所を、ランキングでふり返ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look back on your trips and places with rankings"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 횟수와 가 본 곳을 랭킹으로 돌아봐요"
           }
         }
       }
@@ -42029,6 +42401,22 @@
         }
       }
     },
+    "詳しい記録を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Full Stats"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자세한 기록 보기"
+          }
+        }
+      }
+    },
     "詳細を見る" : {
       "localizations" : {
         "en" : {
@@ -43725,6 +44113,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가마쿠라 산책"
+          }
+        }
+      }
+    },
+    "長かった旅ランキング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Longest Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길었던 여행 랭킹"
           }
         }
       }
