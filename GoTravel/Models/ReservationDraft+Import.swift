@@ -21,10 +21,10 @@ extension ReservationDraft {
     ///
     /// 時刻が書いていない日付には仮の時刻を入れ、そのことを `notes` に残す
     /// - Parameter destinationTimeZone: 旅行の目的地の時間帯。日本と時差があるときだけ渡す
-    /// - Parameter tripCurrency: 旅行の通貨（3.1）。円でなければ、メールの金額（円）を円の外貨として入れる
-    /// - Parameter yenRate: その旅行で前に入れた「1 円 = いくら」。無ければレートは空のまま
+    /// - Parameter tripCurrency: 旅行の通貨（3.1）。メールの金額の通貨（円・ウォン）と違えば、外貨として入れる
+    /// - Parameter costRate: その旅行で前に入れたメールの金額の通貨のレート。無ければレートは空のまま
     func makeReservation(destinationTimeZone: TimeZone?, tripCurrency: String = CurrencyCatalog.yen,
-                         yenRate: Double? = nil) -> ImportedReservation {
+                         costRate: Double? = nil) -> ImportedReservation {
         // 目的地が海外でなければ、住んでいる地域の時計（選んでいなければ日本時間。4.2）
         let local = destinationTimeZone ?? ScheduleClock.referenceTimeZone
         var notes: [String] = []
@@ -32,15 +32,16 @@ extension ReservationDraft {
         var reservation = Reservation(kind: kind)
         reservation.confirmationNumber = confirmationNumber
         reservation.cost = cost
-        if tripCurrency != CurrencyCatalog.yen, let cost {
-            let foreign = ForeignCost(currencyCode: CurrencyCatalog.yen, rate: yenRate, amount: cost)
+        if tripCurrency != costCurrency, let cost {
+            let foreign = ForeignCost(currencyCode: costCurrency, rate: costRate, amount: cost)
             reservation.foreignCost = foreign
             reservation.cost = foreign.baseAmount(in: tripCurrency)
         }
         if kind.usesRoute {
             reservation.transportNumber = transportNumber
-            reservation.departurePlace = departurePlace
-            reservation.arrivalPlace = arrivalPlace
+            // 空港の名前は、時計を決めたあとで使う人の言語の書き方にする（4.3）
+            reservation.departurePlace = departurePlace.map { Self.displayPlace($0) }
+            reservation.arrivalPlace = arrivalPlace.map { Self.displayPlace($0) }
             reservation.seat = seat
         } else {
             reservation.title = title
@@ -150,6 +151,45 @@ extension ReservationDraft {
             return ScheduleClock.legacyTimeZone
         }
         return nil
+    }
+
+    /// 読み取りの空港の名前（日本語）の、英語と韓国語の書き方（4.3）。
+    /// 読み取りと時計は日本語の名前で決め、予約に入れるときだけ使う人の言語にする
+    private static let airportNames: [String: (en: String, ko: String)] = [
+        "羽田空港": ("Haneda Airport", "하네다공항"), "成田空港": ("Narita Airport", "나리타공항"),
+        "伊丹空港": ("Itami Airport", "이타미공항"), "関西空港": ("Kansai Airport", "간사이공항"),
+        "神戸空港": ("Kobe Airport", "고베공항"), "中部空港": ("Chubu Centrair Airport", "주부공항"),
+        "新千歳空港": ("New Chitose Airport", "신치토세공항"), "福岡空港": ("Fukuoka Airport", "후쿠오카공항"),
+        "那覇空港": ("Naha Airport", "나하공항"), "鹿児島空港": ("Kagoshima Airport", "가고시마공항"),
+        "仙台空港": ("Sendai Airport", "센다이공항"), "広島空港": ("Hiroshima Airport", "히로시마공항"),
+        "石垣空港": ("Ishigaki Airport", "이시가키공항"), "宮古空港": ("Miyako Airport", "미야코공항"),
+        "長崎空港": ("Nagasaki Airport", "나가사키공항"), "熊本空港": ("Kumamoto Airport", "구마모토공항"),
+        "小松空港": ("Komatsu Airport", "고마쓰공항"), "松山空港": ("Matsuyama Airport", "마쓰야마공항"),
+        "高松空港": ("Takamatsu Airport", "다카마쓰공항"), "函館空港": ("Hakodate Airport", "하코다테공항"),
+        "ホノルル空港": ("Honolulu Airport", "호놀룰루공항"),
+        "仁川空港": ("Incheon Airport", "인천공항"), "金浦空港": ("Gimpo Airport", "김포공항"),
+        "釜山空港": ("Gimhae Airport", "김해공항"), "済州空港": ("Jeju Airport", "제주공항"),
+        "大邱空港": ("Daegu Airport", "대구공항"), "清州空港": ("Cheongju Airport", "청주공항"),
+        "台北桃園空港": ("Taoyuan Airport", "타오위안공항"), "台北松山空港": ("Songshan Airport", "쑹산공항"),
+        "高雄空港": ("Kaohsiung Airport", "가오슝공항"), "台中空港": ("Taichung Airport", "타이중공항"),
+        "香港空港": ("Hong Kong Airport", "홍콩공항"), "上海浦東空港": ("Shanghai Pudong Airport", "상하이 푸둥공항"),
+        "北京空港": ("Beijing Capital Airport", "베이징 서우두공항"),
+        "シンガポール空港": ("Singapore Changi Airport", "싱가포르 창이공항"),
+        "バンコク空港": ("Suvarnabhumi Airport", "수완나품공항"), "マニラ空港": ("Manila Airport", "마닐라공항"),
+        "セブ空港": ("Mactan-Cebu Airport", "막탄세부공항"), "ダナン空港": ("Da Nang Airport", "다낭공항"),
+        "ハノイ空港": ("Noi Bai Airport", "노이바이공항"), "ホーチミン空港": ("Tan Son Nhat Airport", "떤선녓공항"),
+        "パリ空港": ("Charles de Gaulle Airport", "샤를 드골공항"), "ロンドン空港": ("Heathrow Airport", "히스로공항"),
+        "ロサンゼルス空港": ("Los Angeles Airport", "로스앤젤레스공항"),
+        "サンフランシスコ空港": ("San Francisco Airport", "샌프란시스코공항"),
+        "ニューヨーク空港": ("JFK Airport", "JFK공항"), "グアム空港": ("Guam Airport", "괌공항")
+    ]
+
+    /// 使う人の言語での空港の名前。一覧に無い場所（駅など）はそのまま
+    static func displayPlace(_ place: String, language: String = AppLanguage.code) -> String {
+        guard let names = airportNames[place] else { return place }
+        if language.hasPrefix("ko") { return names.ko }
+        if language.hasPrefix("en") { return names.en }
+        return place
     }
 
     /// ひらがな・カタカナ・漢字か

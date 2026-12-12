@@ -1052,6 +1052,22 @@
         }
       }
     },
+    "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Bookings now reads confirmation emails in Korean for flights, hotels, activities, parking, and more. Amounts in won stay in won, and airport names appear in your language."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“예약 가져오기”에서 한국어로 된 항공권·숙소·체험·주차장 등의 예약 확인 메일도 읽을 수 있어요. 원화 금액은 원화 그대로 들어가고, 공항 이름은 사용 중인 언어로 들어가요."
+          }
+        }
+      }
+    },
     "「保存」をタップして完了" : {
       "localizations" : {
         "en" : {
@@ -44090,6 +44106,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한국 지도"
+          }
+        }
+      }
+    },
+    "韓国語の予約メールも読み取れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads booking emails in Korean"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국어 예약 메일도 읽을 수 있어요"
           }
         }
       }

@@ -24,8 +24,10 @@ struct ReservationDraft: Equatable {
     var end: DateComponents?
     /// 年が書いていなかったので補った。画面で確かめてもらう
     var guessedYear = false
-    /// 支払った金額（円）。1通に複数の予約があるときは、1件目にだけ入れる（合計なので）
+    /// 支払った金額。1通に複数の予約があるときは、1件目にだけ入れる（合計なので）
     var cost: Double?
+    /// 金額の通貨。韓国語のメールの「원」「₩」はウォン（4.3）。書いていなければ円
+    var costCurrency: String = CurrencyCatalog.yen
     /// 座席（「23A」「5号車6番E席」。3.8）。飛行機・電車・バス・船だけ
     var seat: String?
 }
@@ -67,16 +69,20 @@ enum ReservationEmailParser {
             drafts = [periodDraft(kind: .hotel, in: text, events: events,
                                   startWords: ["チェックイン", "宿泊日", "到着日", "check-in", "check in", "arrival", "arrive",
                                                // 「到着予定時刻：18:00」。チェックインの時刻が無い宿の目安（3.8）
-                                               "到着予定時刻", "到着予定"],
-                                  endWords: ["チェックアウト", "出発日", "check-out", "check out", "departure", "depart"])]
+                                               "到着予定時刻", "到着予定",
+                                               // 韓国語（4.3）
+                                               "체크인", "입실", "도착 예정"],
+                                  endWords: ["チェックアウト", "出発日", "check-out", "check out", "departure", "depart",
+                                             "체크아웃", "퇴실"])]
         case .parking:
             drafts = [periodDraft(kind: .parking, in: text, events: events,
-                                  startWords: ["入庫", "利用開始", "駐車開始", "利用日時"],
-                                  endWords: ["出庫", "利用終了", "駐車終了"])]
+                                  startWords: ["入庫", "利用開始", "駐車開始", "利用日時", "입차", "이용 시작"],
+                                  endWords: ["出庫", "利用終了", "駐車終了", "출차", "이용 종료"])]
         case .rentalCar:
             drafts = [periodDraft(kind: .rentalCar, in: text, events: events,
-                                  startWords: ["貸出", "貸渡", "出発", "受取", "受け取り", "pick-up", "pickup", "pick up"],
-                                  endWords: ["返却", "return", "drop-off", "drop off"])]
+                                  startWords: ["貸出", "貸渡", "出発", "受取", "受け取り", "pick-up", "pickup", "pick up",
+                                               "대여", "인수", "픽업"],
+                                  endWords: ["返却", "return", "drop-off", "drop off", "반납"])]
         default:
             drafts = [singleDateDraft(kind: kind, in: text, events: events)]
         }
@@ -92,7 +98,10 @@ enum ReservationEmailParser {
         for index in drafts.indices where drafts[index].confirmationNumber == nil {
             drafts[index].confirmationNumber = confirmation
         }
-        drafts[0].cost = paidAmount(in: text)
+        if let paid = paidAmountAndCurrency(in: text) {
+            drafts[0].cost = paid.amount
+            drafts[0].costCurrency = paid.currency
+        }
         // 座席（3.8）。便・列車の数と同じだけ見つかれば順に、1件だけなら1つ目を入れる
         if kind.usesRoute {
             let found = seats(in: text)
@@ -112,20 +121,29 @@ enum ReservationEmailParser {
     /// 合計が書いていない航空券のために、運賃や領収額も最後に探す
     private static let amountLabels = ["割引後料金合計", "割引後合計", "割引後の合計", "お支払い金額", "お支払金額", "お支払額",
                                        "支払い金額", "支払金額", "ご請求額", "お支払い総額", "支払総額", "合計金額", "料金合計",
-                                       "総額", "合計", "total", "領収額", "発売額", "運賃額", "航空券代金",
+                                       "総額", "合計",
+                                       // 韓国語（4.3）。「결제 금액」はクーポンやポイントを引いた後
+                                       "총 결제 금액", "총 결제금액", "최종 결제 금액", "최종 결제금액", "결제 금액", "결제금액",
+                                       "총 금액", "총금액", "총 요금", "총액", "합계",
+                                       "total", "領収額", "発売額", "運賃額", "航空券代金",
                                        // カーシェア（Times CAR）の「課金予定料金」（3.8）
                                        "課金予定料金", "利用予定料金", "運賃",
                                        // 宿の代金（合計が無いとき。3.8）
                                        "宿泊代金", "宿泊料金"]
 
-    /// 支払った金額（円）。ラベルの後ろ（改行1つまで）にある最初の円の金額を使う。
+    /// 支払った金額。ラベルの後ろ（改行1つまで）にある最初の円かウォンの金額を使う。
     /// 小計や1枚あたりの値段を拾わないよう、ラベルの無い金額は使わない。
-    /// 円以外（ドル・ユーロ）は、予算が円なので読まない
+    /// ドル・ユーロは、書き方がまちまちなので読まない
     static func paidAmount(in text: String) -> Double? {
+        paidAmountAndCurrency(in: text)?.amount
+    }
+
+    /// 金額と通貨。ウォンは「₩」「원」「KRW」（4.3）、円は「¥」「円」「JPY」「엔」
+    static func paidAmountAndCurrency(in text: String) -> (amount: Double, currency: String)? {
         // 「【合　計】」のように、字のあいだに空白を入れて幅をそろえたラベルも読む（3.8。アパホテル）
         let text = text.replacingOccurrences(of: #"合[ \t\u3000]+計"#, with: "合計", options: .regularExpression)
         let ns = text as NSString
-        let amount = #"^[^\n]{0,30}?(?:\n[^\n]{0,30}?)?(?:[¥￥]\s?([\d,]+)|([\d,]+)\s?円|JPY\s?([\d,]+)|·\s?(\d{1,3}(?:,\d{3})+|\d{3,})(?=\s?[(（\n]|\s*\z))"#
+        let amount = #"^[^\n]{0,30}?(?:\n[^\n]{0,30}?)?(?:[¥￥]\s?([\d,]+)|([\d,]+)\s?円|JPY\s?([\d,]+)|·\s?(\d{1,3}(?:,\d{3})+|\d{3,})(?=\s?[(（\n]|\s*\z)|([\d,]+)\s?엔|[₩￦]\s?([\d,]+)|([\d,]+)\s?원|KRW\s?([\d,]+)|([\d,]+)\s?KRW)"#
         guard let amountRegex = try? NSRegularExpression(pattern: amount, options: [.caseInsensitive]) else { return nil }
 
         for label in amountLabels {
@@ -145,11 +163,13 @@ enum ReservationEmailParser {
                 let restNS = rest as NSString
                 guard let match = amountRegex.firstMatch(in: rest, range: NSRange(location: 0, length: restNS.length)) else { continue }
                 // 4つ目は、写真から読んだ文字で「¥」が「·」に化けたもの（「Total·4,000(inc.tax)」）
-                for group in 1...4 {
+                for group in 1...9 {
                     let range = match.range(at: group)
                     guard range.location != NSNotFound else { continue }
                     let digits = restNS.substring(with: range).replacingOccurrences(of: ",", with: "")
-                    if let value = Double(digits), value > 0 { return value }
+                    if let value = Double(digits), value > 0 {
+                        return (value, group >= 6 ? "KRW" : CurrencyCatalog.yen)
+                    }
                 }
             }
         }
@@ -241,22 +261,31 @@ enum ReservationEmailParser {
         let eTicket = flightCount > 0 ? score(["eチケット", "electronic ticket", "e-ticket", "itinerary", "航空券"]) : 0
 
         let scores: [(Reservation.Kind, Int)] = [
-            (.flight, flightCount * 3 + eTicket + score(["便名", "搭乗", "フライト", "航空", "空港", "flight", "boarding", "airline", "airport"])),
-            (.train, trainCount * 3 + score(["新幹線", "号車", "乗車", "列車", "えきねっと", "スマートex", "ex予約"])),
+            (.flight, flightCount * 3 + eTicket + score(["便名", "搭乗", "フライト", "航空", "空港", "flight", "boarding", "airline", "airport",
+                                                                     // 韓国語（4.3）
+                                                                     "항공", "편명", "탑승", "공항"])),
+            (.train, trainCount * 3 + score(["新幹線", "号車", "乗車", "列車", "えきねっと", "スマートex", "ex予約",
+                                             "신칸센", "열차", "호차", "ktx", "srt", "코레일"])),
             // バス・船（3.8）。「乗車」は電車と同じなので、バス・船の言葉で決める
-            (.bus, score(["高速バス", "夜行バス", "バスタ", "バス停", "バスのご予約", "バス予約", "ハイウェイバス", "willer", "highway bus", "express bus"]) * 2),
-            (.ferry, score(["フェリー", "乗船", "出航", "出港", "船便", "ferry"]) * 2),
-            (.hotel, score(["チェックイン", "チェックアウト", "宿泊", "ご宿泊", "泊", "check-in", "check-out", "check in", "hotel", "night", "accommodation", "airbnb"])),
-            (.rentalCar, score(["レンタカー", "貸出", "貸渡", "返却", "車種", "rent a car", "rental car", "car rental", "pick-up", "drop-off", "vehicle"])),
+            (.bus, score(["高速バス", "夜行バス", "バスタ", "バス停", "バスのご予約", "バス予約", "ハイウェイバス", "willer", "highway bus", "express bus",
+                            "고속버스", "시외버스", "야간버스", "버스 예매", "버스터미널"]) * 2),
+            (.ferry, score(["フェリー", "乗船", "出航", "出港", "船便", "ferry", "페리", "여객선", "승선"]) * 2),
+            (.hotel, score(["チェックイン", "チェックアウト", "宿泊", "ご宿泊", "泊", "check-in", "check-out", "check in", "hotel", "night", "accommodation", "airbnb",
+                            "체크인", "체크아웃", "숙박", "숙소", "호텔", "객실", "입실", "퇴실"])),
+            (.rentalCar, score(["レンタカー", "貸出", "貸渡", "返却", "車種", "rent a car", "rental car", "car rental", "pick-up", "drop-off", "vehicle",
+                                "렌터카", "렌트카", "반납", "차종"])),
             // 「駐車場」だけでは決めない。宿やレストランの案内にも駐車場のことが書いてあるため
-            (.parking, score(["入庫", "出庫", "駐車予約", "駐車場の予約", "駐車場予約", "akippa", "特p", "軒先パーキング", "タイムズのb"]) * 2),
+            (.parking, score(["入庫", "出庫", "駐車予約", "駐車場の予約", "駐車場予約", "akippa", "特p", "軒先パーキング", "タイムズのb",
+                              "입차", "출차", "주차 예약", "주차장 예약"]) * 2),
             // 「来店」だけでは決めない。体験や来店予約、店頭での受け取りでも使う言葉のため
-            (.restaurant, score(["レストラン", "ご来店日時", "ディナー", "ランチ", "お席", "コース料理", "restaurant", "dinner", "lunch", "table for", "party of", "opentable"])),
+            (.restaurant, score(["レストラン", "ご来店日時", "ディナー", "ランチ", "お席", "コース料理", "restaurant", "dinner", "lunch", "table for", "party of", "opentable",
+                                 "레스토랑", "식당", "방문 일시", "방문일시", "디너", "런치", "캐치테이블", "테이블링"])),
             // 来店予約・入場予約・体験・施設の予約はチケットとして扱う
             (.ticket, score(["入場", "チケット", "公演", "開演", "体験", "ツアー", "アクティビティ", "開始時間",
-                             "整理番号", "当選", "先着", "入場券", "eチケット", "パスポート", "入園", "利用人数", "ticket", "admission", "tour", "activity", "klook", "viator", "getyourguide"])),
+                             "整理番号", "当選", "先着", "入場券", "eチケット", "パスポート", "入園", "利用人数", "ticket", "admission", "tour", "activity", "klook", "viator", "getyourguide",
+                             "입장", "티켓", "공연", "체험", "투어", "액티비티", "관람", "클룩", "마이리얼트립", "kkday", "바우처"])),
             // 注文の受け取り（ケーキなど）は、どの種類にも当てはまらないので「その他」
-            (.other, score(["ご注文", "受取り", "受け取り", "テイクアウト", "オーダー"]))
+            (.other, score(["ご注文", "受取り", "受け取り", "テイクアウト", "オーダー", "주문"]))
         ]
         guard let best = scores.max(by: { $0.1 < $1.1 }), best.1 > 0 else { return .other }
         return best.0
@@ -372,7 +401,10 @@ enum ReservationEmailParser {
     /// 日付の直前（同じ行、または日付だけの行ならその前の行）にこれがあれば、予約の日時ではない
     private static let administrativeWords = ["受付日", "予約受付", "お支払い日", "お支払日", "支払日", "支払期限",
                                               "お支払期限", "購入日", "申込日", "お申込日", "注文日", "送信日",
-                                              "発行日", "発送日", "キャンセル", "期限"]
+                                              "発行日", "発送日", "キャンセル", "期限",
+                                              // 韓国語（4.3）。「예약일시」は来店の日時のこともあるので入れない
+                                              "결제일", "결제 일시", "결제 기한", "결제기한", "구매일", "주문일", "주문 일시",
+                                              "발행일", "발권일", "접수일", "신청일", "예약 접수", "취소", "기한", "환불"]
 
     /// 英語の文面での同じ手がかり。大文字・小文字を区別せずに見る
     private static let englishAdministrativeWords = ["booked on", "booking date", "booking made", "order date", "ordered on",
@@ -381,7 +413,9 @@ enum ReservationEmailParser {
     private static let reservationLabelWords = ["チェックイン", "チェックアウト", "来店", "出発", "到着", "返却",
                                                 "貸出", "乗車", "搭乗", "開催", "入園", "受取", "受け取り", "宿泊",
                                                 "check-in", "check in", "check-out", "check out", "arrival", "arrive",
-                                                "departure", "depart", "pick-up", "pickup", "pick up", "drop-off", "return"]
+                                                "departure", "depart", "pick-up", "pickup", "pick up", "drop-off", "return",
+                                                "체크인", "체크아웃", "입실", "퇴실", "출발", "도착", "대여", "반납", "탑승",
+                                                "승차", "방문", "이용", "입장", "입차", "출차"]
 
     private static func isAdministrative(_ range: NSRange, in ns: NSString) -> Bool {
         let lineRange = ns.lineRange(for: range)
@@ -409,13 +443,17 @@ enum ReservationEmailParser {
         let suffix = ns.substring(with: NSRange(location: end, length: min(20, lineRange.location + lineRange.length - end)))
         // 「2026年9月28日 23:59まで」「2026年5月19日以降」は期限の話
         if suffix.contains("まで") || suffix.contains("以降") { return true }
+        // 韓国語の「12월 18일까지」「이후」。ただし「12월 20일 ~ 12월 22일까지」の期間の終わりは予約の日付（4.3）
+        if suffix.contains("까지") || suffix.contains("이후"),
+           !prefix.contains(where: { "~～〜".contains($0) }), !prefix.contains("부터") { return true }
         // 「［2026/03/13 22:50:55］」のように秒まである時刻は、送信や決済の記録
         if suffix.range(of: #"^[\s(（)）\p{Han}]*\d{1,2}:\d{2}:\d{2}"#, options: .regularExpression) != nil { return true }
         return false
     }
 
     /// 年の無い「12/23」を日付として読んでよい見出し
-    private static let shortDateLabels = ["搭乗日", "乗車日", "出発日", "到着日", "利用日", "宿泊日", "来店日", "日付"]
+    private static let shortDateLabels = ["搭乗日", "乗車日", "出発日", "到着日", "利用日", "宿泊日", "来店日", "日付",
+                                          "탑승일", "출발일", "도착일", "이용일", "방문일", "날짜"]
 
     /// 本文の中の「日付（＋近くの時刻）」を、出てくる順に拾う
     static func dateTimeEvents(in text: String, referenceDate: Date) -> [DateTimeEvent] {
@@ -423,7 +461,8 @@ enum ReservationEmailParser {
         let monthFirst = numericDatesAreMonthFirst(in: text, referenceDate: referenceDate)
         let patterns: [(String, (NSTextCheckingResult) -> (y: Int?, m: Int, d: Int)?)] = [
             // 2026年10月6日 / 2026/10/06 / 2026-10-06 / 2026.10.6
-            (#"(20\d{2})\s*[年/\-.]\s*(\d{1,2})\s*[月/\-.]\s*(\d{1,2})\s*日?"#, { m in
+            // 韓国語の 2026년 10월 6일 も同じ形で読む（4.3）
+            (#"(20\d{2})\s*[年년/\-.]\s*(\d{1,2})\s*[月월/\-.]\s*(\d{1,2})\s*[日일]?"#, { m in
                 (Int(ns.substring(with: m.range(at: 1))), Int(ns.substring(with: m.range(at: 2)))!, Int(ns.substring(with: m.range(at: 3)))!)
             }),
             // 10/06/2026（アメリカ式）/ 06.10.2026（ヨーロッパ式）。どちらかは本文全体で決める
@@ -439,6 +478,10 @@ enum ReservationEmailParser {
             }),
             // 10月6日（年なし）
             (#"(?<![\d/])(\d{1,2})月\s*(\d{1,2})日"#, { m in
+                (nil, Int(ns.substring(with: m.range(at: 1)))!, Int(ns.substring(with: m.range(at: 2)))!)
+            }),
+            // 10월 6일（年なし。4.3）
+            (#"(?<![\d/])(\d{1,2})\s*월\s*(\d{1,2})\s*일"#, { m in
                 (nil, Int(ns.substring(with: m.range(at: 1)))!, Int(ns.substring(with: m.range(at: 2)))!)
             }),
             // 12/23（年なし。Wallet の搭乗券など）。分数や「2人/1室」と取り違えないよう、
@@ -538,7 +581,9 @@ enum ReservationEmailParser {
         // 「時半」は「時」より先に探す（同じ場所は先に拾ったほうを使う）。
         // 最後の形は「6pm」「7 PM」のように、分の無い12時間制
         let patterns = [#"(?<!\d)(\d{1,2}):(\d{2})(?!\d)"#, #"(\d{1,2})時(\d{1,2})分"#, #"(\d{1,2})時半"#,
-                        #"(\d{1,2})時(?!\d|間)"#, #"(?<![\d:])(\d{1,2})\s?(?=[ap]\.?m\.?(?![a-z]))"#]
+                        #"(\d{1,2})時(?!\d|間)"#, #"(?<![\d:])(\d{1,2})\s?(?=[ap]\.?m\.?(?![a-z]))"#,
+                        // 韓国語の「3시 30분」「3시 반」「3시」。「3시간」は長さなので読まない（4.3）
+                        #"(\d{1,2})시\s?(\d{1,2})분"#, #"(\d{1,2})시\s?반"#, #"(\d{1,2})시(?![\d간작])"#]
         for pattern in patterns {
             guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { continue }
             for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
@@ -546,7 +591,7 @@ enum ReservationEmailParser {
                 var hour = Int(ns.substring(with: match.range(at: 1))) ?? -1
                 let minute = match.numberOfRanges > 2 && match.range(at: 2).location != NSNotFound
                     ? Int(ns.substring(with: match.range(at: 2))) ?? 0
-                    : (pattern.contains("時半") ? 30 : 0)
+                    : (pattern.contains("時半") || pattern.contains("반") ? 30 : 0)
 
                 // 「午後6時」「3:00 PM」は12時間制。直さないと、夕方6時が朝6時になる
                 if let meridiem = meridiem(around: match.range, in: ns) {
@@ -568,8 +613,8 @@ enum ReservationEmailParser {
         let beforeLength = min(3, range.location)
         let before = ns.substring(with: NSRange(location: range.location - beforeLength, length: beforeLength))
             .trimmingCharacters(in: .whitespaces)
-        if before.hasSuffix("午後") { return .pm }
-        if before.hasSuffix("午前") { return .am }
+        if before.hasSuffix("午後") || before.hasSuffix("오후") || before.hasSuffix("저녁") { return .pm }
+        if before.hasSuffix("午前") || before.hasSuffix("오전") { return .am }
 
         let end = range.location + range.length
         let after = ns.substring(with: NSRange(location: end, length: min(8, ns.length - end)))
@@ -637,7 +682,11 @@ enum ReservationEmailParser {
     /// 値は、カタカナで書かれたときに便名として使う書き方
     private static let airlineNames = ["ANA": "ANA", "JAL": "JAL", "SKY": "SKY", "ADO": "ADO", "SNJ": "SNJ", "SFJ": "SFJ",
                                        "Peach": "MM", "AIRDO": "ADO", "ジェットスター": "GK", "スカイマーク": "SKY",
-                                       "エアドゥ": "ADO", "ソラシドエア": "SNJ", "スターフライヤー": "SFJ"]
+                                       "エアドゥ": "ADO", "ソラシドエア": "SNJ", "スターフライヤー": "SFJ",
+                                       // 韓国語の社名（4.3）
+                                       "대한항공": "KE", "아시아나항공": "OZ", "아시아나": "OZ", "제주항공": "7C",
+                                       "진에어": "LJ", "티웨이항공": "TW", "티웨이": "TW", "에어부산": "BX",
+                                       "이스타항공": "ZE", "에어서울": "RS", "에어프레미아": "YP"]
 
     /// 便名。**メールに書かれたとおりの書き方で返す**（空白だけ詰める）。
     ///
@@ -653,7 +702,7 @@ enum ReservationEmailParser {
         // 番号の中の O・o は 0 として読む（数字が1つも無いものは便名とみなさない）
         // 社名と番号のあいだは空白1つまで。タブや改行は表の別の欄なので、つなげない。
         // 番号の直後が「:」なら時刻（Wallet の搭乗券の「SKY<タブ>09:20」を SKY09 と読んでいた。3.8）
-        let pattern = #"(?<![A-Za-z0-9])("# + codes + #")[ \u3000]?([0-9Oo]{1,4})(?![A-Za-z0-9:])(?:\s?便)?"#
+        let pattern = #"(?<![A-Za-z0-9])("# + codes + #")[ \u3000]?([0-9Oo]{1,4})(?![A-Za-z0-9:])(?:\s?[便편])?"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
 
         var result: [(Int, String)] = []
@@ -668,7 +717,7 @@ enum ReservationEmailParser {
             if before.range(of: confirmationLabel + #"\s*[】\])）]?\s*[:：]?\s*$"#,
                             options: [.regularExpression, .caseInsensitive]) != nil { continue }
             let digits = raw.replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: "o", with: "0")
-            // 英字はそのまま、カタカナの社名だけ便名の書き方にする
+            // 英字はそのまま、カタカナ・ハングルの社名だけ便名の書き方にする
             let code = prefix.allSatisfy(\.isASCII) ? prefix : (airlineNames[prefix] ?? prefix)
             // 同じ便が何度も書かれているメールは多い。最初の1回だけ使う
             // （「ANA 027」と「ANA27」は同じ便）
@@ -698,26 +747,27 @@ enum ReservationEmailParser {
     /// 「台北松山空港」は「台北」（桃園）や「松山」（愛媛）にも当たるが、「台北松山」が勝つ。
     /// 愛媛の「松山空港」は、台北の行に入れない（以前は「松山空港」を台北松山として読んでいた）
     private static let airports: [(pattern: String, name: String)] = [
-        ("羽田|東京国際|HANEDA|HND", "羽田空港"), ("成田|NARITA|NRT", "成田空港"), ("伊丹|大阪国際|ITAMI|ITM", "伊丹空港"),
-        ("関西国際|関空|関西|KANSAI|KIX", "関西空港"), ("神戸|KOBE|UKB", "神戸空港"), ("中部|セントレア|NGO", "中部空港"),
-        ("新千歳|CHITOSE|CTS", "新千歳空港"), ("福岡|FUKUOKA|FUK", "福岡空港"), ("那覇|NAHA|OKA|(?<=[→⇒]\\s?)沖縄|沖縄(?=\\s?[→⇒])", "那覇空港"),
-        ("鹿児島|KOJ", "鹿児島空港"), ("仙台|SDJ", "仙台空港"), ("広島|HIJ", "広島空港"),
-        ("石垣|ISG", "石垣空港"), ("宮古|MMY", "宮古空港"), ("長崎|NGS", "長崎空港"), ("熊本|KMJ", "熊本空港"),
-        ("小松|KMQ", "小松空港"), ("松山|MYJ", "松山空港"), ("高松|TAK", "高松空港"), ("函館|HKD", "函館空港"),
-        ("ホノルル|ダニエル・K・イノウエ|HNL", "ホノルル空港"),
+        // 日本の空港は韓国語の書き方（하네다 など）も読む（4.3）
+        ("羽田|東京国際|HANEDA|HND|하네다", "羽田空港"), ("成田|NARITA|NRT|나리타", "成田空港"), ("伊丹|大阪国際|ITAMI|ITM|이타미", "伊丹空港"),
+        ("関西国際|関空|関西|KANSAI|KIX|간사이", "関西空港"), ("神戸|KOBE|UKB|고베", "神戸空港"), ("中部|セントレア|NGO|주부|나고야", "中部空港"),
+        ("新千歳|CHITOSE|CTS|신치토세|치토세", "新千歳空港"), ("福岡|FUKUOKA|FUK|후쿠오카", "福岡空港"), ("那覇|NAHA|OKA|(?<=[→⇒]\\s?)沖縄|沖縄(?=\\s?[→⇒])|나하|오키나와", "那覇空港"),
+        ("鹿児島|KOJ|가고시마", "鹿児島空港"), ("仙台|SDJ|센다이", "仙台空港"), ("広島|HIJ|히로시마", "広島空港"),
+        ("石垣|ISG|이시가키", "石垣空港"), ("宮古|MMY|미야코", "宮古空港"), ("長崎|NGS|나가사키", "長崎空港"), ("熊本|KMJ|구마모토", "熊本空港"),
+        ("小松|KMQ|고마쓰", "小松空港"), ("松山|MYJ|마쓰야마", "松山空港"), ("高松|TAK|다카마쓰", "高松空港"), ("函館|HKD|하코다테", "函館空港"),
+        ("ホノルル|ダニエル・K・イノウエ|HNL|호놀룰루", "ホノルル空港"),
         // 韓国（ハングルの書き方も）
         ("仁川|인천|ICN", "仁川空港"), ("金浦|김포|GMP", "金浦空港"), ("釜山|金海|김해|부산|PUS", "釜山空港"),
         ("済州|濟州|제주|CJU", "済州空港"), ("大邱|대구|TAE", "大邱空港"), ("清州|청주|CJJ", "清州空港"),
         // 台湾（繁体字の書き方も）。「台北」だけなら桃園
-        ("台北桃園|臺北桃園|台湾桃園|桃園|台北|臺北|TPE", "台北桃園空港"), ("台北松山|臺北松山|TSA", "台北松山空港"),
-        ("高雄|KHH", "高雄空港"), ("台中|臺中|RMQ", "台中空港"),
-        ("香港|HKG", "香港空港"), ("上海浦東|浦東|PVG", "上海浦東空港"), ("北京首都|PEK", "北京空港"),
-        ("シンガポール|チャンギ|SIN", "シンガポール空港"), ("バンコク|スワンナプーム|BKK", "バンコク空港"),
-        ("マニラ|MNL", "マニラ空港"), ("セブ島|セブ空港|マクタン|CEB", "セブ空港"), ("ダナン|DAD", "ダナン空港"),
-        ("ハノイ|ノイバイ|HAN", "ハノイ空港"), ("ホーチミン|タンソンニャット|SGN", "ホーチミン空港"),
-        ("パリ|シャルル|CDG", "パリ空港"), ("ロンドン|ヒースロー|LHR", "ロンドン空港"),
-        ("ロサンゼルス|LAX", "ロサンゼルス空港"), ("サンフランシスコ|SFO", "サンフランシスコ空港"),
-        ("ニューヨーク|JFK", "ニューヨーク空港"), ("グアム|GUM", "グアム空港")
+        ("台北桃園|臺北桃園|台湾桃園|桃園|台北|臺北|TPE|타오위안|타이베이", "台北桃園空港"), ("台北松山|臺北松山|TSA|타이베이 쑹산|쑹산", "台北松山空港"),
+        ("高雄|KHH|가오슝", "高雄空港"), ("台中|臺中|RMQ|타이중", "台中空港"),
+        ("香港|HKG|홍콩", "香港空港"), ("上海浦東|浦東|PVG|푸둥", "上海浦東空港"), ("北京首都|PEK|베이징", "北京空港"),
+        ("シンガポール|チャンギ|SIN|싱가포르|창이", "シンガポール空港"), ("バンコク|スワンナプーム|BKK|방콕|수완나품", "バンコク空港"),
+        ("マニラ|MNL|마닐라", "マニラ空港"), ("セブ島|セブ空港|マクタン|CEB|막탄|세부(?=\\s?(?:공항|[(（→]))", "セブ空港"), ("ダナン|DAD|다낭", "ダナン空港"),
+        ("ハノイ|ノイバイ|HAN|하노이|노이바이", "ハノイ空港"), ("ホーチミン|タンソンニャット|SGN|호찌민|호치민|떤선녓", "ホーチミン空港"),
+        ("パリ|シャルル|CDG|샤를 드골", "パリ空港"), ("ロンドン|ヒースロー|LHR|런던|히스로", "ロンドン空港"),
+        ("ロサンゼルス|LAX|로스앤젤레스", "ロサンゼルス空港"), ("サンフランシスコ|SFO|샌프란시스코", "サンフランシスコ空港"),
+        ("ニューヨーク|JFK|뉴욕", "ニューヨーク空港"), ("グアム|GUM|괌", "グアム空港")
     ]
 
     static func airportMentions(in text: String) -> [(position: Int, name: String)] {
@@ -1222,11 +1272,16 @@ enum ReservationEmailParser {
 
         let dateWords = ["ご来店日時", "来店日時", "予約日時", "ご利用日時", "利用日", "予約日", "受取り日", "受取日",
                          "受け取り日", "イベント開催日", "開催日", "公演日", "入園日", "来場日", "日時", "日程",
+                         // 韓国語（4.3）
+                         "방문 일시", "방문일시", "이용 일시", "이용일시", "예약 일시", "예약일시", "방문일", "이용일",
+                         "관람일", "공연일", "체험일", "일시", "날짜",
                          "reservation date", "date of event", "date of visit", "visit date", "event date", "date & time", "date and time",
                          "when:", "date:"]
         // 「時間」だけでは探さない。「受付時間 10:00AM」のような営業時間まで拾うため
         let timeWords = ["入店目安時間", "入場時間", "入店時間", "開始時間", "開始時刻", "予約時間", "受取り時間",
                          "受取時間", "受け取り時間", "来店時間", "集合時間", "開演",
+                         "입장 시간", "입장시간", "시작 시간", "시작시간", "예약 시간", "예약시간", "방문 시간", "방문시간",
+                         "집합 시간", "집합시간",
                          "start time", "reservation time", "arrival time", "entry time", "time slot", "meeting time", "time:"]
         let dateEvent = event(after: dateWords, in: text, events: events) ?? events.first
         if draft.title.isEmpty, let dateEvent {
@@ -1251,7 +1306,7 @@ enum ReservationEmailParser {
         let ns = text as NSString
         let lineRange = ns.lineRange(for: NSRange(location: position, length: 0))
         let line = ns.substring(with: lineRange)
-        let dateOnly = #"^\s*(?:20\d{2}\s*年\s*)?\d{1,2}\s*月\s*\d{1,2}\s*日\s*(?:[(（]\s*[月火水木金土日祝・]+\s*[)）])?\s*$"#
+        let dateOnly = #"^\s*(?:(?:20\d{2}\s*年\s*)?\d{1,2}\s*月\s*\d{1,2}\s*日\s*(?:[(（]\s*[月火水木金土日祝・]+\s*[)）])?|(?:20\d{2}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일\s*(?:[(（]\s*[월화수목금토일]+\s*[)）])?)\s*$"#
         guard line.range(of: dateOnly, options: .regularExpression) != nil, NSMaxRange(lineRange) < ns.length else { return nil }
 
         let next = ns.substring(with: ns.lineRange(for: NSRange(location: NSMaxRange(lineRange), length: 0)))
@@ -1259,14 +1314,14 @@ enum ReservationEmailParser {
         // 「京」「万」も `isNumber` では数になるので、半角の数字だけを見る（「東京…」を弾かないように）
         guard (2...25).contains(next.count), !next.contains(where: { $0.isASCII && $0.isNumber }),
               !next.contains(where: { ":：。、,¥￥\t".contains($0) }),
-              !next.hasSuffix("様") else { return nil }
+              !next.hasSuffix("様"), !next.hasSuffix("님") else { return nil }
         return next
     }
 
     private static func nights(in text: String) -> Int? {
         let ns = text as NSString
         // 「2泊」「2 nights」。「1 night」は単数
-        guard let regex = try? NSRegularExpression(pattern: #"(\d{1,2})\s?(?:泊|nights?(?![a-z]))"#, options: [.caseInsensitive]),
+        guard let regex = try? NSRegularExpression(pattern: #"(\d{1,2})\s?(?:泊|박|nights?(?![a-z]))"#, options: [.caseInsensitive]),
               let match = regex.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
         return Int(ns.substring(with: match.range(at: 1)))
     }
@@ -1276,15 +1331,19 @@ enum ReservationEmailParser {
         let labels: [String]
         switch kind {
         case .hotel:
-            labels = ["宿泊施設名", "宿泊施設", "施設名", "ホテル名", "宿名", "宿泊先", "施設", "ホテル", "property name", "property", "hotel name", "hotel", "accommodation"]
+            labels = ["宿泊施設名", "宿泊施設", "施設名", "ホテル名", "宿名", "宿泊先", "施設", "ホテル", "property name", "property", "hotel name", "hotel", "accommodation",
+                      "숙소명", "숙소 이름", "호텔명", "숙박 시설", "숙박시설", "숙소", "호텔"]
         case .rentalCar:
-            labels = ["貸出店舗", "貸渡店舗", "出発店舗", "出発場所名", "店舗名", "営業所", "pick-up location", "pickup location", "pick up location"]
+            labels = ["貸出店舗", "貸渡店舗", "出発店舗", "出発場所名", "店舗名", "営業所", "pick-up location", "pickup location", "pick up location",
+                      "대여 지점", "대여지점", "인수 지점", "인수 장소", "대여 장소", "지점명", "영업소"]
         case .parking:
-            labels = ["駐車場名", "駐車場", "利用駐車場", "パーキング名", "施設名"]
+            labels = ["駐車場名", "駐車場", "利用駐車場", "パーキング名", "施設名", "주차장명", "주차장 이름", "주차장"]
         default:
-            labels = ["レストラン名", "店舗名", "店舗", "店名", "施設名", "会場", "イベント名", "公演名", "restaurant name", "venue", "event name"]
+            labels = ["レストラン名", "店舗名", "店舗", "店名", "施設名", "会場", "イベント名", "公演名", "restaurant name", "venue", "event name",
+                      "레스토랑명", "매장명", "식당명", "업체명", "상품명", "공연명", "시설명", "장소"]
         }
-        let colonOnly: Set<String> = ["hotel", "accommodation"]
+        // 韓国語の「숙소」「호텔」「장소」も「숙소 정보」「호텔 이용 안내」のような見出しになるので、「:」が続くときだけ（4.3）
+        let colonOnly: Set<String> = ["hotel", "accommodation", "숙소", "호텔", "주차장", "장소"]
         let lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
 
         for (index, line) in lines.enumerated() {
@@ -1324,8 +1383,10 @@ enum ReservationEmailParser {
                 if !name.isEmpty { return name }
             }
             // 「イン」は「ツインルーム」にも入っているので手がかりにしない。部屋やプランの行も除く
-            let keywords = ["ホテル", "旅館", "リゾート", "ゲストハウス", "hotel", "resort", "hostel"]
-            let excluded = ["予約", "楽天", "じゃらん", "ルーム", "部屋", "プラン", "㎡", "マイル", "キャンペーン"]
+            let keywords = ["ホテル", "旅館", "リゾート", "ゲストハウス", "hotel", "resort", "hostel",
+                            "호텔", "료칸", "리조트", "게스트하우스", "호스텔", "펜션"]
+            let excluded = ["予約", "楽天", "じゃらん", "ルーム", "部屋", "プラン", "㎡", "マイル", "キャンペーン",
+                            "예약", "객실", "룸", "플랜", "야놀자", "여기어때", "아고다", "마일리지", "쿠폰", "정책", "안내"]
             // 「■ホテル」のような見出しの行は名前にしない
             let headings: [Character] = ["■", "【", "[", "●", "◆"]
             return lines.first { line in

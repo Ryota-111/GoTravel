@@ -98,6 +98,8 @@ struct WhatsNew: Identifiable {
         WhatsNew(
             version: "4.3",
             items: [
+                Item(icon: "envelope.open", title: String(localized: "韓国語の予約メールも読み取れます"),
+                     detail: String(localized: "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。")),
                 Item(icon: "airplane.arrival", title: String(localized: "海外の空港の時刻を直しました"),
                      detail: String(localized: "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。")),
             ]

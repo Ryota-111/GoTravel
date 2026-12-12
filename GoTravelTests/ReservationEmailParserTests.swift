@@ -412,3 +412,153 @@ extension ReservationEmailParserTests {
         #expect(draft.arrivalPlace == "新大阪")
     }
 }
+
+/// 韓国語の予約確認メール（4.3）。書き方の決まりを確かめるために作った短い見本
+struct KoreanReservationEmailTests {
+
+    /// 2026年9月30日
+    private let today = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 30))!
+
+    private func ymdhm(_ c: DateComponents?) -> String? {
+        guard let c, let y = c.year, let m = c.month, let d = c.day else { return nil }
+        guard let h = c.hour else { return String(format: "%04d-%02d-%02d", y, m, d) }
+        return String(format: "%04d-%02d-%02d %02d:%02d", y, m, d, h, c.minute ?? 0)
+    }
+
+    @Test("往復の航空券：ハングルの空港名と「출발」「도착」、ウォンの合計")
+    func roundTripFlight() throws {
+        let text = """
+        [대한항공] 항공권 예약 확인
+        예약번호: QX7R2M
+        여정 1
+        2026년 12월 20일 (일)
+        KE703 인천(ICN) 09:00 출발 → 나리타(NRT) 11:20 도착
+        여정 2
+        2026년 12월 23일 (수)
+        KE704 나리타(NRT) 12:50 출발 → 인천(ICN) 15:30 도착
+        총 결제 금액 523,400원
+        """
+        let drafts = ReservationEmailParser.parse(text, referenceDate: today)
+        #expect(drafts.count == 2)
+        let first = try #require(drafts.first)
+        #expect(first.kind == .flight)
+        #expect(first.transportNumber == "KE703")
+        #expect(first.confirmationNumber == "QX7R2M")
+        #expect(ymdhm(first.start) == "2026-12-20 09:00")
+        #expect(ymdhm(first.arrival) == "2026-12-20 11:20")
+        #expect(first.departurePlace == "仁川空港")
+        #expect(first.arrivalPlace == "成田空港")
+        #expect(first.cost == 523_400)
+        #expect(first.costCurrency == "KRW")
+        #expect(drafts.last?.transportNumber == "KE704")
+        #expect(ymdhm(drafts.last?.start) == "2026-12-23 12:50")
+    }
+
+    @Test("宿：「체크인」「체크아웃」と「숙소명」。取り消しの期限（까지）は予約の日付にしない")
+    func hotel() throws {
+        let text = """
+        예약이 확정되었습니다
+        예약 번호: 1234567890
+        숙소명: 신주쿠 그랜드 호텔
+        체크인: 2026년 12월 20일 (일) 15:00 이후
+        체크아웃: 2026년 12월 23일 (수) 11:00까지
+        객실: 스탠다드 더블룸 1개, 3박
+        무료 취소 기한: 2026년 12월 18일 23:59까지
+        결제 금액: ₩456,000
+        """
+        let draft = try #require(ReservationEmailParser.parse(text, referenceDate: today).first)
+        #expect(draft.kind == .hotel)
+        #expect(draft.title == "신주쿠 그랜드 호텔")
+        #expect(draft.confirmationNumber == "1234567890")
+        #expect(ymdhm(draft.start) == "2026-12-20 15:00")
+        #expect(ymdhm(draft.end) == "2026-12-23 11:00")
+        #expect(draft.cost == 456_000)
+        #expect(draft.costCurrency == "KRW")
+    }
+
+    @Test("チェックインだけの宿は「3박」から終わりを出す")
+    func hotelNights() throws {
+        let text = """
+        호텔 예약 확인
+        숙소: 오사카 난바 호텔
+        체크인 2026년 11월 3일
+        2박
+        """
+        let draft = try #require(ReservationEmailParser.parse(text, referenceDate: today).first)
+        #expect(draft.kind == .hotel)
+        #expect(draft.title == "오사카 난바 호텔")
+        #expect(ymdhm(draft.end) == "2026-11-05")
+    }
+
+    @Test("体験・チケット：「상품명」「이용일」と「오후 3시 30분」。円で書いた金額（엔）は円")
+    func activity() throws {
+        let text = """
+        [클룩] 예약이 확정되었습니다
+        상품명: 팀랩 플래닛 도쿄 입장권
+        이용일: 2026년 12월 21일 (월)
+        입장 시간: 오후 3시 30분
+        인원: 성인 2
+        결제 금액: 6,400엔
+        결제일: 2026년 12월 1일
+        """
+        let draft = try #require(ReservationEmailParser.parse(text, referenceDate: today).first)
+        #expect(draft.kind == .ticket)
+        #expect(draft.title == "팀랩 플래닛 도쿄 입장권")
+        #expect(ymdhm(draft.start) == "2026-12-21 15:30")
+        #expect(draft.cost == 6_400)
+        #expect(draft.costCurrency == CurrencyCatalog.yen)
+    }
+
+    @Test("駐車場：「입차」「출차」と「오전 8시」「오후 6시」")
+    func parking() throws {
+        let text = """
+        주차장 예약 확인
+        주차장명: 나리타 P2 주차장
+        입차: 2026년 12월 20일 오전 8시
+        출차: 2026년 12월 23일 오후 6시
+        """
+        let draft = try #require(ReservationEmailParser.parse(text, referenceDate: today).first)
+        #expect(draft.kind == .parking)
+        #expect(draft.title == "나리타 P2 주차장")
+        #expect(ymdhm(draft.start) == "2026-12-20 08:00")
+        #expect(ymdhm(draft.end) == "2026-12-23 18:00")
+    }
+
+    @Test("「3시간」は時刻ではない。「7시 반」は半、年の無い「12월 5일」も読む")
+    func timesAndShortDates() {
+        let times = ReservationEmailParser.timeMatches(in: "소요 시간 3시간, 저녁 7시 반 출발")
+        #expect(times.map { "\($0.hour):\($0.minute)" } == ["19:30"])
+
+        let events = ReservationEmailParser.dateTimeEvents(in: "방문일: 12월 5일 오후 1시", referenceDate: today)
+        #expect(events.count == 1)
+        #expect(events.first?.components.month == 12)
+        #expect(events.first?.components.day == 5)
+        #expect(events.first?.components.hour == 13)
+    }
+
+    @Test("ウォンの金額は、旅行の通貨がウォンならそのまま、円なら外貨として入れる")
+    func wonCostOnImport() {
+        var draft = ReservationDraft(kind: .hotel)
+        draft.start = DateComponents(year: 2026, month: 12, day: 20, hour: 15)
+        draft.cost = 456_000
+        draft.costCurrency = "KRW"
+
+        let inWon = draft.makeReservation(destinationTimeZone: nil, tripCurrency: "KRW").reservation
+        #expect(inWon.cost == 456_000)
+        #expect(inWon.foreignCost == nil)
+
+        let inYen = draft.makeReservation(destinationTimeZone: nil, tripCurrency: CurrencyCatalog.yen, costRate: 0.1).reservation
+        #expect(inYen.foreignCost?.currencyCode == "KRW")
+        #expect(inYen.foreignCost?.amount == 456_000)
+    }
+
+    @Test("空港の名前は使う人の言語で入れる。時計は日本語の名前で決める")
+    func airportDisplayNames() {
+        #expect(ReservationDraft.displayPlace("成田空港", language: "ko") == "나리타공항")
+        #expect(ReservationDraft.displayPlace("成田空港", language: "en") == "Narita Airport")
+        #expect(ReservationDraft.displayPlace("成田空港", language: "ja") == "成田空港")
+        #expect(ReservationDraft.displayPlace("東京", language: "ko") == "東京")
+        #expect(ReservationDraft.placeTimeZone("高雄空港", kind: .flight)?.identifier == "Asia/Taipei")
+        #expect(ReservationDraft.placeTimeZone("ハノイ空港", kind: .flight)?.identifier == "Asia/Ho_Chi_Minh")
+    }
+}
