@@ -26,6 +26,9 @@ struct TripStatsView: View {
     @State private var sharing = false
     /// 開いたときの期間（3.8。年末のふり返りから開いたときは、その年）
     var initialPeriod: TripStats.Period? = nil
+    /// 年を選んでいるとき、「リプレイで見る」を出すか（リプレイから開いたときは出さない。4.3）
+    var showsReplay = true
+    @State private var replayYear: Int?
 
     enum Metric: String, CaseIterable, Identifiable {
         case trips, days, spend
@@ -98,6 +101,7 @@ struct TripStatsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     hero(summary)
+                    replayCard
                     if summary.tripCount == 0 && summary.placeCount == 0 && summary.prefectures.isEmpty {
                         emptyState
                     } else {
@@ -128,6 +132,12 @@ struct TripStatsView: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .sheet(isPresented: $addingPrefectures) { VisitedPrefecturesEditor() }
+            .fullScreenCover(item: Binding(get: { replayYear.map(RecapYear.init) }, set: { replayYear = $0?.year })) { recap in
+                YearReplayView(year: recap.year, showsStatsLink: false)
+                    .environmentObject(travelPlanViewModel)
+                    .environmentObject(plansViewModel)
+                    .environmentObject(authVM)
+            }
             .sheet(isPresented: $sharing) {
                 TripStatsShareSheet(summary: summary, periodMark: periodMark, periodTitle: periodTitle,
                                     heroPlan: plan(summary.tripIds.first), longestPlan: plan(summary.longestPlanId))
@@ -190,17 +200,19 @@ struct TripStatsView: View {
     private func hero(_ s: TripStats.Summary) -> some View {
         let cover = plan(s.tripIds.first).flatMap(TravelBookletRenderer.coverImage(for:))
         return ZStack(alignment: .bottomLeading) {
-            Group {
-                if let cover {
-                    Image(uiImage: cover).resizable().scaledToFill()
-                } else {
-                    LinearGradient(colors: [accent.opacity(0.85), accent.opacity(0.45)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+            // 写真は枠の上に重ねる（写真そのものの幅で画面ごと横に広がらないように。4.3）
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 360)
+                .overlay {
+                    if let cover {
+                        Image(uiImage: cover).resizable().scaledToFill()
+                    } else {
+                        LinearGradient(colors: [accent.opacity(0.85), accent.opacity(0.45)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
                 }
-            }
-            .frame(height: 360)
-            .frame(maxWidth: .infinity)
-            .clipped()
+                .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(periodMark)
@@ -484,6 +496,27 @@ struct TripStatsView: View {
 
     // MARK: - 送る
 
+    /// リプレイで見る年。年を選んでいればその年、「これまで全部」なら旅の終わったいちばん新しい年。
+    /// その年に終わった旅行が無ければ nil
+    private var replayableYear: Int? {
+        let tripYears = TripStats.years(of: plans, now: now)
+        switch period {
+        case .year(let year): return tripYears.contains(year) ? year : nil
+        case .all: return tripYears.first
+        }
+    }
+
+    /// いつでもリプレイで見られるよう、上に入口のカードを出す（4.3）
+    @ViewBuilder
+    private var replayCard: some View {
+        if showsReplay, let year = replayableYear {
+            YearReplayCard(year: year, plans: plans) { replayYear = year }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 8)
+        }
+    }
+
     private var shareButton: some View {
         Button { sharing = true } label: {
             HStack {
@@ -661,7 +694,7 @@ struct TripStatsStoryCard: View {
 }
 
 /// カードを1ページずつめくって見て、そのページを送る・保存する
-private struct TripStatsShareSheet: View {
+struct TripStatsShareSheet: View {
     let summary: TripStats.Summary
     let periodMark: String
     let periodTitle: String

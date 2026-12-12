@@ -32,6 +32,9 @@ struct YearRecapTests {
 
         #expect(YearRecap.yearToShow(plans: [trip], now: date(2026, 12, 10), calendar: calendar, defaults: defaults) == 2026)
         #expect(YearRecap.yearToShow(plans: [oldTrip], now: date(2026, 12, 10), calendar: calendar, defaults: defaults) == nil)
+        // 4.2 までの入口を閉じていても、リプレイの入口は出す（4.3）
+        defaults.set(true, forKey: "YearRecapDismissed_2026")
+        #expect(YearRecap.yearToShow(plans: [trip], now: date(2026, 12, 10), calendar: calendar, defaults: defaults) == 2026)
         YearRecap.dismiss(2026, defaults: defaults)
         #expect(YearRecap.yearToShow(plans: [trip], now: date(2026, 12, 10), calendar: calendar, defaults: defaults) == nil)
     }

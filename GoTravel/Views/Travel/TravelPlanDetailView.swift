@@ -1045,6 +1045,17 @@ struct TravelPlanDetailView: View {
                 if !arrival && item.canMoveToAnotherDay {
                     moveToDayMenu(itemIDs: [item.id], plan: plan)
                 }
+                // 「線だけ」にした区間は間の行に印が無いので、ここからも選び直せるようにする（4.3）
+                if !arrival && !isLast && item.showsPlainTimelineLine {
+                    Menu {
+                        TransportMenuContent(selected: nil, isPlainLine: true,
+                                             onSelectLine: plainLineAction(after: item, in: plan)) { mode in
+                            setTransport(mode, after: item, in: plan)
+                        }
+                    } label: {
+                        Label("次の予定までの移動手段", systemImage: "arrow.down")
+                    }
+                }
                 // 同じ中身を何度も入れずに済むように（3.8、ご要望から）
                 if !arrival {
                     duplicateMenu(item: item, plan: plan)
@@ -1340,11 +1351,19 @@ struct TravelPlanDetailView: View {
                 : themeManager.currentTheme.secondaryText.opacity(0.18),
             placeholderColor: themeManager.currentTheme.secondaryText.opacity(0.45),
             isPast: state == .past,
-            removable: !item.hasFixedTimelineTransport
+            removable: !item.hasFixedTimelineTransport,
+            isPlainLine: item.showsPlainTimelineLine,
+            onSelectLine: plainLineAction(after: item, in: plan)
         ) { mode in
             setTransport(mode, after: item, in: plan)
         }
         .padding(.horizontal, 4)
+    }
+
+    /// 「線だけ」を選んだとき（4.3）。「移動」の予定の線は移動そのものなので、選べない
+    private func plainLineAction(after item: ScheduleItem, in plan: TravelPlan) -> (() -> Void)? {
+        guard !item.isSingleMove else { return nil }
+        return { setTransportValue(TransportMode.plainLineValue, after: item, in: plan) }
     }
 
     private func setTransport(_ mode: TransportMode?, after item: ScheduleItem, in plan: TravelPlan) {
@@ -1359,6 +1378,20 @@ struct TravelPlanDetailView: View {
                 } else {
                     updatedPlan.daySchedules[dayIndex].scheduleItems[itemIndex].transportToNext = mode?.rawValue
                 }
+            }
+        }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            viewModel.update(updatedPlan, userId: userId)
+        }
+    }
+
+    /// 次の予定までの線に、手段でない値（「線だけ」）を入れる
+    private func setTransportValue(_ value: String, after item: ScheduleItem, in plan: TravelPlan) {
+        guard let userId = authVM.userId, !item.isSingleMove else { return }
+        var updatedPlan = plan
+        for dayIndex in updatedPlan.daySchedules.indices {
+            if let itemIndex = updatedPlan.daySchedules[dayIndex].scheduleItems.firstIndex(where: { $0.id == item.id }) {
+                updatedPlan.daySchedules[dayIndex].scheduleItems[itemIndex].transportToNext = value
             }
         }
         withAnimation(.easeInOut(duration: 0.2)) {
@@ -1908,7 +1941,8 @@ struct TravelPlanDetailView: View {
                             tint: scheduleAccentColor,
                             isPast: state == .past,
                             leading: 4,
-                            removable: !item.hasFixedTimelineTransport
+                            removable: !item.hasFixedTimelineTransport,
+                            onSelectLine: plainLineAction(after: item, in: plan)
                         ) { mode in
                             setTransport(mode, after: item, in: plan)
                         }
@@ -2227,7 +2261,8 @@ struct TravelPlanDetailView: View {
                                 tint: scheduleAccentColor,
                                 isPast: rowState(index: index, nowIndex: nowIndex) == .past,
                                 leading: 4,
-                                removable: !item.hasFixedTimelineTransport
+                                removable: !item.hasFixedTimelineTransport,
+                                onSelectLine: plainLineAction(after: item, in: plan)
                             ) { mode in
                                 setTransport(mode, after: item, in: plan)
                             }

@@ -714,6 +714,15 @@ struct BudgetSummaryView: View {
                     .foregroundColor(faint)
                     .padding(.vertical, 10)
             }
+            // 足した支出の消し方が分からないというご意見から（4.3）
+            if !expenses.isEmpty {
+                if members.count < 2 { thinRule }
+                Label("足した支出は、長押しで削除できます", systemImage: "trash")
+                    .font(.caption)
+                    .foregroundColor(faint)
+                    .padding(.top, members.count >= 2 ? 0 : 10)
+                    .padding(.bottom, 10)
+            }
             ForEach(ledgerGroups) { group in
                 thinRule
                 groupHeader(group)
@@ -790,6 +799,8 @@ struct BudgetSummaryView: View {
         .accessibilityElement(children: .combine)
         .accessibilityHint(members.count >= 2 ? String(localized: "押すと、払った人と割り勘する人を選べます")
                                               : String(localized: "押すと、支払い済みか現地で払うかを選べます"))
+        .modifier(ExpenseDeleteMenu(expense: row.target.expense, onEdit: { editing = row.target },
+                                    onDelete: { id in withAnimation { delete(expenseId: id) } }))
     }
 
     /// 「自分払い・父をのぞく ・ 2人分 ・ $120」
@@ -965,6 +976,27 @@ struct BudgetSummaryView: View {
 // MARK: - 直す費用
 
 /// 費用の画面で押したもの
+/// 足した支出は、長押しでも消せる（押して開く画面のいちばん下まで行かなくてよいように。ご意見から。4.3）。
+/// 予定・予約の費用は、それぞれの画面で消すので出さない
+private struct ExpenseDeleteMenu: ViewModifier {
+    let expense: TripExpense?
+    let onEdit: () -> Void
+    let onDelete: (String) -> Void
+
+    func body(content: Content) -> some View {
+        if let expense {
+            content
+                .contextMenu {
+                    Button(action: onEdit) { Label("編集", systemImage: "pencil") }
+                    Button(role: .destructive) { onDelete(expense.id) } label: { Label("この支出を削除", systemImage: "trash") }
+                }
+                .accessibilityAction(named: Text("この支出を削除")) { onDelete(expense.id) }
+        } else {
+            content
+        }
+    }
+}
+
 enum CostEditTarget: Identifiable, Hashable {
     case scheduleItem(String)
     case reservation(String)
@@ -978,6 +1010,12 @@ enum CostEditTarget: Identifiable, Hashable {
         case .expense(let expense): return "expense-\(expense.id)"
         case .newExpense: return "new-expense"
         }
+    }
+
+    /// 足した支出のとき、その支出
+    var expense: TripExpense? {
+        if case .expense(let expense) = self { return expense }
+        return nil
     }
 }
 

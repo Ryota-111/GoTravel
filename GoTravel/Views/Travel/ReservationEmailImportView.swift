@@ -365,7 +365,7 @@ struct ReservationEmailImportView: View {
 
         var results = drafts.map {
             $0.makeReservation(destinationTimeZone: destination, tripCurrency: plan.currencyCode,
-                               yenRate: plan.exchangeRate(for: CurrencyCatalog.yen))
+                               costRate: plan.exchangeRate(for: $0.costCurrency))
         }
         // 往復の航空券などは、メールの金額が全部の合計になっている
         if results.count > 1, results[0].reservation.cost != nil || results[0].reservation.foreignCost != nil {

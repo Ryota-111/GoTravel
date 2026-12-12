@@ -1052,6 +1052,22 @@
         }
       }
     },
+    "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Bookings now reads confirmation emails in Korean for flights, hotels, activities, parking, and more. Amounts in won stay in won, and airport names appear in your language."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“예약 가져오기”에서 한국어로 된 항공권·숙소·체험·주차장 등의 예약 확인 메일도 읽을 수 있어요. 원화 금액은 원화 그대로 들어가고, 공항 이름은 사용 중인 언어로 들어가요."
+          }
+        }
+      }
+    },
     "「保存」をタップして完了" : {
       "localizations" : {
         "en" : {
@@ -4064,6 +4080,38 @@
         }
       }
     },
+    "%@年、旅に出たのは" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@, you took"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년에 떠난 여행은"
+          }
+        }
+      }
+    },
+    "%@年の旅を、ふり返ろう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's look back on your travels in %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@년의 여행을 돌아봐요"
+          }
+        }
+      }
+    },
     "%@年の旅をふり返る" : {
       "localizations" : {
         "en" : {
@@ -6826,6 +6874,22 @@
         }
       }
     },
+    "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。「記録」の画面からは、いつでも見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In December, the year-in-review in Memories now plays as a replay that moves on by itself. See how many trips you took, rankings of your longest trips and top places, the months you traveled, and what you spent. At the end, share it as a card. You can watch it anytime from Record."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12월에 추억 탭에 나오는 “○년 여행 돌아보기”를 한 장씩 자동으로 넘어가는 리플레이로 바꿨어요. 여행 횟수, 길었던 여행과 자주 간 곳 랭킹, 여행을 떠난 달, 쓴 금액을 차례로 보여 줘요. 마지막에는 카드로 보낼 수 있어요. “기록” 화면에서는 언제든지 볼 수 있어요."
+          }
+        }
+      }
+    },
     "19種と、アプリのアイコン" : {
       "localizations" : {
         "en" : {
@@ -9106,6 +9170,22 @@
         }
       }
     },
+    "TRAVORY REPLAY" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVORY REPLAY"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVORY REPLAY"
+          }
+        }
+      }
+    },
     "Travory から入れた予定です。直すときは Travory で直してください。" : {
       "localizations" : {
         "en" : {
@@ -10446,6 +10526,22 @@
         }
       }
     },
+    "いちばん旅に出たのは%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your busiest month was %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 많이 떠난 달은 %@"
+          }
+        }
+      }
+    },
     "いちばん近い旅行の日にちと、次の予定を教えます。" : {
       "localizations" : {
         "en" : {
@@ -10980,6 +11076,34 @@
         }
       }
     },
+    "おでかけも%lld回" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Plus %lld outing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Plus %lld outings"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나들이도 %lld번"
+          }
+        }
+      }
+    },
     "おまかせ" : {
       "localizations" : {
         "en" : {
@@ -11140,6 +11264,22 @@
         }
       }
     },
+    "お金をかけた旅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Biggest Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돈을 많이 쓴 여행"
+          }
+        }
+      }
+    },
     "お願い（あれば）" : {
       "localizations" : {
         "en" : {
@@ -11168,6 +11308,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "요청 글"
+          }
+        }
+      }
+    },
+    "カードにして送る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share as a Card"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드로 보내기"
           }
         }
       }
@@ -16449,6 +16605,34 @@
         }
       }
     },
+    "のべ%lld日、旅先で過ごしました" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld day on the road."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld days on the road."
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "총 %lld일을 여행지에서 보냈어요"
+          }
+        }
+      }
+    },
     "のべ日数" : {
       "localizations" : {
         "en" : {
@@ -17869,6 +18053,22 @@
         }
       }
     },
+    "また来年も、いい旅を。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's to more great trips next year."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내년에도 좋은 여행 되세요."
+          }
+        }
+      }
+    },
     "まだ金額が登録されていません" : {
       "localizations" : {
         "en" : {
@@ -18542,6 +18742,22 @@
         }
       }
     },
+    "もう一度見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Again"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보기"
+          }
+        }
+      }
+    },
     "もう一度読み込む" : {
       "localizations" : {
         "en" : {
@@ -18863,6 +19079,22 @@
         }
       }
     },
+    "よく行った場所ランキング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Top Places"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 간 곳 랭킹"
+          }
+        }
+      }
+    },
     "ラーメン" : {
       "localizations" : {
         "en" : {
@@ -19030,6 +19262,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "초기화"
+          }
+        }
+      }
+    },
+    "リプレイを見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리플레이 보기"
           }
         }
       }
@@ -20199,6 +20447,22 @@
         }
       }
     },
+    "予定と予定の間の＋を押して「線だけ」を選ぶと、移動手段を決めなくても＋が消えて、線だけでつながります。選び直すときは、線を押すか、前の予定の「…」から選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the + between two plans and choose Line Only to hide the + and simply connect them with a line, without choosing how to get there. To change it later, tap the line or use ⋯ on the plan before it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정과 일정 사이의 ＋를 누르고 “선만”을 고르면, 이동 수단을 정하지 않아도 ＋가 사라지고 선으로만 이어져요. 다시 고를 때는 선을 누르거나 앞 일정의 “⋯”에서 고를 수 있어요."
+          }
+        }
+      }
+    },
     "予定なし" : {
       "localizations" : {
         "en" : {
@@ -20387,6 +20651,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예상 금액 %@"
+          }
+        }
+      }
+    },
+    "予定の間を線だけにできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show just a line between plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 사이를 선만으로 둘 수 있어요"
           }
         }
       }
@@ -21182,6 +21462,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예약 메일 가져오기·테마·사진 보관"
+          }
+        }
+      }
+    },
+    "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When reading a booking email, times at airports in Taiwan, China, the Philippines, and Vietnam were entered in Japan time and were off by one or two hours. This is fixed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 메일을 읽었을 때 대만·중국·필리핀·베트남 공항의 시각이 일본 시간으로 들어가 1~2시간 어긋나던 문제를 고쳤어요."
           }
         }
       }
@@ -27614,6 +27910,22 @@
         }
       }
     },
+    "前へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전"
+          }
+        }
+      }
+    },
     "前回 %@" : {
       "localizations" : {
         "en" : {
@@ -29146,6 +29458,22 @@
         }
       }
     },
+    "回の旅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번"
+          }
+        }
+      }
+    },
     "回数" : {
       "localizations" : {
         "en" : {
@@ -29222,6 +29550,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "나라와 지역"
+          }
+        }
+      }
+    },
+    "国と地域 %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld country or region"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld countries & regions"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나라와 지역 %lld곳"
           }
         }
       }
@@ -31241,6 +31597,22 @@
         }
       }
     },
+    "年末のふり返りをリプレイで見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your year in travel as a replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연말 돌아보기를 리플레이로 볼 수 있어요"
+          }
+        }
+      }
+    },
     "年額" : {
       "localizations" : {
         "en" : {
@@ -33103,6 +33475,38 @@
         }
       }
     },
+    "旅に使った金額" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent on Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행에 쓴 금액"
+          }
+        }
+      }
+    },
+    "旅に出た月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Months You Traveled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 떠난 달"
+          }
+        }
+      }
+    },
     "旅のしおり" : {
       "localizations" : {
         "en" : {
@@ -33307,6 +33711,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행 동영상을 원하는 색감과 모양으로"
+          }
+        }
+      }
+    },
+    "旅の回数" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 횟수"
+          }
+        }
+      }
+    },
+    "旅の回数や行った場所を、ランキングでふり返ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look back on your trips and places with rankings"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 횟수와 가 본 곳을 랭킹으로 돌아봐요"
           }
         }
       }
@@ -37043,6 +37479,22 @@
         }
       }
     },
+    "次の予定まで線だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line only to the next plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정까지 선만"
+          }
+        }
+      }
+    },
     "次の旅行" : {
       "localizations" : {
         "en" : {
@@ -37633,6 +38085,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "해외 시각으로 입력(시간대 고르기)"
+          }
+        }
+      }
+    },
+    "海外の空港の時刻を直しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed times for airports abroad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해외 공항의 시각을 고쳤어요"
           }
         }
       }
@@ -39840,6 +40308,38 @@
         }
       }
     },
+    "次の予定までの移動手段" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting to the Next Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정까지 이동 수단"
+          }
+        }
+      }
+    },
+    "線だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line Only"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선만"
+          }
+        }
+      }
+    },
     "編集" : {
       "localizations" : {
         "en" : {
@@ -41981,6 +42481,22 @@
         }
       }
     },
+    "詳しい記録を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Full Stats"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자세한 기록 보기"
+          }
+        }
+      }
+    },
     "詳細を見る" : {
       "localizations" : {
         "en" : {
@@ -42405,6 +42921,22 @@
         }
       }
     },
+    "費用の画面で「支出を足す」から入れた支出は、長押しするとすぐ削除できます。押して開く画面のいちばん下の「この支出を削除」からも消せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Costs screen, press and hold an expense you added with Add Expense to delete it right away. You can still delete it from Delete This Expense at the bottom of the expense."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면에서 “지출 추가”로 넣은 지출은 길게 누르면 바로 삭제할 수 있어요. 눌러서 여는 화면 맨 아래의 “이 지출 삭제”에서도 지울 수 있어요."
+          }
+        }
+      }
+    },
     "費用の画面で費用を押し、「支払い済み」を選ぶと、支払い済みと現地で払う分の合計を分けて出します。予算を決めていれば、予算のうち現地で使える額も出るので、持っていくお金の目安になります。ご要望をいただいて追加しました。" : {
       "localizations" : {
         "en" : {
@@ -42625,6 +43157,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "추가함"
+          }
+        }
+      }
+    },
+    "足した支出は、長押しで削除できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold an expense you added to delete it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 지출은 길게 눌러 삭제할 수 있어요."
+          }
+        }
+      }
+    },
+    "足した支出を長押しで削除できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete an expense with a long press"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 지출을 길게 눌러 삭제할 수 있어요"
           }
         }
       }
@@ -43681,6 +44245,22 @@
         }
       }
     },
+    "長かった旅ランキング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Longest Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길었던 여행 랭킹"
+          }
+        }
+      }
+    },
     "閉じる" : {
       "localizations" : {
         "en" : {
@@ -44058,6 +44638,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한국 지도"
+          }
+        }
+      }
+    },
+    "韓国語の予約メールも読み取れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads booking emails in Korean"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국어 예약 메일도 읽을 수 있어요"
           }
         }
       }
