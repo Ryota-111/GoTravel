@@ -29,5 +29,6 @@ enum YearRecap {
         defaults.set(true, forKey: dismissedKey(year))
     }
 
-    private static func dismissedKey(_ year: Int) -> String { "YearRecapDismissed_\(year)" }
+    /// 4.3 でリプレイに変えたので、記録の名前を変えた。4.2 までの入口を閉じた人にも、リプレイの入口を1度は出す
+    private static func dismissedKey(_ year: Int) -> String { "YearReplayDismissed_\(year)" }
 }
