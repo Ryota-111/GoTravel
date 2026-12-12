@@ -386,45 +386,12 @@ struct AlbumHomeView: View {
         .accessibilityLabel("旅の記録")
     }
 
-    /// 年末の「◯年の旅をふり返る」の入口（3.8）。押すと、その年の「記録」が開く（ストーリー用の画像も作れる）
+    /// 年末の「◯年の旅をふり返る」の入口（3.8）。押すと、その年のリプレイが開く（4.3 でカードの見た目を変えた）
     private func yearRecapBanner(_ year: Int) -> some View {
-        HStack(spacing: 12) {
-            Button { recapYear = year } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "sparkles")
-                        .font(.title3.weight(.semibold))
-                        .foregroundColor(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(mainColor))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(String(year))年の旅をふり返る")
-                            .font(.headline)
-                            .foregroundColor(accentColor)
-                        Text("旅の回数や行った場所を、ランキングでふり返ります")
-                            .font(.caption)
-                            .foregroundColor(themeManager.currentTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                YearRecap.dismiss(year)
-                withAnimation { recapDismissed = true }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(themeManager.currentTheme.secondaryText)
-                    .frame(width: 28, height: 28)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("閉じる")
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(mainColor.opacity(0.12)))
+        YearReplayCard(year: year, plans: travelPlanViewModel.travelPlans, onDismiss: {
+            YearRecap.dismiss(year)
+            withAnimation { recapDismissed = true }
+        }) { recapYear = year }
     }
 
     private func sectionTitle(_ title: String) -> some View {

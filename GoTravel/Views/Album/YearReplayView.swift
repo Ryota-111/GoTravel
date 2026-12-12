@@ -133,9 +133,10 @@ struct YearReplayView: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    // 指が触れているあいだは進めない（4.3。押したまま読めるように）
                     .onChanged { _ in
                         if pressStart == nil { pressStart = Date() }
-                        if let start = pressStart, Date().timeIntervalSince(start) > 0.2 { paused = true }
+                        paused = true
                     }
                     .onEnded { value in
                         let held = pressStart.map { Date().timeIntervalSince($0) } ?? 0

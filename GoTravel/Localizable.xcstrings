@@ -4128,22 +4128,6 @@
         }
       }
     },
-    "%@年の旅をリプレイで見る" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch Your %@ Travel Replay"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@년 여행 리플레이 보기"
-          }
-        }
-      }
-    },
     "%@年を外す" : {
       "localizations" : {
         "en" : {
@@ -6890,18 +6874,18 @@
         }
       }
     },
-    "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。" : {
+    "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。「記録」の画面からは、いつでも見られます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In December, the year-in-review in Memories now plays as a replay that moves on by itself. See how many trips you took, rankings of your longest trips and top places, the months you traveled, and what you spent. At the end, share it as a card."
+            "value" : "In December, the year-in-review in Memories now plays as a replay that moves on by itself. See how many trips you took, rankings of your longest trips and top places, the months you traveled, and what you spent. At the end, share it as a card. You can watch it anytime from Record."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "12월에 추억 탭에 나오는 “○년 여행 돌아보기”를 한 장씩 자동으로 넘어가는 리플레이로 바꿨어요. 여행 횟수, 길었던 여행과 자주 간 곳 랭킹, 여행을 떠난 달, 쓴 금액을 차례로 보여 줘요. 마지막에는 카드로 보낼 수 있어요."
+            "value" : "12월에 추억 탭에 나오는 “○년 여행 돌아보기”를 한 장씩 자동으로 넘어가는 리플레이로 바꿨어요. 여행 횟수, 길었던 여행과 자주 간 곳 랭킹, 여행을 떠난 달, 쓴 금액을 차례로 보여 줘요. 마지막에는 카드로 보낼 수 있어요. “기록” 화면에서는 언제든지 볼 수 있어요."
           }
         }
       }
@@ -19278,6 +19262,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "초기화"
+          }
+        }
+      }
+    },
+    "リプレイを見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리플레이 보기"
           }
         }
       }

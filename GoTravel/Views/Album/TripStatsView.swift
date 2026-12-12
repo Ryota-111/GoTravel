@@ -101,6 +101,7 @@ struct TripStatsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     hero(summary)
+                    replayCard
                     if summary.tripCount == 0 && summary.placeCount == 0 && summary.prefectures.isEmpty {
                         emptyState
                     } else {
@@ -111,7 +112,6 @@ struct TripStatsView: View {
                             if period == .all { yearsSection }
                             bestSection(summary)
                             filmStrip(summary)
-                            replayButton
                             shareButton
                         }
                         .padding(.horizontal, 24)
@@ -200,17 +200,19 @@ struct TripStatsView: View {
     private func hero(_ s: TripStats.Summary) -> some View {
         let cover = plan(s.tripIds.first).flatMap(TravelBookletRenderer.coverImage(for:))
         return ZStack(alignment: .bottomLeading) {
-            Group {
-                if let cover {
-                    Image(uiImage: cover).resizable().scaledToFill()
-                } else {
-                    LinearGradient(colors: [accent.opacity(0.85), accent.opacity(0.45)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+            // 写真は枠の上に重ねる（写真そのものの幅で画面ごと横に広がらないように。4.3）
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 360)
+                .overlay {
+                    if let cover {
+                        Image(uiImage: cover).resizable().scaledToFill()
+                    } else {
+                        LinearGradient(colors: [accent.opacity(0.85), accent.opacity(0.45)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
                 }
-            }
-            .frame(height: 360)
-            .frame(maxWidth: .infinity)
-            .clipped()
+                .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(periodMark)
@@ -494,24 +496,24 @@ struct TripStatsView: View {
 
     // MARK: - 送る
 
-    /// 年を選んでいるときだけ、その年をストーリーで見られる（4.3）
+    /// リプレイで見る年。年を選んでいればその年、「これまで全部」なら旅の終わったいちばん新しい年。
+    /// その年に終わった旅行が無ければ nil
+    private var replayableYear: Int? {
+        let tripYears = TripStats.years(of: plans, now: now)
+        switch period {
+        case .year(let year): return tripYears.contains(year) ? year : nil
+        case .all: return tripYears.first
+        }
+    }
+
+    /// いつでもリプレイで見られるよう、上に入口のカードを出す（4.3）
     @ViewBuilder
-    private var replayButton: some View {
-        if showsReplay, case .year(let year) = period {
-            Button { replayYear = year } label: {
-                HStack {
-                    Image(systemName: "play.fill")
-                    Text("\(String(year))年の旅をリプレイで見る")
-                    Spacer()
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(ink)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .background(Capsule().strokeBorder(ink.opacity(0.4), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .padding(.bottom, 10)
+    private var replayCard: some View {
+        if showsReplay, let year = replayableYear {
+            YearReplayCard(year: year, plans: plans) { replayYear = year }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 8)
         }
     }
 
