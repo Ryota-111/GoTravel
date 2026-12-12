@@ -20447,6 +20447,22 @@
         }
       }
     },
+    "予定と予定の間の＋を押して「線だけ」を選ぶと、移動手段を決めなくても＋が消えて、線だけでつながります。選び直すときは、線を押すか、前の予定の「…」から選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the + between two plans and choose Line Only to hide the + and simply connect them with a line, without choosing how to get there. To change it later, tap the line or use ⋯ on the plan before it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정과 일정 사이의 ＋를 누르고 “선만”을 고르면, 이동 수단을 정하지 않아도 ＋가 사라지고 선으로만 이어져요. 다시 고를 때는 선을 누르거나 앞 일정의 “⋯”에서 고를 수 있어요."
+          }
+        }
+      }
+    },
     "予定なし" : {
       "localizations" : {
         "en" : {
@@ -20635,6 +20651,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예상 금액 %@"
+          }
+        }
+      }
+    },
+    "予定の間を線だけにできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show just a line between plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 사이를 선만으로 둘 수 있어요"
           }
         }
       }
@@ -37447,6 +37479,22 @@
         }
       }
     },
+    "次の予定まで線だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line only to the next plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정까지 선만"
+          }
+        }
+      }
+    },
     "次の旅行" : {
       "localizations" : {
         "en" : {
@@ -40256,6 +40304,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "필터 해제"
+          }
+        }
+      }
+    },
+    "次の予定までの移動手段" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting to the Next Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정까지 이동 수단"
+          }
+        }
+      }
+    },
+    "線だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line Only"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선만"
           }
         }
       }

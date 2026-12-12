@@ -1717,7 +1717,8 @@ struct PlanDetailView: View {
                                         duration: nil,
                                         tint: planColor,
                                         isPast: state == .past,
-                                        leading: 0
+                                        leading: 0,
+                                        onSelectLine: { setPlainLine(after: item) }
                                     ) { mode in
                                         setTransport(mode, after: item)
                                     }
@@ -1850,6 +1851,18 @@ struct PlanDetailView: View {
                     Label("編集", systemImage: "pencil")
                 }
 
+                // 「線だけ」にした区間は間の行に印が無いので、ここからも選び直せるようにする（4.3）
+                if !isLast && item.isPlainLineToNext {
+                    Menu {
+                        TransportMenuContent(selected: nil, isPlainLine: true,
+                                             onSelectLine: { setPlainLine(after: item) }) { mode in
+                            setTransport(mode, after: item)
+                        }
+                    } label: {
+                        Label("次の予定までの移動手段", systemImage: "arrow.down")
+                    }
+                }
+
                 // 予定の場所を、そのまま場所保存の「行きたい」「行った」に（3.9、ご要望から）
                 if let spot = plan.scheduleSpot(for: item) {
                     Menu {
@@ -1945,16 +1958,27 @@ struct PlanDetailView: View {
             tint: planColor,
             railColor: railColor(state: state),
             placeholderColor: themeManager.currentTheme.secondaryText.opacity(0.45),
-            isPast: state == .past
+            isPast: state == .past,
+            isPlainLine: item.isPlainLineToNext,
+            onSelectLine: { setPlainLine(after: item) }
         ) { mode in
             setTransport(mode, after: item)
         }
     }
 
     private func setTransport(_ mode: TransportMode?, after item: PlanScheduleItem) {
+        setTransportValue(mode?.rawValue, after: item)
+    }
+
+    /// 手段は選ばず、＋も出さずに線だけにする（4.3、ご要望から）
+    private func setPlainLine(after item: PlanScheduleItem) {
+        setTransportValue(TransportMode.plainLineValue, after: item)
+    }
+
+    private func setTransportValue(_ value: String?, after item: PlanScheduleItem) {
         guard let index = plan.scheduleItems.firstIndex(where: { $0.id == item.id }) else { return }
         var updatedPlan = plan
-        updatedPlan.scheduleItems[index].transportToNext = mode?.rawValue
+        updatedPlan.scheduleItems[index].transportToNext = value
         plan = updatedPlan
         if let userId = authVM.userId {
             viewModel.update(updatedPlan, userId: userId)

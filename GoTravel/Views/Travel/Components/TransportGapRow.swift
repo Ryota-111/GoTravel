@@ -9,6 +9,7 @@ import SwiftUI
 // - アイコンは区間のちょうど真ん中の棒の上に置き、手段の名前と時間は左の時刻の列に添える
 //   （右に置くと、前の予定のタイトルや金額と重なる。`transportBadge`）
 // - 手段を決めていない区間は、間の行に小さな＋だけ（`TransportGapRow`）
+// - 「線だけ」を選んだ区間は、＋も出さずに細い線だけ（4.3、ご要望から。`TransportMode.plainLineValue`）
 //
 // 旅行の日程とおでかけの予定の両方で使う。時刻の列は幅46、棒はその右10の位置で幅12（両方の行と同じ寸法）
 
@@ -22,9 +23,11 @@ private enum TransportRailMetrics {
     static let nextDotTop: CGFloat = 3
 }
 
-/// 手段を選ぶメニューの中身
+/// 手段を選ぶメニューの中身。
+/// `onSelectLine` があれば、手段の後ろに「線だけ」を出す（「移動」の予定の線は移動そのものなので出さない）
 @ViewBuilder
-private func transportMenuItems(selected: TransportMode?, removable: Bool = true,
+private func transportMenuItems(selected: TransportMode?, isPlainLine: Bool = false, removable: Bool = true,
+                                onSelectLine: (() -> Void)? = nil,
                                 onSelect: @escaping (TransportMode?) -> Void) -> some View {
     ForEach(TransportMode.allCases) { candidate in
         Button {
@@ -37,13 +40,36 @@ private func transportMenuItems(selected: TransportMode?, removable: Bool = true
             }
         }
     }
-    if selected != nil && removable {
+    if let onSelectLine {
+        Divider()
+        Button {
+            onSelectLine()
+        } label: {
+            Label("線だけ", systemImage: isPlainLine ? "checkmark" : "poweron")
+        }
+    }
+    if (selected != nil || isPlainLine) && removable {
         Divider()
         Button(role: .destructive) {
             onSelect(nil)
         } label: {
             Label("外す", systemImage: "xmark")
         }
+    }
+}
+
+/// 予定の「…」のメニューから手段を選び直すための中身（4.3）。
+/// 「線だけ」にすると間の行に印が無くなり、細い線を押せば選べることに気づきにくいため
+struct TransportMenuContent: View {
+    let selected: TransportMode?
+    var isPlainLine = false
+    var removable = true
+    var onSelectLine: (() -> Void)? = nil
+    let onSelect: (TransportMode?) -> Void
+
+    var body: some View {
+        transportMenuItems(selected: selected, isPlainLine: isPlainLine, removable: removable,
+                           onSelectLine: onSelectLine, onSelect: onSelect)
     }
 }
 
@@ -60,17 +86,25 @@ struct TransportGapRow: View {
     var isPast = false
     /// 「外す」を出すか。「移動」の予定の線は移動そのものなので外せない（3.8）
     var removable = true
+    /// 「線だけ」を選んでいるか。手段を決めていないときに＋を出さず、細い線だけにする（4.3）
+    var isPlainLine = false
+    /// 「線だけ」を選んだとき。nil ならメニューに「線だけ」を出さない
+    var onSelectLine: (() -> Void)? = nil
     let onSelect: (TransportMode?) -> Void
+
+    /// ＋を出すか
+    private var showsPlaceholder: Bool { mode == nil && !isPlainLine }
 
     var body: some View {
         Menu {
-            transportMenuItems(selected: mode, removable: removable, onSelect: onSelect)
+            transportMenuItems(selected: mode, isPlainLine: isPlainLine, removable: removable,
+                               onSelectLine: onSelectLine, onSelect: onSelect)
         } label: {
             HStack(spacing: 0) {
                 Color.clear.frame(width: TransportRailMetrics.timeColumnWidth)
 
                 Group {
-                    if mode == nil {
+                    if showsPlaceholder {
                         // 決めていない間は目立たせない。予定の間に毎回出るので、強いと行程が読みにくくなる
                         VStack(spacing: 0) {
                             TransportRailSegment(mode: nil, tint: tint, railColor: railColor)
@@ -81,6 +115,9 @@ struct TransportGapRow: View {
                                 .overlay(Circle().stroke(placeholderColor, lineWidth: 1))
                             TransportRailSegment(mode: nil, tint: tint, railColor: railColor)
                         }
+                    } else if mode == nil {
+                        // 「線だけ」。両側の行と同じ細い線でつなぐ
+                        TransportRailSegment(mode: nil, tint: tint, railColor: railColor)
                     } else {
                         TransportRailSegment(mode: mode, tint: tint, railColor: railColor, isPast: isPast)
                             // 次の予定の点の上には3の余白があり、線がそこで切れて上にずれて見えていた（3.8）。
@@ -93,11 +130,12 @@ struct TransportGapRow: View {
 
                 Spacer(minLength: 0)
             }
+            // 「線だけ」も＋と同じ高さにして、押しやすくする（細い線しか無く、18だと押せなかった）
             .frame(height: mode == nil ? 28 : 18)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("次の予定までの移動手段を選ぶ"))
+        .accessibilityLabel(Text(isPlainLine ? "次の予定まで線だけ" : "次の予定までの移動手段を選ぶ"))
     }
 
     /// 「25分」「1時間10分」。0分以下や1日以上は出さない（入れ間違いの見込みが高い）
@@ -118,6 +156,7 @@ extension View {
     ///   - duration: 前の予定の終わりから次の予定の始まりまで。終わりの時刻が無いときは nil（滞在の時間が混ざるため）
     func transportBadge(mode: TransportMode?, duration: TimeInterval?, tint: Color, isPast: Bool,
                         leading: CGFloat, removable: Bool = true,
+                        onSelectLine: (() -> Void)? = nil,
                         onSelect: @escaping (TransportMode?) -> Void) -> some View {
         overlay(alignment: .topLeading) {
             if let mode {
@@ -126,7 +165,8 @@ extension View {
                     let bottom = geometry.size.height + TransportRailMetrics.nextDotTop
                     // 時刻の列の上のほうには終わりの時刻などが出るので、短い区間でもそこには掛けない
                     let center = max((top + bottom) / 2, 48)
-                    TransportBadge(mode: mode, duration: duration, tint: tint, isPast: isPast, removable: removable, onSelect: onSelect)
+                    TransportBadge(mode: mode, duration: duration, tint: tint, isPast: isPast, removable: removable,
+                                   onSelectLine: onSelectLine, onSelect: onSelect)
                         .offset(x: leading, y: center - TransportBadge.height / 2)
                 }
             }
@@ -143,6 +183,7 @@ private struct TransportBadge: View {
     let tint: Color
     let isPast: Bool
     let removable: Bool
+    let onSelectLine: (() -> Void)?
     let onSelect: (TransportMode?) -> Void
 
     private var color: Color { tint.opacity(isPast ? 0.45 : 1) }
@@ -150,7 +191,7 @@ private struct TransportBadge: View {
 
     var body: some View {
         Menu {
-            transportMenuItems(selected: mode, removable: removable, onSelect: onSelect)
+            transportMenuItems(selected: mode, removable: removable, onSelectLine: onSelectLine, onSelect: onSelect)
         } label: {
             HStack(spacing: 0) {
                 VStack(alignment: .trailing, spacing: 0) {
