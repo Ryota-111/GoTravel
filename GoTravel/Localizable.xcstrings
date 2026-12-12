@@ -21186,6 +21186,22 @@
         }
       }
     },
+    "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When reading a booking email, times at airports in Taiwan, China, the Philippines, and Vietnam were entered in Japan time and were off by one or two hours. This is fixed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 메일을 읽었을 때 대만·중국·필리핀·베트남 공항의 시각이 일본 시간으로 들어가 1~2시간 어긋나던 문제를 고쳤어요."
+          }
+        }
+      }
+    },
     "予約リスト" : {
       "localizations" : {
         "en" : {
@@ -37633,6 +37649,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "해외 시각으로 입력(시간대 고르기)"
+          }
+        }
+      }
+    },
+    "海外の空港の時刻を直しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed times for airports abroad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해외 공항의 시각을 고쳤어요"
           }
         }
       }

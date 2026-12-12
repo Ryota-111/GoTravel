@@ -123,7 +123,12 @@ extension ReservationDraft {
     private static let foreignAirportZones: [String: String] = [
         "ホノルル空港": "Pacific/Honolulu",
         "仁川空港": "Asia/Seoul", "金浦空港": "Asia/Seoul",
-        "台北桃園空港": "Asia/Taipei", "台北松山空港": "Asia/Taipei",
+        // 漢字の名前なので、一覧に無いと日本時間になっていた（4.3。台湾・中国・東南アジアは1〜2時間ずれていた）
+        "釜山空港": "Asia/Seoul", "済州空港": "Asia/Seoul", "大邱空港": "Asia/Seoul", "清州空港": "Asia/Seoul",
+        "台北桃園空港": "Asia/Taipei", "台北松山空港": "Asia/Taipei", "高雄空港": "Asia/Taipei", "台中空港": "Asia/Taipei",
+        "上海浦東空港": "Asia/Shanghai", "北京空港": "Asia/Shanghai",
+        "マニラ空港": "Asia/Manila", "セブ空港": "Asia/Manila",
+        "ダナン空港": "Asia/Ho_Chi_Minh", "ハノイ空港": "Asia/Ho_Chi_Minh", "ホーチミン空港": "Asia/Ho_Chi_Minh",
         "香港空港": "Asia/Hong_Kong",
         "シンガポール空港": "Asia/Singapore",
         "バンコク空港": "Asia/Bangkok",

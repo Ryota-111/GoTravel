@@ -96,6 +96,13 @@ struct WhatsNew: Identifiable {
     private static let all: [WhatsNew] = [
         // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
         WhatsNew(
+            version: "4.3",
+            items: [
+                Item(icon: "airplane.arrival", title: String(localized: "海外の空港の時刻を直しました"),
+                     detail: String(localized: "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。")),
+            ]
+        ),
+        WhatsNew(
             version: "4.2",
             items: [
                 Item(icon: "character.bubble", title: String(localized: "Travory を韓国語でも使えます"),
