@@ -39,6 +39,38 @@
         }
       }
     },
+    "%@（振替）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Observed)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (대체)"
+          }
+        }
+      }
+    },
+    "1日の時間割で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day Timeline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 시간표로 보기"
+          }
+        }
+      }
+    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -183,6 +215,22 @@
         }
       }
     },
+    "「%@」は見つかりませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results for “%@”"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 찾지 못했어요"
+          }
+        }
+      }
+    },
     "〜 %@" : {
       "localizations" : {
         "en" : {
@@ -199,6 +247,86 @@
         }
       }
     },
+    "〜%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld"
+          }
+        }
+      }
+    },
+    "こどもの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Children's Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어린이날"
+          }
+        }
+      }
+    },
+    "これから" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로"
+          }
+        }
+      }
+    },
+    "これからの予定はありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Upcoming Plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로의 일정이 없어요"
+          }
+        }
+      }
+    },
+    "みどりの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greenery Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹색의 날"
+          }
+        }
+      }
+    },
     "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。" : {
       "localizations" : {
         "en" : {
@@ -211,6 +339,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱을 열 때 나오는 화면을 새로 만들었어요. 펜으로 쓰듯 ‘Travory’가 나타나고, 비행기가 비행운을 그리며 날아올라요. 비행기가 지나가면 바로 홈 화면이 나와요."
+          }
+        }
+      }
+    },
+    "アメリカの祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United States"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 공휴일"
+          }
+        }
+      }
+    },
+    "カレンダーで予定を探せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Your Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 일정을 찾을 수 있어요"
+          }
+        }
+      }
+    },
+    "カレンダーに祝日が出ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays on the Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에 공휴일이 나와요"
+          }
+        }
+      }
+    },
+    "カレンダーの右上の虫めがねから、予定の名前・場所・メモや旅行の行き先で探せます。押すと、その日へ移ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the magnifying glass at the top right of the calendar to find plans by name, place, or note, or trips by destination. Tap a result to jump to that day."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 돋보기에서 일정 이름·장소·메모나 여행지로 찾을 수 있어요. 누르면 그날로 이동해요."
+          }
+        }
+      }
+    },
+    "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Week Timeline or Day Timeline from the view switcher at the top right of the calendar to see your plans laid out by time. Tap an open slot to add a plan at that time."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 보기 전환에서 ‘주’나 ‘하루’를 고르면 일정이 시간 눈금에 길이대로 나란히 나와요. 빈 시간을 누르면 그 시각으로 일정을 만들 수 있어요."
+          }
+        }
+      }
+    },
+    "キング牧師記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martin Luther King Jr. Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마틴 루서 킹 데이"
+          }
+        }
+      }
+    },
+    "クリスマス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Christmas Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크리스마스"
+          }
+        }
+      }
+    },
+    "コロンブス・デー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columbus Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜럼버스 데이"
+          }
+        }
+      }
+    },
+    "ジューンティーンス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juneteenth"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준틴스"
+          }
+        }
+      }
+    },
+    "スポーツの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스포츠의 날"
+          }
+        }
+      }
+    },
+    "ハングルの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangul Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한글날"
           }
         }
       }
@@ -306,6 +610,198 @@
         }
       }
     },
+    "三・一節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Independence Movement Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삼일절"
+          }
+        }
+      }
+    },
+    "予定の名前・場所・メモから探せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by plan name, place, or note."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름·장소·메모로 찾을 수 있어요."
+          }
+        }
+      }
+    },
+    "予定・場所・旅行を探す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans, places, trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정·장소·여행 찾기"
+          }
+        }
+      }
+    },
+    "体育の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health and Sports Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체육의 날"
+          }
+        }
+      }
+    },
+    "元日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Year's Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신정"
+          }
+        }
+      }
+    },
+    "光復節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberation Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "광복절"
+          }
+        }
+      }
+    },
+    "前の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 날"
+          }
+        }
+      }
+    },
+    "前の週" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 주"
+          }
+        }
+      }
+    },
+    "労働者の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노동절"
+          }
+        }
+      }
+    },
+    "勤労感謝の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Thanksgiving Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근로감사의 날"
+          }
+        }
+      }
+    },
+    "即位の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthronement Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즉위의 날"
+          }
+        }
+      }
+    },
+    "即位礼正殿の儀の行われる日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthronement Ceremony Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즉위 예식의 날"
+          }
+        }
+      }
+    },
     "同じ数のものを全部出すようにしました" : {
       "localizations" : {
         "en" : {
@@ -318,6 +814,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "같은 수는 모두 보여 줘요"
+          }
+        }
+      }
+    },
+    "国民の休日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citizens' Holiday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국민의 휴일"
+          }
+        }
+      }
+    },
+    "大統領の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presidents' Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대통령의 날"
+          }
+        }
+      }
+    },
+    "天皇誕生日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emperor's Birthday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일왕 탄생일"
+          }
+        }
+      }
+    },
+    "山の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mountain Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "산의 날"
           }
         }
       }
@@ -338,6 +898,134 @@
         }
       }
     },
+    "建国記念の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Foundation Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건국기념일"
+          }
+        }
+      }
+    },
+    "感謝祭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanksgiving Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추수감사절"
+          }
+        }
+      }
+    },
+    "憲法記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constitution Memorial Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "헌법기념일"
+          }
+        }
+      }
+    },
+    "成人の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming of Age Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성인의 날"
+          }
+        }
+      }
+    },
+    "戦没将兵追悼記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorial Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리얼 데이"
+          }
+        }
+      }
+    },
+    "押すと、この日のカレンダーへ移ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to go to this day in the calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 이날의 캘린더로 이동해요"
+          }
+        }
+      }
+    },
+    "押すと、この日を1日で見ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to view this day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 이날을 하루로 봐요"
+          }
+        }
+      }
+    },
+    "振替休日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitute Holiday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대체공휴일"
+          }
+        }
+      }
+    },
     "支出も外貨で入れられます" : {
       "localizations" : {
         "en" : {
@@ -350,6 +1038,294 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출도 외화로 입력할 수 있어요"
+          }
+        }
+      }
+    },
+    "敬老の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respect for the Aged Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로의 날"
+          }
+        }
+      }
+    },
+    "文化の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culture Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문화의 날"
+          }
+        }
+      }
+    },
+    "旅行がカレンダーに帯で出ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips Appear as Bands"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행이 캘린더에 띠로 나와요"
+          }
+        }
+      }
+    },
+    "日本の祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일본 공휴일"
+          }
+        }
+      }
+    },
+    "旧正月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seollal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설날"
+          }
+        }
+      }
+    },
+    "春分の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vernal Equinox Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "춘분의 날"
+          }
+        }
+      }
+    },
+    "昭和の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showa Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쇼와의 날"
+          }
+        }
+      }
+    },
+    "月のカレンダーで、旅行の初日から最終日までを1本の帯でつなぎました。月を見るだけで、いつからいつまで旅行かが分かります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the month view, each trip is joined from its first day to its last, so you can see at a glance when you are away."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월 캘린더에서 여행의 첫날부터 마지막 날까지를 하나의 띠로 이었어요. 달을 보기만 해도 언제부터 언제까지 여행인지 알 수 있어요."
+          }
+        }
+      }
+    },
+    "次の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 날"
+          }
+        }
+      }
+    },
+    "次の週" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주"
+          }
+        }
+      }
+    },
+    "海の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marine Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바다의 날"
+          }
+        }
+      }
+    },
+    "独立記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Independence Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "독립기념일"
+          }
+        }
+      }
+    },
+    "祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일"
+          }
+        }
+      }
+    },
+    "祝日の名前を出し、祝日と日曜の日付を赤くしました。カレンダーの題名を押した一覧の「祝日」で、日本・韓国・アメリカの祝日から選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holiday names are shown, and holidays and Sundays are marked in red. Choose Japan, South Korea, or the United States under Holidays in the list that opens when you tap the calendar's title."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일 이름을 보여 주고, 공휴일과 일요일 날짜를 빨갛게 했어요. 캘린더 제목을 누르면 나오는 목록의 ‘공휴일’에서 한국·일본·미국 공휴일 중에서 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "祝日の名前を出し、祝日と日曜の日付を赤くします。祝日は端末の中で計算しています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows holiday names and marks holidays and Sundays in red. Holidays are calculated on your device."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일 이름을 보여 주고, 공휴일과 일요일 날짜를 빨갛게 표시해요. 공휴일은 기기 안에서 계산해요."
+          }
+        }
+      }
+    },
+    "秋分の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autumnal Equinox Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추분의 날"
+          }
+        }
+      }
+    },
+    "秋夕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuseok"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추석"
+          }
+        }
+      }
+    },
+    "表示しない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Show"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 안 함"
           }
         }
       }
@@ -382,6 +1358,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작 화면을 새로 만들었어요"
+          }
+        }
+      }
+    },
+    "退役軍人の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veterans Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재향군인의 날"
+          }
+        }
+      }
+    },
+    "週と1日の時間割で見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week and Day Timelines"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주와 하루 시간표로 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "週の時間割で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week Timeline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 시간표로 보기"
+          }
+        }
+      }
+    },
+    "過ぎた予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 일정"
+          }
+        }
+      }
+    },
+    "釈迦誕生日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buddha's Birthday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부처님 오신 날"
+          }
+        }
+      }
+    },
+    "開天節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Foundation Day (Korea)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개천절"
+          }
+        }
+      }
+    },
+    "韓国の祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "South Korea"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국 공휴일"
+          }
+        }
+      }
+    },
+    "顕忠日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorial Day (Korea)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현충일"
           }
         }
       }

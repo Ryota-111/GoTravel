@@ -25,6 +25,8 @@ struct PlanCategoryListSheet: View {
     @EnvironmentObject private var authVM: AuthViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var editing: PlanCategory?
+    /// どの国の祝日を出すか（4.4）。空は「まだ選んでいない」で、端末の地域から決める
+    @AppStorage(HolidayRegion.storageKey) private var holidayRegionRaw = ""
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -75,6 +77,22 @@ struct PlanCategoryListSheet: View {
                     Text("ほかのカレンダー")
                 } footer: {
                     Text("\(DeviceWord.name) のカレンダーの予定を並べて見たり、Travory の予定を \(DeviceWord.name) のカレンダーに入れたりできます。")
+                }
+
+                Section {
+                    Picker(selection: Binding(
+                        get: { HolidayRegion.resolved(holidayRegionRaw) },
+                        set: { holidayRegionRaw = $0.rawValue }
+                    )) {
+                        ForEach(HolidayRegion.allCases) { region in
+                            Text(region.title).tag(region)
+                        }
+                    } label: {
+                        Label("祝日", systemImage: "flag")
+                            .foregroundColor(.primary)
+                    }
+                } footer: {
+                    Text("祝日の名前を出し、祝日と日曜の日付を赤くします。祝日は端末の中で計算しています。")
                 }
             }
             .navigationTitle("カレンダー")

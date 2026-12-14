@@ -89,6 +89,12 @@ struct CalendarView: View {
     @ObservedObject private var categoryManager = PlanCategoryManager.shared
     @ObservedObject private var calendarService = CalendarExportService.shared
     @State private var showAddSheet = false
+    /// 時間割の空いた時間を押して作るときの日時（4.4）。ほかの＋から作るときは nil
+    @State private var addInitialTime: Date?
+    /// 予定を探す（4.4）
+    @State private var showsSearch = false
+    /// どの国の祝日を出すか（4.4）。空は「まだ選んでいない」で、端末の地域から決める
+    @AppStorage(HolidayRegion.storageKey) private var holidayRegionRaw = ""
     @State private var dragOffset: CGFloat = 0
     @State private var isTimelineExpanded = false
     /// カレンダーの下の端。下の予定のシートを、その下に収める（6段の月で最後の段が隠れないように。3.8）
@@ -143,27 +149,32 @@ struct CalendarView: View {
                             .padding(.bottom, 10)
                     }
 
-                    monthCalendarGrid
-                        .padding(.horizontal, 16)
-                        .background(GeometryReader { proxy in
-                            Color.clear
-                                .onAppear { calendarBottom = proxy.frame(in: .named("calendarRoot")).maxY }
-                                .onChange(of: proxy.frame(in: .named("calendarRoot")).maxY) { _, value in
-                                    calendarBottom = value
-                                }
-                        })
-                        .padding(.bottom, 20)
+                    if displayStyle.isMonth {
+                        monthCalendarGrid
+                            .padding(.horizontal, 16)
+                            .background(GeometryReader { proxy in
+                                Color.clear
+                                    .onAppear { calendarBottom = proxy.frame(in: .named("calendarRoot")).maxY }
+                                    .onChange(of: proxy.frame(in: .named("calendarRoot")).maxY) { _, value in
+                                        calendarBottom = value
+                                    }
+                            })
+                            .padding(.bottom, 20)
 
-                    Spacer()
+                        Spacer()
+                    } else {
+                        scheduleView
+                            .padding(.horizontal, 8)
+                    }
                 }
                 // iPad・Mac の広い画面では読みやすい幅にそろえる。窓いっぱいだと、
                 // 共有の案内のボタンが横長の棒になり、日付のマスも間延びしていた（iPhone では何もしない）
                 .readableWidth()
-                .blur(radius: isTimelineExpanded ? 4 : 0)
-                .opacity(isTimelineExpanded ? 0.6 : 1.0)
+                .blur(radius: isTimelineExpanded && displayStyle.isMonth ? 4 : 0)
+                .opacity(isTimelineExpanded && displayStyle.isMonth ? 0.6 : 1.0)
 
                 // Dimming overlay when sheet is expanded
-                if isTimelineExpanded {
+                if isTimelineExpanded && displayStyle.isMonth {
                     Color.black.opacity(0.2)
                         .ignoresSafeArea()
                         .onTapGesture {
@@ -172,20 +183,23 @@ struct CalendarView: View {
                             }
                         }
                 }
-                // Bottom timeline card
-                BottomTimelineCard(
-                    selectedDate: selectedDate,
-                    timelineItems: dailyTimeline,
-                    isExpanded: $isTimelineExpanded,
-                    onAddPlan: { showAddSheet = true },
-                    collapsedFraction: displayStyle == .tiles ? 0.25 : 0.35,
-                    calendarBottom: calendarBottom
-                )
-                .environmentObject(viewModel)
-                .environmentObject(travelViewModel)
-                // 下の予定のシートも、上のカレンダーと同じ幅にそろえる
-                .readableWidth(alignment: .bottom)
-                .ignoresSafeArea(.keyboard, edges: .bottom)
+                // Bottom timeline card。週・1日の時間割では、予定は時間割に出ているので出さない（4.4）
+                if displayStyle.isMonth {
+                    BottomTimelineCard(
+                        selectedDate: selectedDate,
+                        timelineItems: dailyTimeline,
+                        isExpanded: $isTimelineExpanded,
+                        onAddPlan: { showAddSheet = true },
+                        collapsedFraction: 0.4,
+                        calendarBottom: calendarBottom,
+                        holidayName: holidayName(on: selectedDate)
+                    )
+                    .environmentObject(viewModel)
+                    .environmentObject(travelViewModel)
+                    // 下の予定のシートも、上のカレンダーと同じ幅にそろえる
+                    .readableWidth(alignment: .bottom)
+                    .ignoresSafeArea(.keyboard, edges: .bottom)
+                }
             }
             .coordinateSpace(name: "calendarRoot")
             .navigationBarTitleDisplayMode(.inline)
@@ -214,6 +228,16 @@ struct CalendarView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 14) {
                         displayStyleMenu
+
+                        // 予定を探す（4.4）
+                        Button {
+                            showsSearch = true
+                        } label: {
+                            Image(systemName: "magnifyingglass")
+                                .font(.title3)
+                                .foregroundColor(themeManager.currentTheme.secondary)
+                        }
+                        .accessibilityLabel("予定を探す")
 
                         // タグで絞り込む。選んでいる間は塗りつぶしのアイコンにする
                         Button {
@@ -274,11 +298,17 @@ struct CalendarView: View {
                 }
                 .environmentObject(viewModel)
             }
-            .sheet(isPresented: $showAddSheet) {
+            .sheet(isPresented: $showsSearch) {
+                CalendarSearchView(plans: viewModel.plans, travelPlans: travelViewModel.travelPlans,
+                                   onSelect: jump(to:))
+            }
+            .sheet(isPresented: $showAddSheet, onDismiss: { addInitialTime = nil }) {
                 // 選んでいる日で始める。今日の日付で始まると、
                 // 8月30日を見ていても8月30日の予定は作れない
                 // 見ているカテゴリに入れ始める（「すべて」を見ているときは自分用）
-                AddPlanView(historyPlans: viewModel.plans, initialDate: selectedDate,
+                // 時間割の空いた時間を押したときは、その日時で始める（4.4）
+                AddPlanView(historyPlans: viewModel.plans, initialDate: addInitialTime ?? selectedDate,
+                            initialTime: addInitialTime,
                             initialCategoryId: categorySelection.categoryIdForNewPlan) { newPlan in
                     if let userId = authVM.userId {
                         viewModel.add(newPlan, userId: userId)
@@ -515,7 +545,26 @@ struct CalendarView: View {
     /// iPhone のカレンダーの予定は、出どころのボタンで出し分ける（どのカテゴリを見ていても出せる）。
     /// タグで絞っているときは出さない（タグは Travory の予定にしか付かない）
     private var visibleExternalEvents: [ExternalCalendarEvent] {
-        selectedTagIDs.isEmpty ? externalEvents : []
+        guard selectedTagIDs.isEmpty else { return [] }
+        // iPhone の祝日カレンダーを出していると、Travory の祝日と同じものが2つ並ぶ。同じ日・同じ名前の終日の予定は出さない（4.4）
+        guard holidayRegion != .off else { return externalEvents }
+        return externalEvents.filter { event in
+            !(event.isAllDay && holidayName(on: event.start) == event.title)
+        }
+    }
+
+    // MARK: 祝日（4.4）
+
+    private var holidayRegion: HolidayRegion { HolidayRegion.resolved(holidayRegionRaw) }
+
+    private func holidayName(on date: Date) -> String? {
+        HolidayCalendar.shared.holiday(on: date, region: holidayRegion)
+    }
+
+    /// 数字を赤くする日（祝日と日曜）。祝日を出さない設定なら赤くしない
+    private func isRedDay(_ date: Date) -> Bool {
+        guard holidayRegion != .off else { return false }
+        return calendar.component(.weekday, from: date) == 1 || holidayName(on: date) != nil
     }
 
     // MARK: 予定の出どころ（Travory・iCloud・Google…）
@@ -592,6 +641,11 @@ struct CalendarView: View {
     }
 
     private var dailyTimeline: [CalendarTimelineItem] {
+        timelineItems(on: selectedDate)
+    }
+
+    /// その日の予定（下の一覧と、週・1日の時間割に出す）
+    private func timelineItems(on selectedDate: Date) -> [CalendarTimelineItem] {
         // Daily plan items
         let dailyPlanItems = visiblePlans
             .filter { plan in
@@ -620,7 +674,7 @@ struct CalendarView: View {
             }
             .map { plan -> CalendarTimelineItem in
                 let time = plan.time ?? calendar.startOfDay(for: selectedDate)
-                let dateInfo = formatOutingDateInfo(plan: plan)
+                let dateInfo = formatOutingDateInfo(plan: plan, on: selectedDate)
                 return CalendarTimelineItem(
                     time: time,
                     title: plan.title,
@@ -642,7 +696,7 @@ struct CalendarView: View {
                 CalendarTimelineItem(
                     time: calendar.startOfDay(for: selectedDate),
                     title: plan.title,
-                    subtitle: anniversaryCountText(for: plan),
+                    subtitle: anniversaryCountText(for: plan, on: selectedDate),
                     type: .anniversary,
                     relatedPlan: plan,
                     relatedTravelPlan: nil
@@ -655,7 +709,7 @@ struct CalendarView: View {
                 isDateInTravelPlanRange(date: selectedDate, travelPlan: travelPlan)
             }
             .map { travelPlan -> CalendarTimelineItem in
-                let dateInfo = formatTravelDateInfo(travelPlan: travelPlan)
+                let dateInfo = formatTravelDateInfo(travelPlan: travelPlan, on: selectedDate)
                 return CalendarTimelineItem(
                     time: selectedDate,
                     title: travelPlan.title,
@@ -713,7 +767,7 @@ struct CalendarView: View {
     }
 
     // おでかけプランの日付情報をフォーマット
-    private func formatOutingDateInfo(plan: Plan) -> String {
+    private func formatOutingDateInfo(plan: Plan, on selectedDate: Date) -> String {
         let isStartDate = calendar.isDate(plan.startDate, inSameDayAs: selectedDate)
         let isEndDate = calendar.isDate(plan.endDate, inSameDayAs: selectedDate)
 
@@ -730,7 +784,7 @@ struct CalendarView: View {
     }
 
     // 旅行プランの日付情報をフォーマット
-    private func formatTravelDateInfo(travelPlan: TravelPlan) -> String {
+    private func formatTravelDateInfo(travelPlan: TravelPlan, on selectedDate: Date) -> String {
         let isStartDate = calendar.isDate(travelPlan.startDate, inSameDayAs: selectedDate)
         let isEndDate = calendar.isDate(travelPlan.endDate, inSameDayAs: selectedDate)
 
@@ -746,11 +800,20 @@ struct CalendarView: View {
         }
     }
 
+    /// 矢印のあいだの題名。月の表は年月、週は年月、1日はその日（4.4）
+    private var headerTitle: String {
+        guard displayStyle == .day else { return monthYearString }
+        let formatter = DateFormatter()
+        formatter.dateFormat = AppLanguage.dateFormat("yyyy年M月d日 (E)", template: "yMMMdEEE")
+        formatter.locale = AppLanguage.locale
+        return formatter.string(from: selectedDate)
+    }
+
     private var monthYearString: String {
         let formatter = DateFormatter()
         formatter.dateFormat = AppLanguage.dateFormat("yyyy年 M月", template: "yMMMM")
         formatter.locale = AppLanguage.locale
-        return formatter.string(from: currentMonth)
+        return formatter.string(from: displayStyle.isMonth ? currentMonth : selectedDate)
     }
 
     private var daysInMonth: [Date?] {
@@ -789,19 +852,19 @@ struct CalendarView: View {
         HStack(spacing: 20) {
             Button(action: {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    changeMonth(by: -1)
+                    page(by: -1)
                 }
             }) {
                 Image(systemName: "chevron.left")
                     .font(.title3.weight(.semibold))
                     .foregroundColor(themeManager.currentTheme.secondary)
             }
-            .accessibilityLabel("前の月")
+            .accessibilityLabel(displayStyle == .week ? String(localized: "前の週") : displayStyle == .day ? String(localized: "前の日") : String(localized: "前の月"))
 
             Spacer()
 
             // 年月は矢印のあいだに置く（題名はカテゴリの切り替えに使うため）
-            Text(monthYearString)
+            Text(headerTitle)
                 .font(.headline)
                 .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
 
@@ -809,14 +872,14 @@ struct CalendarView: View {
 
             Button(action: {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    changeMonth(by: 1)
+                    page(by: 1)
                 }
             }) {
                 Image(systemName: "chevron.right")
                     .font(.title3.weight(.semibold))
                     .foregroundColor(themeManager.currentTheme.secondary)
             }
-            .accessibilityLabel("次の月")
+            .accessibilityLabel(displayStyle == .week ? String(localized: "次の週") : displayStyle == .day ? String(localized: "次の日") : String(localized: "次の月"))
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -826,28 +889,23 @@ struct CalendarView: View {
     private var monthCalendarGrid: some View {
         VStack(spacing: 12) {
             HStack(spacing: 0) {
-                ForEach(daysOfWeek, id: \.self) { day in
+                ForEach(Array(daysOfWeek.enumerated()), id: \.offset) { index, day in
                     Text(day)
                         .font(.caption.weight(.semibold))
-                        .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
+                        // 月曜はじまりなので、最後の列が日曜
+                        .foregroundColor(index == 6 && holidayRegion != .off
+                                         ? CalendarHolidayStyle.color(for: colorScheme)
+                                         : (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1))
                         .frame(maxWidth: .infinity)
                 }
             }
 
-            let isTiles = displayStyle == .tiles
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: isTiles ? 5 : 8), count: 7),
-                      spacing: isTiles ? 5 : 12) {
-                ForEach(Array(daysInMonth.enumerated()), id: \.offset) { _, date in
-                    if let date = date {
-                        if isTiles {
-                            tileDayCell(date: date)
-                        } else {
-                            calendarDayCell(date: date)
-                        }
-                    } else {
-                        Color.clear
-                            .frame(height: isTiles ? Self.tileHeight : 50)
-                    }
+            // 週ごとの行にして、旅行の帯をその行に重ねる（4.4）
+            Group {
+                if displayStyle == .tiles {
+                    tileMonthGrid
+                } else {
+                    dotsMonthGrid
                 }
             }
             .offset(x: dragOffset)
@@ -882,16 +940,82 @@ struct CalendarView: View {
         )
     }
 
+    /// 点の表示の月。日付の下に旅行の名前の入った帯を引く（4.4）
+    private var dotsMonthGrid: some View {
+        let spacing: CGFloat = 8
+        return VStack(spacing: 4) {
+            ForEach(Array(monthWeeks.enumerated()), id: \.offset) { _, week in
+                let segments = CalendarBandLayout.segments(for: tripSpans, days: week, calendar: calendar)
+                HStack(spacing: spacing) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, date in
+                        if let date {
+                            calendarDayCell(date: date)
+                        } else {
+                            Color.clear
+                                .frame(maxWidth: .infinity)
+                                .frame(height: Self.dotsCellHeight)
+                        }
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if !segments.isEmpty {
+                        CalendarMonthBandLayer(segments: segments, spacing: spacing, style: .dots)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 点の表示の日のマスの高さ。数字の丸 44・点・旅行の帯の場所
+    static let dotsCellHeight: CGFloat = 68
+
+    /// 予定の名前の表示の月（4.4 で作り直し）。週のあいだに横の線だけを引き、予定は色の付いた札で並べる。
+    /// 前は日ごとに枠の付いたタイルを並べていて、枠と隙間で予定の名前が入る幅が狭かった
+    private var tileMonthGrid: some View {
+        let theme = themeManager.currentTheme
+        let weeks = monthWeeks
+        let rule = (colorScheme == .dark ? theme.accent2 : theme.accent1).opacity(0.09)
+        return VStack(spacing: 0) {
+            ForEach(Array(weeks.enumerated()), id: \.offset) { index, week in
+                let segments = CalendarBandLayout.segments(for: tripSpans, days: week, calendar: calendar)
+                HStack(spacing: 0) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { column, date in
+                        Group {
+                            if let date {
+                                tileDayCell(date: date,
+                                            reservedLanes: CalendarMonthBandLayer.reservedLanes(segments, column: column))
+                            } else {
+                                Color.clear
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: Self.tileHeight)
+                            }
+                        }
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if !segments.isEmpty {
+                        CalendarMonthBandLayer(segments: segments, spacing: 0, style: .tiles)
+                    }
+                }
+                // 週のあいだに横の線だけ（iPhone のカレンダーと同じ）
+                .overlay(alignment: .top) {
+                    rule.opacity(1.6).frame(height: 1)
+                }
+            }
+        }
+    }
+
     private func calendarDayCell(date: Date) -> some View {
         let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
         let isToday = calendar.isDateInToday(date)
         let dotColors = dotColors(for: date)
         let dayNumber = calendar.component(.day, from: date)
+        let isRed = isRedDay(date)
 
-        return VStack(spacing: 4) {
+        return VStack(spacing: 3) {
             Text("\(dayNumber)")
                 .font(.system(size: 16, weight: isSelected ? .bold : .regular))
-                .foregroundColor(isSelected ? (colorScheme == .dark ? themeManager.currentTheme.dark : themeManager.currentTheme.light) : (isToday ? themeManager.currentTheme.secondary : (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
+                .foregroundColor(isSelected ? (colorScheme == .dark ? themeManager.currentTheme.dark : themeManager.currentTheme.light) : (isToday ? themeManager.currentTheme.secondary : (isRed ? CalendarHolidayStyle.color(for: colorScheme) : (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1))
 ))
                 .frame(width: 44, height: 44)
                 .background(
@@ -920,8 +1044,43 @@ struct CalendarView: View {
                 }
             }
             .frame(height: 4)
+
+            // 旅行の帯（行に重ねて描く）の場所。帯の無い日も同じ高さにして、行の高さをそろえる
+            Color.clear.frame(height: max(Self.dotsCellHeight - 44 - 3 - 4 - 3, 0))
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(dayAccessibilityLabel(date))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .modifier(DayCellGestures(date: date, onSelect: selectDay, onLongPress: { historyTarget = HistoryTarget(date: $0) }))
+    }
+
+    /// 点の表示の日のマスの読み上げ。祝日と旅行の名前も読む（4.4）
+    private func dayAccessibilityLabel(_ date: Date) -> String {
+        var parts = [DateFormatter.japaneseDate.string(from: date)]
+        if let holiday = holidayName(on: date) { parts.append(holiday) }
+        parts += tripSpans.filter { span in
+            let day = calendar.startOfDay(for: date)
+            return day >= calendar.startOfDay(for: span.start) && day <= calendar.startOfDay(for: span.end)
+        }.map(\.title)
+        return parts.joined(separator: "、")
+    }
+
+    /// 見ている月を週ごとに分けた日付（月の外は nil）
+    private var monthWeeks: [[Date?]] {
+        var days = daysInMonth
+        while days.count % 7 != 0 { days.append(nil) }
+        return stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<$0 + 7]) }
+    }
+
+    /// 月の表に帯で出す旅行（4.4）
+    private var tripSpans: [CalendarSpan] {
+        visibleTravelPlans.map { travel in
+            // 旅行ごとに選んだカードの色があればその色。旅行が2つ重なっても見分けられる
+            CalendarSpan(id: "travel:\(travel.id ?? travel.title)", title: travel.title,
+                         color: travel.cardColor ?? themeManager.currentTheme.travelColor,
+                         start: travel.startDate, end: travel.endDate)
+        }
     }
 
     private func selectDay(_ date: Date) {
@@ -939,13 +1098,25 @@ struct CalendarView: View {
         CalendarDisplayStyle(rawValue: displayStyleRaw) ?? .dots
     }
 
-    /// 見せ方の切り替え（右上）。押すたびに、点とタイルが入れ替わる。
+    /// 見せ方の切り替え（右上）。月（点・予定の名前）・週・1日から選ぶ（4.4。前は押すたびに点とタイルが入れ替わった）。
     /// アイコンは今の見せ方を出す
     private var displayStyleMenu: some View {
-        Button {
-            UISelectionFeedbackGenerator().selectionChanged()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                displayStyleRaw = (displayStyle == .dots ? CalendarDisplayStyle.tiles : .dots).rawValue
+        Menu {
+            Picker("カレンダーの表示", selection: Binding(
+                get: { displayStyle },
+                set: { newValue in
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                        displayStyleRaw = newValue.rawValue
+                        isTimelineExpanded = false
+                        // 月の表に戻ったら、選んでいた日の月を出す
+                        currentMonth = selectedDate
+                    }
+                }
+            )) {
+                ForEach(CalendarDisplayStyle.allCases) { style in
+                    Label(style.title, systemImage: style.systemImage).tag(style)
+                }
             }
         } label: {
             Image(systemName: displayStyle.systemImage)
@@ -955,93 +1126,196 @@ struct CalendarView: View {
         }
         .accessibilityLabel("カレンダーの表示")
         .accessibilityValue(displayStyle.title)
-        .accessibilityHint(displayStyle == .dots ? String(localized: "押すと、予定の名前で見ます") : String(localized: "押すと、点で見ます"))
     }
 
-    /// タイルの高さ。予定の名前を3行まで入れる
-    static let tileHeight: CGFloat = 64
+    // MARK: - 週・1日の時間割（4.4）
 
-    private func tileDayCell(date: Date) -> some View {
+    /// 時間割に並べる日。週は選んでいる日を含む月曜から日曜まで
+    private var scheduleDays: [Date] {
+        let day = calendar.startOfDay(for: selectedDate)
+        guard displayStyle == .week else { return [day] }
+        let start = calendar.dateInterval(of: .weekOfYear, for: day)?.start ?? day
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    private var scheduleView: some View {
+        let days = scheduleDays
+        return CalendarScheduleView(
+            days: days,
+            itemsByDay: days.map { timelineItems(on: $0) },
+            holidays: days.map { holidayName(on: $0) },
+            selectedDate: selectedDate,
+            calendar: calendar,
+            marksSundays: holidayRegion != .off,
+            onSelectDay: { day in
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    selectedDate = day
+                    displayStyleRaw = CalendarDisplayStyle.day.rawValue
+                }
+            },
+            onAddAt: { start in
+                addInitialTime = start
+                showAddSheet = true
+            },
+            onPage: { direction in
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { page(by: direction) }
+            }
+        )
+        .environmentObject(viewModel)
+        .environmentObject(travelViewModel)
+    }
+
+    /// 矢印・横スワイプでめくる。月の表は月、週は7日、1日は1日ずつ
+    private func page(by value: Int) {
+        switch displayStyle {
+        case .dots, .tiles:
+            changeMonth(by: value)
+        case .week, .day:
+            let step = displayStyle == .week ? 7 : 1
+            guard let date = calendar.date(byAdding: .day, value: value * step, to: selectedDate) else { return }
+            selectedDate = date
+            currentMonth = date
+        }
+    }
+
+    // MARK: - 予定を探す（4.4）
+
+    /// 探した予定の日へ移る。見ているカテゴリ・タグで隠れている予定なら、絞り込みをやめて「すべて」で見る
+    private func jump(to result: CalendarSearchResult) {
+        let isVisible: Bool
+        switch result.kind {
+        case .plan(let plan): isVisible = visiblePlans.contains { $0.id == plan.id }
+        case .travel(let travel): isVisible = visibleTravelPlans.contains { $0.id == travel.id }
+        }
+        if !isVisible {
+            categorySelectionKey = PlanCategorySelection.all.storageKey
+            selectedTagIDs = []
+            showsTravory = true
+        }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            selectedDate = result.date
+            currentMonth = result.date
+        }
+    }
+
+    /// 予定の名前の表示の日のマスの高さ
+    static let tileHeight: CGFloat = 70
+    /// 予定の札1つ分の高さ（札 12 と間 1）
+    private static let tileChipStep: CGFloat = 13
+    /// 日付の段の高さ（旅行の帯はこの下から）
+    private static let tileNumberRow: CGFloat = CalendarMonthBandLayer.tileBandTop
+
+    private func tileDayCell(date: Date, reservedLanes: Int = 0) -> some View {
         let entries = tileEntries(for: date)
+        let holiday = holidayName(on: date)
+        let isRed = isRedDay(date)
         let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
         let isToday = calendar.isDateInToday(date)
         let isPast = calendar.startOfDay(for: date) < calendar.startOfDay(for: Date())
         let dayNumber = calendar.component(.day, from: date)
         let theme = themeManager.currentTheme
         let textColor = colorScheme == .dark ? theme.accent2 : theme.accent1
-        // 4件以上は2件と「+n」にする
-        let shown = entries.count > 3 ? Array(entries.prefix(2)) : entries
-        let density = min(entries.count, 3)
+        // 帯がかかっている日だけ、その段の分を下げる。かかっていない日は上から並べる
+        let bandSpace = CGFloat(reservedLanes) * CalendarMonthBandLayer.tileLaneStep
+        let available = Self.tileHeight - Self.tileNumberRow - bandSpace - 2
+        let capacity = max(Int(available / Self.tileChipStep), 0)
+        // 入りきらないときは最後の1行を「+n」にする
+        let shown = entries.count > capacity ? Array(entries.prefix(max(capacity - 1, 0))) : entries
 
-        return VStack(alignment: .leading, spacing: 2) {
-            Text("\(dayNumber)")
-                .font(.system(size: 13, weight: .heavy))
-                .monospacedDigit()
-                .foregroundColor(isToday ? ThemePreset.readableText(on: theme.secondary) : textColor)
-                .padding(.horizontal, isToday ? 5 : 0)
-                .background {
-                    if isToday { Capsule().fill(theme.secondary) }
-                }
-                .padding(.bottom, 1)
+        return VStack(alignment: .leading, spacing: 0) {
+            // 日付と祝日の名前を1行に
+            HStack(spacing: 3) {
+                Text("\(dayNumber)")
+                    .font(.system(size: 12, weight: isToday || isSelected ? .heavy : .semibold))
+                    .monospacedDigit()
+                    .foregroundColor(isToday
+                                     ? ThemePreset.readableText(on: theme.secondary)
+                                     : (isRed ? CalendarHolidayStyle.color(for: colorScheme) : textColor))
+                    .frame(minWidth: 20, minHeight: 20)
+                    .background {
+                        if isToday { Circle().fill(theme.secondary) }
+                    }
+                    .opacity(isPast && !isToday ? 0.45 : 1)
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .leading) {
+                        if let holiday {
+                            Text(holiday)
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
+                    .clipped()
+            }
+            .frame(height: Self.tileNumberRow - 2, alignment: .leading)
+            .padding(.top, 2)
 
-            ForEach(shown) { entry in
-                HStack(spacing: 2) {
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(entry.color)
-                        .frame(width: 2, height: 9)
-                    Text(entry.title)
-                        .font(.system(size: 8.5, weight: .medium))
-                        .foregroundColor(textColor.opacity(0.85))
-                        .lineLimit(1)
-                }
+            if bandSpace > 0 {
+                Color.clear.frame(height: bandSpace)
             }
 
-            if entries.count > shown.count {
-                Text("+\(entries.count - shown.count)")
-                    .font(.system(size: 8.5, weight: .bold))
-                    .foregroundColor(theme.secondaryText)
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(shown) { entry in
+                    tileChip(entry)
+                }
+                if entries.count > shown.count {
+                    Text("+\(entries.count - shown.count)")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(theme.secondaryText)
+                        .padding(.leading, 3)
+                        .frame(height: 12)
+                }
             }
+            .opacity(isPast ? 0.55 : 1)
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 5)
+        .padding(.horizontal, 2)
         .frame(maxWidth: .infinity, minHeight: Self.tileHeight, maxHeight: Self.tileHeight, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                .fill(entries.isEmpty
-                      ? theme.elevatedSurface(for: colorScheme).opacity(0.55)
-                      : theme.elevatedSurface(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                .strokeBorder(
-                    isSelected ? theme.secondary : textColor.opacity(0.10 + 0.14 * Double(density)),
-                    lineWidth: isSelected ? 2.5 : 1 + 0.5 * CGFloat(density)
-                )
-        )
-        .opacity(isPast && !isSelected ? 0.5 : 1)
+        .clipped()
+        .background(isSelected ? theme.secondary.opacity(colorScheme == .dark ? 0.22 : 0.12) : Color.clear)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tileAccessibilityLabel(date: date, entries: entries))
+        .accessibilityLabel(tileAccessibilityLabel(date: date, entries: (holiday.map { [CalendarTileEntry(id: "holiday", title: $0, color: .clear, order: -3)] } ?? []) + entries))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .modifier(DayCellGestures(date: date, onSelect: selectDay, onLongPress: { historyTarget = HistoryTarget(date: $0) }))
     }
 
+    /// 予定の名前の札。色はタグの色（月の点・下の一覧と同じ）。名前は「…」で切らず、入るところまで出す
+    private func tileChip(_ entry: CalendarTileEntry) -> some View {
+        let surface = themeManager.currentTheme.elevatedSurface(for: colorScheme)
+        // 名前は重ねて描くだけにして、マスの幅を押し広げないようにする（押し広げると列の線が行ごとにずれる）
+        return entry.color.opacity(colorScheme == .dark ? 0.3 : 0.16)
+            .frame(maxWidth: .infinity)
+            .frame(height: 12)
+            .overlay(alignment: .leading) {
+                Text(entry.title)
+                    .font(.system(size: 9, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundColor(ThemePreset.readableTint(entry.color, on: surface))
+                    .padding(.horizontal, 3)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+    }
+
     private func tileAccessibilityLabel(date: Date, entries: [CalendarTileEntry]) -> String {
         let day = DateFormatter.japaneseDate.string(from: date)
-        return entries.isEmpty ? String(localized: "\(day)、予定なし") : "\(day)、\(entries.map(\.title).joined(separator: "、"))"
+        let trips = tripSpans.filter { span in
+            let start = calendar.startOfDay(for: date)
+            return start >= calendar.startOfDay(for: span.start) && start <= calendar.startOfDay(for: span.end)
+        }.map(\.title)
+        let titles = trips + entries.map(\.title)
+        return titles.isEmpty ? String(localized: "\(day)、予定なし") : "\(day)、\(titles.joined(separator: "、"))"
     }
 
     /// その日のマスに出す予定。旅行・記念日・時刻の無い予定を先に、時刻のある予定は時刻の順
     private func tileEntries(for date: Date) -> [CalendarTileEntry] {
         let theme = themeManager.currentTheme
         var entries: [CalendarTileEntry] = []
-
-        for travel in visibleTravelPlans where isDateInTravelPlanRange(date: date, travelPlan: travel) {
-            entries.append(CalendarTileEntry(id: "travel:\(travel.id)", title: travel.title,
-                                             color: theme.travelColor, order: -2))
-        }
+        // 旅行は帯で出すので、ここには入れない（4.4）
 
         for plan in visiblePlans where isDateInPlanRange(date: date, plan: plan) {
             let color = tagManager.tags(for: plan.tagIDs).first?.color ?? plan.planType.color(theme)
@@ -1107,10 +1381,7 @@ struct CalendarView: View {
     private func dotColors(for date: Date) -> [Color] {
         var colors: [Color] = []
 
-        // 旅行計画はタグを持たないので、専用の色を1つだけ
-        if visibleTravelPlans.contains(where: { isDateInTravelPlanRange(date: date, travelPlan: $0) }) {
-            colors.append(themeManager.currentTheme.travelColor)
-        }
+        // 旅行は数字の後ろの帯で出すので、点は付けない（4.4）
 
         let plansOfDay = visiblePlans.filter { isDateInPlanRange(date: date, plan: $0) }
         // Travory の予定が無い日も、iPhone の予定（祝日など）の点は出す。
@@ -1155,7 +1426,7 @@ struct CalendarView: View {
     }
 
     /// 「10回目の結婚記念日」。開始年からの経過で数える
-    private func anniversaryCountText(for plan: Plan) -> String {
+    private func anniversaryCountText(for plan: Plan, on selectedDate: Date) -> String {
         let years = calendar.component(.year, from: selectedDate) - calendar.component(.year, from: plan.startDate)
         return years > 0 ? String(localized: "\(years + 1)回目") : String(localized: "1回目")
     }
@@ -1200,13 +1471,22 @@ enum CalendarDisplayStyle: String, CaseIterable, Identifiable {
     case dots
     /// マスに予定の名前を並べる
     case tiles
+    /// 1週間の時間割（4.4）
+    case week
+    /// 1日の時間割（4.4）
+    case day
 
     var id: String { rawValue }
+
+    /// 月の表か（下に選んだ日の予定のシートを出す）
+    var isMonth: Bool { self == .dots || self == .tiles }
 
     var title: String {
         switch self {
         case .dots: return String(localized: "点で見る")
         case .tiles: return String(localized: "予定の名前で見る")
+        case .week: return String(localized: "週の時間割で見る")
+        case .day: return String(localized: "1日の時間割で見る")
         }
     }
 
@@ -1214,6 +1494,8 @@ enum CalendarDisplayStyle: String, CaseIterable, Identifiable {
         switch self {
         case .dots: return "circle.grid.3x3"
         case .tiles: return "square.grid.3x3"
+        case .week: return "rectangle.split.3x1"
+        case .day: return "calendar.day.timeline.left"
         }
     }
 }

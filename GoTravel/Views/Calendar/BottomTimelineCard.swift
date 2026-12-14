@@ -11,6 +11,8 @@ struct BottomTimelineCard: View {
     var collapsedFraction: CGFloat = 0.35
     /// 上のカレンダーの下の端（"calendarRoot" の座標）。6段の月でも最後の段を隠さないよう、閉じた高さをその下に収める（3.8）
     var calendarBottom: CGFloat? = nil
+    /// 選んだ日の祝日の名前（4.4）。日付の下に赤く出す
+    var holidayName: String? = nil
 
     @EnvironmentObject var plansViewModel: PlansViewModel
     @EnvironmentObject var travelViewModel: TravelPlanViewModel
@@ -46,9 +48,18 @@ struct BottomTimelineCard: View {
 
                     if timelineItems.isEmpty {
                         emptyStateView
-                            .frame(maxHeight: .infinity)
+                            .frame(maxHeight: .infinity, alignment: .top)
                     } else {
                         timelineScrollView
+                            // 一覧は下のタブの裏まで描かず、シートの中で切る
+                            .clipped()
+
+                        // 「この日に追加」は一覧の最後ではなくシートの下に置き、いつも押せるようにする（4.4）。
+                        // 一覧の最後にあると、シートが低いときに下のタブの裏に隠れていた
+                        addOnThisDayButton
+                            .padding(.horizontal, 20)
+                            .padding(.top, 6)
+                            .padding(.bottom, 10)
                     }
                 }
                 .frame(height: currentHeight(for: geometry))
@@ -72,7 +83,7 @@ struct BottomTimelineCard: View {
         var preferred = geometry.size.height * collapsedFraction
         // iPad は画面が高く、予定が少ないとシートの下半分が空いていた。中身の高さまで縮める（3.8）
         if horizontalSizeClass == .regular, chromeHeight > 0, listHeight > 0 {
-            preferred = min(preferred, chromeHeight + listHeight + 12)
+            preferred = min(preferred, chromeHeight + listHeight + (timelineItems.isEmpty ? 12 : 72))
         }
         guard let calendarBottom, calendarBottom > 0 else { return preferred }
         // カレンダーの下の端からシートの下の端までの空き。シートの見出しが読める高さは残す
@@ -104,9 +115,16 @@ struct BottomTimelineCard: View {
                     .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
 
 
-                Text("\(timelineItems.count)件の予定")
-                    .font(.caption)
-                    .foregroundColor(themeManager.currentTheme.accent3)
+                HStack(spacing: 6) {
+                    if let holidayName {
+                        Text(holidayName)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
+                    }
+                    Text("\(timelineItems.count)件の予定")
+                        .font(.caption)
+                        .foregroundColor(themeManager.currentTheme.accent3)
+                }
             }
 
             Spacer()
@@ -143,12 +161,9 @@ struct BottomTimelineCard: View {
                         state: rowState(index: index)
                     )
                 }
-
-                addOnThisDayButton
-                    .padding(.top, 6)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 20)
+            .padding(.bottom, 4)
             .background(listHeightReader)
         }
     }
@@ -296,36 +311,9 @@ struct TimelineItemCard: View {
     @ObservedObject var themeManager = ThemeManager.shared
     @ObservedObject var tagManager = PlanTagManager.shared
     @Environment(\.colorScheme) var colorScheme
-    /// 押した iPhone のカレンダーの予定（詳細を出しているあいだだけ入る）
-    @State private var externalEvent: EKEvent?
-
-    private var externalEventBinding: Binding<Bool> {
-        Binding(get: { externalEvent != nil }, set: { if !$0 { externalEvent = nil } })
-    }
 
     var body: some View {
-        if item.type == .external {
-            // iPhone のカレンダーの予定。押すと、iOS のカレンダーと同じ詳細を出す
-            Button {
-                if let id = item.externalEvent?.eventIdentifier {
-                    externalEvent = CalendarExportService.shared.event(identifier: id)
-                }
-            } label: {
-                cardContent
-            }
-            .buttonStyle(PlainButtonStyle())
-            .sheet(isPresented: externalEventBinding) {
-                if let externalEvent {
-                    ExternalEventDetailView(event: externalEvent) { self.externalEvent = nil }
-                        .ignoresSafeArea()
-                }
-            }
-        } else {
-            NavigationLink(destination: destinationView) {
-                cardContent
-            }
-            .buttonStyle(PlainButtonStyle())
-        }
+        CalendarItemLink(item: item) { cardContent }
     }
 
     /// この行の予定に付いているタグ。旅行計画はタグを持たない
@@ -477,34 +465,13 @@ struct TimelineItemCard: View {
         }
     }
 
-    @ViewBuilder
-    private var destinationView: some View {
-        switch item.type {
-        case .dailyPlan, .outingPlan, .anniversary:
-            if let plan = item.relatedPlan {
-                PlanDetailView(plan: plan)
-                    .environmentObject(plansViewModel)
-            } else {
-                EmptyView()
-            }
-        case .travel:
-            if let travelPlan = item.relatedTravelPlan {
-                TravelPlanDetailView(plan: travelPlan)
-                    .environmentObject(travelViewModel)
-            } else {
-                EmptyView()
-            }
-        case .external:
-            EmptyView()
-        }
-    }
-
     private var itemColor: Color {
         switch item.type {
         case .dailyPlan: return themeManager.currentTheme.dailyPlanColor
         case .outingPlan: return themeManager.currentTheme.outingPlanColor
         case .anniversary: return themeManager.currentTheme.anniversaryPlanColor
-        case .travel: return themeManager.currentTheme.success
+        // 月の表の帯と同じ色（旅行ごとに選んだカードの色）
+        case .travel: return item.relatedTravelPlan?.cardColor ?? themeManager.currentTheme.travelColor
         // カレンダーアプリと同じ色にして、どのカレンダーの予定か分かるようにする
         case .external: return item.externalEvent?.color.map { Color(cgColor: $0) } ?? themeManager.currentTheme.secondaryText
         }
@@ -569,5 +536,69 @@ struct TimelineItemCard: View {
             )
         }
         .ignoresSafeArea(edges: .bottom)
+    }
+}
+
+// MARK: - 予定を開く（4.4）
+
+/// カレンダーの予定を押したときに開く先。下の一覧と、週・1日の時間割で同じものを使う。
+/// Travory の予定は詳細の画面へ進み、iPhone のカレンダーの予定は iOS と同じ詳細を出す
+struct CalendarItemLink<Label: View>: View {
+    let item: CalendarTimelineItem
+    @ViewBuilder let label: () -> Label
+
+    @EnvironmentObject var plansViewModel: PlansViewModel
+    @EnvironmentObject var travelViewModel: TravelPlanViewModel
+    /// 押した iPhone のカレンダーの予定（詳細を出しているあいだだけ入る）
+    @State private var externalEvent: EKEvent?
+
+    private var externalEventBinding: Binding<Bool> {
+        Binding(get: { externalEvent != nil }, set: { if !$0 { externalEvent = nil } })
+    }
+
+    var body: some View {
+        if item.type == .external {
+            Button {
+                if let id = item.externalEvent?.eventIdentifier {
+                    externalEvent = CalendarExportService.shared.event(identifier: id)
+                }
+            } label: {
+                label()
+            }
+            .buttonStyle(PlainButtonStyle())
+            .sheet(isPresented: externalEventBinding) {
+                if let externalEvent {
+                    ExternalEventDetailView(event: externalEvent) { self.externalEvent = nil }
+                        .ignoresSafeArea()
+                }
+            }
+        } else {
+            NavigationLink(destination: destinationView) {
+                label()
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+    }
+
+    @ViewBuilder
+    private var destinationView: some View {
+        switch item.type {
+        case .dailyPlan, .outingPlan, .anniversary:
+            if let plan = item.relatedPlan {
+                PlanDetailView(plan: plan)
+                    .environmentObject(plansViewModel)
+            } else {
+                EmptyView()
+            }
+        case .travel:
+            if let travelPlan = item.relatedTravelPlan {
+                TravelPlanDetailView(plan: travelPlan)
+                    .environmentObject(travelViewModel)
+            } else {
+                EmptyView()
+            }
+        case .external:
+            EmptyView()
+        }
     }
 }

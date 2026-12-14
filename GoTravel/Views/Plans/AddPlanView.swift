@@ -14,6 +14,8 @@ struct AddPlanView: View {
     var historyPlans: [Plan] = []
     /// 開始日の初期値。カレンダーで選んでいる日から作るときに渡す
     var initialDate: Date? = nil
+    /// 始める時刻（4.4）。週・1日の時間割で空いた時間を押したときに入り、日常の予定をその時刻で始める
+    var initialTime: Date? = nil
     /// 入れ始めるカテゴリ（3.0。カレンダーで見ているカテゴリ。nil は「自分用」）
     var initialCategoryId: String? = nil
     var onSave: (Plan) -> Void
@@ -224,6 +226,11 @@ struct AddPlanView: View {
             startDate = initialDate
             endDate = initialDate
             dailyDate = initialDate
+            if let initialTime {
+                selectedPlanType = .daily
+                dailyTime = initialTime
+                dailyEndTime = Calendar.current.date(byAdding: .hour, value: 1, to: initialTime) ?? initialTime
+            }
         }
         .onChange(of: startDate) { _, newValue in
             // 開始日を終了日より後にした場合は終了日を自動で追従させる
