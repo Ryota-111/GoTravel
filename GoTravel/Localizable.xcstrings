@@ -19266,6 +19266,38 @@
         }
       }
     },
+    "年末のリプレイを見やすくしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Year-End Replay Is Easier to Watch"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연말 리플레이를 보기 편하게 했어요"
+          }
+        }
+      }
+    },
+    "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places with the same number of trips no longer keep swapping in the Top Places ranking. The replay also moves on to the next scene sooner, and the last number no longer counts up late."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 간 곳 랭킹에서 횟수가 같은 곳의 순서가 계속 바뀌던 문제를 고쳤어요. 다음 장면으로 더 빨리 넘어가고, 숫자의 마지막 하나만 늦게 올라가던 것도 고쳤어요."
+          }
+        }
+      }
+    },
     "リプレイを見る" : {
       "localizations" : {
         "en" : {

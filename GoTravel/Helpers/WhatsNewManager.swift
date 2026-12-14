@@ -93,23 +93,31 @@ struct WhatsNew: Identifiable {
         #endif
     }
 
+    /// 4.3 の項目。4.3.1 でも並べる
+    private static let items43: [Item] = [
+        Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のふり返りをリプレイで見られます"),
+             detail: String(localized: "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。「記録」の画面からは、いつでも見られます。")),
+        Item(icon: "envelope.open", title: String(localized: "韓国語の予約メールも読み取れます"),
+             detail: String(localized: "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。")),
+        Item(icon: "trash", title: String(localized: "足した支出を長押しで削除できます"),
+             detail: String(localized: "費用の画面で「支出を足す」から入れた支出は、長押しするとすぐ削除できます。押して開く画面のいちばん下の「この支出を削除」からも消せます。")),
+        Item(icon: "poweron", title: String(localized: "予定の間を線だけにできます"),
+             detail: String(localized: "予定と予定の間の＋を押して「線だけ」を選ぶと、移動手段を決めなくても＋が消えて、線だけでつながります。選び直すときは、線を押すか、前の予定の「…」から選べます。")),
+        Item(icon: "airplane.arrival", title: String(localized: "海外の空港の時刻を直しました"),
+             detail: String(localized: "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。")),
+    ]
+
     private static let all: [WhatsNew] = [
         // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
+        // 4.3 を飛ばして入れた人にも届くよう、4.3 の項目も並べる（4.0.1 と同じ）
         WhatsNew(
-            version: "4.3",
+            version: "4.3.1",
             items: [
-                Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のふり返りをリプレイで見られます"),
-                     detail: String(localized: "12月に思い出タブに出る「◯年の旅をふり返る」を、1枚ずつ自動で進むリプレイにしました。旅の回数、長かった旅と行った場所のランキング、旅に出た月、使った金額を順に見せます。最後はカードにして送れます。「記録」の画面からは、いつでも見られます。")),
-                Item(icon: "envelope.open", title: String(localized: "韓国語の予約メールも読み取れます"),
-                     detail: String(localized: "「予約を取り込む」で、韓国語の航空券・宿・体験・駐車場などの予約確認メールも読み取れます。ウォンの金額はウォンのまま入り、空港の名前は使っている言語で入ります。")),
-                Item(icon: "trash", title: String(localized: "足した支出を長押しで削除できます"),
-                     detail: String(localized: "費用の画面で「支出を足す」から入れた支出は、長押しするとすぐ削除できます。押して開く画面のいちばん下の「この支出を削除」からも消せます。")),
-                Item(icon: "poweron", title: String(localized: "予定の間を線だけにできます"),
-                     detail: String(localized: "予定と予定の間の＋を押して「線だけ」を選ぶと、移動手段を決めなくても＋が消えて、線だけでつながります。選び直すときは、線を押すか、前の予定の「…」から選べます。")),
-                Item(icon: "airplane.arrival", title: String(localized: "海外の空港の時刻を直しました"),
-                     detail: String(localized: "予約メールを読み取ったとき、台湾・中国・フィリピン・ベトナムの空港の時刻が日本時間で入り、1〜2時間ずれていたのを直しました。")),
-            ]
+                Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のリプレイを見やすくしました"),
+                     detail: String(localized: "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。")),
+            ] + items43
         ),
+        WhatsNew(version: "4.3", items: items43),
         WhatsNew(
             version: "4.2",
             items: [

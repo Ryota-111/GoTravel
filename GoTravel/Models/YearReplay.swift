@@ -58,10 +58,12 @@ struct YearReplay {
                      calendar: Calendar = .current) -> YearReplay {
         let finished = TripStats.finishedTrips(plans, now: now, calendar: calendar)
             .filter { calendar.component(.year, from: $0.startDate) == year }
-            .sorted { $0.startDate < $1.startDate }
+            // 同じ日に始まる旅行も、いつも同じ順に並べる
+            .sorted { $0.startDate != $1.startDate ? $0.startDate < $1.startDate : ($0.id ?? "") < ($1.id ?? "") }
 
         var placeTrips: [String: Place] = [:]
-        var placeOrder: [String: Date] = [:]
+        // 初めて行った順の番号。同じ旅行で行った県どうしも順が決まるよう、日付ではなく番号で持つ
+        var placeOrder: [String: Int] = [:]
         var monthTrips = Array(repeating: 0, count: 12)
 
         let trips: [Trip] = finished.compactMap { plan in
@@ -82,21 +84,25 @@ struct YearReplay {
                 }
                 guard seen.insert(place.id).inserted else { continue }
                 placeTrips[place.id, default: place].trips += 1
-                if placeOrder[place.id] == nil { placeOrder[place.id] = plan.startDate }
+                if placeOrder[place.id] == nil { placeOrder[place.id] = placeOrder.count }
             }
             return Trip(id: id, title: plan.title, days: plan.dayCount,
                         spend: TripStats.spend(of: plan, in: summary.spendCurrency), startDate: plan.startDate)
         }
 
+        // 回数が同じなら、初めて行った順。順が決まらないと、画面を描き直すたびに入れ替わって見えた（4.3、ご報告から）
         let places = placeTrips.values.sorted { lhs, rhs in
             if lhs.trips != rhs.trips { return lhs.trips > rhs.trips }
-            return (placeOrder[lhs.id] ?? .distantFuture) < (placeOrder[rhs.id] ?? .distantFuture)
+            let left = placeOrder[lhs.id] ?? .max, right = placeOrder[rhs.id] ?? .max
+            return left != right ? left < right : lhs.id < rhs.id
         }
         let longest = trips.sorted { lhs, rhs in
-            lhs.days != rhs.days ? lhs.days > rhs.days : lhs.startDate < rhs.startDate
+            lhs.days != rhs.days ? lhs.days > rhs.days
+                : lhs.startDate != rhs.startDate ? lhs.startDate < rhs.startDate : lhs.id < rhs.id
         }
         let spenders = trips.filter { $0.spend > 0 }.sorted { lhs, rhs in
-            lhs.spend != rhs.spend ? lhs.spend > rhs.spend : lhs.startDate < rhs.startDate
+            lhs.spend != rhs.spend ? lhs.spend > rhs.spend
+                : lhs.startDate != rhs.startDate ? lhs.startDate < rhs.startDate : lhs.id < rhs.id
         }
 
         return YearReplay(year: year, summary: summary, trips: trips,
