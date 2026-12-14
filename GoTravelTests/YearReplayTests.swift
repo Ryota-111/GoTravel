@@ -74,4 +74,22 @@ struct YearReplayTests {
         #expect(none.isEmpty)
         #expect(none.busiestMonth == nil)
     }
+
+    @Test("よく行った場所の回数が同じなら、初めて行った順で、何度作っても同じ順になる（4.3、ご報告から）")
+    func tiedPlacesKeepOrder() {
+        let now = date(2026, 12, 10)
+        // 1つの旅行で沖縄と北海道に行き、同じ日に始まるハワイもある。どれも1回
+        var both = trip("沖縄と札幌", date(2026, 5, 1), days: 4, lat: 26.2, lon: 127.6)
+        both.daySchedules[0].scheduleItems.append(
+            ScheduleItem(time: date(2026, 5, 3), title: "札幌", latitude: 43.0, longitude: 141.3))
+        let hawaii = trip("ハワイ", date(2026, 5, 1), days: 5, lat: 21.3, lon: -157.8)
+
+        let first = replay([both, hawaii], year: 2026, now: now).places.map(\.id)
+        #expect(first.count == 3)
+        for _ in 0..<20 {
+            #expect(replay([hawaii, both], year: 2026, now: now).places.map(\.id) == first)
+            #expect(replay([both, hawaii], year: 2026, now: now).places.map(\.id) == first)
+        }
+    }
 }
+

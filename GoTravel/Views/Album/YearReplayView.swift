@@ -259,10 +259,11 @@ enum ReplaySlide: Hashable {
     /// 自動で次へ進むまでの秒数。最後の1枚は止まる
     var duration: Double? {
         switch self {
-        case .intro: return 3
-        case .longest, .places, .spend: return 6
+        // 4.3 で、もっと早く次へ進むように縮めた（ご要望から）
+        case .intro: return 2.5
+        case .longest, .places, .spend: return 4.5
         case .outro: return nil
-        default: return 4.5
+        default: return 3.5
         }
     }
 
@@ -361,7 +362,8 @@ private struct ReplaySlideContent: View {
                 .font(.title3.weight(.semibold))
                 .opacity(0.85)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                CountingText(value: shown ? Double(replay.summary.tripCount) : 0) { "\(Int($0))" }
+                CountingText(value: shown ? Double(replay.summary.tripCount) : 0) { "\(Int($0.rounded()))" }
+                    .animation(countAnimation, value: shown)
                     .font(.system(size: 150, weight: .heavy).width(.condensed))
                     .monospacedDigit()
                 Text("回の旅").font(.title.weight(.bold))
@@ -504,7 +506,8 @@ private struct ReplaySlideContent: View {
             if !s.prefectures.isEmpty {
                 Text("行った都道府県").font(.title3.weight(.semibold)).opacity(0.85)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    CountingText(value: shown ? Double(s.prefectures.count) : 0) { "\(Int($0))" }
+                    CountingText(value: shown ? Double(s.prefectures.count) : 0) { "\(Int($0.rounded()))" }
+                        .animation(countAnimation, value: shown)
                         .font(.system(size: 110, weight: .heavy).width(.condensed))
                         .monospacedDigit()
                     Text("/ 47").font(.title.weight(.bold)).opacity(0.7)
@@ -537,6 +540,7 @@ private struct ReplaySlideContent: View {
                 .opacity(0.85)
                 .padding(.top, 20)
             CountingText(value: shown ? s.spend : 0) { TravelPlanTextExporter.currency($0.rounded(), code: s.spendCurrency) }
+                .animation(countAnimation, value: shown)
                 .font(.system(size: 56, weight: .heavy).width(.condensed))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -623,6 +627,11 @@ private struct ReplaySlideContent: View {
     }
 
     // MARK: 共通
+
+    /// 数え上げ。ばねだと終わりがゆっくり近づき、最後の数だけ遅れて出ていたので、決まった時間で止まる動きにする（4.3）
+    private var countAnimation: Animation? {
+        reduceMotion ? nil : .easeOut(duration: 1.0)
+    }
 
     private func animation(delay: Double) -> Animation? {
         reduceMotion ? nil : .spring(duration: 0.6).delay(delay)
