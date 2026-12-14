@@ -99,6 +99,8 @@ struct CalendarView: View {
     @State private var isTimelineExpanded = false
     /// カレンダーの下の端。下の予定のシートを、その下に収める（6段の月で最後の段が隠れないように。3.8）
     @State private var calendarBottom: CGFloat = 0
+    /// 予定の名前の表示の、日のマス1つの幅。祝日の名前が日付の横に入るかを決める（4.4）
+    @State private var tileCellWidth: CGFloat = 0
     @State private var hasLoadedData = false
     @State private var showAuthError = false
     @Environment(\.colorScheme) var colorScheme
@@ -1003,6 +1005,11 @@ struct CalendarView: View {
                 }
             }
         }
+        .background(GeometryReader { proxy in
+            Color.clear
+                .onAppear { tileCellWidth = proxy.size.width / 7 }
+                .onChange(of: proxy.size.width) { _, value in tileCellWidth = value / 7 }
+        })
     }
 
     private func calendarDayCell(date: Date) -> some View {
@@ -1217,7 +1224,9 @@ struct CalendarView: View {
         let textColor = colorScheme == .dark ? theme.accent2 : theme.accent1
         // 帯がかかっている日だけ、その段の分を下げる。かかっていない日は上から並べる
         let bandSpace = CGFloat(reservedLanes) * CalendarMonthBandLayer.tileLaneStep
-        let available = Self.tileHeight - Self.tileNumberRow - bandSpace - 2
+        // 祝日の名前が日付の横に入りきらないときは、予定の札の上に2行までで出す（4.4。横に置いたままだと途中で切れて読めなかった）
+        let holidayLayout = tileHolidayLayout(holiday)
+        let available = Self.tileHeight - Self.tileNumberRow - bandSpace - 2 - holidayLayout.rowHeight
         let capacity = max(Int(available / Self.tileChipStep), 0)
         // 入りきらないときは最後の1行を「+n」にする
         let shown = entries.count > capacity ? Array(entries.prefix(max(capacity - 1, 0))) : entries
@@ -1236,24 +1245,32 @@ struct CalendarView: View {
                         if isToday { Circle().fill(theme.secondary) }
                     }
                     .opacity(isPast && !isToday ? 0.45 : 1)
-                Color.clear
-                    .frame(maxWidth: .infinity)
-                    .overlay(alignment: .leading) {
-                        if let holiday {
-                            Text(holiday)
-                                .font(.system(size: 8, weight: .bold))
-                                .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                    }
-                    .clipped()
+                if let holiday, holidayLayout.inline {
+                    Text(holiday)
+                        .font(.system(size: Self.holidayFontSize, weight: .bold))
+                        .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
             }
             .frame(height: Self.tileNumberRow - 2, alignment: .leading)
             .padding(.top, 2)
 
             if bandSpace > 0 {
                 Color.clear.frame(height: bandSpace)
+            }
+
+            if let holiday, !holidayLayout.inline {
+                Text(holiday)
+                    .font(.system(size: Self.holidayFontSize, weight: .bold))
+                    .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .lineSpacing(-1)
+                    .padding(.leading, 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(height: holidayLayout.rowHeight - 1, alignment: .topLeading)
+                    .padding(.bottom, 1)
             }
 
             VStack(alignment: .leading, spacing: 1) {
@@ -1281,6 +1298,20 @@ struct CalendarView: View {
         .accessibilityLabel(tileAccessibilityLabel(date: date, entries: (holiday.map { [CalendarTileEntry(id: "holiday", title: $0, color: .clear, order: -3)] } ?? []) + entries))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .modifier(DayCellGestures(date: date, onSelect: selectDay, onLongPress: { historyTarget = HistoryTarget(date: $0) }))
+    }
+
+    private static let holidayFontSize: CGFloat = 8
+
+    /// 祝日の名前を日付の横に置けるか。置けなければ札の上の段に出し、その段の高さを返す
+    private func tileHolidayLayout(_ holiday: String?) -> (inline: Bool, rowHeight: CGFloat) {
+        guard let holiday else { return (true, 0) }
+        let font = UIFont.systemFont(ofSize: Self.holidayFontSize, weight: .bold)
+        let width = ceil((holiday as NSString).size(withAttributes: [.font: font]).width)
+        // マスの幅から、左右の余白・日付（20）・間（3）を引いた分
+        let cell = tileCellWidth > 0 ? tileCellWidth : (UIScreen.main.bounds.width - 32) / 7
+        if width <= cell - 4 - 20 - 3 { return (true, 0) }
+        // 1行に入るか、2行にするか（2行でも入らない長さは文字を小さくする）
+        return (false, width <= cell - 6 ? 12 : 21)
     }
 
     /// 予定の名前の札。色はタグの色（月の点・下の一覧と同じ）。名前は「…」で切らず、入るところまで出す

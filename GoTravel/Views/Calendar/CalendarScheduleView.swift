@@ -92,12 +92,28 @@ struct CalendarScheduleView: View {
                                     Circle().stroke(theme.secondary, lineWidth: 2)
                                 }
                             }
+                        // 週は1日の幅が狭く、終日の段に祝日を置くと長い名前が途中で切れて読めなかった。
+                        // 日付の下に2行まで出し、入らなければ文字を小さくする（4.4）
+                        if isWeek, holidays.contains(where: { $0 != nil }) {
+                            let name = holidays[index] ?? " "
+                            // 日本語は語の途中で折り返して「建国記念の／日」のようになるので、短い名前は1行のまま縮める。
+                            // 語の区切りのある名前（英語など）と、とても長い名前は2行に折る
+                            let wraps = name.contains(" ") || name.count > 8
+                            Text(name)
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(CalendarHolidayStyle.color(for: colorScheme))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(wraps ? 2 : 1)
+                                .minimumScaleFactor(wraps ? 0.6 : 0.7)
+                                .frame(height: 22, alignment: .top)
+                                .padding(.horizontal, 1)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(DateFormatter.japaneseDate.string(from: day))
+                .accessibilityLabel([DateFormatter.japaneseDate.string(from: day), holidays[index]].compactMap { $0 }.joined(separator: " "))
                 .accessibilityHint(String(localized: "押すと、この日を1日で見ます"))
             }
         }
@@ -115,7 +131,8 @@ struct CalendarScheduleView: View {
     /// 日付だけの予定と祝日を、日をまたぐ帯にまとめる
     private var allDaySpans: [CalendarSpan] {
         var spans: [CalendarSpan] = []
-        for (index, day) in days.enumerated() {
+        // 週の祝日は日付の下に出すので、帯にするのは1日のときだけ
+        for (index, day) in days.enumerated() where !isWeek {
             if let holiday = holidays[index] {
                 spans.append(CalendarSpan(id: "holiday:\(index)", title: holiday,
                                           color: CalendarHolidayStyle.color(for: colorScheme), start: day, end: day))
