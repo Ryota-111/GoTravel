@@ -105,6 +105,9 @@ struct MainTabView: View {
             // iCloud が使えない・保存できていないときにホームで知らせる
             ICloudSyncMonitor.shared.start()
 
+            // ホームはエントリー画面の裏で先に組み立てるので、知らせるものはエントリー画面が終わってから（4.4）
+            await LaunchIntroGate.shared.waitUntilFinished()
+
             if !hasCheckedICloud {
                 hasCheckedICloud = true
                 await checkICloudStatus()
@@ -137,8 +140,11 @@ struct MainTabView: View {
         // 旅のダイジェストのお知らせ（3.8）を、前からある旅行にも入れる（1回だけ）
         .onChange(of: travelPlanViewModel.travelPlans.count) { _, _ in
             NotificationService.shared.rescheduleTravelPlansIfNeeded(travelPlanViewModel.travelPlans)
-            // 旅行が終わった次の日なら、評価を頼む（3.8。旅行ごとに1回）
-            ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans)
+            // 旅行が終わった次の日なら、評価を頼む（3.8。旅行ごとに1回）。エントリー画面が終わってから（4.4）
+            Task {
+                await LaunchIntroGate.shared.waitUntilFinished()
+                ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans)
+            }
         }
         // .ics を「Travory で開く」で受け取ったら、カレンダーのタブで確かめる
         .onChange(of: icsInbox.file?.id) { _, id in
@@ -156,10 +162,13 @@ struct MainTabView: View {
             if phase == .active, let userId = authVM.userId {
                 Task { await travelPlanViewModel.refreshSharedPlans(userId: userId) }
             }
-            // 共有メニューから予約を送ったあと、アプリに戻ってきたとき
-            if phase == .active { checkSharedImports() }
+            // 共有メニューから予約を送ったあと、アプリに戻ってきたとき。
+            // 起動したばかりでエントリー画面の裏にいるときは出さない（起動のときの確かめは .task がする。4.4）
+            if phase == .active, LaunchIntroGate.shared.isFinished { checkSharedImports() }
             // 旅行が終わった次の日に、アプリを前に出したとき（評価を頼む。旅行ごとに1回）
-            if phase == .active { ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans) }
+            if phase == .active, LaunchIntroGate.shared.isFinished {
+                ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans)
+            }
             // 設定アプリで iCloud を直して戻ってきたとき、帯を消す
             if phase == .active { ICloudSyncMonitor.shared.refresh() }
         }
