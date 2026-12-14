@@ -123,4 +123,14 @@ struct CalendarViewsTests {
         #expect(CalendarSearch.results(query: "歯医者 沖縄", plans: plans, travelPlans: trips, tags: [], today: today, calendar: calendar).isEmpty)
         #expect(CalendarSearch.results(query: "", plans: plans, travelPlans: trips, tags: [], today: today, calendar: calendar).count == 3)
     }
+
+    /// すぐ作る画面で前の予定を選んだとき、日付は今の日のまま時刻だけを引き継ぐ
+    @Test func quickAddKeepsDayAndTakesTime() {
+        let previous = day(11, 3, hour: 19)
+        let target = day(12, 20)
+        let result = QuickAddPlanSheet.onDay(target, time: previous.addingTimeInterval(30 * 60), calendar: calendar)
+        #expect(calendar.isDate(result, inSameDayAs: target))
+        #expect(calendar.component(.hour, from: result) == 19)
+        #expect(calendar.component(.minute, from: result) == 30)
+    }
 }

@@ -203,7 +203,7 @@ enum WidgetSnapshotBuilder {
                     date: displayDate,
                     time: plan.planType == .daily ? plan.time : nil,
                     title: plan.title,
-                    subtitle: plan.planType == .daily ? String(localized: "日常") : String(localized: "おでかけ")
+                    subtitle: plan.planType.displayName
                 )
             }
     }

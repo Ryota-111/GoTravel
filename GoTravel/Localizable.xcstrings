@@ -71,6 +71,29 @@
         }
       }
     },
+    "planType.daily" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
+          }
+        }
+      }
+    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -231,6 +254,22 @@
         }
       }
     },
+    "〜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~"
+          }
+        }
+      }
+    },
     "〜 %@" : {
       "localizations" : {
         "en" : {
@@ -359,6 +398,22 @@
         }
       }
     },
+    "カレンダーからすぐ予定を作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Plans Quickly from the Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 바로 일정을 만들 수 있어요"
+          }
+        }
+      }
+    },
     "カレンダーで予定を探せます" : {
       "localizations" : {
         "en" : {
@@ -419,6 +474,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "캘린더 오른쪽 위의 보기 전환에서 ‘주’나 ‘하루’를 고르면 일정이 시간 눈금에 길이대로 나란히 나와요. 빈 시간을 누르면 그 시각으로 일정을 만들 수 있어요."
+          }
+        }
+      }
+    },
+    "カレンダーの＋を押すと、名前と日時だけを入れる画面が開きます。名前を打って改行を押せば、それで保存できます。前に作った予定の名前を打つと候補が出て、同じ時刻やタグで入れられます。場所やメモは「場所やメモも入れる」から続けて入れられます。あわせて、予定の種類の「日常」を「予定」という名前にしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + on the calendar to open a screen with just the name, date, and time. Type a name and press Return to save. Start typing the name of a plan you've made before to see suggestions with the same time and tags. Add places and notes from Add Places and Notes. The “Everyday” plan type is now called “Event.”"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더의 ＋를 누르면 이름과 날짜·시간만 넣는 화면이 열려요. 이름을 쓰고 줄바꿈을 누르면 바로 저장돼요. 전에 만든 일정의 이름을 쓰면 후보가 나와 같은 시간과 태그로 넣을 수 있어요. 장소나 메모는 ‘장소와 메모도 넣기’에서 이어서 넣을 수 있어요. 일정 종류의 ‘일상’은 ‘일정’이라는 이름으로 바꿨어요."
           }
         }
       }
@@ -499,6 +570,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "스포츠의 날"
+          }
+        }
+      }
+    },
+    "タグ：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그: %@"
           }
         }
       }
@@ -626,6 +713,22 @@
         }
       }
     },
+    "予定の名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름"
+          }
+        }
+      }
+    },
     "予定の名前・場所・メモから探せます。" : {
       "localizations" : {
         "en" : {
@@ -702,6 +805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "광복절"
+          }
+        }
+      }
+    },
+    "前に作った予定と同じ内容で入れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills in the same details as a plan you made before"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전에 만든 일정과 같은 내용으로 넣어요"
           }
         }
       }
@@ -830,6 +949,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "국민의 휴일"
+          }
+        }
+      }
+    },
+    "場所やメモも入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Places and Notes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소와 메모도 넣기"
           }
         }
       }
@@ -1074,6 +1209,22 @@
         }
       }
     },
+    "新しい予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 일정"
+          }
+        }
+      }
+    },
     "旅行がカレンダーに帯で出ます" : {
       "localizations" : {
         "en" : {
@@ -1202,6 +1353,22 @@
         }
       }
     },
+    "毎年くり返して、あと何日かを数えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats every year and counts down the days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 반복하며 며칠 남았는지 세요"
+          }
+        }
+      }
+    },
     "海の日" : {
       "localizations" : {
         "en" : {
@@ -1314,6 +1481,22 @@
         }
       }
     },
+    "行く日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start date"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가는 날"
+          }
+        }
+      }
+    },
     "表示しない" : {
       "localizations" : {
         "en" : {
@@ -1326,6 +1509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "표시 안 함"
+          }
+        }
+      }
+    },
+    "詳しく入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Details"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자세히 넣기"
           }
         }
       }

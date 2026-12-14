@@ -36,6 +36,29 @@
         }
       }
     },
+    "planType.daily" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
+          }
+        }
+      }
+    },
     "あと%lld件" : {
       "localizations" : {
         "en" : {
@@ -328,6 +351,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행과 일정 중 무엇을 보여 줄지 골라요. “자동”은 다음에 오는 것을 보여 줘요. 중간 크기는 늘 둘 다 보여 줘요."
+          }
+        }
+      }
+    },
+    "旅行のほかの予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans other than trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 외의 일정"
           }
         }
       }

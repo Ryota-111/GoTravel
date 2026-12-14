@@ -16,7 +16,7 @@ enum WidgetContentType: String, AppEnum {
         [
             .automatic: DisplayRepresentation(title: "自動", subtitle: "次に来るほうを表示"),
             .travel: DisplayRepresentation(title: "旅行", subtitle: "次の旅行までの日数や旅行中の予定"),
-            .plan: DisplayRepresentation(title: "予定", subtitle: "おでかけ・日常の予定")
+            .plan: DisplayRepresentation(title: "予定", subtitle: "旅行のほかの予定")
         ]
     }
 }

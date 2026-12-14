@@ -51,8 +51,16 @@ struct BottomTimelineCard: View {
                             .frame(maxHeight: .infinity, alignment: .top)
                     } else {
                         timelineScrollView
-                            // 一覧は下のタブの裏まで描かず、シートの中で切る
+                            // 一覧は下のタブの裏まで描かず、シートの中で切る。
+                            // 切れ目でぶつりと切れて見えないよう、下の端だけ薄くする
                             .clipped()
+                            .mask(
+                                VStack(spacing: 0) {
+                                    Color.black
+                                    LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                                        .frame(height: 18)
+                                }
+                            )
 
                         // 「この日に追加」は一覧の最後ではなくシートの下に置き、いつも押せるようにする（4.4）。
                         // 一覧の最後にあると、シートが低いときに下のタブの裏に隠れていた
@@ -479,7 +487,7 @@ struct TimelineItemCard: View {
 
     private var iconName: String {
         switch item.type {
-        case .dailyPlan: return "house.fill"
+        case .dailyPlan: return PlanType.daily.icon
         case .outingPlan: return "figure.walk"
         case .anniversary: return "heart.fill"
         case .travel: return "airplane"

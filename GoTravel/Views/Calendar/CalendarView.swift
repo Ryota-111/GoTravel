@@ -88,9 +88,14 @@ struct CalendarView: View {
     @ObservedObject private var icsInbox = ICSImportInbox.shared
     @ObservedObject private var categoryManager = PlanCategoryManager.shared
     @ObservedObject private var calendarService = CalendarExportService.shared
-    @State private var showAddSheet = false
+    /// すぐ作る画面（4.4）。カレンダーの＋はまずこちらを開き、詳しく入れたいときだけ `addDetail` へ続ける。
+    /// 開く日・時刻を一緒に持たせて開く。別の状態に入れてから開くと、画面が前の値のまま作られることがあった
+    @State private var quickAdd: AddPlanRequest?
+    /// 今までの作る画面
+    @State private var addDetail: AddPlanRequest?
+    /// すぐ作る画面を閉じ終わってから、詳しく入れる画面を開くための預かり
+    @State private var pendingDetail: AddPlanRequest?
     /// 時間割の空いた時間を押して作るときの日時（4.4）。ほかの＋から作るときは nil
-    @State private var addInitialTime: Date?
     /// 予定を探す（4.4）
     @State private var showsSearch = false
     /// どの国の祝日を出すか（4.4）。空は「まだ選んでいない」で、端末の地域から決める
@@ -191,7 +196,7 @@ struct CalendarView: View {
                         selectedDate: selectedDate,
                         timelineItems: dailyTimeline,
                         isExpanded: $isTimelineExpanded,
-                        onAddPlan: { showAddSheet = true },
+                        onAddPlan: { quickAdd = AddPlanRequest(date: selectedDate) },
                         collapsedFraction: 0.4,
                         calendarBottom: calendarBottom,
                         holidayName: holidayName(on: selectedDate)
@@ -254,7 +259,7 @@ struct CalendarView: View {
                         .accessibilityLabel("タグで絞り込む")
 
                         Button(action: {
-                            showAddSheet = true
+                            quickAdd = AddPlanRequest(date: selectedDate)
                         }) {
                             Image(systemName: "plus.circle.fill")
                                 .font(.title3)
@@ -304,20 +309,33 @@ struct CalendarView: View {
                 CalendarSearchView(plans: viewModel.plans, travelPlans: travelViewModel.travelPlans,
                                    onSelect: jump(to:))
             }
-            .sheet(isPresented: $showAddSheet, onDismiss: { addInitialTime = nil }) {
+            .sheet(item: $quickAdd, onDismiss: {
+                // 「詳しく入れる」を押したときは、閉じ終わってから今までの作る画面を開く
+                if let pendingDetail {
+                    self.pendingDetail = nil
+                    addDetail = pendingDetail
+                }
+            }) { request in
+                QuickAddPlanSheet(date: request.date, initialTime: request.time,
+                                  categoryId: categorySelection.categoryIdForNewPlan,
+                                  historyPlans: viewModel.plans,
+                                  onSave: addPlan,
+                                  onMoreDetails: { draft in
+                                      pendingDetail = AddPlanRequest(date: draft.startDate, time: draft.time, draft: draft)
+                                      quickAdd = nil
+                                  })
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+            }
+            .sheet(item: $addDetail) { request in
                 // 選んでいる日で始める。今日の日付で始まると、
                 // 8月30日を見ていても8月30日の予定は作れない
                 // 見ているカテゴリに入れ始める（「すべて」を見ているときは自分用）
-                // 時間割の空いた時間を押したときは、その日時で始める（4.4）
-                AddPlanView(historyPlans: viewModel.plans, initialDate: addInitialTime ?? selectedDate,
-                            initialTime: addInitialTime,
-                            initialCategoryId: categorySelection.categoryIdForNewPlan) { newPlan in
-                    if let userId = authVM.userId {
-                        viewModel.add(newPlan, userId: userId)
-                    } else {
-                        showAuthError = true
-                    }
-                }
+                // すぐ作る画面で入れた内容があれば、それを引き継ぐ（4.4）
+                AddPlanView(historyPlans: viewModel.plans, initialDate: request.date,
+                            initialTime: request.time,
+                            initialCategoryId: categorySelection.categoryIdForNewPlan,
+                            draft: request.draft, onSave: addPlan)
             }
             .fileImporter(isPresented: $showsICSImporter, allowedContentTypes: ICSImportFile.contentTypes) { result in
                 guard case .success(let url) = result else { return }
@@ -1161,8 +1179,7 @@ struct CalendarView: View {
                 }
             },
             onAddAt: { start in
-                addInitialTime = start
-                showAddSheet = true
+                quickAdd = AddPlanRequest(date: start, time: start)
             },
             onPage: { direction in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { page(by: direction) }
@@ -1462,6 +1479,14 @@ struct CalendarView: View {
         return years > 0 ? String(localized: "\(years + 1)回目") : String(localized: "1回目")
     }
 
+    private func addPlan(_ plan: Plan) {
+        if let userId = authVM.userId {
+            viewModel.add(plan, userId: userId)
+        } else {
+            showAuthError = true
+        }
+    }
+
     // MARK: - Helper Methods
     private func changeMonth(by value: Int) {
         if let newMonth = calendar.date(byAdding: .month, value: value, to: currentMonth) {
@@ -1559,4 +1584,16 @@ private struct DayCellGestures: ViewModifier {
                 onLongPress(date)
             }
     }
+}
+
+
+/// 予定を作る画面を開くときに渡すもの（4.4）
+struct AddPlanRequest: Identifiable {
+    let id = UUID()
+    /// 作る日
+    var date: Date
+    /// 始める時刻。時間割の空いた時間を押したときだけ
+    var time: Date? = nil
+    /// すぐ作る画面で入れた内容
+    var draft: Plan? = nil
 }

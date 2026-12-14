@@ -18,6 +18,8 @@ struct AddPlanView: View {
     var initialTime: Date? = nil
     /// 入れ始めるカテゴリ（3.0。カレンダーで見ているカテゴリ。nil は「自分用」）
     var initialCategoryId: String? = nil
+    /// すぐ作る画面（`QuickAddPlanSheet`）で入れた内容（4.4）。「詳しく入れる」から続けたときに入る
+    var draft: Plan? = nil
     var onSave: (Plan) -> Void
 
     // Wizard state
@@ -231,6 +233,7 @@ struct AddPlanView: View {
                 dailyTime = initialTime
                 dailyEndTime = Calendar.current.date(byAdding: .hour, value: 1, to: initialTime) ?? initialTime
             }
+            if let draft { apply(draft) }
         }
         .onChange(of: startDate) { _, newValue in
             // 開始日を終了日より後にした場合は終了日を自動で追従させる
@@ -438,8 +441,9 @@ struct AddPlanView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
+                        // 4.4 で「日常」を「予定」にし、ふつうの予定をいちばん左に置いた
+                        typeSegment(type: .daily, icon: PlanType.daily.icon, title: PlanType.daily.displayName)
                         typeSegment(type: .outing, icon: "figure.walk", title: String(localized: "おでかけ"))
-                        typeSegment(type: .daily, icon: "house.fill", title: String(localized: "日常"))
                         typeSegment(type: .anniversary, icon: "heart.fill", title: String(localized: "記念日"))
                     }
 
@@ -477,10 +481,10 @@ struct AddPlanView: View {
                             .font(.system(size: 26, weight: .bold))
                             .foregroundColor(uiAccentColor)
                             .focused($isTitleFocused)
-                            .submitLabel(.next)
-                            .onSubmit {
-                                if canProceed { goForward() }
-                            }
+                            // 改行のキーはキーボードを閉じるだけにする（4.4）。
+                            // 前は次の画面へ進んでいて、名前を打ち終えたつもりで押すとタグを選ぶ前に進んでしまった
+                            .submitLabel(.done)
+                            .onSubmit { isTitleFocused = false }
                     }
 
                     // 入れ終わったことが下線の色で分かる
@@ -1144,6 +1148,29 @@ struct AddPlanView: View {
     }
 
     /// 履歴の内容をフォームに流し込み、日付ステップから再開する
+    /// すぐ作る画面で入れた内容を、そのまま引き継ぐ。名前と日付は決まっているので、場所を入れる手前から始める
+    private func apply(_ draft: Plan) {
+        selectedPlanType = draft.planType
+        title = draft.title
+        startDate = draft.startDate
+        endDate = draft.endDate
+        dailyDate = draft.startDate
+        places = draft.places
+        description = draft.description ?? ""
+        linkURL = draft.linkURL ?? ""
+        selectedTagIDs = draft.tagIDs
+        selectedCategoryId = draft.categoryId
+        if draft.planType == .daily {
+            recurrence = draft.recurrence
+            isDailyTimeUndecided = draft.time == nil
+            if let time = draft.time { dailyTime = time }
+            hasDailyEndTime = draft.endTime != nil
+            if let endTime = draft.endTime { dailyEndTime = endTime }
+        }
+        // 記念日は日付で終わるので日付から。ほかは場所から
+        currentStep = draft.planType == .anniversary ? 1 : 2
+    }
+
     private func applyHistory(_ entry: HistoryEntry) {
         let source = entry.plan
         let calendar = Calendar.current

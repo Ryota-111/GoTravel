@@ -1183,8 +1183,8 @@ struct PlanDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         editSectionLabel(String(localized: "プランタイプ"), icon: "tag.fill")
                         HStack(spacing: 10) {
-                            editTypeButton(type: .outing, icon: PlanType.outing.icon, label: PlanType.outing.displayName)
                             editTypeButton(type: .daily,  icon: PlanType.daily.icon,  label: PlanType.daily.displayName)
+                            editTypeButton(type: .outing, icon: PlanType.outing.icon, label: PlanType.outing.displayName)
                             editTypeButton(type: .anniversary, icon: PlanType.anniversary.icon, label: PlanType.anniversary.displayName)
                         }
                     }

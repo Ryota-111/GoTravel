@@ -122,6 +122,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "祝日の名前を出し、祝日と日曜の日付を赤くしました。カレンダーの題名を押した一覧の「祝日」で、日本・韓国・アメリカの祝日から選べます。")),
                 Item(icon: "magnifyingglass", title: String(localized: "カレンダーで予定を探せます"),
                      detail: String(localized: "カレンダーの右上の虫めがねから、予定の名前・場所・メモや旅行の行き先で探せます。押すと、その日へ移ります。")),
+                Item(icon: "plus.circle", title: String(localized: "カレンダーからすぐ予定を作れます"),
+                     detail: String(localized: "カレンダーの＋を押すと、名前と日時だけを入れる画面が開きます。名前を打って改行を押せば、それで保存できます。前に作った予定の名前を打つと候補が出て、同じ時刻やタグで入れられます。場所やメモは「場所やメモも入れる」から続けて入れられます。あわせて、予定の種類の「日常」を「予定」という名前にしました。")),
                 Item(icon: "airplane.departure", title: String(localized: "起動の画面を新しくしました"),
                      detail: String(localized: "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。")),
                 Item(icon: "list.number", title: String(localized: "同じ数のものを全部出すようにしました"),

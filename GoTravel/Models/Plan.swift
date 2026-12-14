@@ -12,7 +12,10 @@ enum PlanType: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .outing:      return String(localized: "おでかけ")
-        case .daily:       return String(localized: "日常")
+        // 4.4 で「日常」から「予定」にした。ほかのカレンダーのように日時を決めて入れるふつうの予定で、
+        // 「日常」だと普段の暮らしのことだけに見えて紛らわしかった。
+        // 「予定」は画面の見出しなどで「Plans」と訳している言葉と同じなので、別のキーで訳を持つ
+        case .daily:       return String(localized: "planType.daily", defaultValue: "予定")
         case .anniversary: return String(localized: "記念日")
         }
     }
@@ -20,7 +23,7 @@ enum PlanType: String, Codable, CaseIterable {
     var icon: String {
         switch self {
         case .outing:      return "figure.walk"
-        case .daily:       return "house.fill"
+        case .daily:       return "clock.fill"
         case .anniversary: return "heart.fill"
         }
     }
