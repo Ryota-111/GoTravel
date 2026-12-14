@@ -109,12 +109,21 @@ struct WhatsNew: Identifiable {
 
     private static let all: [WhatsNew] = [
         // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
+        WhatsNew(
+            version: "4.4",
+            items: [
+                Item(icon: "airplane.departure", title: String(localized: "起動の画面を新しくしました"),
+                     detail: String(localized: "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。")),
+                Item(icon: "list.number", title: String(localized: "同じ数のものを全部出すようにしました"),
+                     detail: String(localized: "年末のリプレイのランキングや旅に出た月、「記録」の画面の「いちばん」で、数が同じものが並んだときに1つだけになっていたのを、全部出すようにしました。")),
+            ]
+        ),
         // 4.3 を飛ばして入れた人にも届くよう、4.3 の項目も並べる（4.0.1 と同じ）
         WhatsNew(
             version: "4.3.1",
             items: [
                 Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のリプレイを見やすくしました"),
-                     detail: String(localized: "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。ランキングや旅に出た月、「記録」の画面の「いちばん」で、数が同じものが並んだときに1つだけになっていたのを、全部出すようにしました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。")),
+                     detail: String(localized: "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。")),
             ] + items43
         ),
         WhatsNew(version: "4.3", items: items43),
