@@ -172,10 +172,19 @@ extension TravelPlan {
             reservations[index].foreignCost = foreign
             reservations[index].cost = foreign.baseAmount(in: currencyCode)
         }
+        // 「支出を足す」で外貨で入れた支出も（4.4）
+        for index in split.expenses.indices {
+            guard var foreign = split.expenses[index].foreignCost, foreign.currencyCode == code,
+                  !foreign.hasCustomRate else { continue }
+            foreign.rate = rate
+            split.expenses[index].foreignCost = foreign
+            split.expenses[index].refreshAmount(in: currencyCode)
+        }
     }
 
     private var allForeignCosts: [ForeignCost] {
         daySchedules.flatMap(\.scheduleItems).compactMap(\.foreignCost)
             + reservations.compactMap(\.foreignCost)
+            + split.expenses.compactMap(\.foreignCost)
     }
 }

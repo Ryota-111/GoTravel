@@ -47,6 +47,32 @@ struct CostInput: Equatable {
     var actualAmount: Double? { CurrencyCatalog.parse(actualText) }
     var rate: Double? { CurrencyCatalog.parse(rateText).flatMap { $0 > 0 ? $0 : nil } }
 
+    /// 選べる通貨。旅行の通貨、この旅行で使っている通貨、よく使う通貨の順
+    static func currencyChoices(base: String, tripRates: [String: Double?]) -> [String] {
+        let used = tripRates.keys.sorted()
+        return [base] + used.filter { $0 != base }
+            + CurrencyCatalog.common.filter { $0 != base && !used.contains($0) }
+    }
+
+    /// 通貨を変える。外貨なら、この旅行で前に使ったレートを入れておく
+    mutating func select(_ code: String, tripRates: [String: Double?]) {
+        currencyCode = code
+        customRate = false
+        if code != baseCurrency, let rate = tripRates[code] ?? nil {
+            rateText = CurrencyCatalog.editingText(rate)
+        } else if code == baseCurrency {
+            rateText = ""
+        }
+    }
+
+    /// 「この支払いだけ別のレート」を切り替える。戻したときは、旅行のレートに戻す
+    mutating func setCustomRate(_ on: Bool, tripRates: [String: Double?]) {
+        customRate = on
+        if !on, let trip = tripRates[currencyCode] ?? nil {
+            rateText = CurrencyCatalog.editingText(trip)
+        }
+    }
+
     /// 保存する値。円の金額は、外貨ならレートを掛けたもの（レートが無ければ空）
     var result: (cost: Double?, actualCost: Double?, foreign: ForeignCost?) {
         guard isForeign else { return (amount, actualAmount, nil) }
@@ -78,9 +104,7 @@ struct CurrencyCostFields: View {
 
     /// この旅行で使っている通貨を先に、そのあとよく使う通貨を並べる
     private var currencyChoices: [String] {
-        let used = tripRates.keys.sorted()
-        return [baseCurrency] + used.filter { $0 != baseCurrency }
-            + CurrencyCatalog.common.filter { $0 != baseCurrency && !used.contains($0) }
+        CostInput.currencyChoices(base: baseCurrency, tripRates: tripRates)
     }
 
     var body: some View {
@@ -168,13 +192,7 @@ struct CurrencyCostFields: View {
 
     /// 通貨を変えたら、この旅行で前に使ったレートを入れておく
     private func select(_ code: String) {
-        input.currencyCode = code
-        input.customRate = false
-        if code != baseCurrency, let rate = tripRates[code] ?? nil {
-            input.rateText = CurrencyCatalog.editingText(rate)
-        } else if code == baseCurrency {
-            input.rateText = ""
-        }
+        input.select(code, tripRates: tripRates)
     }
 
     private var rateRow: some View {
@@ -196,13 +214,7 @@ struct CurrencyCostFields: View {
             .cornerRadius(AppRadius.medium)
 
             // カードや払った日でレートが違うときに（4.0。ご要望から）
-            Toggle(isOn: Binding(get: { input.customRate }, set: { on in
-                input.customRate = on
-                // 戻したときは、旅行のレートに戻す
-                if !on, let trip = tripRates[input.currencyCode] ?? nil {
-                    input.rateText = CurrencyCatalog.editingText(trip)
-                }
-            })) {
+            Toggle(isOn: Binding(get: { input.customRate }, set: { input.setCustomRate($0, tripRates: tripRates) })) {
                 Text("この支払いだけ別のレート")
                     .font(.subheadline)
                     .foregroundColor(textColor)

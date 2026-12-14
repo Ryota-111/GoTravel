@@ -112,6 +112,8 @@ struct WhatsNew: Identifiable {
         WhatsNew(
             version: "4.4",
             items: [
+                Item(icon: "dollarsign.circle", title: String(localized: "支出も外貨で入れられます"),
+                     detail: String(localized: "費用の画面の「支出を足す」で、金額の右の「円」を押すと通貨を選べます。ドルやウォンで払った金額をそのまま入れると、旅行のレートで円に直して合計に入ります。")),
                 Item(icon: "airplane.departure", title: String(localized: "起動の画面を新しくしました"),
                      detail: String(localized: "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。")),
                 Item(icon: "list.number", title: String(localized: "同じ数のものを全部出すようにしました"),

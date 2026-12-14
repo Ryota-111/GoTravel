@@ -162,4 +162,42 @@ struct ForeignCostTests {
         let old = #"{"id":"x","title":"水","amount":120,"date":0}"#
         #expect(try JSONDecoder().decode(TripExpense.self, from: Data(old.utf8)).note == nil)
     }
+    @Test("支出も外貨で入れられる。旅行のレートにそろい、レートを直すと円の金額も直る（4.4、ご要望から）")
+    func foreignExpense() throws {
+        var trip = plan(items: [ScheduleItem(time: date(6, 10), title: "ランチ", cost: 3000,
+                                             foreignCost: ForeignCost(currencyCode: "USD", rate: 150, amount: 20))])
+        var input = CostInput(cost: nil, foreign: nil, base: trip.currencyCode)
+        input.amountText = "12"
+        input.select("USD", tripRates: trip.exchangeRates)
+        #expect(input.rateText == "150")   // 前に入れたレートが入る
+        let result = input.result
+        var taxi = TripExpense(title: "タクシー", amount: result.cost ?? 0, date: date(6, 12), foreignCost: result.foreign)
+        #expect(taxi.amount == 1800)
+        trip.split.expenses = [taxi]
+        #expect(trip.exchangeRates["USD"] == 150)
+
+        trip.setExchangeRate(155, for: "USD")
+        #expect(trip.split.expenses[0].amount == 1860)
+        #expect(trip.daySchedules[0].scheduleItems[0].cost == 3100)
+
+        // 保存して読み戻せる。前の版のデータ（外貨なし）も読める
+        taxi = trip.split.expenses[0]
+        let back = try JSONDecoder().decode(TripExpense.self, from: JSONEncoder().encode(taxi))
+        #expect(back.foreignCost?.amount == 12)
+        let old = #"{"id":"x","title":"水","amount":120,"date":0}"#
+        #expect(try JSONDecoder().decode(TripExpense.self, from: Data(old.utf8)).foreignCost == nil)
+    }
+
+    @Test("レートの無い外貨の支出は 0 として合計に入れず、レートを入れると入る")
+    func foreignExpenseWithoutRate() {
+        var trip = plan()
+        var expense = TripExpense(title: "屋台", amount: 0, date: date(6, 20),
+                                  foreignCost: ForeignCost(currencyCode: "THB", rate: nil, amount: 200))
+        expense.refreshAmount(in: trip.currencyCode)
+        trip.split.expenses = [expense]
+        #expect(trip.split.expenses[0].amount == 0)
+        #expect(trip.exchangeRates.keys.contains("THB"))
+        trip.setExchangeRate(4.2, for: "THB")
+        #expect(trip.split.expenses[0].amount == 840)
+    }
 }

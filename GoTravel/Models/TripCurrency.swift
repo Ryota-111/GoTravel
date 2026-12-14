@@ -110,15 +110,26 @@ extension TravelPlan {
             reservations[index] = reservation
         }
 
-        // 予定にしない支出と済ませた精算は外貨を持てないので、そのまま直す。
+        // 予定にしない支出と済ませた精算は、そのまま直す。
         // 自分で決めた予算も直す（4.1）。レートが無いときは、支出と同じく数字を残す
         if let converted = convert(split.budget) { split.budget = converted }
-        // レートが無いときは数字を残す（消すより、あとで見て直せるほうがよい）
         for index in split.expenses.indices {
-            if let converted = convert(split.expenses[index].amount) {
-                split.expenses[index].amount = converted
+            var expense = split.expenses[index]
+            if let foreign = expense.foreignCost {
+                // 外貨で入れた支出（4.4）は、予定と同じくレートを付け替える。新しい通貨そのものなら外貨でなくなる
+                if let refitted = refit(foreign) {
+                    expense.foreignCost = refitted
+                    expense.refreshAmount(in: newCode)
+                } else {
+                    expense.foreignCost = nil
+                    expense.amount = foreign.amount ?? expense.amount
+                }
+            } else if let converted = convert(expense.amount) {
+                // レートが無いときは数字を残す（消すより、あとで見て直せるほうがよい）
+                expense.amount = converted
             }
-            split.expenses[index].splitAmounts = convertShares(split.expenses[index].splitAmounts)
+            expense.splitAmounts = convertShares(expense.splitAmounts)
+            split.expenses[index] = expense
         }
     }
 }

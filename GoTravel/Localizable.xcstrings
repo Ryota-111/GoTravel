@@ -23,6 +23,22 @@
     " " : {
 
     },
+    "%@として合計に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts as %@ in the total. "
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합계에 %@(으)로 들어가요. "
+          }
+        }
+      }
+    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -199,6 +215,22 @@
         }
       }
     },
+    "レートを入れると、%@に直して合計に入ります。両替したときのレートを入れてください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a rate to convert to %@ and include it in the total. Use the rate you got when exchanging money."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환율을 입력하면 %@(으)로 바꿔 합계에 넣어요. 환전했을 때의 환율을 입력해 주세요."
+          }
+        }
+      }
+    },
     "・" : {
       "localizations" : {
         "en" : {
@@ -302,6 +334,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연말 리플레이의 랭킹, 여행을 떠난 달, ‘기록’ 화면의 ‘1위’에서 같은 수가 여러 개일 때 하나만 나오던 것을 모두 나오게 했어요."
+          }
+        }
+      }
+    },
+    "支出も外貨で入れられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Expenses in Foreign Currencies"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출도 외화로 입력할 수 있어요"
+          }
+        }
+      }
+    },
+    "費用の画面の「支出を足す」で、金額の右の「円」を押すと通貨を選べます。ドルやウォンで払った金額をそのまま入れると、旅行のレートで円に直して合計に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Add Expense on the Costs screen, tap the currency next to the amount to choose one. Enter what you paid in dollars or won as is, and it is converted at your trip's rate and added to the total."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면의 ‘지출 추가’에서 금액 오른쪽의 통화를 누르면 고를 수 있어요. 달러나 원으로 낸 금액을 그대로 입력하면 여행 환율로 바꿔 합계에 넣어요."
           }
         }
       }

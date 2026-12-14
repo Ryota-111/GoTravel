@@ -44,6 +44,21 @@ struct TripCurrencyTests {
         #expect(plan.split.budget == 937.5)
     }
 
+    @Test("外貨で入れた支出（4.4）も、旅行の通貨を変えるとレートを付け替え、新しい通貨そのものなら外貨でなくなる")
+    func changeCurrencyWithForeignExpenses() {
+        let taxi = TripExpense(title: "タクシー", amount: 1_800, date: Self.start,
+                               foreignCost: ForeignCost(currencyCode: "USD", rate: 150, amount: 12))
+        let crepe = TripExpense(title: "クレープ", amount: 720, date: Self.start,
+                                foreignCost: ForeignCost(currencyCode: "EUR", rate: 160, amount: 4.5))
+        var plan = trip(split: TripSplit(expenses: [taxi, crepe]))
+        plan.changeCurrency(to: "EUR", rate: 160)
+        // 1 USD = 150 円 → 0.9375 EUR
+        #expect(plan.split.expenses[0].foreignCost?.rate == 0.9375)
+        #expect(plan.split.expenses[0].amount == 11.25)
+        #expect(plan.split.expenses[1].foreignCost == nil)
+        #expect(plan.split.expenses[1].amount == 4.5)
+    }
+
     @Test("金額の書き方：円は今までどおり ¥、ユーロはセントまで")
     func money() {
         #expect(CurrencyCatalog.money(12_000, code: "JPY") == "¥12,000")
