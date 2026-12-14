@@ -309,14 +309,15 @@ private struct ReplaySlideContent: View {
             ranking(title: String(localized: "長かった旅ランキング"),
                     rows: replay.longestTrips.map { trip in
                         RankRow(id: trip.id, title: trip.title, subtitle: monthText(trip.startDate),
-                                value: String(localized: "\(trip.days)日間"), image: covers[trip.id], symbol: "airplane")
+                                value: String(localized: "\(trip.days)日間"), image: covers[trip.id], symbol: "airplane",
+                                score: Double(trip.days))
                     })
         case .places:
             ranking(title: String(localized: "よく行った場所ランキング"),
                     rows: replay.places.map { place in
                         RankRow(id: place.id, title: place.name, subtitle: nil,
                                 value: String(localized: "\(place.trips)回"), image: nil, symbol: "mappin.and.ellipse",
-                                flag: place.flag, shape: place.prefecture?.maskImage)
+                                flag: place.flag, shape: place.prefecture?.maskImage, score: Double(place.trips))
                     })
         case .months: months
         case .map: map
@@ -395,17 +396,20 @@ private struct ReplaySlideContent: View {
         var flag: String? = nil
         /// 県の形
         var shape: UIImage? = nil
+        /// 並べた数（日数・回数・金額）。同じ数なら同じ順位にする
+        var score: Double = 0
     }
 
     private func ranking(title: String, rows: [RankRow]) -> some View {
-        VStack(alignment: .leading, spacing: 22) {
+        let ranks = YearReplay.ranks(of: rows.map(\.score))
+        return VStack(alignment: .leading, spacing: 22) {
             Text(title)
                 .font(.system(size: 34, weight: .heavy))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
             VStack(spacing: 14) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                    rankRow(row, rank: i + 1)
+                    rankRow(row, rank: ranks[i])
                         .opacity(shown ? 1 : 0)
                         .offset(x: shown ? 0 : 60)
                         // 下の順位から1つずつ出し、1位を最後に出す
@@ -470,8 +474,8 @@ private struct ReplaySlideContent: View {
         return VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Text("旅に出た月").font(.system(size: 34, weight: .heavy))
-            if let busiest = replay.busiestMonth {
-                Text("いちばん旅に出たのは\(Self.fullMonthSymbols[busiest - 1])")
+            if let busiest = busiestMonthsText {
+                Text("いちばん旅に出たのは\(busiest)")
                     .font(.title3.weight(.semibold))
                     .opacity(0.9)
             }
@@ -483,7 +487,7 @@ private struct ReplaySlideContent: View {
                             Text("\(count)").font(.caption.weight(.bold)).opacity(shown ? 1 : 0)
                         }
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(.white.opacity(i + 1 == replay.busiestMonth ? 1 : 0.45))
+                            .fill(.white.opacity(replay.busiestMonths.contains(i + 1) ? 1 : 0.45))
                             .frame(height: shown ? max(6, 220 * CGFloat(count) / CGFloat(most)) : 6)
                         Text(symbols[i]).font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                     }
@@ -495,6 +499,15 @@ private struct ReplaySlideContent: View {
             .accessibilityHidden(true)
             Spacer()
         }
+    }
+
+    /// 「8月」「3月、8月」。同じ数の月は全部あげる。4つ以上並ぶときは棒だけにする
+    private var busiestMonthsText: String? {
+        let months = replay.busiestMonths
+        guard !months.isEmpty, months.count <= 3 else { return nil }
+        let formatter = ListFormatter()
+        formatter.locale = AppLanguage.locale
+        return formatter.string(from: months.map { Self.fullMonthSymbols[$0 - 1] })
     }
 
     // MARK: 地図
@@ -549,10 +562,11 @@ private struct ReplaySlideContent: View {
                 Text("お金をかけた旅").font(.headline).opacity(0.85).padding(.top, 8)
                 VStack(spacing: 12) {
                     let rows = Array(replay.topSpendTrips.prefix(3))
+                    let ranks = YearReplay.ranks(of: rows.map(\.spend))
                     ForEach(Array(rows.enumerated()), id: \.element.id) { i, trip in
                         rankRow(RankRow(id: trip.id, title: trip.title, subtitle: monthText(trip.startDate),
                                         value: TravelPlanTextExporter.currency(trip.spend, code: s.spendCurrency),
-                                        image: covers[trip.id], symbol: "yensign"), rank: i + 1)
+                                        image: covers[trip.id], symbol: "yensign"), rank: ranks[i])
                             .opacity(shown ? 1 : 0)
                             .offset(x: shown ? 0 : 60)
                             .animation(animation(delay: 1.0 + Double(rows.count - 1 - i) * 0.4), value: shown)

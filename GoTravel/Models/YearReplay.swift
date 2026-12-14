@@ -44,14 +44,24 @@ struct YearReplay {
     /// 1月〜12月に出発した旅行の数（12個）
     var monthTrips: [Int]
 
-    var busiestMonth: Int? {
-        guard let most = monthTrips.max(), most > 0 else { return nil }
-        return monthTrips.firstIndex(of: most).map { $0 + 1 }
+    /// いちばん多く旅に出た月（1〜12）。同じ数の月が並べば全部、早い月から
+    var busiestMonths: [Int] {
+        guard let most = monthTrips.max(), most > 0 else { return [] }
+        return monthTrips.indices.filter { monthTrips[$0] == most }.map { $0 + 1 }
     }
 
     var isEmpty: Bool { trips.isEmpty }
 
     static let rankingSize = 5
+
+    /// 同じ数の行は同じ順位（1, 1, 3）。1位が2つあれば両方を1位として目立たせる（4.3.1、ご報告から）
+    static func ranks(of scores: [Double]) -> [Int] {
+        var result: [Int] = []
+        for (i, score) in scores.enumerated() {
+            result.append(i > 0 && scores[i - 1] == score ? result[i - 1] : i + 1)
+        }
+        return result
+    }
 
     static func make(plans: [TravelPlan], summary: TripStats.Summary, year: Int,
                      region: (Double, Double) -> TripRegion?, now: Date = Date(),

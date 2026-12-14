@@ -47,14 +47,16 @@ enum TripStats {
         var countries: Set<String> = []
         /// 旅行を始めた月（1〜12）の多い順に3つまで
         var busyMonths: [Int] = []
+        /// 同じ日数・金額の旅が並べば、名前を全部つなぐ（「沖縄・北海道」）。早く出発した順
         var longest: (title: String, days: Int)?
         var mostSpent: (title: String, amount: Double)?
-        /// いちばん長い旅・使った旅の id（写真を出すため）
+        /// いちばん長い旅・使った旅の id（写真を出すため）。並んだときは早く出発したほう
         var longestPlanId: String?
         var mostSpentPlanId: String?
         /// 数えた旅行の id（新しい順。写真の帯に使う）
         var tripIds: [String] = []
-        var topPrefecture: (prefecture: Prefecture, trips: Int)?
+        /// 同じ回数の県が並べば全部（北から）
+        var topPrefecture: (prefectures: [Prefecture], trips: Int)?
 
         static func == (lhs: Summary, rhs: Summary) -> Bool {
             lhs.tripCount == rhs.tripCount && lhs.dayCount == rhs.dayCount && lhs.spend == rhs.spend
@@ -63,7 +65,7 @@ enum TripStats {
                 && lhs.busyMonths == rhs.busyMonths
                 && lhs.longest?.title == rhs.longest?.title && lhs.longest?.days == rhs.longest?.days
                 && lhs.mostSpent?.title == rhs.mostSpent?.title && lhs.mostSpent?.amount == rhs.mostSpent?.amount
-                && lhs.topPrefecture?.prefecture == rhs.topPrefecture?.prefecture
+                && lhs.topPrefecture?.prefectures == rhs.topPrefecture?.prefectures
                 && lhs.topPrefecture?.trips == rhs.topPrefecture?.trips
         }
     }
@@ -135,17 +137,25 @@ enum TripStats {
         var monthCounts: [Int: Int] = [:]
         // どの期間で見ても同じ通貨で出るよう、終わった旅行ぜんぶから決める
         summary.spendCurrency = spendCurrency(of: finishedTrips(plans, now: now, calendar: calendar))
-        for trip in trips {
+        // 「いちばん」が並んだとき、読み込みの順で片方だけにならないよう、全部を出発の順で持つ（4.3.1、ご報告から）
+        let ordered = trips.sorted { $0.startDate != $1.startDate ? $0.startDate < $1.startDate : ($0.id ?? "") < ($1.id ?? "") }
+        var amounts: [(trip: TravelPlan, amount: Double)] = []
+        for trip in ordered {
             let amount = spend(of: trip, in: summary.spendCurrency)
             summary.spend += amount
-            if summary.longest.map({ trip.dayCount > $0.days }) ?? true {
-                summary.longest = (trip.title, trip.dayCount)
-                summary.longestPlanId = trip.id
-            }
-            if amount > 0, summary.mostSpent.map({ amount > $0.amount }) ?? true {
-                summary.mostSpent = (trip.title, amount)
-                summary.mostSpentPlanId = trip.id
-            }
+            amounts.append((trip, amount))
+        }
+        if let days = ordered.map(\.dayCount).max() {
+            let tops = ordered.filter { $0.dayCount == days }
+            summary.longest = (joinedNames(tops.map(\.title)), days)
+            summary.longestPlanId = tops.first?.id
+        }
+        if let most = amounts.map(\.amount).max(), most > 0 {
+            let tops = amounts.filter { $0.amount == most }.map(\.trip)
+            summary.mostSpent = (joinedNames(tops.map(\.title)), most)
+            summary.mostSpentPlanId = tops.first?.id
+        }
+        for trip in ordered {
             monthCounts[calendar.component(.month, from: trip.startDate), default: 0] += 1
 
             let regions = coordinates(of: trip).compactMap { region($0.latitude, $0.longitude) }
@@ -175,12 +185,17 @@ enum TripStats {
             lhs.value != rhs.value ? lhs.value > rhs.value : lhs.key < rhs.key
         }.prefix(3).map(\.key)
 
-        if let top = prefectureTrips.max(by: { lhs, rhs in
-            lhs.value != rhs.value ? lhs.value < rhs.value : lhs.key.rawValue > rhs.key.rawValue
-        }), top.value >= 2 {
-            summary.topPrefecture = (top.key, top.value)
+        // 同じ回数の県が並べば全部、北から（4.3.1、ご報告から）
+        if let most = prefectureTrips.values.max(), most >= 2 {
+            let tops = Prefecture.allCases.filter { prefectureTrips[$0] == most }
+            summary.topPrefecture = (tops, most)
         }
         return summary
+    }
+
+    /// 並んだ「いちばん」の名前をつなぐ。日本語は「沖縄・北海道」、英語・韓国語は「Okinawa, Hokkaido」
+    static func joinedNames(_ names: [String]) -> String {
+        names.joined(separator: AppLanguage.isJapanese ? "・" : ", ")
     }
 
     /// 都道府県ごとに、何から数えたか（テスト用の内訳。「神戸旅行（目的地：神戸）」「神戸旅行（予定：北野異人館）」）。

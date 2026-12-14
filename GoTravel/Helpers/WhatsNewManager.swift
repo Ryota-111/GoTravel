@@ -114,7 +114,7 @@ struct WhatsNew: Identifiable {
             version: "4.3.1",
             items: [
                 Item(icon: "play.rectangle.on.rectangle", title: String(localized: "年末のリプレイを見やすくしました"),
-                     detail: String(localized: "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。")),
+                     detail: String(localized: "よく行った場所のランキングで、回数が同じ場所の順番がめまぐるしく入れ替わっていたのを直しました。ランキングや旅に出た月、「記録」の画面の「いちばん」で、数が同じものが並んだときに1つだけになっていたのを、全部出すようにしました。次の場面へ早めに進むようにし、数字が最後の1つだけ遅れて上がるのも直しました。")),
             ] + items43
         ),
         WhatsNew(version: "4.3", items: items43),

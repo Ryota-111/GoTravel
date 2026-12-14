@@ -60,7 +60,7 @@ struct YearReplayTests {
         #expect(r.places.first?.prefecture == .okinawa)
         #expect(r.places.contains { $0.flag == "🇺🇸" && $0.trips == 1 })
         #expect(r.monthTrips[7] == 2)
-        #expect(r.busiestMonth == 8)
+        #expect(r.busiestMonths == [8])
     }
 
     @Test("見せる場面は、その年のデータで決まる")
@@ -72,7 +72,29 @@ struct YearReplayTests {
 
         let none = replay([], year: 2026, now: now)
         #expect(none.isEmpty)
-        #expect(none.busiestMonth == nil)
+        #expect(none.busiestMonths.isEmpty)
+    }
+
+    @Test("いちばん旅に出た月が同じ数で並べば、全部の月を早い順にあげる（4.3.1、ご報告から）")
+    func tiedBusiestMonths() {
+        let now = date(2026, 12, 10)
+        let plans = [
+            trip("沖縄 夏", date(2026, 8, 1), days: 3, lat: 26.2, lon: 127.7),
+            trip("沖縄 春", date(2026, 3, 1), days: 3, lat: 26.2, lon: 127.7),
+            trip("札幌", date(2026, 8, 20), days: 3, lat: 43.0, lon: 141.3),
+            trip("京都", date(2026, 3, 20), days: 2, lat: 35.0, lon: 135.8),
+            trip("ハワイ", date(2026, 5, 1), days: 5, lat: 21.3, lon: -157.8),
+        ]
+        let r = replay(plans, year: 2026, now: now)
+        #expect(r.busiestMonths == [3, 8])
+        #expect(replay(plans.reversed(), year: 2026, now: now).busiestMonths == [3, 8])
+    }
+
+    @Test("ランキングで数が同じなら同じ順位にする（4.3.1）")
+    func tiedRanks() {
+        #expect(YearReplay.ranks(of: [5, 5, 3, 2, 2]) == [1, 1, 3, 4, 4])
+        #expect(YearReplay.ranks(of: [4, 3, 2]) == [1, 2, 3])
+        #expect(YearReplay.ranks(of: []) == [])
     }
 
     @Test("よく行った場所の回数が同じなら、初めて行った順で、何度作っても同じ順になる（4.3、ご報告から）")
