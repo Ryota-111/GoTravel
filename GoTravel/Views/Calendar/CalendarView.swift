@@ -95,6 +95,16 @@ struct CalendarView: View {
     @State private var addDetail: AddPlanRequest?
     /// すぐ作る画面を閉じ終わってから、詳しく入れる画面を開くための預かり
     @State private var pendingDetail: AddPlanRequest?
+    /// 時間割で動かした予定（4.4）。少しのあいだ「元に戻す」を出す
+    @State private var movedPlan: MovedPlan?
+
+    struct MovedPlan: Equatable {
+        let id = UUID()
+        let before: Plan
+        let message: String
+
+        static func == (lhs: MovedPlan, rhs: MovedPlan) -> Bool { lhs.id == rhs.id }
+    }
     /// 時間割の空いた時間を押して作るときの日時（4.4）。ほかの＋から作るときは nil
     /// 予定を探す（4.4）
     @State private var showsSearch = false
@@ -172,6 +182,7 @@ struct CalendarView: View {
                     } else {
                         scheduleView
                             .padding(.horizontal, 8)
+                            .overlay(alignment: .bottom) { movedPlanBanner }
                     }
                 }
                 // iPad・Mac の広い画面では読みやすい幅にそろえる。窓いっぱいだと、
@@ -1181,6 +1192,7 @@ struct CalendarView: View {
             onAddAt: { start, end in
                 quickAdd = AddPlanRequest(date: start, time: start, endTime: end)
             },
+            onMove: movePlan,
             onPage: { direction in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { page(by: direction) }
             }
@@ -1477,6 +1489,81 @@ struct CalendarView: View {
     private func anniversaryCountText(for plan: Plan, on selectedDate: Date) -> String {
         let years = calendar.component(.year, from: selectedDate) - calendar.component(.year, from: plan.startDate)
         return years > 0 ? String(localized: "\(years + 1)回目") : String(localized: "1回目")
+    }
+
+    /// 時間割で動かした予定を保存する。日付・始まり・終わりを入れ替えるだけで、ほかはそのまま
+    private func movePlan(_ item: CalendarTimelineItem, to start: Date, end: Date?) {
+        guard var plan = item.relatedPlan else { return }
+        guard let userId = authVM.userId else {
+            showAuthError = true
+            return
+        }
+        let before = plan
+        plan.startDate = start
+        plan.endDate = start
+        plan.time = start
+        plan.endTime = end
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+            viewModel.update(plan, userId: userId)
+        }
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.setLocalizedDateFormatFromTemplate("MdEHm")
+        var when = formatter.string(from: start)
+        if let end {
+            let timeFormatter = DateFormatter()
+            timeFormatter.locale = AppLanguage.locale
+            timeFormatter.setLocalizedDateFormatFromTemplate("Hm")
+            when += "〜" + timeFormatter.string(from: end)
+        }
+        let moved = MovedPlan(before: before, message: String(localized: "\(plan.title)を\(when)にしました"))
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { movedPlan = moved }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            if movedPlan == moved {
+                withAnimation(.easeOut(duration: 0.25)) { movedPlan = nil }
+            }
+        }
+    }
+
+    /// 動かした直後に出す知らせと「元に戻す」
+    @ViewBuilder
+    private var movedPlanBanner: some View {
+        if let movedPlan {
+            let theme = themeManager.currentTheme
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(theme.secondary)
+                Text(movedPlan.message)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .lineLimit(2)
+                Spacer(minLength: 4)
+                Button {
+                    if let userId = authVM.userId {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                            viewModel.update(movedPlan.before, userId: userId)
+                            self.movedPlan = nil
+                        }
+                    }
+                } label: {
+                    Text("元に戻す")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(theme.secondary)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .background(Capsule().fill(Color.white.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .frame(minHeight: 50)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.82)))
+            .padding(.horizontal, 12)
+            // 下のタブの上に出す
+            .padding(.bottom, 96)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 
     private func addPlan(_ plan: Plan) {

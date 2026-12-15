@@ -117,7 +117,7 @@ struct WhatsNew: Identifiable {
                 Item(icon: "airplane", title: String(localized: "旅行がカレンダーに帯で出ます"),
                      detail: String(localized: "月のカレンダーで、旅行の初日から最終日までを1本の帯でつなぎました。月を見るだけで、いつからいつまで旅行かが分かります。")),
                 Item(icon: "calendar.day.timeline.left", title: String(localized: "週と1日の時間割で見られます"),
-                     detail: String(localized: "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。長押ししたまま上下になぞると、なぞった長さで作れます。")),
+                     detail: String(localized: "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。長押ししたまま上下になぞると、なぞった長さで作れます。予定を長押しして動かすと時刻や日を変えられ、下の端を動かすと長さを変えられます。")),
                 Item(icon: "flag", title: String(localized: "カレンダーに祝日が出ます"),
                      detail: String(localized: "祝日の名前を出し、祝日と日曜の日付を赤くしました。カレンダーの題名を押した一覧の「祝日」で、日本・韓国・アメリカの祝日から選べます。")),
                 Item(icon: "magnifyingglass", title: String(localized: "カレンダーで予定を探せます"),

@@ -157,4 +157,26 @@ struct CalendarViewsTests {
         #expect(axis.nearestMinutes(atY: 120 + 14) == 18 * 60)
         #expect(axis.nearestMinutes(atY: 999) == 21 * 60)
     }
+
+    /// 動かした予定の終わりがたたんだ時間に入ったら、近いほうの出している時間の端に描く
+    @Test func timeAxisNearestY() {
+        let axis = TimeAxis(ranges: [(9, 12), (18, 21)], hourHeight: 40)
+        #expect(axis.nearestY(minutes: 10 * 60) == 40)
+        #expect(axis.nearestY(minutes: 13 * 60) == 120)
+        #expect(axis.nearestY(minutes: 17 * 60) == 120 + TimeAxis.gap)
+        #expect(axis.nearestY(minutes: 23 * 60) == axis.height)
+        #expect(axis.nearestY(minutes: 6 * 60) == 0)
+    }
+
+    /// 動かせるのは時刻のある「予定」だけ
+    @Test func onlyTimedDailyPlansMove() {
+        let timed = Plan(title: "ジム", startDate: day(12, 16), endDate: day(12, 16), places: [], planType: .daily,
+                         time: day(12, 16, hour: 20))
+        let item = CalendarTimelineItem(time: day(12, 16, hour: 20), title: "ジム", subtitle: nil, type: .dailyPlan,
+                                        relatedPlan: timed, relatedTravelPlan: nil, hasTime: true)
+        #expect(CalendarScheduleView.isMovable(item))
+        let outing = CalendarTimelineItem(time: day(12, 16, hour: 10), title: "さんぽ", subtitle: nil, type: .outingPlan,
+                                          relatedPlan: timed, relatedTravelPlan: nil, hasTime: true)
+        #expect(!CalendarScheduleView.isMovable(outing))
+    }
 }

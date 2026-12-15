@@ -22,6 +22,8 @@ struct CalendarScheduleView: View {
     var onSelectDay: (Date) -> Void = { _ in }
     /// 空いた時間を押した・なぞった（その始まりと終わりで予定を作る）
     var onAddAt: (Date, Date) -> Void = { _, _ in }
+    /// 予定を動かした・長さを変えた（新しい始まりと終わり。終わりの無い予定を動かしたときは nil）
+    var onMove: (CalendarTimelineItem, Date, Date?) -> Void = { _, _, _ in }
     /// 横にめくった（+1 で次、-1 で前）
     var onPage: (Int) -> Void = { _ in }
 
@@ -32,6 +34,8 @@ struct CalendarScheduleView: View {
     @State private var selection: TimeSelection?
     /// 指を置いた高さ。長押しが決まっても動かすまでは位置が届かないので、別に覚えておく
     @State private var touchBox = TouchBox()
+    /// 長押しして動かしている予定（4.4）
+    @State private var blockDrag: BlockDrag?
 
     final class TouchBox {
         var startY: CGFloat?
@@ -63,11 +67,13 @@ struct CalendarScheduleView: View {
             return range.start * 10_000 + range.end
         })
         .sensoryFeedback(.impact(weight: .medium), trigger: selection != nil) { _, isOn in isOn }
+        .sensoryFeedback(.impact(weight: .medium), trigger: blockDrag != nil) { _, isOn in isOn }
+        .sensoryFeedback(.selection, trigger: blockDrag.map { $0.toDay * 1_000_000 + $0.start * 10_000 + $0.end })
         .simultaneousGesture(
             DragGesture(minimumDistance: 25)
                 .onEnded { value in
-                    // 時間をなぞっているあいだは、横にずれても週をめくらない
-                    guard selection == nil else { return }
+                    // 時間をなぞっている・予定を動かしているあいだは、横にずれても週をめくらない
+                    guard selection == nil, blockDrag == nil else { return }
                     let dx = value.translation.width, dy = value.translation.height
                     guard abs(dx) > 70, abs(dx) > abs(dy) * 1.8 else { return }
                     onPage(dx < 0 ? 1 : -1)
@@ -277,7 +283,7 @@ struct CalendarScheduleView: View {
             .padding(.bottom, 110)
         }
         // なぞっているあいだは上下に動かない
-        .scrollDisabled(selection != nil)
+        .scrollDisabled(selection != nil || blockDrag != nil)
     }
 
     private func hourLines(_ axis: TimeAxis) -> some View {
@@ -371,9 +377,26 @@ struct CalendarScheduleView: View {
                     let columnWidth = (width - 3) / CGFloat(block.columns)
                     let top = axis.y(minutes: block.start) ?? 0
                     let bottom = axis.y(minutes: block.end) ?? top + hourHeight / 2
-                    blockView(block, height: max(bottom - top - 2, 20))
-                        .frame(width: max(columnWidth - 2, 8))
-                        .offset(x: 2 + CGFloat(block.column) * columnWidth, y: top + 1)
+                    let height = max(bottom - top - 2, 20)
+                    Group {
+                        if Self.isMovable(block.item) {
+                            blockView(block, height: height)
+                                // 押すと開くのはそのまま。長押しで動かすのは一緒に見る（優先にすると、押しても開かなくなった）
+                                .simultaneousGesture(moveGesture(block, dayIndex: index, axis: axis,
+                                                                 dayWidth: width, height: height))
+                                .accessibilityActions { moveActions(block) }
+                        } else {
+                            blockView(block, height: height)
+                        }
+                    }
+                    // 動かしている予定は、元の場所に薄く残す
+                    .opacity(blockDrag?.itemID == block.id ? 0.3 : 1)
+                    .frame(width: max(columnWidth - 2, 8))
+                    .offset(x: 2 + CGFloat(block.column) * columnWidth, y: top + 1)
+                }
+
+                if let blockDrag, blockDrag.toDay == index {
+                    movingBlockView(blockDrag, axis: axis, width: width)
                 }
 
                 if isToday, let y = axis.y(minutes: nowMinutes) {
@@ -386,6 +409,128 @@ struct CalendarScheduleView: View {
             }
         }
         .frame(height: axis.height)
+    }
+
+    // MARK: - 予定を動かす（4.4）
+    //
+    // 予定を長押しして、そのまま上下左右に動かすと時刻と日が変わる。下の端を長押しして上下に動かすと長さが変わる。
+    // 動かせるのは時刻のある「予定」だけ。おでかけ・旅行は日をまたぐことがあり、iPhone の予定は Travory からは直さない
+
+    static func isMovable(_ item: CalendarTimelineItem) -> Bool {
+        item.type == .dailyPlan && item.hasTime && item.relatedPlan?.time != nil
+    }
+
+    /// 下の端のこの高さを長押ししたら、長さを変える
+    private static let resizeZone: CGFloat = 14
+
+    private func moveGesture(_ block: TimedBlock, dayIndex: Int, axis: TimeAxis, dayWidth: CGFloat, height: CGFloat) -> some Gesture {
+        let hasEnd = block.item.relatedPlan?.endTime != nil
+        let length = block.realEnd - block.start
+        return LongPressGesture(minimumDuration: 0.35)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+            .onChanged { value in
+                guard case .second(true, let drag) = value else { return }
+                guard let drag else {
+                    // 長押しが決まったところ。動かすまでは元の位置で持ち上げて見せる
+                    if blockDrag == nil {
+                        blockDrag = BlockDrag(itemID: block.id, mode: .move, fromDay: dayIndex, toDay: dayIndex,
+                                              start: block.start, end: block.realEnd, hasEnd: hasEnd)
+                    }
+                    return
+                }
+                // どちらを動かすかは、指を置いた場所で決める（短い予定は長さを変えられない）
+                let mode: BlockDrag.Mode = blockDrag?.mode == .resize || (blockDrag?.changed != true
+                    && height >= 28 && drag.startLocation.y > height - Self.resizeZone) ? .resize : .move
+                var next = BlockDrag(itemID: block.id, mode: mode, fromDay: dayIndex, toDay: dayIndex,
+                                     start: block.start, end: block.realEnd, hasEnd: hasEnd)
+                let step = Self.selectionStep
+                switch mode {
+                case .move:
+                    let shift = Int((drag.translation.width / max(dayWidth, 1)).rounded())
+                    next.toDay = max(0, min(days.count - 1, dayIndex + shift))
+                    let top = (axis.y(minutes: block.start) ?? 0) + drag.translation.height
+                    var start = Int((Double(axis.nearestMinutes(atY: top)) / Double(step)).rounded()) * step
+                    start = max(0, min(start, 24 * 60 - max(length, step)))
+                    next.start = start
+                    next.end = start + length
+                case .resize:
+                    let bottom = (axis.y(minutes: block.realEnd) ?? axis.y(minutes: block.end) ?? 0) + drag.translation.height
+                    var end = Int((Double(axis.nearestMinutes(atY: bottom)) / Double(step)).rounded()) * step
+                    end = max(block.start + step, min(end, 24 * 60))
+                    next.end = end
+                    next.hasEnd = true
+                }
+                next.changed = next.toDay != dayIndex || next.start != block.start || next.end != block.realEnd
+                    || (blockDrag?.changed ?? false)
+                blockDrag = next
+            }
+            .onEnded { _ in
+                defer { DispatchQueue.main.async { blockDrag = nil } }
+                guard let blockDrag, blockDrag.itemID == block.id,
+                      blockDrag.toDay != dayIndex || blockDrag.start != block.start || blockDrag.end != block.realEnd
+                else { return }
+                let day = calendar.startOfDay(for: days[blockDrag.toDay])
+                let start = day.addingTimeInterval(TimeInterval(blockDrag.start * 60))
+                let end = blockDrag.hasEnd ? day.addingTimeInterval(TimeInterval(blockDrag.end * 60)) : nil
+                onMove(block.item, start, end)
+            }
+    }
+
+    /// VoiceOver では、動かす代わりに操作の一覧から時刻と日をずらせる
+    @ViewBuilder
+    private func moveActions(_ block: TimedBlock) -> some View {
+        let hasEnd = block.item.relatedPlan?.endTime != nil
+        let shifts: [(String, Int, Int)] = [
+            (String(localized: "1時間早くする"), 0, -60),
+            (String(localized: "1時間遅くする"), 0, 60),
+            (String(localized: "前の日へ移す"), -1, 0),
+            (String(localized: "次の日へ移す"), 1, 0),
+        ]
+        ForEach(shifts, id: \.0) { shift in
+            Button(shift.0) {
+                let start = block.start + shift.2
+                guard start >= 0, start + (block.realEnd - block.start) <= 24 * 60 else { return }
+                let day = calendar.date(byAdding: .day, value: shift.1, to: calendar.startOfDay(for: block.day)) ?? block.day
+                let startDate = day.addingTimeInterval(TimeInterval(start * 60))
+                let endDate = hasEnd ? startDate.addingTimeInterval(TimeInterval((block.realEnd - block.start) * 60)) : nil
+                onMove(block.item, startDate, endDate)
+            }
+        }
+    }
+
+    /// 動かしている予定。行き先の列に、新しい時刻で出す
+    private func movingBlockView(_ drag: BlockDrag, axis: TimeAxis, width: CGFloat) -> some View {
+        let item = blocksByDay[drag.fromDay].first { $0.id == drag.itemID }?.item
+        let color = item.map { color(for: $0) } ?? theme.secondary
+        let top = axis.nearestY(minutes: drag.start)
+        let bottom = axis.nearestY(minutes: max(drag.end, drag.start + 30))
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(item?.title ?? "")
+                .font(.system(size: isWeek ? 10 : 13, weight: .semibold))
+                .lineLimit(1)
+            Text(Self.minutesText(drag.start) + "〜" + Self.minutesText(drag.end))
+                .font(.system(size: isWeek ? 9 : 11, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundColor(blockText(color))
+        .padding(.horizontal, 5)
+        .padding(.vertical, 3)
+        .frame(width: max(width - 4, 8), height: max(bottom - top - 2, 20), alignment: .topLeading)
+        .background(shape.fill(color.opacity(colorScheme == .dark ? 0.45 : 0.3)))
+        .overlay(shape.stroke(blockText(color), lineWidth: 1.5))
+        .overlay(alignment: .bottom) {
+            // 長さを変えているときは、下の端に取っ手を出す
+            if drag.mode == .resize {
+                Capsule().fill(blockText(color)).frame(width: 22, height: 4).padding(.bottom, 3)
+            }
+        }
+        .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+        .offset(x: 2, y: top + 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     // MARK: - なぞって作る（4.4）
@@ -611,6 +756,22 @@ struct CalendarScheduleView: View {
 // MARK: - たたんだ時刻の目盛り（4.4）
 
 /// 出す時間（まとまりごと）と、分から高さへの置き換え。あいだのたたんだ時間は `gap` の高さの切れ目になる
+/// 時間割で長押しして動かしている予定（4.4）
+struct BlockDrag: Equatable {
+    enum Mode { case move, resize }
+    var itemID: String
+    var mode: Mode
+    var fromDay: Int
+    var toDay: Int
+    /// その日の 0:00 からの分
+    var start: Int
+    var end: Int
+    /// 終わりの時刻を持たせるか（持っていない予定を動かすだけなら持たせない。長さを変えたら持たせる）
+    var hasEnd: Bool
+    /// 一度でも元の場所から動いたか
+    var changed = false
+}
+
 /// 時間割で長押ししてなぞっている時間（4.4）
 struct TimeSelection: Equatable {
     var dayIndex: Int
@@ -697,6 +858,20 @@ struct TimeAxis {
             return segment.top + CGFloat(minutes - segment.startHour * 60) / 60 * hourHeight
         }
         return nil
+    }
+
+    /// その時刻の高さ。たたんだ時間なら、近いほうの出している時間の端
+    func nearestY(minutes: Int) -> CGFloat {
+        if let y = y(minutes: minutes) { return y }
+        guard let first = segments.first, let last = segments.last else { return 0 }
+        if minutes < first.startHour * 60 { return first.top }
+        for (index, segment) in segments.enumerated() where index + 1 < segments.count {
+            let next = segments[index + 1]
+            if minutes > segment.endHour * 60 && minutes < next.startHour * 60 {
+                return minutes - segment.endHour * 60 < next.startHour * 60 - minutes ? segment.bottom : next.top
+            }
+        }
+        return last.bottom
     }
 
     /// 高さから時刻（分）。たたんだ切れ目や上下の外は、いちばん近い出している時刻にする（なぞるとき用）
