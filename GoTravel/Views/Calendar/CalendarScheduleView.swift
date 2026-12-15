@@ -20,14 +20,22 @@ struct CalendarScheduleView: View {
     var marksSundays: Bool = true
     /// 週の見出しの日を押した（その日を1日で見る）
     var onSelectDay: (Date) -> Void = { _ in }
-    /// 空いた時間を押した（その日時で予定を作る）
-    var onAddAt: (Date) -> Void = { _ in }
+    /// 空いた時間を押した・なぞった（その始まりと終わりで予定を作る）
+    var onAddAt: (Date, Date) -> Void = { _, _ in }
     /// 横にめくった（+1 で次、-1 で前）
     var onPage: (Int) -> Void = { _ in }
 
     @ObservedObject private var themeManager = ThemeManager.shared
     @ObservedObject private var tagManager = PlanTagManager.shared
     @Environment(\.colorScheme) private var colorScheme
+    /// 長押ししてなぞっている時間（4.4）
+    @State private var selection: TimeSelection?
+    /// 指を置いた高さ。長押しが決まっても動かすまでは位置が届かないので、別に覚えておく
+    @State private var touchBox = TouchBox()
+
+    final class TouchBox {
+        var startY: CGFloat?
+    }
 
     private var isWeek: Bool { days.count > 1 }
     private var hourHeight: CGFloat { isWeek ? 44 : 56 }
@@ -50,9 +58,16 @@ struct CalendarScheduleView: View {
             timeGrid
         }
         .contentShape(Rectangle())
+        .sensoryFeedback(.selection, trigger: selection.map { selection -> Int in
+            let range = selection.range(calendarStep: Self.selectionStep)
+            return range.start * 10_000 + range.end
+        })
+        .sensoryFeedback(.impact(weight: .medium), trigger: selection != nil) { _, isOn in isOn }
         .simultaneousGesture(
             DragGesture(minimumDistance: 25)
                 .onEnded { value in
+                    // 時間をなぞっているあいだは、横にずれても週をめくらない
+                    guard selection == nil else { return }
                     let dx = value.translation.width, dy = value.translation.height
                     guard abs(dx) > 70, abs(dx) > abs(dy) * 1.8 else { return }
                     onPage(dx < 0 ? 1 : -1)
@@ -261,6 +276,8 @@ struct CalendarScheduleView: View {
             // 下のタブに隠れないよう、最後の時刻のあとに空きを置く
             .padding(.bottom, 110)
         }
+        // なぞっているあいだは上下に動かない
+        .scrollDisabled(selection != nil)
     }
 
     private func hourLines(_ axis: TimeAxis) -> some View {
@@ -335,16 +352,16 @@ struct CalendarScheduleView: View {
         return GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .topLeading) {
-                // 空いたところを押すと、その時刻（30分きざみ）で予定を作る。たたんだ切れ目では作らない
+                // 空いたところを押すと、その時刻（30分きざみ）から1時間の予定を作る。たたんだ切れ目では作らない。
+                // 長押ししてそのまま上下になぞると、なぞった長さ（15分きざみ）で作る（4.4）
                 Rectangle()
                     .fill(Color.clear)
                     .contentShape(Rectangle())
-                    .onTapGesture(coordinateSpace: .local) { location in
-                        guard let minute = axis.minutes(atY: location.y) else { return }
-                        let minutes = max(0, min(minute / 30 * 30, 23 * 60 + 30))
-                        let start = calendar.startOfDay(for: day).addingTimeInterval(TimeInterval(minutes * 60))
-                        onAddAt(start)
-                    }
+                    .gesture(addGesture(index, axis: axis))
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                            .onChanged { value in touchBox.startY = value.startLocation.y }
+                    )
 
                 Rectangle()
                     .fill(textColor.opacity(0.09))
@@ -362,9 +379,91 @@ struct CalendarScheduleView: View {
                 if isToday, let y = axis.y(minutes: nowMinutes) {
                     nowLine(width: width, y: y)
                 }
+
+                if let selection, selection.dayIndex == index {
+                    selectionView(selection, axis: axis, width: width)
+                }
             }
         }
         .frame(height: axis.height)
+    }
+
+    // MARK: - なぞって作る（4.4）
+
+    private static let selectionStep = 15
+
+    private func addGesture(_ index: Int, axis: TimeAxis) -> some Gesture {
+        let day = days[index]
+        let longDrag = LongPressGesture(minimumDuration: 0.3)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+            .onChanged { value in
+                guard case .second(true, let drag) = value else { return }
+                // 動かさずに押したままのときは、置いた高さで1時間の枠を出す
+                guard let startY = drag?.startLocation.y ?? touchBox.startY else { return }
+                let anchor = axis.nearestMinutes(atY: startY)
+                let current = axis.nearestMinutes(atY: drag?.location.y ?? startY)
+                // 一度動かしたら、元の位置に戻しても「なぞった」ままにする
+                let moved = (selection?.moved ?? false) || abs(drag?.translation.height ?? 0) > 6
+                selection = TimeSelection(dayIndex: index, anchor: anchor, current: current, moved: moved)
+            }
+            .onEnded { _ in
+                guard let selection, selection.dayIndex == index else { return }
+                let range = selection.range(calendarStep: Self.selectionStep)
+                let start = calendar.startOfDay(for: day)
+                onAddAt(start.addingTimeInterval(TimeInterval(range.start * 60)),
+                        start.addingTimeInterval(TimeInterval(range.end * 60)))
+                // 横にめくるほうの終わりが先に来ても、なぞっていたことが分かるよう少し残す
+                DispatchQueue.main.async { self.selection = nil }
+            }
+        let tap = SpatialTapGesture(coordinateSpace: .local)
+            .onEnded { value in
+                guard let minute = axis.minutes(atY: value.location.y) else { return }
+                let minutes = max(0, min(minute / 30 * 30, 23 * 60 + 30))
+                let start = calendar.startOfDay(for: day).addingTimeInterval(TimeInterval(minutes * 60))
+                onAddAt(start, start.addingTimeInterval(3600))
+            }
+        return longDrag.exclusively(before: tap)
+    }
+
+    /// なぞっている時間の枠と、始まり〜終わりの時刻
+    private func selectionView(_ selection: TimeSelection, axis: TimeAxis, width: CGFloat) -> some View {
+        let range = selection.range(calendarStep: Self.selectionStep)
+        let top = axis.y(minutes: range.start) ?? 0
+        let bottom = axis.y(minutes: range.end) ?? axis.height
+        let color = theme.secondary
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(Self.minutesText(range.start) + "〜" + Self.minutesText(range.end))
+                .font(.system(size: isWeek ? 10 : 13, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+            if !isWeek {
+                Text(Self.durationText(range.end - range.start))
+                    .font(.system(size: 11, weight: .semibold))
+                    .opacity(0.8)
+            }
+        }
+        .foregroundColor(ThemePreset.readableTint(color, on: colorScheme == .dark ? .black : .white))
+        .padding(.horizontal, 5)
+        .padding(.vertical, 3)
+        .frame(width: max(width - 4, 8), height: max(bottom - top - 2, 18), alignment: .topLeading)
+        .background(shape.fill(color.opacity(colorScheme == .dark ? 0.34 : 0.22)))
+        .overlay(shape.stroke(color, lineWidth: 1.5))
+        .offset(x: 2, y: top + 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private static func minutesText(_ minutes: Int) -> String {
+        String(format: "%d:%02d", minutes / 60, minutes % 60)
+    }
+
+    private static func durationText(_ minutes: Int) -> String {
+        let hours = minutes / 60, rest = minutes % 60
+        if hours == 0 { return String(localized: "\(rest)分") }
+        if rest == 0 { return String(localized: "\(hours)時間") }
+        return String(localized: "\(hours)時間\(rest)分")
     }
 
     private var nowMinutes: Int {
@@ -512,6 +611,33 @@ struct CalendarScheduleView: View {
 // MARK: - たたんだ時刻の目盛り（4.4）
 
 /// 出す時間（まとまりごと）と、分から高さへの置き換え。あいだのたたんだ時間は `gap` の高さの切れ目になる
+/// 時間割で長押ししてなぞっている時間（4.4）
+struct TimeSelection: Equatable {
+    var dayIndex: Int
+    /// 押したところ（その日の 0:00 からの分）
+    var anchor: Int
+    /// 今指があるところ
+    var current: Int
+    /// 上下に動かしたか。動かさずに離したときは、押した時刻から1時間にする
+    var moved: Bool
+
+    /// 作る時間。押したところと今のところを `step` 分きざみに広げ、0:00〜24:00 に収める
+    func range(calendarStep step: Int) -> (start: Int, end: Int) {
+        let day = 24 * 60
+        guard moved else {
+            let start = min(anchor / step * step, day - step)
+            return (start, min(start + 60, day))
+        }
+        let low = min(anchor, current), high = max(anchor, current)
+        var start = low / step * step
+        var end = Int((Double(high) / Double(step)).rounded(.up)) * step
+        if end - start < step { end = start + step }
+        end = min(end, day)
+        start = min(start, end - step)
+        return (max(start, 0), end)
+    }
+}
+
 struct TimeAxis {
     struct Segment: Equatable {
         let startHour: Int
@@ -571,6 +697,25 @@ struct TimeAxis {
             return segment.top + CGFloat(minutes - segment.startHour * 60) / 60 * hourHeight
         }
         return nil
+    }
+
+    /// 高さから時刻（分）。たたんだ切れ目や上下の外は、いちばん近い出している時刻にする（なぞるとき用）
+    func nearestMinutes(atY y: CGFloat) -> Int {
+        guard let first = segments.first, let last = segments.last else { return 0 }
+        if y <= first.top { return first.startHour * 60 }
+        for (index, segment) in segments.enumerated() {
+            if y < segment.bottom {
+                return segment.startHour * 60 + Int((y - segment.top) / hourHeight * 60)
+            }
+            // 切れ目の中なら、近いほうの端へ
+            if index + 1 < segments.count {
+                let next = segments[index + 1]
+                if y < next.top {
+                    return y - segment.bottom < next.top - y ? segment.endHour * 60 : next.startHour * 60
+                }
+            }
+        }
+        return last.endHour * 60
     }
 
     /// 高さから時刻（分）。たたんだ切れ目なら nil

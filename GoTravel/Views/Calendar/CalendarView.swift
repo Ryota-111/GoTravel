@@ -316,7 +316,7 @@ struct CalendarView: View {
                     addDetail = pendingDetail
                 }
             }) { request in
-                QuickAddPlanSheet(date: request.date, initialTime: request.time,
+                QuickAddPlanSheet(date: request.date, initialTime: request.time, initialEndTime: request.endTime,
                                   categoryId: categorySelection.categoryIdForNewPlan,
                                   historyPlans: viewModel.plans,
                                   onSave: addPlan,
@@ -1178,8 +1178,8 @@ struct CalendarView: View {
                     displayStyleRaw = CalendarDisplayStyle.day.rawValue
                 }
             },
-            onAddAt: { start in
-                quickAdd = AddPlanRequest(date: start, time: start)
+            onAddAt: { start, end in
+                quickAdd = AddPlanRequest(date: start, time: start, endTime: end)
             },
             onPage: { direction in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { page(by: direction) }
@@ -1594,6 +1594,8 @@ struct AddPlanRequest: Identifiable {
     var date: Date
     /// 始める時刻。時間割の空いた時間を押したときだけ
     var time: Date? = nil
+    /// 終わる時刻。時間割をなぞったときはその終わり
+    var endTime: Date? = nil
     /// すぐ作る画面で入れた内容
     var draft: Plan? = nil
 }

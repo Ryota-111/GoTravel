@@ -10,6 +10,8 @@ struct QuickAddPlanSheet: View {
     let date: Date
     /// 始める時刻。時間割の空いた時間を押したときに入る
     var initialTime: Date? = nil
+    /// 終わる時刻。時間割をなぞったときに入る（無ければ始まりの1時間後）
+    var initialEndTime: Date? = nil
     /// 入れるカテゴリ。nil は「自分用」
     var categoryId: String? = nil
     /// 名前を打つと出す候補の元（前に作った予定）
@@ -419,7 +421,7 @@ struct QuickAddPlanSheet: View {
             return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
         }()
         startTime = start
-        endTime = start.addingTimeInterval(3600)
+        endTime = initialEndTime.flatMap { $0 > start ? $0 : nil } ?? start.addingTimeInterval(3600)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { isTitleFocused = true }
     }
 

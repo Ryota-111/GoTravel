@@ -133,4 +133,28 @@ struct CalendarViewsTests {
         #expect(calendar.component(.hour, from: result) == 19)
         #expect(calendar.component(.minute, from: result) == 30)
     }
+
+    /// 時間割をなぞった長さ。15分きざみに広げ、上へなぞっても同じ。動かさなければ1時間
+    @Test func timeSelectionRange() {
+        let down = TimeSelection(dayIndex: 0, anchor: 10 * 60 + 7, current: 11 * 60 + 20, moved: true)
+        #expect(down.range(calendarStep: 15) == (start: 600, end: 690))
+        let up = TimeSelection(dayIndex: 0, anchor: 11 * 60 + 20, current: 10 * 60 + 7, moved: true)
+        #expect(up.range(calendarStep: 15) == (start: 600, end: 690))
+        let tiny = TimeSelection(dayIndex: 0, anchor: 600, current: 603, moved: true)
+        #expect(tiny.range(calendarStep: 15) == (start: 600, end: 615))
+        let held = TimeSelection(dayIndex: 0, anchor: 22 * 60 + 20, current: 22 * 60 + 20, moved: false)
+        #expect(held.range(calendarStep: 15) == (start: 1335, end: 1395))
+        let late = TimeSelection(dayIndex: 0, anchor: 23 * 60 + 50, current: 23 * 60 + 50, moved: false)
+        #expect(late.range(calendarStep: 15).end == 24 * 60)
+    }
+
+    /// なぞる指がたたんだ切れ目や外に出たら、近いほうの出している時刻にする
+    @Test func timeAxisNearestMinutes() {
+        let axis = TimeAxis(ranges: [(9, 12), (18, 21)], hourHeight: 40)
+        #expect(axis.nearestMinutes(atY: -20) == 9 * 60)
+        #expect(axis.nearestMinutes(atY: 40) == 10 * 60)
+        #expect(axis.nearestMinutes(atY: 120 + 4) == 12 * 60)
+        #expect(axis.nearestMinutes(atY: 120 + 14) == 18 * 60)
+        #expect(axis.nearestMinutes(atY: 999) == 21 * 60)
+    }
 }

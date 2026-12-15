@@ -462,18 +462,18 @@
         }
       }
     },
-    "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。" : {
+    "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。長押ししたまま上下になぞると、なぞった長さで作れます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Week Timeline or Day Timeline from the view switcher at the top right of the calendar to see your plans laid out by time. Tap an open slot to add a plan at that time."
+            "value" : "Choose Week Timeline or Day Timeline from the view switcher at the top right of the calendar to see your plans laid out by time. Tap an open slot to add a plan at that time, or touch and hold, then drag up or down to set how long it lasts."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "캘린더 오른쪽 위의 보기 전환에서 ‘주’나 ‘하루’를 고르면 일정이 시간 눈금에 길이대로 나란히 나와요. 빈 시간을 누르면 그 시각으로 일정을 만들 수 있어요."
+            "value" : "캘린더 오른쪽 위의 보기 전환에서 ‘주’나 ‘하루’를 고르면 일정이 시간 눈금에 길이대로 나란히 나와요. 빈 시간을 누르면 그 시각으로 일정을 만들 수 있어요. 길게 누른 채 위아래로 끌면 끈 길이만큼 만들어요."
           }
         }
       }
