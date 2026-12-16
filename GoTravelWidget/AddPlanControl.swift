@@ -5,7 +5,7 @@ import WidgetKit
 /// 「予定を入れる」のコントロール（4.4）。
 ///
 /// コントロールセンター・ロック画面・アクションボタン（設定 → アクションボタン → コントロール）に置ける。
-/// 押すと Travory が開き、カレンダーのすぐ作る画面が出る（travory://add）
+/// 押すと Travory が開き、「明日15時 歯医者」のように1行で入れる画面が出る（`OpenQuickAddIntent`。アプリとの共有ファイル）
 struct AddPlanControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.gmail.taismryotasis.Travory.addPlan") {
@@ -14,16 +14,6 @@ struct AddPlanControl: ControlWidget {
             }
         }
         .displayName("予定を入れる")
-        .description("Travory を開いて、予定をすぐ作る画面を出します。")
-    }
-}
-
-/// コントロールから Travory のすぐ作る画面を開く
-struct OpenQuickAddIntent: AppIntent {
-    static let title: LocalizedStringResource = "予定を入れる"
-    static let isDiscoverable = false
-
-    func perform() async throws -> some IntentResult & OpensIntent {
-        .result(opensIntent: OpenURLIntent(URL(string: "travory://add")!))
+        .description("Travory を開いて、1行で予定を入れる画面を出します。")
     }
 }

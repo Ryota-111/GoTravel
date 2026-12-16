@@ -129,6 +129,26 @@ struct PlanTextParserTests {
         #expect(hm(parse("Lunch tomorrow at noon").start) == "12:00")
     }
 
+    /// 1行で入れる画面に出している例が、そのとおり読めること
+    @Test func examplesShownOnScreen() {
+        let en = parse("Dinner Friday 7pm-9pm")
+        #expect(en.title == "Dinner")
+        #expect(hm(en.start) == "19:00")
+        #expect(hm(en.end) == "21:00")
+        let jog = parse("Jogging every Monday 7am")
+        #expect(jog.title == "Jogging")
+        #expect(jog.recurrence == .weekly)
+        #expect(ymd(jog.day) == "2026-12-21")
+        #expect(hm(jog.start) == "7:00")
+        let ko = parse("금요일 저녁 7시~9시 회식")
+        #expect(ko.title == "회식")
+        #expect(hm(ko.start) == "19:00")
+        #expect(hm(ko.end) == "21:00")
+        let ja = parse("毎週月曜 朝7時 ジョギング")
+        #expect(ja.title == "ジョギング")
+        #expect(hm(ja.start) == "7:00")
+    }
+
     @Test func korean() {
         let r = parse("내일 오후 3시 치과")
         #expect(r.title == "치과")

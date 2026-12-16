@@ -89,6 +89,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Helpers/AppLanguage.swift,
+				Widget/QuickAddControlIntent.swift,
 				Widget/TravelActivityAttributes.swift,
 				Widget/WidgetPhotoViews.swift,
 				Widget/WidgetSnapshot.swift,

@@ -20,18 +20,18 @@
     "Travory" : {
 
     },
-    "Travory を開いて、予定をすぐ作る画面を出します。" : {
+    "Travory を開いて、1行で予定を入れる画面を出します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Travory to quickly create a plan."
+            "value" : "Opens Travory so you can add a plan in one line."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travory를 열어 일정을 바로 만드는 화면을 보여 줘요."
+            "value" : "Travory를 열어 한 줄로 일정을 넣는 화면을 보여 줘요."
           }
         }
       }

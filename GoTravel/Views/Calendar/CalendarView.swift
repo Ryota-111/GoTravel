@@ -92,6 +92,8 @@ struct CalendarView: View {
     /// すぐ作る画面（4.4）。カレンダーの＋はまずこちらを開き、詳しく入れたいときだけ `addDetail` へ続ける。
     /// 開く日・時刻を一緒に持たせて開く。別の状態に入れてから開くと、画面が前の値のまま作られることがあった
     @State private var quickAdd: AddPlanRequest?
+    /// 1行で入れる画面（4.4。アクションボタン・コントロールセンターの「予定を入れる」から）
+    @State private var showsOneLine = false
     /// 今までの作る画面
     @State private var addDetail: AddPlanRequest?
     /// すぐ作る画面を閉じ終わってから、詳しく入れる画面を開くための預かり
@@ -359,7 +361,12 @@ struct CalendarView: View {
                     .environmentObject(viewModel)
                     .environmentObject(authVM)
             }
-            // コントロールセンターやアクションボタンから。今日の予定として、すぐ作る画面を出す
+            .sheet(isPresented: $showsOneLine) {
+                OneLinePlanSheet(categoryId: categorySelection.categoryIdForNewPlan, onSave: addPlan)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+            // コントロールセンターやアクションボタンから。1行で入れる画面を出す
             .onChange(of: quickAddInbox.isPending) { _, pending in
                 if pending { openQuickAddFromOutside() }
             }
@@ -1574,9 +1581,10 @@ struct CalendarView: View {
 
     private func openQuickAddFromOutside() {
         quickAddInbox.isPending = false
-        // ほかの画面が出ていれば、すぐ作る画面は重ねられないので閉じてから
+        // ほかの画面が出ていれば、重ねられないので閉じてから
         addDetail = nil
-        quickAdd = AddPlanRequest(date: Calendar.current.startOfDay(for: Date()))
+        quickAdd = nil
+        showsOneLine = true
     }
 
     private func addPlan(_ plan: Plan) {

@@ -167,6 +167,38 @@
         }
       }
     },
+    "1行で予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add in One Line"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 줄로 일정 넣기"
+          }
+        }
+      }
+    },
+    "Travory を開いて、1行で予定を入れる画面を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Travory so you can add a plan in one line."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory를 열어 한 줄로 일정을 넣는 화면을 보여 줘요."
+          }
+        }
+      }
+    },
     "Travory を開いてサインインしてから使ってください。" : {
       "localizations" : {
         "en" : {
@@ -717,18 +749,18 @@
         }
       }
     },
-    "どんな予定ですか？（例：明日15時 歯医者）" : {
+    "どんな予定ですか？\n例：明日15時 歯医者" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What’s the plan? (e.g. Dentist tomorrow 3pm)"
+            "value" : "What’s the plan?\nFor example: Dentist tomorrow 3pm"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 일정인가요? (예: 내일 오후 3시 치과)"
+            "value" : "어떤 일정인가요?\n예: 내일 오후 3시 치과"
           }
         }
       }
@@ -1128,18 +1160,18 @@
         }
       }
     },
-    "予定の名前も入れてください。（例：明日15時 歯医者）" : {
+    "予定の名前も入れてください。\n例：明日15時 歯医者" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please include a name for the plan. (e.g. Dentist tomorrow 3pm)"
+            "value" : "Please include a name for the plan.\nFor example: Dentist tomorrow 3pm"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일정 이름도 넣어 주세요. (예: 내일 오후 3시 치과)"
+            "value" : "일정 이름도 넣어 주세요.\n예: 내일 오후 3시 치과"
           }
         }
       }
@@ -1188,6 +1220,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정을 만드는 화면에서 전날 저녁·1시간 전·10분 전 등 받을 알림을 바로 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "予定を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan added."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 넣었어요."
           }
         }
       }
@@ -1284,6 +1332,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "광복절"
+          }
+        }
+      }
+    },
+    "入れた予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣은 일정"
+          }
+        }
+      }
+    },
+    "入れた予定を取り消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo Added Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣은 일정 취소"
           }
         }
       }
@@ -1432,6 +1512,22 @@
         }
       }
     },
+    "取り消しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소했어요"
+          }
+        }
+      }
+    },
     "同じ数のものを全部出すようにしました" : {
       "localizations" : {
         "en" : {
@@ -1444,6 +1540,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "같은 수는 모두 보여 줘요"
+          }
+        }
+      }
+    },
+    "名前を入れてください" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 넣어 주세요"
           }
         }
       }
@@ -1752,6 +1864,22 @@
         }
       }
     },
+    "日付・時刻・繰り返しを、そのまま文の中に書けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write the date, time, and repeat right in the line."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜·시간·반복을 문장 안에 그대로 쓸 수 있어요."
+          }
+        }
+      }
+    },
     "日本の祝日" : {
       "localizations" : {
         "en" : {
@@ -1780,6 +1908,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "설날"
+          }
+        }
+      }
+    },
+    "明日15時 歯医者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentist tomorrow 3pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 오후 3시 치과"
           }
         }
       }
@@ -1908,6 +2052,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매년 반복하며 며칠 남았는지 세요"
+          }
+        }
+      }
+    },
+    "毎週月曜 朝7時 ジョギング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jogging every Monday 7am"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주 월요일 아침 7시 조깅"
           }
         }
       }
@@ -2228,6 +2388,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "부처님 오신 날"
+          }
+        }
+      }
+    },
+    "金曜 19時〜21時 飲み会" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinner Friday 7pm-9pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금요일 저녁 7시~9시 회식"
           }
         }
       }

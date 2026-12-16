@@ -123,13 +123,19 @@ struct TripItineraryIntent: AppIntent {
 ///
 /// アクションボタン（設定 → アクションボタン → ショートカット → Travory）に割り当てると、
 /// 押すだけで入れる欄が出て、アプリを開かずに予定を作れる。声でも入れられる。
-/// 読み取りは端末の中だけ（`PlanTextParser`）
+/// 読み取りは端末の中だけ（`PlanTextParser`）。
+///
+/// 入れたあとは、何が入ったかをカードで見せ、その場で「取り消す」を押せる（`AddedPlanSnippetIntent`）。
+/// 押せるカードは iOS 26 からなので、このショートカットも iOS 26 から。
+/// それより前の iOS では、コントロールの「予定を入れる」（1行で入れる画面を開く）を使ってもらう
+@available(iOS 26.0, *)
 struct AddPlanIntent: AppIntent {
     static let title: LocalizedStringResource = "予定を入れる"
     static let description = IntentDescription("「明日15時 歯医者」のように1行で入れると、日付と時刻を読み取って予定にします。アクションボタンにも割り当てられます。")
     static let openAppWhenRun = false
 
-    @Parameter(title: "入れる予定", requestValueDialog: IntentDialog("どんな予定ですか？（例：明日15時 歯医者）"))
+    // 例が途中で折り返して読みにくかったので、問いかけと例の間で改行する
+    @Parameter(title: "入れる予定", requestValueDialog: IntentDialog("どんな予定ですか？\n例：明日15時 歯医者"))
     var text: String
 
     static var parameterSummary: some ParameterSummary {
@@ -137,17 +143,21 @@ struct AddPlanIntent: AppIntent {
     }
 
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetIntent {
         guard let userId = UserDefaults.standard.string(forKey: "appleSignInUserId"), !userId.isEmpty else {
-            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Travory を開いてサインインしてから使ってください。")))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Travory を開いてサインインしてから使ってください。")),
+                           snippetIntent: EmptySnippetIntent())
         }
         let parsed = PlanTextParser.parse(text)
         guard !parsed.title.isEmpty else {
-            throw $text.needsValueError(IntentDialog("予定の名前も入れてください。（例：明日15時 歯医者）"))
+            throw $text.needsValueError(IntentDialog("予定の名前も入れてください。\n例：明日15時 歯医者"))
         }
         let plan = QuickPlanEntry.makePlan(from: parsed)
         QuickPlanEntry.save(plan, userId: userId)
-        return .result(dialog: IntentDialog(stringLiteral: QuickPlanEntry.confirmation(plan, now: Date())))
+        // 声だけのとき（Siri で画面を見ていない）は全部を読み上げ、画面があればカードに任せて短く
+        let dialog = IntentDialog(full: LocalizedStringResource(stringLiteral: QuickPlanEntry.confirmation(plan, now: Date())),
+                                  supporting: LocalizedStringResource(stringLiteral: String(localized: "予定を入れました。")))
+        return .result(dialog: dialog, snippetIntent: AddedPlanSnippetIntent(planId: plan.id))
     }
 }
 
@@ -169,6 +179,20 @@ enum QuickPlanEntry {
         _ = PlanEntity.create(from: toSave, context: CoreDataManager.shared.viewContext)
         CoreDataManager.shared.saveContext()
         NotificationService.shared.schedulePlanNotifications(for: toSave)
+    }
+
+    /// 入れた予定（カードに出す）。取り消したあとは nil
+    static func plan(id: String) -> Plan? {
+        (try? PlanEntity.fetchById(id: id, context: CoreDataManager.shared.viewContext))?.toPlan()
+    }
+
+    /// 入れた予定を取り消す。予定の画面から消すときと同じく、通知も外す（`PlansViewModel.deletePlan`）
+    static func delete(id: String) {
+        NotificationService.shared.cancelPlanNotifications(for: id)
+        let context = CoreDataManager.shared.viewContext
+        guard let entity = try? PlanEntity.fetchById(id: id, context: context) else { return }
+        context.delete(entity)
+        CoreDataManager.shared.saveContext()
     }
 
     /// 「明日 15:00 に「歯医者」を入れました。」
@@ -202,9 +226,11 @@ struct TravoryShortcuts: AppShortcutsProvider {
         AppShortcut(intent: NextPlanIntent(),
                     phrases: ["\(.applicationName)で次の予定", "\(.applicationName)の次の予定", "次の予定を\(.applicationName)で"],
                     shortTitle: "次の予定", systemImageName: "clock")
-        AppShortcut(intent: AddPlanIntent(),
-                    phrases: ["\(.applicationName)で予定を入れる", "\(.applicationName)に予定を追加", "\(.applicationName)で予定を追加"],
-                    shortTitle: "予定を入れる", systemImageName: "calendar.badge.plus")
+        if #available(iOS 26.0, *) {
+            AppShortcut(intent: AddPlanIntent(),
+                        phrases: ["\(.applicationName)で予定を入れる", "\(.applicationName)に予定を追加", "\(.applicationName)で予定を追加"],
+                        shortTitle: "予定を入れる", systemImageName: "calendar.badge.plus")
+        }
         AppShortcut(intent: TripItineraryIntent(),
                     phrases: ["\(.applicationName)で\(\.$trip)の日程", "\(.applicationName)の\(\.$trip)の予定"],
                     shortTitle: "旅行の日程", systemImageName: "list.bullet.rectangle")
