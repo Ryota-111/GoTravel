@@ -92,6 +92,16 @@ enum AffiliateLink {
         return URL(string: base + "a8ejpredirect=" + encodedTarget)
     }
 
+    /// 計測リンクの行き先（`a8ejpredirect`）。計測リンクでなければ nil。
+    /// 計測のところで止められたとき、行き先を直接開き直すのに使う（`SafariView`）
+    static func destination(of url: URL) -> URL? {
+        guard url.host?.lowercased() == "px.a8.net",
+              let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "a8ejpredirect" })?.value,
+              let target = URL(string: value), target.scheme == "https" else { return nil }
+        return target
+    }
+
     /// RFC 3986 の unreserved。これ以外はエンコードする
     private static let unreserved: CharacterSet = {
         var set = CharacterSet.alphanumerics
