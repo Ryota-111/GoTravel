@@ -33,6 +33,7 @@ struct QuickAddPlanSheet: View {
     @State private var startTime = Date()
     @State private var endTime = Date()
     @State private var isTimeUndecided = false
+    @State private var recurrence: PlanRecurrence = .none
     @State private var tagIDs: [String] = []
     /// 候補から選んだ予定。場所・メモ・リンクも引き継ぐ
     @State private var source: Plan?
@@ -271,6 +272,31 @@ struct QuickAddPlanSheet: View {
                 }
                 .tint(filledColor)
                 .padding(.vertical, 8)
+                divider
+                row(icon: "repeat", title: String(localized: "繰り返し")) {
+                    // 「2週ごと」のような間隔は、詳しく入れる画面で選ぶ
+                    Menu {
+                        Picker("繰り返し", selection: $recurrence) {
+                            ForEach(PlanRecurrence.choices, id: \.self) { choice in
+                                Text(choice.displayName).tag(choice)
+                            }
+                            if !PlanRecurrence.choices.contains(recurrence) {
+                                Text(recurrence.displayName).tag(recurrence)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(recurrence.displayName)
+                                .font(.system(size: 15, weight: .semibold))
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 11, weight: .bold))
+                        }
+                        .foregroundColor(recurrence == .none ? textColor.opacity(0.5) : filledColor)
+                        .padding(.horizontal, 12)
+                        .frame(height: 34)
+                        .background(Capsule().fill(textColor.opacity(0.06)))
+                    }
+                }
             case .outing:
                 row(icon: "calendar", title: String(localized: "行く日")) {
                     picker($day, .date)
@@ -431,6 +457,7 @@ struct QuickAddPlanSheet: View {
         title = plan.title
         planType = plan.planType
         tagIDs = plan.tagIDs
+        recurrence = plan.planType == .daily ? plan.recurrence : .none
         if plan.planType == .outing {
             let span = calendar.dateComponents([.day], from: calendar.startOfDay(for: plan.startDate),
                                                to: calendar.startOfDay(for: plan.endDate)).day ?? 0
@@ -464,7 +491,7 @@ struct QuickAddPlanSheet: View {
                         time: isTimeUndecided ? nil : startTime,
                         endTime: isTimeUndecided || endTime <= startTime ? nil : endTime,
                         description: source?.description, linkURL: source?.linkURL,
-                        tagIDs: tagIDs, recurrence: source?.planType == .daily ? source?.recurrence ?? .none : .none,
+                        tagIDs: tagIDs, recurrence: recurrence,
                         reminders: reminders)
         case .outing:
             plan = Plan(title: trimmedTitle, startDate: day, endDate: max(endDay, day),

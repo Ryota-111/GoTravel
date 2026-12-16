@@ -58,29 +58,117 @@ enum PlanType: String, Codable, CaseIterable {
 /// 「完了にすると次回分を作る」方式にしている。
 /// 未来の分をあらかじめ大量に作ると、1件直したいだけのときに
 /// どれを直せばいいのか分からなくなるため
-enum PlanRecurrence: String, Codable, CaseIterable {
-    case none
-    case weekly
-    case monthly
-    case yearly
+struct PlanRecurrence: Hashable, Codable, RawRepresentable {
+    /// 何ごとに繰り返すか（4.4 で毎日・平日と、2週ごとのような間隔を足した）
+    enum Unit: String, CaseIterable {
+        case day, weekday, week, month, year
+    }
 
+    /// nil は繰り返さない
+    let unit: Unit?
+    /// 何日・何週・何か月・何年ごとか（平日は1だけ）
+    let interval: Int
+
+    init(unit: Unit?, interval: Int = 1) {
+        self.unit = unit
+        self.interval = (unit == nil || unit == .weekday) ? 1 : max(1, min(interval, 99))
+    }
+
+    static let none = PlanRecurrence(unit: nil)
+    static let daily = PlanRecurrence(unit: .day)
+    static let weekdays = PlanRecurrence(unit: .weekday)
+    static let weekly = PlanRecurrence(unit: .week)
+    static let monthly = PlanRecurrence(unit: .month)
+    static let yearly = PlanRecurrence(unit: .year)
+
+    /// 選べる繰り返し（間隔は別に選ぶ）
+    static let choices: [PlanRecurrence] = [.none, .daily, .weekdays, .weekly, .monthly, .yearly]
+
+    /// 同じ種類で間隔だけ変えたもの
+    func with(interval: Int) -> PlanRecurrence { PlanRecurrence(unit: unit, interval: interval) }
+
+    /// 間隔を選べるか（繰り返さない・平日は選べない）
+    var hasInterval: Bool { unit != nil && unit != .weekday }
+
+    // MARK: 保存する文字
+    //
+    // 1回ごとの毎週・毎月・毎年は今までと同じ "weekly" などにする（前の版でも読める）。
+    // 毎日は "daily"、平日は "weekdays"、間を空けるときは "weekly:2" のように後ろに間隔を付ける。
+    // 前の版はこれを知らないので繰り返さない予定として読む（次の回はこの版の端末が作る）
+
+    var rawValue: String {
+        guard let unit else { return "none" }
+        let base: String
+        switch unit {
+        case .day: base = "daily"
+        case .weekday: base = "weekdays"
+        case .week: base = "weekly"
+        case .month: base = "monthly"
+        case .year: base = "yearly"
+        }
+        return interval == 1 ? base : "\(base):\(interval)"
+    }
+
+    init?(rawValue: String) {
+        let parts = rawValue.split(separator: ":", maxSplits: 1).map(String.init)
+        let interval = parts.count == 2 ? Int(parts[1]) ?? 1 : 1
+        switch parts.first ?? "" {
+        case "none", "": self = .none
+        case "daily": self.init(unit: .day, interval: interval)
+        case "weekdays": self = .weekdays
+        case "weekly": self.init(unit: .week, interval: interval)
+        case "monthly": self.init(unit: .month, interval: interval)
+        case "yearly": self.init(unit: .year, interval: interval)
+        default: return nil
+        }
+    }
+
+    /// 知らない値（もっと新しい版で足した繰り返し）は、繰り返さない予定として読む
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        self = PlanRecurrence(rawValue: value) ?? .none
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    /// 名前。「毎日」などは文の中で使う訳（小文字の every day など）が別にあるので、ボタン用に別のキーで訳を持つ
     var displayName: String {
-        switch self {
-        case .none:    return String(localized: "なし")
-        case .weekly:  return String(localized: "毎週")
-        case .monthly: return String(localized: "毎月")
-        case .yearly:  return String(localized: "毎年")
+        guard let unit else { return String(localized: "なし") }
+        switch unit {
+        case .day: return interval == 1 ? String(localized: "recurrence.daily", defaultValue: "毎日")
+            : String(localized: "recurrence.everyDays", defaultValue: "\(interval)日ごと")
+        case .weekday: return String(localized: "recurrence.weekdays", defaultValue: "平日")
+        case .week: return interval == 1 ? String(localized: "recurrence.weekly", defaultValue: "毎週")
+            : String(localized: "recurrence.everyWeeks", defaultValue: "\(interval)週ごと")
+        case .month: return interval == 1 ? String(localized: "recurrence.monthly", defaultValue: "毎月")
+            : String(localized: "recurrence.everyMonths", defaultValue: "\(interval)か月ごと")
+        case .year: return interval == 1 ? String(localized: "recurrence.yearly", defaultValue: "毎年")
+            : String(localized: "recurrence.everyYears", defaultValue: "\(interval)年ごと")
         }
     }
 
     /// 次回の日付。同じ曜日・同じ日を保つよう、カレンダー計算に任せる
     func nextDate(after date: Date) -> Date? {
-        let calendar = Calendar.current
-        switch self {
-        case .none:    return nil
-        case .weekly:  return calendar.date(byAdding: .weekOfYear, value: 1, to: date)
-        case .monthly: return calendar.date(byAdding: .month, value: 1, to: date)
-        case .yearly:  return calendar.date(byAdding: .year, value: 1, to: date)
+        nextDate(after: date, calendar: .current)
+    }
+
+    func nextDate(after date: Date, calendar: Calendar) -> Date? {
+        guard let unit else { return nil }
+        switch unit {
+        case .day: return calendar.date(byAdding: .day, value: interval, to: date)
+        case .weekday:
+            // 土日をとばした次の日
+            var next = calendar.date(byAdding: .day, value: 1, to: date)
+            while let day = next, calendar.isDateInWeekend(day) {
+                next = calendar.date(byAdding: .day, value: 1, to: day)
+            }
+            return next
+        case .week: return calendar.date(byAdding: .weekOfYear, value: interval, to: date)
+        case .month: return calendar.date(byAdding: .month, value: interval, to: date)
+        case .year: return calendar.date(byAdding: .year, value: interval, to: date)
         }
     }
 }

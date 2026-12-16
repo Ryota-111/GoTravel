@@ -401,14 +401,21 @@ enum ICSImportRule {
         case "YEARLY": label = interval == 1 ? String(localized: "毎年") : String(localized: "\(interval)年ごと")
         default: label = String(localized: "この")
         }
-        guard interval == 1, !manyDays else { return RRule(recurrence: nil, label: label, until: until, count: count) }
-        let recurrence: PlanRecurrence? = switch freq {
-        case "WEEKLY": .weekly
-        case "MONTHLY": .monthly
-        case "YEARLY": .yearly
+        // 月〜金の繰り返しは「平日」にする（4.4）
+        let byDay = Set((parts["BYDAY"] ?? "").uppercased().split(separator: ",").map(String.init))
+        if interval == 1, (freq == "WEEKLY" || freq == "DAILY"), byDay == ["MO", "TU", "WE", "TH", "FR"] {
+            return RRule(recurrence: .weekdays, label: PlanRecurrence.weekdays.displayName, until: until, count: count)
+        }
+        // 1回に何日もある繰り返し（毎週月・水など）は表せない。毎日や「2週ごと」は 4.4 から表せる
+        guard !manyDays, interval >= 1 else { return RRule(recurrence: nil, label: label, until: until, count: count) }
+        let unit: PlanRecurrence.Unit? = switch freq {
+        case "DAILY": .day
+        case "WEEKLY": .week
+        case "MONTHLY": .month
+        case "YEARLY": .year
         default: nil
         }
-        return RRule(recurrence: recurrence, label: label, until: until, count: count)
+        return RRule(recurrence: unit.map { PlanRecurrence(unit: $0, interval: interval) }, label: label, until: until, count: count)
     }
 
     /// 繰り返しの最後の回（終わりが無ければ nil）
@@ -425,12 +432,7 @@ enum ICSImportRule {
 
     /// 次の回（`PlanRecurrence.nextDate` と同じ計算を、渡したカレンダーで行う）
     private static func step(_ recurrence: PlanRecurrence, after date: Date, calendar: Calendar) -> Date? {
-        switch recurrence {
-        case .none: return nil
-        case .weekly: return calendar.date(byAdding: .weekOfYear, value: 1, to: date)
-        case .monthly: return calendar.date(byAdding: .month, value: 1, to: date)
-        case .yearly: return calendar.date(byAdding: .year, value: 1, to: date)
-        }
+        recurrence.nextDate(after: date, calendar: calendar)
     }
 
     private static func nonEmpty(_ s: String) -> String? {

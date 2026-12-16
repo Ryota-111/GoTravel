@@ -535,34 +535,8 @@ struct AddPlanView: View {
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(uiAccentColor.opacity(0.5))
 
-            HStack(spacing: 8) {
-                ForEach([PlanRecurrence.none, .weekly, .monthly], id: \.self) { rule in
-                    Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            recurrence = rule
-                        }
-                    } label: {
-                        Text(rule.displayName)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(recurrence == rule ? .white : uiAccentColor.opacity(0.7))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .background(
-                                RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous)
-                                    .fill(recurrence == rule
-                                          ? AnyShapeStyle(filledPlanColor)
-                                          : AnyShapeStyle(uiAccentColor.opacity(0.06)))
-                            )
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
-            }
-
-            if recurrence != .none {
-                Text("完了にすると、次回分が自動で作られます。")
-                    .font(.system(size: 12))
-                    .foregroundColor(uiAccentColor.opacity(0.5))
-            }
+            RecurrencePicker(selection: $recurrence, textColor: uiAccentColor, fillColor: filledPlanColor,
+                             fieldColor: uiAccentColor.opacity(0.06), height: 44, cornerRadius: AppRadius.large)
         }
         .padding(.horizontal, 20)
     }

@@ -1025,28 +1025,9 @@ struct PlanDetailView: View {
                     editSection {
                         VStack(alignment: .leading, spacing: 10) {
                             editSectionLabel(String(localized: "繰り返し"), icon: "repeat")
-                            HStack(spacing: 8) {
-                                ForEach([PlanRecurrence.none, .weekly, .monthly], id: \.self) { rule in
-                                    Button {
-                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                            editedRecurrence = rule
-                                        }
-                                    } label: {
-                                        Text(rule.displayName)
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(editedRecurrence == rule ? .white : editTextColor.opacity(0.7))
-                                            .frame(maxWidth: .infinity)
-                                            .frame(height: 42)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                                                    .fill(editedRecurrence == rule
-                                                          ? AnyShapeStyle(ThemePreset.readableTint(planColor, on: .white))
-                                                          : AnyShapeStyle(editFieldBg))
-                                            )
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
-                                }
-                            }
+                            RecurrencePicker(selection: $editedRecurrence, textColor: editTextColor,
+                                             fillColor: ThemePreset.readableTint(planColor, on: .white),
+                                             fieldColor: editFieldBg)
                         }
                     }
                 }
