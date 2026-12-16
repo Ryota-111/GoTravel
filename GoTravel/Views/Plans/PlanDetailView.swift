@@ -730,13 +730,7 @@ struct PlanDetailView: View {
     /// 通知の設定内容を1行で。件数だけだと何が鳴るのか分からないので、
     /// 1つなら名前をそのまま出す
     private var reminderSummary: String {
-        let reminders = plan.effectiveReminders
-
-        switch reminders.count {
-        case 0:  return String(localized: "なし")
-        case 1:  return reminders[0].displayName
-        default: return String(localized: "\(reminders.count)件")
-        }
+        PlanReminder.summary(plan.effectiveReminders)
     }
 
     /// 選んだ通知を予定に保存して、予約を入れ直す

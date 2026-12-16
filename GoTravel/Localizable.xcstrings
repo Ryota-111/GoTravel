@@ -119,6 +119,22 @@
         }
       }
     },
+    "iPhone の設定で Travory の通知がオフになっています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications for Travory are turned off in iPhone Settings."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 설정에서 Travory 알림이 꺼져 있어요."
+          }
+        }
+      }
+    },
     "planType.daily" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1016,6 +1032,22 @@
         }
       }
     },
+    "予定を作る画面で、前日の夜・1時間前・10分前など、鳴らす通知をその場で選べるようになりました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When creating a plan, you can now choose its reminders right away, such as the evening before, 1 hour before, or 10 minutes before."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 만드는 화면에서 전날 저녁·1시간 전·10분 전 등 받을 알림을 바로 고를 수 있어요."
+          }
+        }
+      }
+    },
     "予定・場所・旅行を探す" : {
       "localizations" : {
         "en" : {
@@ -1044,6 +1076,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "체육의 날"
+          }
+        }
+      }
+    },
+    "作るときに通知を選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Reminders as You Create"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들 때 알림을 고를 수 있어요"
           }
         }
       }
@@ -1908,6 +1956,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재향군인의 날"
+          }
+        }
+      }
+    },
+    "通知：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림: %@"
           }
         }
       }

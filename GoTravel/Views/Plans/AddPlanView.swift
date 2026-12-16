@@ -48,6 +48,8 @@ struct AddPlanView: View {
     @State private var description: String = ""
     @State private var linkURL: String = ""
     @State private var recurrence: PlanRecurrence = .none
+    /// 選んだ通知（4.4）。nil は触っていない状態で、種類ごとの「通知の初期設定」を使う
+    @State private var reminderChoice: [PlanReminder]?
     @State private var selectedTagIDs: [String] = []
     @State private var selectedCategoryId: String?
     @State private var hasAppliedInitialCategory = false
@@ -541,6 +543,32 @@ struct AddPlanView: View {
         .padding(.horizontal, 20)
     }
 
+    /// 今の選び方での通知。触っていなければ「通知の初期設定」
+    private var selectedReminders: [PlanReminder] {
+        reminderChoice ?? PlanReminderDefaults.shared.reminders(for: selectedPlanType)
+    }
+
+    private var hasDailyTime: Bool { selectedPlanType == .daily && !isDailyTimeUndecided }
+
+    /// 通知（4.4）。作るときに鳴らすものを選べる
+    private var reminderField: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("通知")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(uiAccentColor.opacity(0.5))
+
+            ReminderPicker(
+                selection: selectedReminders,
+                options: PlanReminder.options(for: selectedPlanType, hasTime: hasDailyTime),
+                isMissingTime: selectedPlanType == .daily && isDailyTimeUndecided,
+                onToggle: { reminderChoice = PlanReminder.toggling($0, in: selectedReminders) },
+                textColor: uiAccentColor, fillColor: filledPlanColor,
+                fieldColor: uiAccentColor.opacity(0.06), height: 44, cornerRadius: AppRadius.large
+            )
+        }
+        .padding(.horizontal, 20)
+    }
+
     /// 履歴が1件もないうちはボタン自体を出さない
     @ViewBuilder
     private var historyEntryButton: some View {
@@ -587,6 +615,7 @@ struct AddPlanView: View {
 
         return Button(action: {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                if selectedPlanType != type { reminderChoice = nil }
                 selectedPlanType = type
             }
         }) {
@@ -640,8 +669,12 @@ struct AddPlanView: View {
                 .foregroundColor(uiAccentColor.opacity(0.55))
                 .padding(.horizontal, 24)
 
-            Spacer()
+            reminderField
+                .padding(.top, 6)
+
+            Spacer(minLength: 20)
         }
+        .scrollableStep()
     }
 
     private var outingDateStep: some View {
@@ -679,8 +712,12 @@ struct AddPlanView: View {
             }
             .padding(.horizontal, 24)
 
-            Spacer()
+            reminderField
+                .padding(.top, 6)
+
+            Spacer(minLength: 20)
         }
+        .scrollableStep()
     }
 
     /// 「2泊3日の日程になります」。選んだ日付が何日間になるのかを、
@@ -750,8 +787,12 @@ struct AddPlanView: View {
                     .padding(.top, 6)
             }
 
-            Spacer()
+            reminderField
+                .padding(.top, 6)
+
+            Spacer(minLength: 20)
         }
+        .scrollableStep()
     }
 
     /// 時間未定のスイッチ（3.5）。「行く日は決めたけど、時間はまだ」という用事のため
@@ -1134,6 +1175,7 @@ struct AddPlanView: View {
         linkURL = draft.linkURL ?? ""
         selectedTagIDs = draft.tagIDs
         selectedCategoryId = draft.categoryId
+        reminderChoice = draft.reminders
         if draft.planType == .daily {
             recurrence = draft.recurrence
             isDailyTimeUndecided = draft.time == nil
@@ -1158,6 +1200,7 @@ struct AddPlanView: View {
         linkURL = source.linkURL ?? ""
         // 同じ予定をまた作るなら仕分けも同じはず。付け直させない
         selectedTagIDs = source.tagIDs
+        reminderChoice = source.reminders
         selectedCategoryId = source.categoryId
 
         // 日付は引き継がない（毎回変わるため）。おでかけの日数（2泊3日など）だけは保つ
@@ -1248,7 +1291,7 @@ struct AddPlanView: View {
                 places: places,
                 planType: .outing,
                 tagIDs: selectedTagIDs,
-                reminders: PlanReminderDefaults.shared.reminders(for: selectedPlanType)
+                reminders: selectedReminders
             )
         case .daily:
             plan = Plan(
@@ -1263,7 +1306,7 @@ struct AddPlanView: View {
                 linkURL: normalizedLinkURL(),
                 tagIDs: selectedTagIDs,
                 recurrence: recurrence,
-                reminders: PlanReminderDefaults.shared.reminders(for: selectedPlanType)
+                reminders: selectedReminders
             )
         case .anniversary:
             // 記念日は時刻も場所も持たない。毎年めぐってくるものなので繰り返しは固定
@@ -1275,7 +1318,7 @@ struct AddPlanView: View {
                 planType: .anniversary,
                 tagIDs: selectedTagIDs,
                 recurrence: .yearly,
-                reminders: PlanReminderDefaults.shared.reminders(for: selectedPlanType)
+                reminders: selectedReminders
             )
         }
 
@@ -1289,4 +1332,12 @@ struct AddPlanView: View {
 // MARK: - Preview
 #Preview {
     AddPlanView { _ in }
+}
+
+private extension View {
+    /// 日付のステップは、繰り返しと通知まで並ぶと小さい画面で下が切れるので、縦に動かせるようにする
+    func scrollableStep() -> some View {
+        ScrollView { self }
+            .scrollDismissesKeyboard(.interactively)
+    }
 }

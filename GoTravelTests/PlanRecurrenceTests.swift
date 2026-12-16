@@ -65,3 +65,25 @@ struct PlanRecurrenceTests {
         #expect(PlanRecurrence.weekly.with(interval: 2).displayName.contains("2"))
     }
 }
+
+struct PlanReminderChoiceTests {
+    @Test func togglingKeepsFiringOrder() {
+        let start: [PlanReminder] = [.tenMinutesBefore]
+        let added = PlanReminder.toggling(.eveningBefore, in: start)
+        #expect(added == [.eveningBefore, .tenMinutesBefore])
+        #expect(PlanReminder.toggling(.tenMinutesBefore, in: added) == [.eveningBefore])
+    }
+
+    @Test func summaryNamesSingleOrCounts() {
+        #expect(PlanReminder.summary([]) == String(localized: "なし"))
+        #expect(PlanReminder.summary([.atStart]) == PlanReminder.atStart.displayName)
+        #expect(PlanReminder.summary([.atStart, .tenMinutesBefore]).contains("2"))
+    }
+
+    /// 作るときに全部外したら、通知しない予定として残る（初期設定に戻らない）
+    @Test func emptyChoiceMeansNoReminders() {
+        let plan = Plan(title: "ジム", startDate: Date(), endDate: Date(), places: [], planType: .daily,
+                        time: Date(), reminders: [])
+        #expect(plan.effectiveReminders.isEmpty)
+    }
+}

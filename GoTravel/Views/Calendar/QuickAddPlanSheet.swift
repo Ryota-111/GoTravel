@@ -34,6 +34,9 @@ struct QuickAddPlanSheet: View {
     @State private var endTime = Date()
     @State private var isTimeUndecided = false
     @State private var recurrence: PlanRecurrence = .none
+    /// 選んだ通知。nil は触っていない状態で、種類ごとの「通知の初期設定」を使う
+    @State private var reminderChoice: [PlanReminder]?
+    @State private var isNotificationDenied = false
     @State private var tagIDs: [String] = []
     /// 候補から選んだ予定。場所・メモ・リンクも引き継ぐ
     @State private var source: Plan?
@@ -205,6 +208,7 @@ struct QuickAddPlanSheet: View {
             ForEach([PlanType.daily, .outing, .anniversary], id: \.self) { type in
                 let isSelected = planType == type
                 Button {
+                    if planType != type { reminderChoice = nil }
                     planType = type
                 } label: {
                     HStack(spacing: 5) {
@@ -322,9 +326,58 @@ struct QuickAddPlanSheet: View {
                 }
                 .padding(.vertical, 12)
             }
+            divider
+            reminderRow
         }
         .padding(.horizontal, 14)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(textColor.opacity(0.05)))
+    }
+
+    // MARK: - 通知
+
+    private var selectedReminders: [PlanReminder] {
+        reminderChoice ?? PlanReminderDefaults.shared.reminders(for: planType)
+    }
+
+    private var reminderOptions: [PlanReminder] {
+        PlanReminder.options(for: planType, hasTime: planType == .daily && !isTimeUndecided)
+    }
+
+    /// 鳴らす通知。選ぶたびに閉じると何本も選ぶのが手間なので、メニューは開いたままにする
+    private var reminderRow: some View {
+        let active = reminderOptions.filter(selectedReminders.contains)
+        return VStack(alignment: .leading, spacing: 0) {
+            row(icon: active.isEmpty ? "bell.slash" : "bell", title: String(localized: "通知")) {
+                Menu {
+                    ForEach(reminderOptions) { reminder in
+                        Toggle(reminder.displayName, isOn: Binding(
+                            get: { selectedReminders.contains(reminder) },
+                            set: { _ in reminderChoice = PlanReminder.toggling(reminder, in: selectedReminders) }
+                        ))
+                        .menuActionDismissBehavior(.disabled)
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(PlanReminder.summary(active))
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundColor(active.isEmpty ? textColor.opacity(0.5) : filledColor)
+                    .padding(.horizontal, 12)
+                    .frame(height: 34)
+                    .background(Capsule().fill(textColor.opacity(0.06)))
+                }
+                .accessibilityLabel(String(localized: "通知：\(PlanReminder.summary(active))"))
+            }
+            if isNotificationDenied && !active.isEmpty {
+                NotificationsOffNote(textColor: textColor, tint: filledColor)
+                    .padding(.leading, 32)
+                    .padding(.bottom, 10)
+            }
+        }
+        .task { isNotificationDenied = await NotificationsOffNote.isDenied() }
     }
 
     private var divider: some View {
@@ -458,6 +511,8 @@ struct QuickAddPlanSheet: View {
         planType = plan.planType
         tagIDs = plan.tagIDs
         recurrence = plan.planType == .daily ? plan.recurrence : .none
+        // 前と同じ予定なら、鳴らし方も前と同じにする
+        reminderChoice = plan.reminders
         if plan.planType == .outing {
             let span = calendar.dateComponents([.day], from: calendar.startOfDay(for: plan.startDate),
                                                to: calendar.startOfDay(for: plan.endDate)).day ?? 0
@@ -482,7 +537,7 @@ struct QuickAddPlanSheet: View {
     }
 
     private func makePlan() -> Plan {
-        let reminders = PlanReminderDefaults.shared.reminders(for: planType)
+        let reminders = selectedReminders
         var plan: Plan
         switch planType {
         case .daily:
