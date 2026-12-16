@@ -59,6 +59,11 @@ struct GoTravelApp: App {
             .preferredColorScheme(preferredScheme)
             // 「Travory で開く」で .ics が届いたとき（カレンダーの画面で確かめてから入れる）
             .onOpenURL { url in
+                // コントロールセンター・アクションボタンの「予定を入れる」（4.4）
+                if QuickAddInbox.handles(url) {
+                    QuickAddInbox.shared.isPending = true
+                    return
+                }
                 // 招待のリンクの「Travory で開いて参加する」（3.8）
                 if let code = JoinInvite.code(from: url) {
                     JoinInviteInbox.shared.open(code: code)

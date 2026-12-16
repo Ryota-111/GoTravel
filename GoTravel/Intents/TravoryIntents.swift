@@ -117,6 +117,78 @@ struct TripItineraryIntent: AppIntent {
     }
 }
 
+// MARK: - 予定を入れる（4.4）
+
+/// 「明日15時 歯医者」のように1行で入れると、日付と時刻を読み取って予定にする。
+///
+/// アクションボタン（設定 → アクションボタン → ショートカット → Travory）に割り当てると、
+/// 押すだけで入れる欄が出て、アプリを開かずに予定を作れる。声でも入れられる。
+/// 読み取りは端末の中だけ（`PlanTextParser`）
+struct AddPlanIntent: AppIntent {
+    static let title: LocalizedStringResource = "予定を入れる"
+    static let description = IntentDescription("「明日15時 歯医者」のように1行で入れると、日付と時刻を読み取って予定にします。アクションボタンにも割り当てられます。")
+    static let openAppWhenRun = false
+
+    @Parameter(title: "入れる予定", requestValueDialog: IntentDialog("どんな予定ですか？（例：明日15時 歯医者）"))
+    var text: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("\(\.$text)を予定に入れる")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let userId = UserDefaults.standard.string(forKey: "appleSignInUserId"), !userId.isEmpty else {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Travory を開いてサインインしてから使ってください。")))
+        }
+        let parsed = PlanTextParser.parse(text)
+        guard !parsed.title.isEmpty else {
+            throw $text.needsValueError(IntentDialog("予定の名前も入れてください。（例：明日15時 歯医者）"))
+        }
+        let plan = QuickPlanEntry.makePlan(from: parsed)
+        QuickPlanEntry.save(plan, userId: userId)
+        return .result(dialog: IntentDialog(stringLiteral: QuickPlanEntry.confirmation(plan, now: Date())))
+    }
+}
+
+/// 1行から作る予定（4.4）
+@MainActor
+enum QuickPlanEntry {
+    /// 読み取った内容から、普段の予定（種類は「予定」）を作る。通知は「通知の初期設定」のとおり
+    static func makePlan(from parsed: PlanTextParser.Result) -> Plan {
+        Plan(title: parsed.title, startDate: parsed.day, endDate: parsed.day, places: [], planType: .daily,
+             time: parsed.start, endTime: parsed.end, recurrence: parsed.recurrence,
+             reminders: PlanReminderDefaults.shared.reminders(for: .daily))
+    }
+
+    /// 予定を作る画面から入れたときと同じく、保存して通知を入れる（`PlansViewModel.add`）。
+    /// カレンダーの一覧は Core Data の変化を見ているので、アプリが開いていればそのまま出る
+    static func save(_ plan: Plan, userId: String) {
+        var toSave = plan
+        toSave.userId = userId
+        _ = PlanEntity.create(from: toSave, context: CoreDataManager.shared.viewContext)
+        CoreDataManager.shared.saveContext()
+        NotificationService.shared.schedulePlanNotifications(for: toSave)
+    }
+
+    /// 「明日 15:00 に「歯医者」を入れました。」
+    static func confirmation(_ plan: Plan, now: Date) -> String {
+        let when = PlanIntentText.dayWord(plan.startDate, now: now)
+        var text: String
+        if let time = plan.time {
+            var clock = PlanIntentText.timeText(time)
+            if let end = plan.endTime { clock += "〜" + PlanIntentText.timeText(end) }
+            text = String(localized: "\(when) \(clock)に「\(plan.title)」を入れました。")
+        } else {
+            text = String(localized: "\(when)に「\(plan.title)」を入れました。")
+        }
+        if plan.recurrence != .none {
+            text += "\n" + String(localized: "繰り返し：\(plan.recurrence.displayName)")
+        }
+        return text
+    }
+}
+
 // MARK: - Siri で呼ぶときの言い方
 
 struct TravoryShortcuts: AppShortcutsProvider {
@@ -130,6 +202,9 @@ struct TravoryShortcuts: AppShortcutsProvider {
         AppShortcut(intent: NextPlanIntent(),
                     phrases: ["\(.applicationName)で次の予定", "\(.applicationName)の次の予定", "次の予定を\(.applicationName)で"],
                     shortTitle: "次の予定", systemImageName: "clock")
+        AppShortcut(intent: AddPlanIntent(),
+                    phrases: ["\(.applicationName)で予定を入れる", "\(.applicationName)に予定を追加", "\(.applicationName)で予定を追加"],
+                    shortTitle: "予定を入れる", systemImageName: "calendar.badge.plus")
         AppShortcut(intent: TripItineraryIntent(),
                     phrases: ["\(.applicationName)で\(\.$trip)の日程", "\(.applicationName)の\(\.$trip)の予定"],
                     shortTitle: "旅行の日程", systemImageName: "list.bullet.rectangle")

@@ -86,6 +86,7 @@ struct CalendarView: View {
     /// .ics の読み込み（3.0）。メニューから選ぶか、「Travory で開く」で届く
     @State private var showsICSImporter = false
     @ObservedObject private var icsInbox = ICSImportInbox.shared
+    @ObservedObject private var quickAddInbox = QuickAddInbox.shared
     @ObservedObject private var categoryManager = PlanCategoryManager.shared
     @ObservedObject private var calendarService = CalendarExportService.shared
     /// すぐ作る画面（4.4）。カレンダーの＋はまずこちらを開き、詳しく入れたいときだけ `addDetail` へ続ける。
@@ -358,6 +359,11 @@ struct CalendarView: View {
                     .environmentObject(viewModel)
                     .environmentObject(authVM)
             }
+            // コントロールセンターやアクションボタンから。今日の予定として、すぐ作る画面を出す
+            .onChange(of: quickAddInbox.isPending) { _, pending in
+                if pending { openQuickAddFromOutside() }
+            }
+            .onAppear { if quickAddInbox.isPending { openQuickAddFromOutside() } }
             .alert("ファイルを読めませんでした", isPresented: $icsInbox.failed) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -1564,6 +1570,13 @@ struct CalendarView: View {
             .padding(.bottom, 96)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
+    }
+
+    private func openQuickAddFromOutside() {
+        quickAddInbox.isPending = false
+        // ほかの画面が出ていれば、すぐ作る画面は重ねられないので閉じてから
+        addDetail = nil
+        quickAdd = AddPlanRequest(date: Calendar.current.startOfDay(for: Date()))
     }
 
     private func addPlan(_ plan: Plan) {

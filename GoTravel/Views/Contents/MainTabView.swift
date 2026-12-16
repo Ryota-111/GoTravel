@@ -30,6 +30,7 @@ struct MainTabView: View {
     @StateObject private var plansViewModel = PlansViewModel()
     @StateObject private var travelPlanViewModel = TravelPlanViewModel()
     @ObservedObject private var icsInbox = ICSImportInbox.shared
+    @ObservedObject private var quickAddInbox = QuickAddInbox.shared
     /// 招待のリンクから開かれたとき（3.8）
     @ObservedObject private var joinInbox = JoinInviteInbox.shared
     @EnvironmentObject var authVM: AuthViewModel
@@ -151,6 +152,11 @@ struct MainTabView: View {
             if id != nil { selectedTab = 1 }
         }
         .onAppear { if icsInbox.file != nil { selectedTab = 1 } }
+        // 「予定を入れる」のコントロールから開いたら、カレンダーのタブで作る（4.4）
+        .onChange(of: quickAddInbox.isPending) { _, pending in
+            if pending { selectedTab = 1 }
+        }
+        .onAppear { if quickAddInbox.isPending { selectedTab = 1 } }
         .onChange(of: scenePhase) { _, phase in
             // 前面に戻ったときも作り直す。旅行中のライブアクティビティは、アプリが前面にあるときしか
             // 新しく出せず、次の予定へ進めるのもアプリが動いているときだけなので

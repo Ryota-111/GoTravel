@@ -23,6 +23,38 @@
     " " : {
 
     },
+    "${text}を予定に入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ${text} as a plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${text}을(를) 일정에 넣기"
+          }
+        }
+      }
+    },
+    "%@ %@に「%@」を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%3$@” — %1$@, %2$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@에 ‘%3$@’ 일정을 넣었어요."
+          }
+        }
+      }
+    },
     "%@として合計に入ります。" : {
       "localizations" : {
         "en" : {
@@ -35,6 +67,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "합계에 %@(으)로 들어가요. "
+          }
+        }
+      }
+    },
+    "%@に「%@」を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%2$@” — %1$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에 ‘%2$@’ 일정을 넣었어요."
           }
         }
       }
@@ -115,6 +163,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1시간 미루기"
+          }
+        }
+      }
+    },
+    "Travory を開いてサインインしてから使ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travory and sign in first."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory를 열어 로그인한 뒤에 사용해 주세요."
           }
         }
       }
@@ -525,6 +589,38 @@
         }
       }
     },
+    "「明日15時 歯医者」のように1行で入れると、日付と時刻を読み取って予定にします。アクションボタンにも割り当てられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter one line like “Dentist tomorrow 3pm” and Travory reads the date and time to make a plan. You can also assign it to the Action button."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘내일 오후 3시 치과’처럼 한 줄로 넣으면 날짜와 시간을 읽어 일정으로 만들어요. 액션 버튼에도 지정할 수 있어요."
+          }
+        }
+      }
+    },
+    "「明日15時 歯医者」のように1行で打つか話すと、日付と時刻を読み取って予定にします。設定のアクションボタンで「ショートカット」から Travory の「予定を入れる」を選ぶと、押すだけで入れられます。コントロールセンターにも置けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or say a line like “Dentist tomorrow 3pm” and Travory reads the date and time to make a plan. In Settings, choose Shortcut for the Action button and pick Travory’s Add Plan to add plans with one press. You can also put it in Control Center."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘내일 오후 3시 치과’처럼 한 줄로 입력하거나 말하면 날짜와 시간을 읽어 일정으로 만들어요. 설정의 액션 버튼에서 ‘단축어’를 고르고 Travory의 ‘일정 넣기’를 선택하면 누르기만 해도 넣을 수 있어요. 제어 센터에도 둘 수 있어요."
+          }
+        }
+      }
+    },
     "〜" : {
       "localizations" : {
         "en" : {
@@ -621,6 +717,22 @@
         }
       }
     },
+    "どんな予定ですか？（例：明日15時 歯医者）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s the plan? (e.g. Dentist tomorrow 3pm)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 일정인가요? (예: 내일 오후 3시 치과)"
+          }
+        }
+      }
+    },
     "みどりの日" : {
       "localizations" : {
         "en" : {
@@ -633,6 +745,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹색의 날"
+          }
+        }
+      }
+    },
+    "アクションボタンで予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Plans with the Action Button"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "액션 버튼으로 일정 넣기"
           }
         }
       }
@@ -1000,6 +1128,22 @@
         }
       }
     },
+    "予定の名前も入れてください。（例：明日15時 歯医者）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please include a name for the plan. (e.g. Dentist tomorrow 3pm)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름도 넣어 주세요. (예: 내일 오후 3시 치과)"
+          }
+        }
+      }
+    },
     "予定の名前・場所・メモから探せます。" : {
       "localizations" : {
         "en" : {
@@ -1044,6 +1188,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정을 만드는 화면에서 전날 저녁·1시간 전·10분 전 등 받을 알림을 바로 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 넣기"
           }
         }
       }
@@ -1124,6 +1284,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "광복절"
+          }
+        }
+      }
+    },
+    "入れる予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 일정"
           }
         }
       }
@@ -1860,6 +2036,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복이 늘었어요"
+          }
+        }
+      }
+    },
+    "繰り返し：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복: %@"
           }
         }
       }
