@@ -1181,6 +1181,38 @@
         }
       }
     },
+    "ロープウェイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Car"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "케이블카"
+          }
+        }
+      }
+    },
+    "ロープウェイを選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Cars"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "케이블카를 고를 수 있어요"
+          }
+        }
+      }
+    },
     "・" : {
       "localizations" : {
         "en" : {
@@ -1268,6 +1300,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "삼일절"
+          }
+        }
+      }
+    },
+    "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now pick cable car as a way to get between plans and as a ride in a move."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정과 일정 사이의 이동 수단과 ‘이동’의 탈것에 케이블카를 더했어요."
           }
         }
       }
@@ -1448,6 +1496,38 @@
         }
       }
     },
+    "例：1番のりば" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Platform 1"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 1번 승강장"
+          }
+        }
+      }
+    },
+    "例：箱根ロープウェイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Hakone Ropeway"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 하코네 로프웨이"
+          }
+        }
+      }
+    },
     "元日" : {
       "localizations" : {
         "en" : {
@@ -1524,6 +1604,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "넣을 일정"
+          }
+        }
+      }
+    },
+    "出発地（例：早雲山駅）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departure (e.g. Sounzan Station)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발지(예: 소운잔역)"
+          }
+        }
+      }
+    },
+    "到着地（例：大涌谷駅）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrival (e.g. Owakudani Station)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착지(예: 오와쿠다니역)"
           }
         }
       }

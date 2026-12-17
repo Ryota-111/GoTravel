@@ -130,6 +130,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "旅行の予定の時間帯を変えると、その日のほかの予定も同じ時間帯にするか選べます。時刻の数字はそのままです。")),
                 Item(icon: "slider.horizontal.3", title: String(localized: "ダイジェストのコマの明るさと色を変えられます"),
                      detail: String(localized: "旅のダイジェストで、コマの「編集」から明るさ・コントラスト・あざやかさを変えられます。iPhone で撮った動画が白く飛びすぎていたのも直しました。")),
+                Item(icon: "cablecar.fill", title: String(localized: "ロープウェイを選べます"),
+                     detail: String(localized: "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。")),
                 Item(icon: "bell.badge", title: String(localized: "作るときに通知を選べます"),
                      detail: String(localized: "予定を作る画面で、前日の夜・1時間前・10分前など、鳴らす通知をその場で選べるようになりました。")),
                 Item(icon: "repeat", title: String(localized: "繰り返しが増えました"),

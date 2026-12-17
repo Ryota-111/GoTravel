@@ -16,6 +16,8 @@ enum TransportMode: String, CaseIterable, Identifiable {
     case taxi
     case plane
     case ship
+    /// ロープウェイ・ゴンドラ（4.4。ご要望から）。古い版は知らない値なので、手段を選んでいない＋で出る
+    case ropeway
 
     var id: String { rawValue }
 
@@ -28,6 +30,7 @@ enum TransportMode: String, CaseIterable, Identifiable {
         case .taxi: return String(localized: "タクシー")
         case .plane: return String(localized: "飛行機")
         case .ship: return String(localized: "船")
+        case .ropeway: return String(localized: "ロープウェイ")
         }
     }
 
@@ -40,6 +43,7 @@ enum TransportMode: String, CaseIterable, Identifiable {
         case .taxi: return "car.side.fill"
         case .plane: return "airplane"
         case .ship: return "ferry.fill"
+        case .ropeway: return "cablecar.fill"
         }
     }
 

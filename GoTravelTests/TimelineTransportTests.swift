@@ -65,4 +65,19 @@ struct TimelineTransportTests {
         #expect(bus.timelineTransportMode == .bus)
         #expect(!bus.showsPlainTimelineLine)
     }
+
+    @Test("ロープウェイ（4.4）を選べ、移動の予定にもでき、予約の種類にはならない")
+    func ropeway() {
+        #expect(TransportMode.allCases.contains(.ropeway))
+        #expect(TransportMode(storedValue: "ropeway") == .ropeway)
+        #expect(Reservation.Kind(transportMode: .ropeway) == nil)
+
+        var gondola = ScheduleItem(time: date(10), title: "早雲山 → 大涌谷", endTime: date(10, 10))
+        gondola.move = ScheduleMove(mode: .ropeway, from: MovePlace(name: "早雲山"), to: MovePlace(name: "大涌谷"))
+        #expect(gondola.timelineTransportMode == .ropeway)
+
+        var lunch = ScheduleItem(time: date(11), title: "昼ごはん")
+        lunch.transportToNext = TransportMode.ropeway.rawValue
+        #expect(lunch.timelineTransportMode == .ropeway)
+    }
 }
