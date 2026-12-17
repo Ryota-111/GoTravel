@@ -24,7 +24,27 @@ final class DiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
     /// 取っておく数の上限（送れないまま溜まり続けないように）
     private let maxPending = 5
 
-    private override init() {}
+    private let defaults: UserDefaults
+    private let isEnabled: () -> Bool
+    private let send: (String) async -> Bool
+
+    /// 送っている最中か。送るのは一度に1つの流れだけにする（4.4）
+    @MainActor private var isFlushing = false
+    /// 送っている最中に増えた分があり、終わったらもう一回りする
+    @MainActor private var needsAnotherPass = false
+
+    private override convenience init() {
+        self.init(defaults: .standard, isEnabled: { DiagnosticsReporter.isEnabled },
+                  send: { await FeedbackService.shared.submitDiagnostic($0) })
+    }
+
+    /// テストでは、取っておく場所と送り先を差し替える
+    init(defaults: UserDefaults, isEnabled: @escaping () -> Bool, send: @escaping (String) async -> Bool) {
+        self.defaults = defaults
+        self.isEnabled = isEnabled
+        self.send = send
+        super.init()
+    }
 
     /// 起動時に1回呼ぶ。MetricKit に登録し、前に送れなかった分を送り直す
     func start() {
@@ -36,41 +56,58 @@ final class DiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         let texts = payloads.compactMap { DiagnosticsSummary.diagnostics(fromJSON: $0.jsonRepresentation()) }
-        enqueue(texts)
+        Task { await enqueue(texts) }
     }
 
     func didReceive(_ payloads: [MXMetricPayload]) {
         let texts = payloads.compactMap { DiagnosticsSummary.exits(fromJSON: $0.jsonRepresentation()) }
-        enqueue(texts)
+        Task { await enqueue(texts) }
     }
 
     // MARK: 送る
 
     /// MetricKit を通さずに、アプリが自分で気づいたことを送る（3.8。データを開けなかったときなど）
     func report(_ text: String) {
-        enqueue([text])
+        Task { await enqueue([text]) }
     }
 
-    private func enqueue(_ texts: [String]) {
-        guard Self.isEnabled, !texts.isEmpty else { return }
-        var pending = UserDefaults.standard.stringArray(forKey: pendingKey) ?? []
+    /// 取っておく文に足して送る。足すのも送るのもメインスレッドで順に行う
+    @MainActor
+    func enqueue(_ texts: [String]) async {
+        guard isEnabled(), !texts.isEmpty else { return }
+        var pending = defaults.stringArray(forKey: pendingKey) ?? []
         pending.append(contentsOf: texts)
-        UserDefaults.standard.set(Array(pending.suffix(maxPending)), forKey: pendingKey)
-        Task { await flush() }
+        defaults.set(Array(pending.suffix(maxPending)), forKey: pendingKey)
+        await flush()
     }
 
-    /// 取っておいた文を順に送る。送れたものだけ消す
+    /// 取っておいた文を順に送る。送れたものだけ消す。
+    ///
+    /// **同時に2つの流れで送らない（4.4）。** 以前は起動時の送り直しと、MetricKit から届いた分の送信が
+    /// 同時に走ることがあり、どちらも同じ1通目を送って、開発者に同じ記録が2通ずつ届いていた。
+    /// 送っている間に増えた分も上書きで消していた。送っている最中に呼ばれたら、終わってからもう一回りする
+    @MainActor
     func flush() async {
-        guard Self.isEnabled else {
+        guard isEnabled() else {
             // オフにしたら、取っておいた分も捨てる
-            UserDefaults.standard.removeObject(forKey: pendingKey)
+            defaults.removeObject(forKey: pendingKey)
             return
         }
-        var pending = UserDefaults.standard.stringArray(forKey: pendingKey) ?? []
-        while let text = pending.first {
-            guard await FeedbackService.shared.submitDiagnostic(text) else { break }
-            pending.removeFirst()
-            UserDefaults.standard.set(pending, forKey: pendingKey)
+        guard !isFlushing else {
+            needsAnotherPass = true
+            return
         }
+        isFlushing = true
+        defer { isFlushing = false }
+        repeat {
+            needsAnotherPass = false
+            // 送るたびに読み直す（送っている間に足された分を消さないように）
+            while let text = (defaults.stringArray(forKey: pendingKey) ?? []).first {
+                guard await send(text) else { return }
+                var pending = defaults.stringArray(forKey: pendingKey) ?? []
+                if let index = pending.firstIndex(of: text) { pending.remove(at: index) }
+                defaults.set(pending, forKey: pendingKey)
+            }
+        } while needsAnotherPass
     }
 }

@@ -101,4 +101,14 @@ struct ThemeContrastTests {
         let title = c.scheme == .dark ? theme.accent2 : theme.accent1
         #expect(ThemePreset.contrastRatio(title, top) >= 3.0)
     }
+
+    @Test("カレンダーの下の一覧で、白や黒の旅行のアイコンが面の上で見える（4.4）", arguments: cases)
+    private func whiteAndBlackTripMarks(_ c: Case) {
+        let theme = ThemePreset(type: c.type)
+        let surface = theme.elevatedSurface(for: c.scheme)
+        for color in [Color.white, Color.black, Color(white: 0.95), Color(white: 0.1)] {
+            let mark = ThemePreset.readableTintEitherWay(color, on: surface)
+            #expect(ThemePreset.contrastRatio(mark, surface) >= 3.0, "\(c.type) \(c.scheme)")
+        }
+    }
 }

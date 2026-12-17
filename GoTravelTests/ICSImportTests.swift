@@ -168,7 +168,7 @@ struct ICSImportTests {
         #expect(calendar.component(.hour, from: try #require(plan.time)) == 19)
     }
 
-    @Test("Travory に無い繰り返しは1回目だけ入れて知らせる。終わった繰り返しは繰り返さない")
+    @Test("毎日は繰り返す。Travory に無い繰り返しは1回目だけ入れて知らせる。終わった繰り返しは繰り返さない")
     func unsupportedAndEndedRecurrence() throws {
         let now = try #require(ICSParser.date("20261021", params: [:])?.date)
         let events = ICSParser.parse(ics("""
@@ -194,9 +194,10 @@ struct ICSImportTests {
         END:VEVENT
         """))
         let candidates = ICSImportRule.candidates(from: events, now: now, calendar: calendar)
+        // 毎日は 4.4 から Travory でも繰り返せる
         let walk = try #require(candidates.first { $0.plan.title == "散歩" })
-        #expect(walk.plan.recurrence == .none)
-        #expect(walk.notes.first?.contains("毎日") == true)
+        #expect(walk.plan.recurrence == .daily)
+        #expect(walk.notes.isEmpty)
         let yoga = try #require(candidates.first { $0.plan.title == "ヨガ" })
         #expect(yoga.plan.recurrence == .none)
         #expect(!yoga.notes.isEmpty)
@@ -262,5 +263,13 @@ struct ICSImportTests {
         #expect(item.location == "那覇空港")
         #expect(item.url == "https://example.com")
         #expect(events.first { $0.summary == "沖縄旅行" }?.isAllDay == true)
+    }
+
+    @Test("月〜金の繰り返しは平日、INTERVAL は間隔として入れる")
+    func weekdaysAndInterval() {
+        #expect(ICSImportRule.parseRRule("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR").recurrence == .weekdays)
+        #expect(ICSImportRule.parseRRule("FREQ=WEEKLY;INTERVAL=2").recurrence == PlanRecurrence(unit: .week, interval: 2))
+        #expect(ICSImportRule.parseRRule("FREQ=MONTHLY;INTERVAL=3").recurrence?.rawValue == "monthly:3")
+        #expect(ICSImportRule.parseRRule("FREQ=WEEKLY;BYDAY=MO,WE").recurrence == nil)
     }
 }

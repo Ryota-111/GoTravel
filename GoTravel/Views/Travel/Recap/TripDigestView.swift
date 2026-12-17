@@ -1620,7 +1620,7 @@ private struct DigestPreviewSheet: View {
                 .disabled(current == nil)
                 .accessibilityLabel("このコマのあとに写真を足す")
                 actionButton(String(localized: "選び直す"), systemImage: "photo.on.rectangle") { swapping = true }
-                actionButton(String(localized: "トリミング"), systemImage: "crop") { trimming = true }
+                actionButton(String(localized: "編集"), systemImage: "slider.horizontal.3") { trimming = true }
                 actionButton(String(localized: "外す"), systemImage: "eye.slash") {
                     if let current { onExclude(current) }
                 }

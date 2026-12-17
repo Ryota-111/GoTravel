@@ -30,6 +30,30 @@
         }
       }
     },
+    "${applicationName}で予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add a plan in ${applicationName}",
+              "Add an event in ${applicationName}",
+              "New plan in ${applicationName}"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 일정 넣기",
+              "${applicationName}에 일정 추가",
+              "${applicationName}에서 일정 추가"
+            ]
+          }
+        }
+      }
+    },
     "${applicationName}で今日の予定" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {

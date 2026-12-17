@@ -54,6 +54,7 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>comgooglemaps</string>
+		<string>nmap</string>
 	</array>
 </dict>
 </plist>

@@ -391,7 +391,7 @@ enum TripDigestComposer {
 
     nonisolated static func frameImage(_ source: CIImage, edit: DigestClipEdit, look: DigestLook,
                                        motion: Double, canvas: CGSize) -> CIImage {
-        let filled = fill(rotated(standardRange(source), turns: edit.turns), zoom: edit.zoom * motion,
+        let filled = fill(rotated(edit.adjusted(standardRange(source)), turns: edit.turns), zoom: edit.zoom * motion,
                           focus: CGPoint(x: edit.focusX, y: edit.focusY), canvas: canvas)
         // 色味には画面の大きさで切ってから渡す（光もれ・ほこりは絵の大きさから位置を決める）
         let rect = CGRect(origin: .zero, size: canvas)
@@ -451,9 +451,7 @@ enum TripDigestComposer {
             start = range.start
             reader = try AVAssetReader(asset: asset)
             reader.timeRange = range
-            output = AVAssetReaderTrackOutput(track: track, outputSettings: [
-                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
-            ])
+            output = AVAssetReaderTrackOutput(track: track, outputSettings: TripDigestComposer.videoReadSettings)
             output.alwaysCopiesSampleData = false
             reader.add(output)
             guard reader.startReading() else { throw ComposeError.failed }
@@ -485,6 +483,22 @@ enum TripDigestComposer {
             if reader.status == .reading { reader.cancelReading() }
         }
     }
+
+    /// 動画のコマの読み方。**HDR の動画（iPhone で撮った HLG・Dolby Vision）は、iOS にふつうの明るさへ直させる**（4.4）。
+    ///
+    /// 以前は色の指定をせずに読み、HDR のまま自前で明るさを収めていた（`standardRange`）。
+    /// それだと基準の白が真っ白（254）まで持ち上がり、それより明るい空や雲が全部白に張りついて
+    /// 「ダイジェストに入れると真っ白くなり過ぎる」とご報告があった。トリミングの画面の絵（AVAssetImageGenerator）は
+    /// iOS が直した明るさなので、見ていた絵と出来上がりも食い違っていた。
+    /// iOS の直し方（写真アプリが HDR をふつうの動画にするときと同じ）に揃えると、明るいところも見分けが残る
+    static let videoReadSettings: [String: Any] = [
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        AVVideoColorPropertiesKey: [
+            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+        ],
+    ]
 
     fileprivate static func orientation(of t: CGAffineTransform) -> CGImagePropertyOrientation {
         switch (t.a, t.b, t.c, t.d) {

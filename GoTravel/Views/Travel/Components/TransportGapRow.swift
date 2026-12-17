@@ -247,7 +247,7 @@ struct TransportRailSegment: View {
                 .stroke(lineColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 5]))
                 .frame(width: 3)
                 .frame(maxHeight: .infinity)
-        case .plane, .ship:
+        case .plane, .ship, .ropeway:
             VerticalLine()
                 .stroke(lineColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [5, 4]))
                 .frame(width: 3)

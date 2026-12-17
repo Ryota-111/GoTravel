@@ -23,6 +23,636 @@
     " " : {
 
     },
+    "${text}を予定に入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ${text} as a plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${text}을(를) 일정에 넣기"
+          }
+        }
+      }
+    },
+    "%@ %@に「%@」を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%3$@” — %1$@, %2$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@에 ‘%3$@’ 일정을 넣었어요."
+          }
+        }
+      }
+    },
+    "%@として合計に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts as %@ in the total. "
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합계에 %@(으)로 들어가요. "
+          }
+        }
+      }
+    },
+    "%@に「%@」を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%2$@” — %1$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에 ‘%2$@’ 일정을 넣었어요."
+          }
+        }
+      }
+    },
+    "%@の映像" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 영상"
+          }
+        }
+      }
+    },
+    "%@の時間帯で入っている予定が%lld件あります。変える場合も、時刻の数字はそのままです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans in %1$@ time: %2$lld. If you change them, their times stay as entered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 시간대로 들어 있는 일정이 %2$lld개 있어요. 바꿔도 시각 숫자는 그대로예요."
+          }
+        }
+      }
+    },
+    "%@を%@にしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved %1$@ to %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@을(를) %2$@(으)로 옮겼어요"
+          }
+        }
+      }
+    },
+    "%@（振替）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Observed)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (대체)"
+          }
+        }
+      }
+    },
+    "1日の時間割で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day Timeline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 시간표로 보기"
+          }
+        }
+      }
+    },
+    "1時間早くする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Hour Earlier"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1시간 앞당기기"
+          }
+        }
+      }
+    },
+    "1時間遅くする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Hour Later"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1시간 미루기"
+          }
+        }
+      }
+    },
+    "1行ですぐ予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a plan in one line"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 줄로 바로 일정 넣기"
+          }
+        }
+      }
+    },
+    "1行で予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add in One Line"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 줄로 일정 넣기"
+          }
+        }
+      }
+    },
+    "AI と一緒に旅程を作る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan your itinerary with AI"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI와 함께 일정 만들기"
+          }
+        }
+      }
+    },
+    "ChatGPT などに送り、返ってきた旅程を「文章を入力する」に貼って読み取る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send it to ChatGPT or similar, paste the reply into Type the text, and read it"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 등에 보내고, 돌아온 일정을 「글 입력하기」에 붙여 넣어 읽기"
+          }
+        }
+      }
+    },
+    "NAVER Map" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도"
+          }
+        }
+      }
+    },
+    "NAVER Map では、電車やバスでの経路を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map shows routes by subway and bus."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도에서는 지하철·버스 경로를 보여 줘요."
+          }
+        }
+      }
+    },
+    "NAVER Map で案内" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigate in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도로 길 안내"
+          }
+        }
+      }
+    },
+    "NAVER Map で経路案内できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directions in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도로 길 안내를 할 수 있어요"
+          }
+        }
+      }
+    },
+    "NAVER Map で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도에서 보기"
+          }
+        }
+      }
+    },
+    "NAVER Map のアプリが入っていないため、App Store を開きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map isn't installed, so the App Store will open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도 앱이 설치되어 있지 않아 App Store를 열어요."
+          }
+        }
+      }
+    },
+    "Travory でできること" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What You Can Do with Travory"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory로 할 수 있는 것"
+          }
+        }
+      }
+    },
+    "Travory を開いて、1行で予定を入れる画面を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Travory so you can add a plan in one line."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory를 열어 한 줄로 일정을 넣는 화면을 보여 줘요."
+          }
+        }
+      }
+    },
+    "Travory を開いてサインインしてから使ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travory and sign in first."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory를 열어 로그인한 뒤에 사용해 주세요."
+          }
+        }
+      }
+    },
+    "iPhone の設定で Travory の通知がオフになっています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications for Travory are turned off in iPhone Settings."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 설정에서 Travory 알림이 꺼져 있어요."
+          }
+        }
+      }
+    },
+    "planType.daily" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
+          }
+        }
+      }
+    },
+    "recurrence.daily" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "毎日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일"
+          }
+        }
+      }
+    },
+    "recurrence.everyDays" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %lld days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld日ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일마다"
+          }
+        }
+      }
+    },
+    "recurrence.everyMonths" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %lld months"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lldか月ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개월마다"
+          }
+        }
+      }
+    },
+    "recurrence.everyWeeks" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %lld weeks"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld週ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld주마다"
+          }
+        }
+      }
+    },
+    "recurrence.everyYears" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %lld years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld年ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld년마다"
+          }
+        }
+      }
+    },
+    "recurrence.monthly" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "毎月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월"
+          }
+        }
+      }
+    },
+    "recurrence.weekdays" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekdays"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "平日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평일"
+          }
+        }
+      }
+    },
+    "recurrence.weekly" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "毎週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주"
+          }
+        }
+      }
+    },
+    "recurrence.yearly" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "毎年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년"
+          }
+        }
+      }
+    },
     "　　ターミナル %@" : {
       "localizations" : {
         "en" : {
@@ -167,6 +797,358 @@
         }
       }
     },
+    "「%@」は見つかりませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results for “%@”"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "「カメラロールから自動追加」で、撮った場所からまとめて入れることもできる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add from camera roll fills it in at once from where the photos were taken"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「카메라 롤에서 자동 추가」로 찍은 장소에서 한꺼번에 넣을 수도 있어요"
+          }
+        }
+      }
+    },
+    "「カレンダー」で日にちを押すと、その日の予定が下に出る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a date in Calendar to see that day's plans below"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「캘린더」에서 날짜를 누르면 그날의 일정이 아래에 나오기"
+          }
+        }
+      }
+    },
+    "「コピーしたリンクから」「スクリーンショットから」でも入れられる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also add From a copied link or From a screenshot"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「복사한 링크에서」「스크린샷에서」로도 넣을 수 있어요"
+          }
+        }
+      }
+    },
+    "「コードを送る」で、LINE などで共有コードを送る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Send Code to send the share code by message"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「코드 보내기」로 카카오톡 등에 공유 코드를 보내기"
+          }
+        }
+      }
+    },
+    "「リプレイを見る」で、1年のふり返りを流す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Watch Replay to look back on the year"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「리플레이 보기」로 1년을 돌아보기"
+          }
+        }
+      }
+    },
+    "「予約メール・画像から取り込む」で、メールの文を貼り付けて「読み取る」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Import from Booking Emails or Images, paste the email and tap Read"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「예약 메일·이미지에서 가져오기」에서 메일 내용을 붙여 넣고 「읽기」를 누르기"
+          }
+        }
+      }
+    },
+    "「割り勘」に一緒に行く人を足すと、「精算」に誰が誰にいくら払うかが出る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add people under Split, and Settle Up shows who pays whom and how much"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「더치페이」에 함께 가는 사람을 더하면 「정산」에 누가 누구에게 얼마를 낼지 나오기"
+          }
+        }
+      }
+    },
+    "「地図」で、その日の予定を順番に見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Map to see the day's plans in order"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「지도」에서 그날의 일정을 순서대로 보기"
+          }
+        }
+      }
+    },
+    "「場所保存」の＋から「地図で探す」を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Saved Places, tap + and choose Find on Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「장소 저장」의 +에서 「지도에서 찾기」를 고르기"
+          }
+        }
+      }
+    },
+    "「思い出」の「旅の思い出をつくる」で、写真コラージュ・旅行ポスター・旅行日記を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Memories, under Make Travel Memories, choose Photo Collage, Travel Poster or Travel Journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「추억」의 「여행의 추억 만들기」에서 사진 콜라주·여행 포스터·여행 일기를 고르기"
+          }
+        }
+      }
+    },
+    "「思い出」のアルバムにある地図を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the map in your Memories albums"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「추억」의 앨범에 있는 지도를 열기"
+          }
+        }
+      }
+    },
+    "「思い出」の右上の「旅の記録」を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Travel Record at the top right of Memories"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「추억」 오른쪽 위의 「여행 기록」을 열기"
+          }
+        }
+      }
+    },
+    "「思い出」の旅のダイジェストで旅行を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a trip under Travel Digest in Memories"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「추억」의 여행 다이제스트에서 여행을 고르기"
+          }
+        }
+      }
+    },
+    "「支出を足す」で金額と払った人を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Add Expense and enter the amount and who paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「지출 추가」로 금액과 낸 사람을 넣기"
+          }
+        }
+      }
+    },
+    "「明日15時 歯医者」のように1行で入れると、日付と時刻を読み取って予定にします。アクションボタンにも割り当てられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter one line like “Dentist tomorrow 3pm” and Travory reads the date and time to make a plan. You can also assign it to the Action button."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘내일 오후 3시 치과’처럼 한 줄로 넣으면 날짜와 시간을 읽어 일정으로 만들어요. 액션 버튼에도 지정할 수 있어요."
+          }
+        }
+      }
+    },
+    "「明日15時 歯医者」のように1行で打つか話すと、日付と時刻を読み取って予定にします。設定のアクションボタンで「ショートカット」から Travory の「予定を入れる」を選ぶと、押すだけで入れられます。コントロールセンターにも置けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or say a line like “Dentist tomorrow 3pm” and Travory reads the date and time to make a plan. In Settings, choose Shortcut for the Action button and pick Travory’s Add Plan to add plans with one press. You can also put it in Control Center."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘내일 오후 3시 치과’처럼 한 줄로 입력하거나 말하면 날짜와 시간을 읽어 일정으로 만들어요. 설정의 액션 버튼에서 ‘단축어’를 고르고 Travory의 ‘일정 넣기’를 선택하면 누르기만 해도 넣을 수 있어요. 제어 센터에도 둘 수 있어요."
+          }
+        }
+      }
+    },
+    "「明日15時 歯医者」のように1行で打つと、日付と時刻を読み取って予定にします。アクションボタンからも入れられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type one line like \"Dentist tomorrow 3pm\" and the date and time are read into a plan. You can also add from the Action button."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「내일 오후 3시 치과」처럼 한 줄로 쓰면 날짜와 시간을 읽어 일정으로 만듭니다. 동작 버튼으로도 넣을 수 있습니다."
+          }
+        }
+      }
+    },
+    "「明日15時 歯医者」のように打ち、「保存」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type something like \"Dentist tomorrow 3pm\" and tap Save"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「내일 오후 3시 치과」처럼 쓰고 「저장」을 누르기"
+          }
+        }
+      }
+    },
+    "「計画」の「旅行計画」の右の＋を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Plans, tap the + next to Trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「계획」의 「여행 계획」 오른쪽 +를 누르기"
+          }
+        }
+      }
+    },
+    "「追加」から予定を足す（時刻・場所・費用・メモ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Add to add a plan (time, place, cost, notes)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「추가」로 일정을 더하기(시간·장소·비용·메모)"
+          }
+        }
+      }
+    },
+    "〜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~"
+          }
+        }
+      }
+    },
     "〜 %@" : {
       "localizations" : {
         "en" : {
@@ -179,6 +1161,678 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~ %@"
+          }
+        }
+      }
+    },
+    "〜%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld"
+          }
+        }
+      }
+    },
+    "あざやかさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채도"
+          }
+        }
+      }
+    },
+    "お金" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돈"
+          }
+        }
+      }
+    },
+    "こどもの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Children's Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어린이날"
+          }
+        }
+      }
+    },
+    "この予定だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only This Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 일정만"
+          }
+        }
+      }
+    },
+    "この日のほかの予定も%@の時間帯にしますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the day’s other plans to %@ time too?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이날의 다른 일정도 %@ 시간대로 바꿀까요?"
+          }
+        }
+      }
+    },
+    "これから" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로"
+          }
+        }
+      }
+    },
+    "これからの予定はありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Upcoming Plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로의 일정이 없어요"
+          }
+        }
+      }
+    },
+    "どんな予定ですか？\n例：明日15時 歯医者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s the plan?\nFor example: Dentist tomorrow 3pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 일정인가요?\n예: 내일 오후 3시 치과"
+          }
+        }
+      }
+    },
+    "ほかにできることを見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what else you can do"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기능 보기"
+          }
+        }
+      }
+    },
+    "ほかの予定も変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the Others Too"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 일정도 바꾸기"
+          }
+        }
+      }
+    },
+    "みどりの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greenery Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹색의 날"
+          }
+        }
+      }
+    },
+    "みんなで計画する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan together"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 계획하기"
+          }
+        }
+      }
+    },
+    "アクションボタンで予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Plans with the Action Button"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "액션 버튼으로 일정 넣기"
+          }
+        }
+      }
+    },
+    "アクションボタンやコントロールセンターに Travory の「予定を入れる」を置くと、すぐ開ける" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put Travory's Add Plan on the Action button or in Control Center to open it right away"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동작 버튼이나 제어 센터에 Travory의 「일정 넣기」를 두면 바로 열 수 있어요"
+          }
+        }
+      }
+    },
+    "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The screen you see when you open the app is all new. “Travory” appears as if written with a pen, and a plane takes off trailing a contrail. Your home screen shows up as soon as the plane flies off."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 열 때 나오는 화면을 새로 만들었어요. 펜으로 쓰듯 ‘Travory’가 나타나고, 비행기가 비행운을 그리며 날아올라요. 비행기가 지나가면 바로 홈 화면이 나와요."
+          }
+        }
+      }
+    },
+    "アメリカの祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United States"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 공휴일"
+          }
+        }
+      }
+    },
+    "カレンダーからすぐ予定を作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Plans Quickly from the Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 바로 일정을 만들 수 있어요"
+          }
+        }
+      }
+    },
+    "カレンダーで予定を探せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Your Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 일정을 찾을 수 있어요"
+          }
+        }
+      }
+    },
+    "カレンダーで予定を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See plans on the calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 일정 보기"
+          }
+        }
+      }
+    },
+    "カレンダーに祝日が出ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays on the Calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에 공휴일이 나와요"
+          }
+        }
+      }
+    },
+    "カレンダーの右上の虫めがねから、予定の名前・場所・メモや旅行の行き先で探せます。押すと、その日へ移ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the magnifying glass at the top right of the calendar to find plans by name, place, or note, or trips by destination. Tap a result to jump to that day."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 돋보기에서 일정 이름·장소·메모나 여행지로 찾을 수 있어요. 누르면 그날로 이동해요."
+          }
+        }
+      }
+    },
+    "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。長押ししたまま上下になぞると、なぞった長さで作れます。予定を長押しして動かすと時刻や日を変えられ、下の端を動かすと長さを変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Week Timeline or Day Timeline from the view switcher at the top right of the calendar to see your plans laid out by time. Tap an open slot to add a plan at that time, or touch and hold, then drag up or down to set how long it lasts. Touch and hold a plan and drag it to change its time or day, or drag its bottom edge to change how long it lasts."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 보기 전환에서 ‘주’나 ‘하루’를 고르면 일정이 시간 눈금에 길이대로 나란히 나와요. 빈 시간을 누르면 그 시각으로 일정을 만들 수 있어요. 길게 누른 채 위아래로 끌면 끈 길이만큼 만들어요. 일정을 길게 눌러 움직이면 시각이나 날짜를 바꿀 수 있고, 아래쪽 끝을 움직이면 길이를 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "カレンダーの右上の＋で、1行で入れる画面を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + at the top right of Calendar to open the one-line screen"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 +로 한 줄 입력 화면을 열기"
+          }
+        }
+      }
+    },
+    "カレンダーの＋を押すと、名前と日時だけを入れる画面が開きます。名前を打って改行を押せば、それで保存できます。前に作った予定の名前を打つと候補が出て、同じ時刻やタグで入れられます。場所やメモは「場所やメモも入れる」から続けて入れられます。あわせて、予定の種類の「日常」を「予定」という名前にしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + on the calendar to open a screen with just the name, date, and time. Type a name and press Return to save. Start typing the name of a plan you've made before to see suggestions with the same time and tags. Add places and notes from Add Places and Notes. The “Everyday” plan type is now called “Event.”"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더의 ＋를 누르면 이름과 날짜·시간만 넣는 화면이 열려요. 이름을 쓰고 줄바꿈을 누르면 바로 저장돼요. 전에 만든 일정의 이름을 쓰면 후보가 나와 같은 시간과 태그로 넣을 수 있어요. 장소나 메모는 ‘장소와 메모도 넣기’에서 이어서 넣을 수 있어요. 일정 종류의 ‘일상’은 ‘일정’이라는 이름으로 바꿨어요."
+          }
+        }
+      }
+    },
+    "キング牧師記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martin Luther King Jr. Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마틴 루서 킹 데이"
+          }
+        }
+      }
+    },
+    "クリスマス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Christmas Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크리스마스"
+          }
+        }
+      }
+    },
+    "コマの「編集」で、トリミングや明るさを直せる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Edit on a clip to trim it or adjust the light"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컷의 「편집」에서 자르기나 밝기를 고칠 수 있어요"
+          }
+        }
+      }
+    },
+    "コロンブス・デー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columbus Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜럼버스 데이"
+          }
+        }
+      }
+    },
+    "コントラスト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrast"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대비"
+          }
+        }
+      }
+    },
+    "ジューンティーンス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juneteenth"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준틴스"
+          }
+        }
+      }
+    },
+    "スポーツの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스포츠의 날"
+          }
+        }
+      }
+    },
+    "タグ：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그: %@"
+          }
+        }
+      }
+    },
+    "ダイジェストのコマの明るさと色を変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust Brightness and Color in Digests"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이제스트 장면의 밝기와 색을 바꿀 수 있어요"
+          }
+        }
+      }
+    },
+    "ネットにつながると、映像で見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to the internet to watch the video"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터넷에 연결하면 영상으로 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "ハングルの日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangul Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한글날"
+          }
+        }
+      }
+    },
+    "フィルム・シネマなどの色味は、動画を作る画面の「色味」で全体にかけられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks like Film or Cinema can be applied to the whole video under “Color look” on the create screen."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필름·시네마 같은 색감은 동영상을 만드는 화면의 ‘색감’에서 전체에 적용할 수 있어요."
+          }
+        }
+      }
+    },
+    "プロフィールの「経路案内のアプリ」で NAVER Map を選べます。韓国の旅行で、電車やバスの経路をそのまま見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now choose NAVER Map under “Directions App” in your profile, handy for subway and bus routes when traveling in Korea."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필의 ‘길 안내 앱’에서 네이버 지도를 고를 수 있어요. 한국 여행에서 지하철·버스 경로를 바로 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "ホテルや飛行機の予約確認メールを貼り付けると、日時や場所を読み取って予約と日程に入れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste a hotel or flight confirmation email, and the dates, times and places are read into your bookings and itinerary."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호텔이나 항공권 예약 확인 메일을 붙여 넣으면 날짜·시간·장소를 읽어 예약과 일정에 넣습니다."
+          }
+        }
+      }
+    },
+    "レートを入れると、%@に直して合計に入ります。両替したときのレートを入れてください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a rate to convert to %@ and include it in the total. Use the rate you got when exchanging money."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환율을 입력하면 %@(으)로 바꿔 합계에 넣어요. 환전했을 때의 환율을 입력해 주세요."
+          }
+        }
+      }
+    },
+    "ロープウェイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Car"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "케이블카"
+          }
+        }
+      }
+    },
+    "ロープウェイを選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Cars"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "케이블카를 고를 수 있어요"
           }
         }
       }
@@ -254,6 +1908,2374 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ".ics 파일인지 확인하고 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "一緒に行く人やペース、したいことを選ぶと、AI へのお願いの文を作ります。AI が返した旅程を貼ると、そのまま日程に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose who's going, your pace and what you'd like to do, and Travory writes a request for an AI. Paste the plan it sends back and it goes straight into your itinerary."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 가는 사람·페이스·하고 싶은 것을 고르면 AI에게 보낼 부탁 글을 만듭니다. AI가 돌려준 일정을 붙여 넣으면 그대로 일정에 들어갑니다."
+          }
+        }
+      }
+    },
+    "一緒に行く人・ペース・したいことを選び、お願いの文をコピーする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose who's going, your pace and what to do, then copy the request"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 가는 사람·페이스·하고 싶은 것을 고르고 부탁 글을 복사하기"
+          }
+        }
+      }
+    },
+    "三・一節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Independence Movement Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삼일절"
+          }
+        }
+      }
+    },
+    "上で「持ち物」「お土産」「やりたいこと」「メモ」を切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between Packing, Souvenirs, Things to do and Notes at the top"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위에서 「준비물」「기념품」「하고 싶은 것」「메모」를 바꾸기"
+          }
+        }
+      }
+    },
+    "下の見本を押して形を変え、「書き出す」で保存する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a style below to change the layout, then save with Export"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 견본을 눌러 모양을 바꾸고 「내보내기」로 저장하기"
+          }
+        }
+      }
+    },
+    "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now pick cable car as a way to get between plans and as a ride in a move."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정과 일정 사이의 이동 수단과 ‘이동’의 탈것에 케이블카를 더했어요."
+          }
+        }
+      }
+    },
+    "予定の名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름"
+          }
+        }
+      }
+    },
+    "予定の名前も入れてください。\n例：明日15時 歯医者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please include a name for the plan.\nFor example: Dentist tomorrow 3pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름도 넣어 주세요.\n예: 내일 오후 3시 치과"
+          }
+        }
+      }
+    },
+    "予定の名前・場所・メモから探せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by plan name, place, or note."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 이름·장소·메모로 찾을 수 있어요."
+          }
+        }
+      }
+    },
+    "予定の時間帯をまとめて変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Time Zones Together"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 시간대를 한꺼번에 바꿀 수 있어요"
+          }
+        }
+      }
+    },
+    "予定の繰り返しに、毎日・平日（月〜金）・毎年を足しました。「2週ごと」「3か月ごと」のように間隔も選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans can now repeat daily, on weekdays (Monday to Friday), or yearly, and you can set an interval such as every 2 weeks or every 3 months."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 반복에 매일·평일(월~금)·매년을 추가했어요. ‘2주마다’, ‘3개월마다’처럼 간격도 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "予定の間の＋で、電車や徒歩などの移動手段を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the + between plans to choose train, walking and more"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 사이의 +로 전철·도보 등 이동 수단을 고르기"
+          }
+        }
+      }
+    },
+    "予定を作る画面で、前日の夜・1時間前・10分前など、鳴らす通知をその場で選べるようになりました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When creating a plan, you can now choose its reminders right away, such as the evening before, 1 hour before, or 10 minutes before."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 만드는 화면에서 전날 저녁·1시간 전·10분 전 등 받을 알림을 바로 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "予定を入れました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan added."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 넣었어요."
+          }
+        }
+      }
+    },
+    "予定を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 넣기"
+          }
+        }
+      }
+    },
+    "予定を長押しして動かすと、時刻や日を変えられる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-press and drag a plan to change its time or day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정을 길게 눌러 옮기면 시간이나 날짜를 바꿀 수 있어요"
+          }
+        }
+      }
+    },
+    "予定・場所・旅行を探す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans, places, trips"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정·장소·여행 찾기"
+          }
+        }
+      }
+    },
+    "予約メールから取り込む" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import booking emails"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 메일에서 가져오기"
+          }
+        }
+      }
+    },
+    "体育の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health and Sports Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체육의 날"
+          }
+        }
+      }
+    },
+    "作るときに通知を選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Reminders as You Create"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들 때 알림을 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "使い方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to use"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용법"
+          }
+        }
+      }
+    },
+    "使う写真や動画を確かめて「作る」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the photos and videos, then tap Create"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓸 사진과 동영상을 확인하고 「만들기」를 누르기"
+          }
+        }
+      }
+    },
+    "使ったお金を記録し、予算と比べられます。外貨で払った分も円に直し、誰が誰にいくら払えばよいかも計算します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record what you spend and compare it with your budget. Foreign currency is converted too, and Travory works out who owes whom."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓴 돈을 기록하고 예산과 비교할 수 있습니다. 외화로 낸 것도 환산하고, 누가 누구에게 얼마를 내면 되는지도 계산합니다."
+          }
+        }
+      }
+    },
+    "例：1番のりば" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Platform 1"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 1번 승강장"
+          }
+        }
+      }
+    },
+    "例：箱根ロープウェイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Hakone Ropeway"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 하코네 로프웨이"
+          }
+        }
+      }
+    },
+    "元日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Year's Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신정"
+          }
+        }
+      }
+    },
+    "光復節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberation Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "광복절"
+          }
+        }
+      }
+    },
+    "入れた予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣은 일정"
+          }
+        }
+      }
+    },
+    "入れた予定を取り消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo Added Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣은 일정 취소"
+          }
+        }
+      }
+    },
+    "入れる予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 일정"
+          }
+        }
+      }
+    },
+    "共有コードを送るだけで、一緒に行く人と同じ計画を見たり直したりできます。アプリが無い人も、ウェブのページで見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just send a share code, and everyone going can see and edit the same plan. People without the app can view it on a web page."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 코드만 보내면 함께 가는 사람과 같은 계획을 보고 고칠 수 있습니다. 앱이 없는 사람도 웹 페이지로 볼 수 있습니다."
+          }
+        }
+      }
+    },
+    "出発地（例：早雲山駅）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departure (e.g. Sounzan Station)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발지(예: 소운잔역)"
+          }
+        }
+      }
+    },
+    "到着地（例：大涌谷駅）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrival (e.g. Owakudani Station)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착지(예: 오와쿠다니역)"
+          }
+        }
+      }
+    },
+    "前に作った予定と同じ内容で入れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills in the same details as a plan you made before"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전에 만든 일정과 같은 내용으로 넣어요"
+          }
+        }
+      }
+    },
+    "前の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 날"
+          }
+        }
+      }
+    },
+    "前の日へ移す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Previous Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전날로 옮기기"
+          }
+        }
+      }
+    },
+    "前の週" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 주"
+          }
+        }
+      }
+    },
+    "労働者の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노동절"
+          }
+        }
+      }
+    },
+    "勤労感謝の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Thanksgiving Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근로감사의 날"
+          }
+        }
+      }
+    },
+    "即位の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthronement Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즉위의 날"
+          }
+        }
+      }
+    },
+    "即位礼正殿の儀の行われる日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthronement Ceremony Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즉위 예식의 날"
+          }
+        }
+      }
+    },
+    "取り消しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소했어요"
+          }
+        }
+      }
+    },
+    "受け取った人は「計画」の「共有に参加」でコードを入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person enters the code in Join a Share on Plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 사람은 「계획」의 「공유에 참여」에서 코드를 넣기"
+          }
+        }
+      }
+    },
+    "右上の地図のボタンで、保存した場所を地図で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the map button at the top right to see saved places on a map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위의 지도 버튼으로 저장한 장소를 지도에서 보기"
+          }
+        }
+      }
+    },
+    "右上の表示の切り替えで「週の時間割で見る」「1日の時間割で見る」を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the view switcher at the top right to choose Week Timeline or Day Timeline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위의 보기 전환에서 「주 시간표로 보기」「하루 시간표로 보기」를 고르기"
+          }
+        }
+      }
+    },
+    "同じ数のものを全部出すようにしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ties Now Show Everything"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 수는 모두 보여 줘요"
+          }
+        }
+      }
+    },
+    "名前を入れてください" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 넣어 주세요"
+          }
+        }
+      }
+    },
+    "名前・行き先・日にちを入れるだけで、旅行の計画ができます。出発が近づくと、日ごとの天気も出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name, destination and dates, and your trip is ready. As the day gets closer, the weather for each day appears too."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름·여행지·날짜만 넣으면 여행 계획이 만들어집니다. 출발이 다가오면 날마다의 날씨도 나옵니다."
+          }
+        }
+      }
+    },
+    "名前・行き先・日にちを順に入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the name, destination and dates in turn"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름·여행지·날짜를 차례로 넣기"
+          }
+        }
+      }
+    },
+    "国民の休日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citizens' Holiday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국민의 휴일"
+          }
+        }
+      }
+    },
+    "場所と思い出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places and memories"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소와 추억"
+          }
+        }
+      }
+    },
+    "場所やメモも入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Places and Notes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소와 메모도 넣기"
+          }
+        }
+      }
+    },
+    "大統領の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presidents' Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대통령의 날"
+          }
+        }
+      }
+    },
+    "天皇誕生日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emperor's Birthday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일왕 탄생일"
+          }
+        }
+      }
+    },
+    "山の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mountain Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "산의 날"
+          }
+        }
+      }
+    },
+    "左右にめくると、ほかの機能を見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe left or right to see other features"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좌우로 넘기면 다른 기능을 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "年末のリプレイのランキングや旅に出た月、「記録」の画面の「いちばん」で、数が同じものが並んだときに1つだけになっていたのを、全部出すようにしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the year-end replay rankings, your busiest month, and the Top section of the Record screen, ties used to show only one item. Now all of them show."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연말 리플레이의 랭킹, 여행을 떠난 달, ‘기록’ 화면의 ‘1위’에서 같은 수가 여러 개일 때 하나만 나오던 것을 모두 나오게 했어요."
+          }
+        }
+      }
+    },
+    "建国記念の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Foundation Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건국기념일"
+          }
+        }
+      }
+    },
+    "思い出の1枚と旅行日記" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keepsakes and travel journals"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추억의 한 장과 여행 일기"
+          }
+        }
+      }
+    },
+    "感謝祭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanksgiving Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추수감사절"
+          }
+        }
+      }
+    },
+    "憲法記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constitution Memorial Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "헌법기념일"
+          }
+        }
+      }
+    },
+    "成人の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming of Age Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성인의 날"
+          }
+        }
+      }
+    },
+    "戦没将兵追悼記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorial Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리얼 데이"
+          }
+        }
+      }
+    },
+    "押すと、この日のカレンダーへ移ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to go to this day in the calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 이날의 캘린더로 이동해요"
+          }
+        }
+      }
+    },
+    "押すと、この日を1日で見ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to view this day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 이날을 하루로 봐요"
+          }
+        }
+      }
+    },
+    "持ち物、お土産、やりたいこと、メモを旅行ごとにまとめられます。お土産は渡す人ごとに分けられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep packing, souvenirs, things to do and notes for each trip. Souvenirs can be grouped by who they're for."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비물·기념품·하고 싶은 것·메모를 여행마다 정리할 수 있습니다. 기념품은 줄 사람별로 나눌 수 있습니다."
+          }
+        }
+      }
+    },
+    "持ち物・お土産のリスト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packing and souvenir lists"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비물·기념품 리스트"
+          }
+        }
+      }
+    },
+    "振替休日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitute Holiday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대체공휴일"
+          }
+        }
+      }
+    },
+    "支出も外貨で入れられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Expenses in Foreign Currencies"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출도 외화로 입력할 수 있어요"
+          }
+        }
+      }
+    },
+    "敬老の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respect for the Aged Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로의 날"
+          }
+        }
+      }
+    },
+    "文化の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culture Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문화의 날"
+          }
+        }
+      }
+    },
+    "新しい予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 일정"
+          }
+        }
+      }
+    },
+    "旅に出た回数や行った都道府県、使った金額をまとめて見られます。年末には1年のふり返りを流します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how many trips you took, where you went and what you spent. At the end of the year, watch your year in review."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 횟수, 다녀온 곳, 쓴 금액을 한눈에 볼 수 있습니다. 연말에는 1년을 돌아보는 리플레이를 보여 줍니다."
+          }
+        }
+      }
+    },
+    "旅のダイジェストで、コマの「編集」から明るさ・コントラスト・あざやかさを変えられます。iPhone で撮った動画が白く飛びすぎていたのも直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When editing a digest clip, you can now change its brightness, contrast, and saturation. Videos shot on iPhone no longer look washed out."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 다이제스트에서 장면의 ‘편집’으로 밝기·대비·채도를 바꿀 수 있어요. iPhone으로 찍은 동영상이 너무 하얗게 날아가던 문제도 고쳤어요."
+          }
+        }
+      }
+    },
+    "旅の写真から、コラージュやポスター、旅行日記を作れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn your trip photos into a collage, a poster or a travel journal."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 사진으로 콜라주, 포스터, 여행 일기를 만들 수 있습니다."
+          }
+        }
+      }
+    },
+    "旅の記録と年末のリプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel record and year-end replay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 기록과 연말 리플레이"
+          }
+        }
+      }
+    },
+    "旅行がカレンダーに帯で出ます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips Appear as Bands"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행이 캘린더에 띠로 나와요"
+          }
+        }
+      }
+    },
+    "旅行の予定の時間帯を変えると、その日のほかの予定も同じ時間帯にするか選べます。時刻の数字はそのままです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you change a trip plan’s time zone, you can choose to move the day’s other plans to the same time zone. Their times stay as entered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정의 시간대를 바꾸면, 그날의 다른 일정도 같은 시간대로 바꿀지 고를 수 있어요. 시각 숫자는 그대로예요."
+          }
+        }
+      }
+    },
+    "旅行の計画から思い出まで、映像で使い方を紹介しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From planning to memories, short videos show how it all works"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 계획부터 추억까지, 영상으로 사용법을 소개해요"
+          }
+        }
+      }
+    },
+    "旅行の計画を作る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 계획 만들기"
+          }
+        }
+      }
+    },
+    "旅行は帯で、ふだんの予定や記念日も一緒に並びます。週や1日の時間割でも見られ、予定を長押しして動かせます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips show as bands, alongside everyday plans and anniversaries. Switch to a week or day timeline, and long-press a plan to move it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행은 띠로, 평소 일정과 기념일도 함께 나옵니다. 주나 하루 시간표로도 볼 수 있고, 일정을 길게 눌러 옮길 수 있습니다."
+          }
+        }
+      }
+    },
+    "旅行を選ぶと、その旅行の写真がはめ込まれる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a trip and its photos are placed in"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 고르면 그 여행의 사진이 들어가요"
+          }
+        }
+      }
+    },
+    "旅行を開き、「リスト」を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a trip and choose Lists"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 열고 「리스트」를 고르기"
+          }
+        }
+      }
+    },
+    "旅行を開き、「予約確認」の「予約を追加」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a trip and tap Add Booking in Bookings"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 열고 「예약 확인」의 「예약 추가」를 누르기"
+          }
+        }
+      }
+    },
+    "旅行を開き、「日程」で Day を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a trip and pick a day in Itinerary"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 열고 「일정」에서 Day를 고르기"
+          }
+        }
+      }
+    },
+    "旅行を開き、「費用」を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a trip and choose Costs"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 열고 「비용」을 고르기"
+          }
+        }
+      }
+    },
+    "旅行を開き、右上の人のマークを押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a trip and tap the people icon at the top right"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행을 열고 오른쪽 위의 사람 마크를 누르기"
+          }
+        }
+      }
+    },
+    "旅行中に撮った写真と動画から、日程の場所の名前が入った短い動画を作ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes a short video from the photos and videos you took, with the names of the places on your itinerary."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 중에 찍은 사진과 동영상으로, 일정의 장소 이름이 들어간 짧은 동영상을 만듭니다."
+          }
+        }
+      }
+    },
+    "旅行全体か1日分を選び、「この範囲で作る」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the whole trip or a single day, then tap Create with This Range"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 전체나 하루를 고르고 「이 범위로 만들기」를 누르기"
+          }
+        }
+      }
+    },
+    "日ごとに予定を時刻の順に並べます。予定と予定の間に移動手段を入れたり、地図で順番に見たりできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans for each day are lined up by time. Add how you'll get between them, and see them in order on a map."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날마다 일정을 시간 순으로 나열합니다. 일정 사이에 이동 수단을 넣거나, 지도에서 순서대로 볼 수 있습니다."
+          }
+        }
+      }
+    },
+    "日付: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜: %@"
+          }
+        }
+      }
+    },
+    "日付・時刻・繰り返しを、そのまま文の中に書けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write the date, time, and repeat right in the line."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜·시간·반복을 문장 안에 그대로 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "日本の祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일본 공휴일"
+          }
+        }
+      }
+    },
+    "日程に予定を並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay out your itinerary"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정에 계획 나열하기"
+          }
+        }
+      }
+    },
+    "日程の「追加」から「AI と一緒に作る」を押す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Itinerary, tap Add, then Plan with AI"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 「추가」에서 「AI와 함께 만들기」를 누르기"
+          }
+        }
+      }
+    },
+    "旧正月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seollal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설날"
+          }
+        }
+      }
+    },
+    "明るさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brightness"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기"
+          }
+        }
+      }
+    },
+    "明るさ・色" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light & Color"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기·색"
+          }
+        }
+      }
+    },
+    "明日15時 歯医者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentist tomorrow 3pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 오후 3시 치과"
+          }
+        }
+      }
+    },
+    "映像で、実際の使い方を見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how each feature works in a short video"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상으로 실제 사용법을 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "映像で使い方を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch how to use it"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상으로 사용법 보기"
+          }
+        }
+      }
+    },
+    "映像で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상으로 보기"
+          }
+        }
+      }
+    },
+    "春分の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vernal Equinox Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "춘분의 날"
+          }
+        }
+      }
+    },
+    "昭和の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showa Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쇼와의 날"
+          }
+        }
+      }
+    },
+    "月のカレンダーで、旅行の初日から最終日までを1本の帯でつなぎました。月を見るだけで、いつからいつまで旅行かが分かります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the month view, each trip is joined from its first day to its last, so you can see at a glance when you are away."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월 캘린더에서 여행의 첫날부터 마지막 날까지를 하나의 띠로 이었어요. 달을 보기만 해도 언제부터 언제까지 여행인지 알 수 있어요."
+          }
+        }
+      }
+    },
+    "月曜から金曜まで繰り返します。完了にすると、次の平日の分が自動で作られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats Monday through Friday. When marked done, the next weekday's plan is created automatically."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월요일부터 금요일까지 반복해요. 완료로 하면 다음 평일 일정이 자동으로 만들어져요."
+          }
+        }
+      }
+    },
+    "次の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 날"
+          }
+        }
+      }
+    },
+    "次の日へ移す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Next Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 날로 옮기기"
+          }
+        }
+      }
+    },
+    "次の週" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주"
+          }
+        }
+      }
+    },
+    "毎年くり返して、あと何日かを数えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats every year and counts down the days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 반복하며 며칠 남았는지 세요"
+          }
+        }
+      }
+    },
+    "毎週月曜 朝7時 ジョギング" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jogging every Monday 7am"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주 월요일 아침 7시 조깅"
+          }
+        }
+      }
+    },
+    "気になるお店や景色を保存して、地図で見られます。コピーしたリンクやスクリーンショットからも入れられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save shops and views that catch your eye and see them on a map. You can add them from a copied link or a screenshot too."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마음에 드는 가게나 풍경을 저장하고 지도에서 볼 수 있습니다. 복사한 링크나 스크린샷으로도 넣을 수 있습니다."
+          }
+        }
+      }
+    },
+    "気になる機能を押してください。左右にめくると、ほかの機能も続けて見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a feature you're curious about. Swipe left or right to keep watching the others."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "궁금한 기능을 눌러 보세요. 좌우로 넘기면 다른 기능도 이어서 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "海の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marine Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바다의 날"
+          }
+        }
+      }
+    },
+    "独立記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Independence Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "독립기념일"
+          }
+        }
+      }
+    },
+    "祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일"
+          }
+        }
+      }
+    },
+    "祝日の名前を出し、祝日と日曜の日付を赤くしました。カレンダーの題名を押した一覧の「祝日」で、日本・韓国・アメリカの祝日から選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holiday names are shown, and holidays and Sundays are marked in red. Choose Japan, South Korea, or the United States under Holidays in the list that opens when you tap the calendar's title."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일 이름을 보여 주고, 공휴일과 일요일 날짜를 빨갛게 했어요. 캘린더 제목을 누르면 나오는 목록의 ‘공휴일’에서 한국·일본·미국 공휴일 중에서 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "祝日の名前を出し、祝日と日曜の日付を赤くします。祝日は端末の中で計算しています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows holiday names and marks holidays and Sundays in red. Holidays are calculated on your device."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공휴일 이름을 보여 주고, 공휴일과 일요일 날짜를 빨갛게 표시해요. 공휴일은 기기 안에서 계산해요."
+          }
+        }
+      }
+    },
+    "秋分の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autumnal Equinox Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추분의 날"
+          }
+        }
+      }
+    },
+    "秋夕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuseok"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추석"
+          }
+        }
+      }
+    },
+    "繰り返しが増えました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Repeat Options"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복이 늘었어요"
+          }
+        }
+      }
+    },
+    "繰り返し：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복: %@"
+          }
+        }
+      }
+    },
+    "行きたい場所を保存する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save places you want to go"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 장소 저장하기"
+          }
+        }
+      }
+    },
+    "行く日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start date"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가는 날"
+          }
+        }
+      }
+    },
+    "行った都道府県を、写真で塗っていく地図です。世界地図や韓国・アメリカの地図もあります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A map you fill in with photos from the places you've been. There are world, Japan, Korea and US maps."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다녀온 곳을 사진으로 칠해 가는 지도입니다. 세계 지도와 한국·일본·미국 지도도 있습니다."
+          }
+        }
+      }
+    },
+    "表示しない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Show"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 안 함"
+          }
+        }
+      }
+    },
+    "表紙の写真を選んで保存する（あとからでも変えられる）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a cover photo and save (you can change it later)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표지 사진을 골라 저장하기(나중에 바꿀 수도 있어요)"
+          }
+        }
+      }
+    },
+    "計画を立てる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planning"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획 세우기"
+          }
+        }
+      }
+    },
+    "詳しく入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Details"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자세히 넣기"
+          }
+        }
+      }
+    },
+    "読み取った内容を確かめて保存する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check what was read and save"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 내용을 확인하고 저장하기"
+          }
+        }
+      }
+    },
+    "費用と割り勘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs and splitting"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용과 더치페이"
+          }
+        }
+      }
+    },
+    "費用の画面の「支出を足す」で、金額の右の「円」を押すと通貨を選べます。ドルやウォンで払った金額をそのまま入れると、旅行のレートで円に直して合計に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Add Expense on the Costs screen, tap the currency next to the amount to choose one. Enter what you paid in dollars or won as is, and it is converted at your trip's rate and added to the total."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면의 ‘지출 추가’에서 금액 오른쪽의 통화를 누르면 고를 수 있어요. 달러나 원으로 낸 금액을 그대로 입력하면 여행 환율로 바꿔 합계에 넣어요."
+          }
+        }
+      }
+    },
+    "起動の画面を新しくしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A New Opening Animation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작 화면을 새로 만들었어요"
+          }
+        }
+      }
+    },
+    "退役軍人の日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veterans Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재향군인의 날"
+          }
+        }
+      }
+    },
+    "通知：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림: %@"
+          }
+        }
+      }
+    },
+    "週と1日の時間割で見られます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week and Day Timelines"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주와 하루 시간표로 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "週の時間割で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week Timeline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 시간표로 보기"
+          }
+        }
+      }
+    },
+    "過ぎた予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 일정"
+          }
+        }
+      }
+    },
+    "都道府県を押して、そこで撮った写真を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a region and choose photos you took there"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지역을 누르고 그곳에서 찍은 사진을 고르기"
+          }
+        }
+      }
+    },
+    "釈迦誕生日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buddha's Birthday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부처님 오신 날"
+          }
+        }
+      }
+    },
+    "金曜 19時〜21時 飲み会" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinner Friday 7pm-9pm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금요일 저녁 7시~9시 회식"
+          }
+        }
+      }
+    },
+    "開天節" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Foundation Day (Korea)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개천절"
+          }
+        }
+      }
+    },
+    "間隔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간격"
+          }
+        }
+      }
+    },
+    "間隔を短くする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter Interval"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간격 줄이기"
+          }
+        }
+      }
+    },
+    "間隔を長くする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longer Interval"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간격 늘리기"
+          }
+        }
+      }
+    },
+    "韓国の祝日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "South Korea"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한국 공휴일"
+          }
+        }
+      }
+    },
+    "項目を足し、用意できたらチェックする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add items and check them off when ready"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목을 더하고, 준비되면 체크하기"
+          }
+        }
+      }
+    },
+    "顕忠日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorial Day (Korea)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현충일"
           }
         }
       }

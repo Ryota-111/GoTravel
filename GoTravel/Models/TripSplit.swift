@@ -76,7 +76,7 @@ struct TripCompanion: Codable, Equatable, Identifiable {
 struct TripExpense: Codable, Equatable, Identifiable {
     var id: String = UUID().uuidString
     var title: String
-    /// 円
+    /// 旅行の通貨（ふだんは円）での金額。外貨で入れたときは、外貨にレートを掛けたもの（レートが無ければ 0）
     var amount: Double
     var date: Date
     /// 払った人。nil なら決まっていない（精算に入れない）
@@ -91,8 +91,17 @@ struct TripExpense: Codable, Equatable, Identifiable {
     var note: String?
     /// もう払ってあるか（旅行の前に買ったチケットなど。`ScheduleItem.prepaid` と同じ。4.2）
     var prepaid: Bool?
+    /// 外貨で入れたときの元の金額とレート（4.4。ご要望から）。予定・予約の `foreignCost` と同じ。
+    /// `amount` はこれを旅行の通貨に直したもの。古い版はこの欄を知らず、`amount` だけを使う
+    var foreignCost: ForeignCost?
 
     var settles: Bool { isSettlement == true }
+
+    /// 外貨の元から、旅行の通貨での金額を入れ直す。レートが無ければ 0（合計に入れず、レートが無いと出す）
+    mutating func refreshAmount(in base: String) {
+        guard let foreignCost else { return }
+        amount = foreignCost.baseAmount(in: base) ?? 0
+    }
 
     /// 精算の受け渡しを済ませた記録
     static func settlement(from: String, to: String, amount: Double, date: Date) -> TripExpense {

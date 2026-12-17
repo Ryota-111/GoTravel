@@ -109,6 +109,41 @@ struct WhatsNew: Identifiable {
 
     private static let all: [WhatsNew] = [
         // 4.1 からは英語でも出すので、文言は String(localized:) にして Localizable.xcstrings に英語の訳を入れる
+        WhatsNew(
+            version: "4.4",
+            items: [
+                Item(icon: "dollarsign.circle", title: String(localized: "支出も外貨で入れられます"),
+                     detail: String(localized: "費用の画面の「支出を足す」で、金額の右の「円」を押すと通貨を選べます。ドルやウォンで払った金額をそのまま入れると、旅行のレートで円に直して合計に入ります。")),
+                Item(icon: "airplane", title: String(localized: "旅行がカレンダーに帯で出ます"),
+                     detail: String(localized: "月のカレンダーで、旅行の初日から最終日までを1本の帯でつなぎました。月を見るだけで、いつからいつまで旅行かが分かります。")),
+                Item(icon: "calendar.day.timeline.left", title: String(localized: "週と1日の時間割で見られます"),
+                     detail: String(localized: "カレンダーの右上の表示の切り替えから「週」や「1日」を選ぶと、予定が時刻の目盛りに長さどおりに並びます。空いている時間を押すと、その時刻で予定を作れます。長押ししたまま上下になぞると、なぞった長さで作れます。予定を長押しして動かすと時刻や日を変えられ、下の端を動かすと長さを変えられます。")),
+                Item(icon: "flag", title: String(localized: "カレンダーに祝日が出ます"),
+                     detail: String(localized: "祝日の名前を出し、祝日と日曜の日付を赤くしました。カレンダーの題名を押した一覧の「祝日」で、日本・韓国・アメリカの祝日から選べます。")),
+                Item(icon: "magnifyingglass", title: String(localized: "カレンダーで予定を探せます"),
+                     detail: String(localized: "カレンダーの右上の虫めがねから、予定の名前・場所・メモや旅行の行き先で探せます。押すと、その日へ移ります。")),
+                Item(icon: "plus.circle", title: String(localized: "カレンダーからすぐ予定を作れます"),
+                     detail: String(localized: "カレンダーの＋を押すと、名前と日時だけを入れる画面が開きます。名前を打って改行を押せば、それで保存できます。前に作った予定の名前を打つと候補が出て、同じ時刻やタグで入れられます。場所やメモは「場所やメモも入れる」から続けて入れられます。あわせて、予定の種類の「日常」を「予定」という名前にしました。")),
+                Item(icon: "button.programmable", title: String(localized: "アクションボタンで予定を入れる"),
+                     detail: String(localized: "「明日15時 歯医者」のように1行で打つか話すと、日付と時刻を読み取って予定にします。設定のアクションボタンで「ショートカット」から Travory の「予定を入れる」を選ぶと、押すだけで入れられます。コントロールセンターにも置けます。")),
+                Item(icon: "globe", title: String(localized: "予定の時間帯をまとめて変えられます"),
+                     detail: String(localized: "旅行の予定の時間帯を変えると、その日のほかの予定も同じ時間帯にするか選べます。時刻の数字はそのままです。")),
+                Item(icon: "slider.horizontal.3", title: String(localized: "ダイジェストのコマの明るさと色を変えられます"),
+                     detail: String(localized: "旅のダイジェストで、コマの「編集」から明るさ・コントラスト・あざやかさを変えられます。iPhone で撮った動画が白く飛びすぎていたのも直しました。")),
+                Item(icon: "cablecar.fill", title: String(localized: "ロープウェイを選べます"),
+                     detail: String(localized: "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。")),
+                Item(icon: "map", title: String(localized: "NAVER Map で経路案内できます"),
+                     detail: String(localized: "プロフィールの「経路案内のアプリ」で NAVER Map を選べます。韓国の旅行で、電車やバスの経路をそのまま見られます。")),
+                Item(icon: "bell.badge", title: String(localized: "作るときに通知を選べます"),
+                     detail: String(localized: "予定を作る画面で、前日の夜・1時間前・10分前など、鳴らす通知をその場で選べるようになりました。")),
+                Item(icon: "repeat", title: String(localized: "繰り返しが増えました"),
+                     detail: String(localized: "予定の繰り返しに、毎日・平日（月〜金）・毎年を足しました。「2週ごと」「3か月ごと」のように間隔も選べます。")),
+                Item(icon: "airplane.departure", title: String(localized: "起動の画面を新しくしました"),
+                     detail: String(localized: "アプリを開いたときの画面を作り直しました。ペンで書くように「Travory」が出て、飛行機が飛行機雲を引いて飛び立ちます。飛行機が抜けたら、すぐにホームが出ます。")),
+                Item(icon: "list.number", title: String(localized: "同じ数のものを全部出すようにしました"),
+                     detail: String(localized: "年末のリプレイのランキングや旅に出た月、「記録」の画面の「いちばん」で、数が同じものが並んだときに1つだけになっていたのを、全部出すようにしました。")),
+            ]
+        ),
         // 4.3 を飛ばして入れた人にも届くよう、4.3 の項目も並べる（4.0.1 と同じ）
         WhatsNew(
             version: "4.3.1",

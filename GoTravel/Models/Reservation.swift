@@ -309,7 +309,7 @@ extension Reservation.Kind {
         case .train: self = .train
         case .bus: self = .bus
         case .ship: self = .ferry
-        case .car, .taxi, .walk: return nil
+        case .car, .taxi, .walk, .ropeway: return nil
         }
     }
 

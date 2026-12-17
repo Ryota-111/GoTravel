@@ -82,7 +82,7 @@ struct ScheduleMoveFields: View {
     @State private var searching: Target?
 
     /// 移動に選べる乗り物。徒歩もあるが、いちばん後ろ
-    private static let modes: [TransportMode] = [.train, .bus, .plane, .ship, .car, .taxi, .walk]
+    private static let modes: [TransportMode] = [.train, .bus, .plane, .ship, .ropeway, .car, .taxi, .walk]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -209,6 +209,7 @@ struct ScheduleMoveFields: View {
         case .plane: return String(localized: "出発地（例：羽田空港）")
         case .bus: return String(localized: "出発地（例：大阪梅田）")
         case .ship: return String(localized: "出発地（例：神戸港）")
+        case .ropeway: return String(localized: "出発地（例：早雲山駅）")
         default: return String(localized: "出発地（例：京都駅）")
         }
     }
@@ -218,6 +219,7 @@ struct ScheduleMoveFields: View {
         case .plane: return String(localized: "到着地（例：那覇空港）")
         case .bus: return String(localized: "到着地（例：清水寺）")
         case .ship: return String(localized: "到着地（例：小豆島）")
+        case .ropeway: return String(localized: "到着地（例：大涌谷駅）")
         default: return String(localized: "到着地（例：嵐山）")
         }
     }
@@ -227,6 +229,7 @@ struct ScheduleMoveFields: View {
         case .plane: return String(localized: "例：ANA123")
         case .bus: return String(localized: "例：市バス 206系統")
         case .ship: return String(localized: "例：高速船 3便")
+        case .ropeway: return String(localized: "例：箱根ロープウェイ")
         case .train: return String(localized: "例：JR嵯峨野線・のぞみ21号")
         default: return String(localized: "例：〇〇タクシー")
         }
@@ -236,6 +239,7 @@ struct ScheduleMoveFields: View {
         switch input.mode {
         case .bus: return String(localized: "例：D2のりば")
         case .plane: return String(localized: "例：搭乗口 12")
+        case .ropeway: return String(localized: "例：1番のりば")
         default: return String(localized: "例：14番線")
         }
     }

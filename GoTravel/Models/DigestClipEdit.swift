@@ -1,6 +1,11 @@
 import CoreGraphics
 import Foundation
 import UIKit
+import CoreImage
+
+private extension Double {
+    func clamped(to range: ClosedRange<Double>) -> Double { Swift.min(Swift.max(self, range.lowerBound), range.upperBound) }
+}
 
 // MARK: - 旅のダイジェストの調整（3.2）
 //
@@ -26,6 +31,11 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     /// 右回りに何回 90° 回すか（3.9.1。ご要望から）。nil なら回さない。
     /// 回してからトリミングする（`focusX` などは回したあとの絵の上の位置）
     var quarterTurns: Int?
+    /// 明るさ・コントラスト・あざやかさ（4.4。ご要望から）。-1〜1、nil なら 0（そのまま）。
+    /// 写真や動画によって白く飛んだり暗すぎたりするのを、別のアプリを使わずにコマごとに直せるように
+    var brightness: Double?
+    var contrast: Double?
+    var saturation: Double?
 
     static let maxZoom: Double = 3
     /// 動画1コマの長さの範囲（秒）
@@ -35,8 +45,41 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     var isUncropped: Bool { zoom <= 1.0001 && abs(focusX - 0.5) < 0.0001 && abs(focusY - 0.5) < 0.0001 }
     /// 見え方（トリミングと動画の範囲）を変えていない。並べ替えは含めない
     var isUntrimmed: Bool { isUncropped && videoStart == nil && videoLength == nil && turns == 0 }
+    /// 明るさ・コントラスト・あざやかさを変えていない
+    var isUnadjusted: Bool { [brightness, contrast, saturation].allSatisfy { abs($0 ?? 0) < 0.005 } }
     /// 何も変えていない（覚えておく必要がない）
-    var isDefault: Bool { isUntrimmed && sortTime == nil }
+    var isDefault: Bool { isUntrimmed && isUnadjusted && sortTime == nil }
+
+    /// 明るさ・コントラスト・あざやかさをかける（色味より先に、HDR をふつうの明るさに収めたあとの絵に）。
+    /// 明るさは露出で ±1 段（白が白のまま足し算で灰色に浮かない）、コントラストは 0.6〜1.4 倍、
+    /// あざやかさは 0（白黒）〜2 倍
+    func adjusted(_ image: CIImage) -> CIImage {
+        guard !isUnadjusted else { return image }
+        var result = image
+        let ev = (brightness ?? 0).clamped(to: -1...1)
+        if abs(ev) >= 0.005 {
+            result = result.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: ev])
+        }
+        let c = (contrast ?? 0).clamped(to: -1...1), s = (saturation ?? 0).clamped(to: -1...1)
+        if abs(c) >= 0.005 || abs(s) >= 0.005 {
+            result = result.applyingFilter("CIColorControls", parameters: [
+                kCIInputContrastKey: 1 + 0.4 * c,
+                kCIInputSaturationKey: 1 + s,
+                kCIInputBrightnessKey: 0,
+            ])
+        }
+        // 明るくして 1 を超えたところは、色味をかける前に切っておく（色味のトーンカーブで飛ばないように）
+        return result.applyingFilter("CIColorClamp")
+    }
+
+    /// 明るさなどだけを元に戻したもの
+    func resettingAdjustments() -> DigestClipEdit {
+        var edit = self
+        edit.brightness = nil
+        edit.contrast = nil
+        edit.saturation = nil
+        return edit
+    }
 
     /// 右回りに回す回数（0〜3）
     var turns: Int { ((quarterTurns ?? 0) % 4 + 4) % 4 }

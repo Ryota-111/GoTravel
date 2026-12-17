@@ -651,7 +651,7 @@ extension WidgetSnapshot {
         snapshot.travelEndDate = Calendar.current.date(byAdding: .day, value: 5, to: Date())
         let calendar = Calendar.current
         snapshot.upcomingPlans = [
-            .init(id: "1", date: Date(), time: Date(), title: String(localized: "ジム"), subtitle: String(localized: "日常")),
+            .init(id: "1", date: Date(), time: Date(), title: String(localized: "ジム"), subtitle: String(localized: "planType.daily", defaultValue: "予定")),
             .init(id: "2", date: calendar.date(byAdding: .day, value: 1, to: Date()), time: nil, title: String(localized: "美術館へ"), subtitle: String(localized: "おでかけ"))
         ]
         snapshot.prefectureCount = 12

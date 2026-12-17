@@ -699,7 +699,9 @@ struct BudgetSummaryView: View {
 
     private func expenseRow(_ expense: TripExpense) -> LedgerRow {
         LedgerRow(id: expense.id, target: .expense(expense), title: expense.title.isEmpty ? String(localized: "支出") : expense.title,
-                  amount: expense.amount, isActual: true, budget: nil, foreignText: nil, missingRate: false,
+                  amount: expense.foreignCost?.rate == nil && expense.foreignCost != nil ? nil : expense.amount,
+                  isActual: true, budget: nil, foreignText: Self.foreignText(expense.foreignCost),
+                  missingRate: expense.foreignCost != nil && expense.foreignCost?.rate == nil,
                   note: expense.note,
                   paidBy: expense.paidBy ?? TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId),
                   splitWith: expense.splitWith, splitAmounts: expense.splitAmounts, prepaid: expense.prepaid == true)
@@ -913,6 +915,10 @@ struct BudgetSummaryView: View {
                 } else {
                     plan.split.expenses.append(expense)
                 }
+                // 外貨で入れたら、同じ旅行の同じ通貨をこのレートにそろえる（予定で入れたときと同じ。4.4）
+                if let foreign = expense.foreignCost, let rate = foreign.rate, !foreign.hasCustomRate {
+                    plan.setExchangeRate(rate, for: foreign.currencyCode)
+                }
             }
         }
     }
@@ -1040,7 +1046,8 @@ private struct CostSplitEditor: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
-    @State private var amountText = ""
+    /// 支出の金額。旅行の通貨でも外貨でも入れられる（4.4。ご要望から）
+    @State private var costInput = CostInput()
     /// 支出のメモ（4.0）
     @State private var note = ""
     @State private var date = Date()
@@ -1080,7 +1087,13 @@ private struct CostSplitEditor: View {
         }
     }
 
-    private var amount: Double? { CurrencyCatalog.parse(amountText).flatMap { $0 > 0 ? $0 : nil } }
+    /// 入れた金額（選んだ通貨で）
+    private var enteredAmount: Double? { costInput.amount.flatMap { $0 > 0 ? $0 : nil } }
+
+    /// 旅行の通貨での金額。外貨でレートが無ければ nil
+    private var amount: Double? { enteredAmount == nil ? nil : costInput.result.cost }
+
+    private var tripRates: [String: Double?] { plan.exchangeRates }
 
     /// 分ける元の金額
     private var total: Double? { isExpense ? amount : summary.amount }
@@ -1115,7 +1128,7 @@ private struct CostSplitEditor: View {
         return nil
     }
 
-    private var canSave: Bool { (!isExpense || amount != nil) && amountProblem == nil }
+    private var canSave: Bool { (!isExpense || enteredAmount != nil) && amountProblem == nil }
 
     var body: some View {
         NavigationStack {
@@ -1124,15 +1137,32 @@ private struct CostSplitEditor: View {
                     Section {
                         TextField("何に（水・お土産 など）", text: $title)
                         HStack {
-                            Text(CurrencyCatalog.symbol(of: plan.currencyCode)).foregroundColor(.secondary)
-                            TextField("金額", text: $amountText)
-                                .keyboardType(plan.usesYen ? .numberPad : .decimalPad)
+                            TextField("金額", text: $costInput.amountText)
+                                .keyboardType(CurrencyCatalog.fractionDigits(of: costInput.currencyCode) == 0 ? .numberPad : .decimalPad)
                                 .focused($amountFocused)
+                            currencyMenu
+                        }
+                        if costInput.isForeign {
+                            HStack(spacing: 8) {
+                                Text("1 \(costInput.currencyCode) =")
+                                TextField("レート", text: $costInput.rateText)
+                                    .keyboardType(.decimalPad)
+                                    .multilineTextAlignment(.trailing)
+                                Text(CurrencyCatalog.unitLabel(of: plan.currencyCode)).foregroundColor(.secondary)
+                            }
+                            Toggle("この支払いだけ別のレート",
+                                   isOn: Binding(get: { costInput.customRate },
+                                                 set: { costInput.setCustomRate($0, tripRates: tripRates) }))
                         }
                         DatePicker("日", selection: $date, displayedComponents: .date)
                         TextField("メモ（例：〇〇カード・現金・手数料込み）", text: $note)
                     } footer: {
-                        Text("予定にしない買い物や立て替えを入れます。日程には出ません。")
+                        VStack(alignment: .leading, spacing: 4) {
+                            if costInput.isForeign {
+                                Text(foreignNote)
+                            }
+                            Text("予定にしない買い物や立て替えを入れます。日程には出ません。")
+                        }
                     }
                 } else {
                     Section {
@@ -1234,6 +1264,48 @@ private struct CostSplitEditor: View {
         .presentationDetents(isExpense ? [.large] : [.medium, .large])
     }
 
+    /// 金額の右の通貨。押すと選べる（現地の通貨で払った支出を、そのまま入れられるように。4.4）
+    private var currencyMenu: some View {
+        Menu {
+            ForEach(CostInput.currencyChoices(base: plan.currencyCode, tripRates: tripRates), id: \.self) { code in
+                Button {
+                    costInput.select(code, tripRates: tripRates)
+                } label: {
+                    let title = "\(CurrencyCatalog.shortName(of: code))（\(code)）"
+                    if code == costInput.currencyCode {
+                        Label(title, systemImage: "checkmark")
+                    } else {
+                        Text(title)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(CurrencyCatalog.unitLabel(of: costInput.currencyCode))
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color.accentColor.opacity(0.12)))
+        }
+        .accessibilityLabel(Text("通貨：\(CurrencyCatalog.name(of: costInput.currencyCode))"))
+    }
+
+    /// 外貨で入れたときの、旅行の通貨に直した額とレートの説明
+    private var foreignNote: String {
+        let baseName = CurrencyCatalog.shortName(of: plan.currencyCode)
+        guard costInput.rate != nil else {
+            return String(localized: "レートを入れると、\(baseName)に直して合計に入ります。両替したときのレートを入れてください。")
+        }
+        let converted = amount.map { String(localized: "\(CurrencyCatalog.money($0, code: plan.currencyCode))として合計に入ります。") } ?? ""
+        if costInput.customRate {
+            return converted + String(localized: "この支払いだけ、このレートで\(baseName)に直します。")
+        }
+        return converted + String(localized: "この旅行の \(costInput.currencyCode) は、すべてこのレートで\(baseName)に直します。")
+    }
+
     private func choiceRow(_ label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
@@ -1307,7 +1379,7 @@ private struct CostSplitEditor: View {
             prepaid = reservation?.prepaid == true
         case .expense(let expense):
             title = expense.title
-            amountText = CurrencyCatalog.editingText(expense.amount)
+            costInput = CostInput(cost: expense.amount, foreign: expense.foreignCost, base: plan.currencyCode)
             note = expense.note ?? ""
             date = expense.date
             payer = expense.paidBy
@@ -1319,6 +1391,7 @@ private struct CostSplitEditor: View {
             let today = Date()
             date = plan.dayNumber(of: today) != nil ? today : plan.startDate
             payer = members.first { $0 == myUserId } ?? members.first
+            costInput = CostInput(cost: nil, foreign: nil, base: plan.currencyCode)
             amountFocused = true
         }
     }
@@ -1343,7 +1416,9 @@ private struct CostSplitEditor: View {
         case .expense(let expense):
             var updated = expense
             updated.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-            updated.amount = amount ?? expense.amount
+            // 外貨でレートが無ければ 0（合計に入れず、レートが無いと出す）
+            updated.amount = amount ?? 0
+            updated.foreignCost = costInput.result.foreign
             updated.date = date
             updated.paidBy = payer
             updated.splitWith = splitWith
@@ -1352,10 +1427,11 @@ private struct CostSplitEditor: View {
             updated.prepaid = prepaid ? true : nil
             onSave(.expense(updated))
         case .newExpense:
-            guard let amount else { return }
+            guard enteredAmount != nil else { return }
             onSave(.expense(TripExpense(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-                                        amount: amount, date: date, paidBy: payer, splitWith: splitWith,
-                                        splitAmounts: splitAmounts, note: trimmedNote, prepaid: prepaid ? true : nil)))
+                                        amount: amount ?? 0, date: date, paidBy: payer, splitWith: splitWith,
+                                        splitAmounts: splitAmounts, note: trimmedNote, prepaid: prepaid ? true : nil,
+                                        foreignCost: costInput.result.foreign)))
         }
         dismiss()
     }

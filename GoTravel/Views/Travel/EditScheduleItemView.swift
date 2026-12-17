@@ -38,6 +38,8 @@ struct EditScheduleItemView: View {
     @State private var endTime: Date
     @State private var linkURL: String
     @State private var showDeleteConfirmation = false
+    /// 時間帯を変えたとき、この日のほかの予定も変えるか聞く（4.4）
+    @State private var showsZoneFollowUp = false
     /// 「移動」の予定か（3.4）
     /// タイトルを一度でも書き換えたか（空の赤い枠は、書き換えてから出す）
     @State private var titleTouched = false
@@ -185,6 +187,13 @@ struct EditScheduleItemView: View {
 
                 saveButton
             }
+        }
+        .confirmationDialog(zoneFollowUpTitle, isPresented: $showsZoneFollowUp, titleVisibility: .visible) {
+            Button("ほかの予定も変える") { saveScheduleItem(changingOtherZones: true) }
+            Button("この予定だけ") { saveScheduleItem(changingOtherZones: false) }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text(zoneFollowUpMessage)
         }
         .alert("予定を削除しますか？", isPresented: $showDeleteConfirmation) {
             Button("キャンセル", role: .cancel) { }
@@ -646,11 +655,52 @@ struct EditScheduleItemView: View {
     }
 
     // MARK: - Actions
+    // MARK: - 時間帯を変えたとき（4.4）
+
+    /// 時間帯を変えたか。時刻のない予定や、同じ時計の言いかえ（日本と東京など）は変えたうちに入れない
+    private var changedZone: (from: TimeZone, to: TimeZone)? {
+        guard !isUndecided, !ScheduleClock.showsSameTime(item.timeZone, timeZone, at: time) else { return nil }
+        return (item.timeZone, timeZone)
+    }
+
+    /// 元の時間帯で入っている、この日のほかの予定
+    private var otherItemsInOldZone: [ScheduleItem] {
+        guard let change = changedZone else { return [] }
+        return currentPlan.scheduleItems(onDay: daySchedule.dayNumber, shownIn: change.from, except: item.id)
+    }
+
+    private func zoneName(_ zone: TimeZone) -> String {
+        ScheduleClock.isForeign(zone, at: time) ? ScheduleClock.cityName(of: zone) : ScheduleClock.referenceName
+    }
+
+    private var zoneFollowUpTitle: String {
+        guard let change = changedZone else { return "" }
+        return String(localized: "この日のほかの予定も\(zoneName(change.to))の時間帯にしますか？")
+    }
+
+    private var zoneFollowUpMessage: String {
+        guard let change = changedZone else { return "" }
+        return String(localized: "\(zoneName(change.from))の時間帯で入っている予定が\(otherItemsInOldZone.count)件あります。変える場合も、時刻の数字はそのままです。")
+    }
+
+    /// 保存。時間帯を変えていて、この日に元の時間帯の予定がほかにもあれば、先に変えるか聞く
     private func saveScheduleItem() {
+        if changedZone != nil, !otherItemsInOldZone.isEmpty {
+            showsZoneFollowUp = true
+            return
+        }
+        saveScheduleItem(changingOtherZones: false)
+    }
+
+    private func saveScheduleItem(changingOtherZones: Bool) {
         guard let userId = authVM.userId else { return }
 
         let updatedItem = createUpdatedItem()
         var updatedPlan = updatePlanWithItem(updatedItem)
+        if changingOtherZones, let change = changedZone {
+            updatedPlan = updatedPlan.changingZone(ofItemsOnDay: daySchedule.dayNumber, from: change.from, to: change.to,
+                                                   except: updatedItem.id)
+        }
         // 外貨のレートは旅行ごとに1つ（支払いだけのレートにしたものは除く）。この予定で入れたレートに、同じ通貨の費用をすべて揃える
         if let foreign = updatedItem.foreignCost, let rate = foreign.rate, !foreign.hasCustomRate {
             updatedPlan.setExchangeRate(rate, for: foreign.currencyCode)

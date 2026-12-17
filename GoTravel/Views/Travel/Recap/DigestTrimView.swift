@@ -20,7 +20,13 @@ struct DigestTrimView: View {
     /// 指を置いたときの位置と倍率（動かした分を足す元）
     @State private var dragStart: DigestClipEdit?
     @State private var pinchStart: Double?
+    /// 枠に出す絵（色味と明るさなどをかけたもの）
     @State private var source: UIImage?
+    /// 読んだままの絵（上を上にしただけ）。明るさなどを動かすたびに、ここから作り直す
+    @State private var raw: UIImage?
+    /// 上の切り替え：トリミングか、明るさ・色か（4.4）
+    @State private var mode: Mode = .crop
+    enum Mode: Hashable { case crop, adjust }
     @State private var video: AVAsset?
     /// 動画の使う範囲（帯の値）
     @State private var start: Double = 0
@@ -54,16 +60,27 @@ struct DigestTrimView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
-                 : String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。"))
-                .font(.footnote)
-                .foregroundColor(.white.opacity(0.65))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
+            Picker("編集", selection: $mode) {
+                Text("トリミング").tag(Mode.crop)
+                Text("明るさ・色").tag(Mode.adjust)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 24)
+            if mode == .crop {
+                Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
+                     : String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。"))
+                    .font(.footnote)
+                    .foregroundColor(.white.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
             cropFrame
                 .padding(.horizontal, 28)
                 .frame(maxHeight: .infinity)
-            if showsRange {
+            if mode == .adjust {
+                adjustPanel
+                    .padding(.horizontal, 24)
+            } else if showsRange {
                 rangeBar
                     .padding(.horizontal, 24)
             }
@@ -71,9 +88,14 @@ struct DigestTrimView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle("トリミング")
+        // 背景は黒なので、端末が明るい表示でも暗い表示の見た目にする（4.4）。
+        // しないと、上の切り替えの文字と題名が黒のままで、黒い背景に溶けて読めなかった（ご報告から）
+        .environment(\.colorScheme, .dark)
+        .navigationTitle("編集")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(Color.black, for: .navigationBar, .bottomBar)
+        .toolbarBackground(.visible, for: .navigationBar, .bottomBar)
+        .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
         .toolbar {
             ToolbarItem(placement: .bottomBar) {
                 Button("元に戻す") {
@@ -81,6 +103,10 @@ struct DigestTrimView: View {
                         // 並べ替えた位置は残す（ここで戻すのは見え方だけ）
                         var reset = DigestClipEdit()
                         reset.sortTime = edit.sortTime
+                        if mode == .adjust {
+                            // 明るさ・色の画面では、明るさなどだけを戻す
+                            reset = edit.resettingAdjustments()
+                        }
                         edit = reset
                         let range = reset.videoRange(duration: duration, length: clipSeconds)
                         start = range.start
@@ -88,7 +114,7 @@ struct DigestTrimView: View {
                         previewTime = start
                     }
                 }
-                .disabled(edit.isUntrimmed)
+                .disabled(mode == .adjust ? edit.isUnadjusted : edit.isUntrimmed)
             }
             ToolbarItem(placement: .bottomBar) {
                 // 横に撮った写真が縦に入っているときなどに（3.9.1。ご要望から）
@@ -110,6 +136,64 @@ struct DigestTrimView: View {
         }
         .task { await load() }
         .task(id: previewTime) { await showFrame(at: previewTime) }
+        .task(id: PreviewKey(image: raw, brightness: edit.brightness, contrast: edit.contrast,
+                             saturation: edit.saturation)) {
+            if let raw { source = styled(raw) }
+        }
+    }
+
+    /// 枠の絵を作り直すきっかけ（読んだ絵か、明るさなどが変わったとき）
+    private struct PreviewKey: Equatable {
+        let image: UIImage?
+        let brightness: Double?, contrast: Double?, saturation: Double?
+        static func == (a: Self, b: Self) -> Bool {
+            a.image === b.image && a.brightness == b.brightness && a.contrast == b.contrast && a.saturation == b.saturation
+        }
+    }
+
+    // MARK: 明るさ・色（4.4）
+
+    private var adjustPanel: some View {
+        VStack(spacing: 14) {
+            adjustRow(String(localized: "明るさ"), systemImage: "sun.max", value: $edit.brightness)
+            adjustRow(String(localized: "コントラスト"), systemImage: "circle.lefthalf.filled", value: $edit.contrast)
+            adjustRow(String(localized: "あざやかさ"), systemImage: "drop", value: $edit.saturation)
+            Text("フィルム・シネマなどの色味は、動画を作る画面の「色味」で全体にかけられます")
+                .font(.caption2)
+                .foregroundColor(.white.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// つまみ1本。真ん中が「そのまま」。名前を2回タップすると戻る
+    private func adjustRow(_ title: String, systemImage: String, value: Binding<Double?>) -> some View {
+        let current = value.wrappedValue ?? 0
+        return VStack(spacing: 4) {
+            HStack {
+                Label(title, systemImage: systemImage)
+                    .font(.footnote.weight(.semibold))
+                Spacer()
+                Text(Self.adjustText(current))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundColor(.white.opacity(abs(current) < 0.005 ? 0.5 : 1))
+            }
+            .foregroundColor(.white)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { value.wrappedValue = nil }
+            Slider(value: Binding(get: { current },
+                                  set: { value.wrappedValue = abs($0) < 0.02 ? nil : $0 }),
+                   in: -1...1)
+                .tint(.white)
+                .accessibilityLabel(title)
+                .accessibilityValue(Self.adjustText(current))
+        }
+    }
+
+    /// 「+20」「0」「-35」
+    static func adjustText(_ value: Double) -> String {
+        let n = Int((value * 100).rounded())
+        return n > 0 ? "+\(n)" : "\(n)"
     }
 
     // MARK: 枠
@@ -366,7 +450,7 @@ struct DigestTrimView: View {
                     continuation.resume(returning: image)
                 }
             }
-            if let image { source = styled(image) }
+            if let image { raw = Self.upright(image) }
         }
     }
 
@@ -401,7 +485,7 @@ struct DigestTrimView: View {
         generator.requestedTimeToleranceAfter = tolerance
         guard let frame = try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image,
               !Task.isCancelled else { return }
-        source = styled(UIImage(cgImage: frame))
+        raw = UIImage(cgImage: frame)
     }
 
     /// 向きを持つ絵（上が上でないもの）を、上が上の絵に描き直す
@@ -414,13 +498,14 @@ struct DigestTrimView: View {
         }
     }
 
-    /// 選んでいる色味をかけて見せる
+    private static let previewContext = CIContext(options: [.cacheIntermediates: false])
+
+    /// 明るさなどと、選んでいる色味をかけて見せる（作る動画と同じ順に）
     private func styled(_ image: UIImage) -> UIImage {
-        let image = Self.upright(image)
-        guard look != .natural, let cg = image.cgImage else { return image }
+        guard look != .natural || !edit.isUnadjusted, let cg = image.cgImage else { return image }
         let input = CIImage(cgImage: cg)
-        let output = look.apply(to: input)
-        guard let result = CIContext().createCGImage(output, from: input.extent) else { return image }
-        return UIImage(cgImage: result)
+        let output = look.apply(to: edit.adjusted(TripDigestComposer.standardRange(input))).cropped(to: input.extent)
+        guard let result = Self.previewContext.createCGImage(output, from: input.extent) else { return image }
+        return UIImage(cgImage: result, scale: image.scale, orientation: .up)
     }
 }

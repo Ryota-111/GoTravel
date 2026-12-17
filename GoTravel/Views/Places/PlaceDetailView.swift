@@ -777,13 +777,15 @@ struct PlaceDetailView: View {
         let tint = ThemePreset.readableTint(themeManager.currentTheme.actionFill,
                                             on: themeManager.currentTheme.backgroundLight)
         return HStack(spacing: 8) {
+            // NAVER Map にしている人には NAVER Map で（4.4）。ほかは今までどおり Google マップ
+            let usesNaver = MapNavigator.preference == .naver
             Button {
-                if let url = MapNavigator.googlePlaceURL(for: mapDestination,
-                                                         appInstalled: MapNavigator.isGoogleMapsInstalled) {
+                if let url = MapNavigator.placeURL(for: mapDestination, in: usesNaver ? .naver : .google) {
                     UIApplication.shared.open(url)
                 }
             } label: {
-                mapAppLabel(String(localized: "Google マップで見る"), systemImage: "mappin.and.ellipse", tint: tint)
+                mapAppLabel(usesNaver ? String(localized: "NAVER Map で見る") : String(localized: "Google マップで見る"),
+                            systemImage: "mappin.and.ellipse", tint: tint)
             }
             Button {
                 routeDestination = mapDestination

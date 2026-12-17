@@ -52,7 +52,7 @@ struct TripStatsTests {
         #expect(all.countries == ["JP", "US"])
         #expect(all.longest?.title == "北海道")
         #expect(all.mostSpent?.title == "北海道")
-        #expect(all.topPrefecture?.prefecture == .okinawa)
+        #expect(all.topPrefecture?.prefectures == [.okinawa])
         #expect(all.topPrefecture?.trips == 2)
         #expect(all.busyMonths.first == 8)
 
@@ -66,6 +66,28 @@ struct TripStatsTests {
         #expect(rows.map(\.year) == [2025, 2026])
         #expect(rows.map(\.trips) == [2, 2])
         #expect(rows.last?.spend == 130_000)
+    }
+
+    @Test("いちばんが同じ数で並べば、名前を全部つなぎ、読み込みの順に左右されない（4.3.1、ご報告から）")
+    func tiedBests() {
+        let now = date(2026, 10, 19)
+        let plans = [
+            trip("北海道", date(2026, 8, 1), days: 5, lat: 43.0, lon: 141.3, cost: 80_000),
+            trip("沖縄", date(2026, 3, 20), days: 5, lat: 26.2, lon: 127.6, cost: 80_000),
+            trip("北海道ふたたび", date(2026, 9, 1), days: 2, lat: 43.1, lon: 141.4),
+            trip("沖縄ふたたび", date(2026, 6, 1), days: 2, lat: 26.3, lon: 127.7),
+        ]
+        let joined = TripStats.joinedNames(["沖縄", "北海道"])
+        for input in [plans, plans.reversed()] {
+            let s = TripStats.summary(plans: input, places: [], outings: [], region: region,
+                                      period: .all, now: now, calendar: calendar)
+            #expect(s.longest?.title == joined)
+            #expect(s.longest?.days == 5)
+            #expect(s.mostSpent?.title == joined)
+            #expect(s.longestPlanId == input.first { $0.title == "沖縄" }?.id)
+            #expect(s.topPrefecture?.prefectures == [.hokkaido, .okinawa])
+            #expect(s.topPrefecture?.trips == 2)
+        }
     }
 
     @Test("フォトマップの県は「これまで全部」に入れる。保存した場所は都道府県に数えない")

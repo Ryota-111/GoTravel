@@ -92,7 +92,10 @@ enum DiagnosticsSummary {
         }
         guard !lines.isEmpty else { return nil }
         let meta = root["metaData"] as? [String: Any] ?? [:]
-        return ([String(localized: "■ ふつうでない終わり方（1日分）"), versionLine(meta, currentApp: currentApp)] + lines).joined(separator: "\n")
+        // どの日の分か（4.4）。何日分かまとめて届くと同じ文が並び、二重に届いたのと見分けられなかった
+        let day = (root["timeStampBegin"] as? String).map { String($0.prefix(10)) }
+        return ([String(localized: "■ ふつうでない終わり方（1日分）"), versionLine(meta, currentApp: currentApp)]
+                + (day.map { [String(localized: "日付: \($0)")] } ?? []) + lines).joined(separator: "\n")
     }
 
     // MARK: - Helpers

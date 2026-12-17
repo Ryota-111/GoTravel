@@ -294,4 +294,29 @@ struct ScheduleTimeZonesTests {
         #expect(ScheduleClock.durationText(6.5 * 3600) == "6時間30分")
         #expect(ScheduleClock.durationText(45 * 60) == "45分")
     }
+
+    // MARK: - 1つの予定の時間帯を変えたとき（4.4）
+
+    @Test("ほかの予定も変えると、元の時間帯の予定だけが時:分そのままで新しい時間帯になる")
+    func changingOtherItemsZone() {
+        let edited = item(9, in: paris, title: "直した予定")
+        let lunch = item(12, in: japan, title: "昼")
+        let dinner = item(19, in: japan, title: "夜")
+        let london = item(15, in: self.london, title: "ロンドン")
+        var day = DaySchedule(dayNumber: 1, date: at(0, in: japan), scheduleItems: [edited, lunch, dinner, london])
+        day.timeZoneIdentifier = japan.identifier
+        let base = plan(days: [day])
+
+        #expect(base.scheduleItems(onDay: 1, shownIn: japan, except: edited.id).map(\.title) == ["昼", "夜"])
+
+        let updated = base.changingZone(ofItemsOnDay: 1, from: japan, to: paris, except: edited.id)
+        let items = updated.daySchedules[0].scheduleItems
+        let byTitle = Dictionary(uniqueKeysWithValues: items.map { ($0.title, $0) })
+        #expect(byTitle["昼"]?.timeZoneIdentifier == paris.identifier)
+        #expect(byTitle["昼"]?.timeText == "12:00")
+        #expect(byTitle["夜"]?.timeText == "19:00")
+        #expect(byTitle["ロンドン"]?.timeZoneIdentifier == self.london.identifier)
+        #expect(byTitle["直した予定"] == edited)
+        #expect(updated.daySchedules[0].timeZoneIdentifier == paris.identifier)
+    }
 }

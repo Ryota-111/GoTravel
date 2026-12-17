@@ -426,7 +426,7 @@ struct TripStatsView: View {
                          photo: plan(s.mostSpentPlanId))
                 }
                 if let top = s.topPrefecture {
-                    best(String(localized: "よく行く県"), top.prefecture.name, "\(top.trips) TRIPS", photo: nil)
+                    best(String(localized: "よく行く県"), TripStats.joinedNames(top.prefectures.map(\.name)), "\(top.trips) TRIPS", photo: nil)
                 }
                 if !s.busyMonths.isEmpty {
                     best(String(localized: "よく出かける月"), s.busyMonths.map { String(localized: "\($0)月") }.joined(separator: "・"), nil, photo: nil)

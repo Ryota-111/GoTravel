@@ -719,12 +719,11 @@ struct TravelPlanDetailView: View {
     private func openPlaceCard(for item: ScheduleItem) {
         guard let latitude = item.latitude, let longitude = item.longitude,
               resolvingPlaceItemID == nil else { return }
-        if MapNavigator.preference == .google {
-            let destination = MapDestination(name: item.location ?? item.title,
-                                             coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
-            if let url = MapNavigator.googlePlaceURL(for: destination, appInstalled: MapNavigator.isGoogleMapsInstalled) {
-                UIApplication.shared.open(url)
-            }
+        // Google マップ・NAVER Map（4.4）にしている人は、そのアプリで場所のページを開く
+        let destination = MapDestination(name: item.location ?? item.title,
+                                         coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
+        if let url = MapNavigator.placeURL(for: destination, in: MapNavigator.preference) {
+            UIApplication.shared.open(url)
             return
         }
         resolvingPlaceItemID = item.id
@@ -767,11 +766,16 @@ struct TravelPlanDetailView: View {
         // 項目の時刻は日付を持たないため、時刻だけで比べる。
         // **予定ごとの時計で比べる。** パリの予定をパリの今と比べないと、
         // 日本時間の今と比べて「次の1件」が8時間ずれる
-        // 時間未定の予定（3.4）は「次の予定」にしない
-        return items.firstIndex {
-            !$0.hasUndecidedTime
-                && $0.minutesOfDay + ($0.dayShift ?? 0) * 24 * 60 >= ScheduleClock.minutesOfDay(now, in: $0.timeZone)
-        }
+        // 時間未定の予定（3.4）は「いま」にしない。
+        // 始まっていて終わっていない予定を「いま」にする（4.4。以前は次に始まる予定だった）
+        return ScheduleNowPointer.currentIndex(items.map { item in
+            let shift = (item.dayShift ?? 0) * 24 * 60
+            let start = item.minutesOfDay + shift
+            return ScheduleNowPointer.Slot(
+                start: item.hasUndecidedTime ? nil : start,
+                end: item.endTime.map { ScheduleClock.minutesOfDay($0, in: item.timeZone) + shift },
+                now: ScheduleClock.minutesOfDay(now, in: item.timeZone))
+        })
     }
 
     private func rowState(index: Int, nowIndex: Int?) -> TimelineRowState {

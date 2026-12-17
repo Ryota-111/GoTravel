@@ -730,13 +730,7 @@ struct PlanDetailView: View {
     /// 通知の設定内容を1行で。件数だけだと何が鳴るのか分からないので、
     /// 1つなら名前をそのまま出す
     private var reminderSummary: String {
-        let reminders = plan.effectiveReminders
-
-        switch reminders.count {
-        case 0:  return String(localized: "なし")
-        case 1:  return reminders[0].displayName
-        default: return String(localized: "\(reminders.count)件")
-        }
+        PlanReminder.summary(plan.effectiveReminders)
     }
 
     /// 選んだ通知を予定に保存して、予約を入れ直す
@@ -1025,28 +1019,9 @@ struct PlanDetailView: View {
                     editSection {
                         VStack(alignment: .leading, spacing: 10) {
                             editSectionLabel(String(localized: "繰り返し"), icon: "repeat")
-                            HStack(spacing: 8) {
-                                ForEach([PlanRecurrence.none, .weekly, .monthly], id: \.self) { rule in
-                                    Button {
-                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                            editedRecurrence = rule
-                                        }
-                                    } label: {
-                                        Text(rule.displayName)
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(editedRecurrence == rule ? .white : editTextColor.opacity(0.7))
-                                            .frame(maxWidth: .infinity)
-                                            .frame(height: 42)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                                                    .fill(editedRecurrence == rule
-                                                          ? AnyShapeStyle(ThemePreset.readableTint(planColor, on: .white))
-                                                          : AnyShapeStyle(editFieldBg))
-                                            )
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
-                                }
-                            }
+                            RecurrencePicker(selection: $editedRecurrence, textColor: editTextColor,
+                                             fillColor: ThemePreset.readableTint(planColor, on: .white),
+                                             fieldColor: editFieldBg)
                         }
                     }
                 }
@@ -1183,8 +1158,8 @@ struct PlanDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         editSectionLabel(String(localized: "プランタイプ"), icon: "tag.fill")
                         HStack(spacing: 10) {
-                            editTypeButton(type: .outing, icon: PlanType.outing.icon, label: PlanType.outing.displayName)
                             editTypeButton(type: .daily,  icon: PlanType.daily.icon,  label: PlanType.daily.displayName)
+                            editTypeButton(type: .outing, icon: PlanType.outing.icon, label: PlanType.outing.displayName)
                             editTypeButton(type: .anniversary, icon: PlanType.anniversary.icon, label: PlanType.anniversary.displayName)
                         }
                     }
@@ -1991,8 +1966,11 @@ struct PlanDetailView: View {
         guard Calendar.current.isDateInToday(dayDate) else { return nil }
 
         let nowMinutes = minutesOfDay(Date())
-        // 時間未定の予定は「次」にしない
-        return items.firstIndex { !$0.hasUndecidedTime && minutesOfDay($0.time) >= nowMinutes }
+        // 時間未定の予定は「いま」にしない。始まっていて、次の予定がまだ始まっていない予定を「いま」にする
+        // （4.4。以前は次に始まる予定だった）
+        return ScheduleNowPointer.currentIndex(items.map {
+            ScheduleNowPointer.Slot(start: $0.hasUndecidedTime ? nil : minutesOfDay($0.time), end: nil, now: nowMinutes)
+        })
     }
 
     private func scheduleRowState(index: Int, nowIndex: Int?) -> ScheduleRowState {

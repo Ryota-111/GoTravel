@@ -326,6 +326,36 @@ extension TravelPlan {
 }
 
 extension TravelPlan {
+    /// その日の予定のうち、`source` の時計で入っているもの（`except` の予定は除く）。
+    /// 1つの予定の時間帯を変えたとき、ほかも変えるか聞くのに使う（4.4）
+    func scheduleItems(onDay dayNumber: Int, shownIn source: TimeZone, except id: String) -> [ScheduleItem] {
+        (daySchedules.first { $0.dayNumber == dayNumber }?.scheduleItems ?? []).filter {
+            $0.id != id && ScheduleClock.showsSameTime($0.timeZone, source, at: $0.time)
+        }
+    }
+
+    /// 1つの予定の時間帯を変えたとき、同じ日のほかの予定も変える（4.4。ご要望から）。
+    ///
+    /// 予定を直す画面で時間帯を変えると時:分の数字はそのまま残るので、ほかの予定も同じく数字はそのままにする。
+    /// その日の時間帯を元の時間帯に決めてあれば、それも新しい時間帯にする（あとで足す予定が元の時計で始まらないように）
+    func changingZone(ofItemsOnDay dayNumber: Int, from source: TimeZone, to target: TimeZone,
+                      except id: String) -> TravelPlan {
+        var updated = self
+        updated.daySchedules = daySchedules.map { day in
+            guard day.dayNumber == dayNumber else { return day }
+            var copy = day
+            if let zone = day.timeZone, ScheduleClock.showsSameTime(zone, source, at: day.date) {
+                copy.timeZoneIdentifier = target.identifier
+            }
+            copy.scheduleItems = day.scheduleItems.map { item in
+                guard item.id != id, ScheduleClock.showsSameTime(item.timeZone, source, at: item.time) else { return item }
+                return item.converted(to: target, mode: .keepWallClock)
+            }
+            return copy
+        }
+        return updated
+    }
+
     /// 指定の日の時間帯を外す（予定の時刻はそのまま）
     func clearingDayTimeZone(onDays days: Set<Int>) -> TravelPlan {
         var updated = self
