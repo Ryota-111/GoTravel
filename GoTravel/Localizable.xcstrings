@@ -87,6 +87,22 @@
         }
       }
     },
+    "%@の時間帯で入っている予定が%lld件あります。変える場合も、時刻の数字はそのままです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans in %1$@ time: %2$lld. If you change them, their times stay as entered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 시간대로 들어 있는 일정이 %2$lld개 있어요. 바꿔도 시각 숫자는 그대로예요."
+          }
+        }
+      }
+    },
     "%@を%@にしました" : {
       "localizations" : {
         "en" : {
@@ -717,6 +733,38 @@
         }
       }
     },
+    "この予定だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only This Plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 일정만"
+          }
+        }
+      }
+    },
+    "この日のほかの予定も%@の時間帯にしますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the day’s other plans to %@ time too?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이날의 다른 일정도 %@ 시간대로 바꿀까요?"
+          }
+        }
+      }
+    },
     "これから" : {
       "localizations" : {
         "en" : {
@@ -761,6 +809,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "어떤 일정인가요?\n예: 내일 오후 3시 치과"
+          }
+        }
+      }
+    },
+    "ほかの予定も変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the Others Too"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 일정도 바꾸기"
           }
         }
       }
@@ -1188,6 +1252,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정 이름·장소·메모로 찾을 수 있어요."
+          }
+        }
+      }
+    },
+    "予定の時間帯をまとめて変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Time Zones Together"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 시간대를 한꺼번에 바꿀 수 있어요"
           }
         }
       }
@@ -1860,6 +1940,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행이 캘린더에 띠로 나와요"
+          }
+        }
+      }
+    },
+    "旅行の予定の時間帯を変えると、その日のほかの予定も同じ時間帯にするか選べます。時刻の数字はそのままです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you change a trip plan’s time zone, you can choose to move the day’s other plans to the same time zone. Their times stay as entered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정의 시간대를 바꾸면, 그날의 다른 일정도 같은 시간대로 바꿀지 고를 수 있어요. 시각 숫자는 그대로예요."
           }
         }
       }
