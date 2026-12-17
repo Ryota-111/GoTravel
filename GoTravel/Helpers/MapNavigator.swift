@@ -71,6 +71,21 @@ enum MapNavigator {
         return UIApplication.shared.canOpenURL(url)
     }
 
+    /// 行き先が韓国の中か（おおよその範囲。済州島・鬱陵島を含み、対馬は外す）
+    static func isInKorea(_ coordinate: CLLocationCoordinate2D) -> Bool {
+        let lat = coordinate.latitude, lng = coordinate.longitude
+        let tsushima = (33.9...34.75).contains(lat) && (129.15...129.55).contains(lng)
+        let mainland = (33.9...38.7).contains(lat) && (124.5...129.6).contains(lng) && !tsushima
+        let jeju = (33.1...33.6).contains(lat) && (126.1...127.0).contains(lng)
+        let ulleung = (37.2...37.6).contains(lat) && (130.7...131.95).contains(lng)
+        return mainland || jeju || ulleung
+    }
+
+    /// 「毎回選ぶ」のときに NAVER Map を並べるか。アプリが入っているか、行き先が韓国のとき
+    static func offersNaver(for destination: MapDestination, installed: Bool) -> Bool {
+        installed || isInKorea(destination.coordinate)
+    }
+
     /// NAVER Map の App Store のページ（アプリが無いとき。NAVER の案内と同じく、ブラウザ版ではなくこちらを開く）
     static let naverMapAppStoreURL = URL(string: "https://apps.apple.com/app/id311867728")!
 
@@ -241,8 +256,8 @@ private struct MapNavigationModifier: ViewModifier {
             ) { target in
                 Button("Apple マップで案内") { MapNavigator.open(target, in: .apple) }
                 Button("Google マップで案内") { MapNavigator.open(target, in: .google) }
-                // NAVER Map は入れている人にだけ出す（多くの人には使わない選択肢なので）
-                if MapNavigator.isNaverMapInstalled {
+                // NAVER Map は、入れている人と、行き先が韓国のときに出す（多くの人には使わない選択肢なので）
+                if MapNavigator.offersNaver(for: target, installed: MapNavigator.isNaverMapInstalled) {
                     Button("NAVER Map で案内") { MapNavigator.open(target, in: .naver) }
                 }
                 Button("キャンセル", role: .cancel) {}

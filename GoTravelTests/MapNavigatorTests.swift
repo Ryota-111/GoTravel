@@ -98,4 +98,21 @@ struct MapNavigatorTests {
         #expect(MapNavigator.placeURL(for: destination, in: .apple) == nil)
         #expect(MapApp.allCases.contains(.naver))
     }
+
+    @Test("「毎回選ぶ」で NAVER Map を出すのは、入っているときか行き先が韓国のとき")
+    func offersNaver() {
+        let seoul = MapDestination(name: "경복궁", coordinate: gyeongbokgung)
+        let busan = MapDestination(name: "海雲台", coordinate: CLLocationCoordinate2D(latitude: 35.1587, longitude: 129.1604))
+        let jeju = MapDestination(name: "済州", coordinate: CLLocationCoordinate2D(latitude: 33.4996, longitude: 126.5312))
+        let tokyo = MapDestination(name: "よみうりランド", coordinate: yomiuriland)
+        let fukuoka = MapDestination(name: "博多", coordinate: CLLocationCoordinate2D(latitude: 33.5902, longitude: 130.4207))
+        let tsushima = MapDestination(name: "厳原", coordinate: CLLocationCoordinate2D(latitude: 34.2, longitude: 129.29))
+        #expect(MapNavigator.offersNaver(for: seoul, installed: false))
+        #expect(MapNavigator.offersNaver(for: busan, installed: false))
+        #expect(MapNavigator.offersNaver(for: jeju, installed: false))
+        #expect(!MapNavigator.offersNaver(for: tokyo, installed: false))
+        #expect(!MapNavigator.offersNaver(for: fukuoka, installed: false))
+        #expect(!MapNavigator.offersNaver(for: tsushima, installed: false))
+        #expect(MapNavigator.offersNaver(for: tokyo, installed: true))
+    }
 }
