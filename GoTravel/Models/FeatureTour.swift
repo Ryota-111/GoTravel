@@ -172,6 +172,65 @@ enum FeatureTour {
     }
 }
 
+/// 機能の紹介の映像を、受け取って端末（Caches）にしまう。
+///
+/// 映像のサーバーは範囲を指定した読み込みに応えないので、AVPlayer に URL を直接渡すと流れない。
+/// まるごと受け取ってから流す。しまった映像は1週間で受け取り直す（ウェブ側の差し替えに追いつくため）
+@MainActor
+final class FeatureTourVideoStore {
+    static let shared = FeatureTourVideoStore()
+
+    /// 受け取り直すまでの日数（ウェブの /media/* のキャッシュと同じ1週間）
+    static let maxAge: TimeInterval = 7 * 24 * 60 * 60
+
+    private let directory: URL
+    private var inFlight: [URL: Task<URL, Error>] = [:]
+
+    init(directory: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("FeatureTour", isDirectory: true)) {
+        self.directory = directory
+    }
+
+    enum StoreError: Error { case notFound }
+
+    /// 映像のファイル。Mac の中のファイル（開発版の確かめ）はそのまま返す
+    func localFile(for url: URL, now: Date = Date()) async throws -> URL {
+        if url.isFileURL {
+            guard FileManager.default.fileExists(atPath: url.path) else { throw StoreError.notFound }
+            return url
+        }
+        let file = directory.appendingPathComponent(url.lastPathComponent)
+        if let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
+           let modified = attributes[.modificationDate] as? Date,
+           now.timeIntervalSince(modified) < Self.maxAge {
+            return file
+        }
+        if let running = inFlight[url] { return try await running.value }
+        let directory = directory
+        let task = Task<URL, Error> {
+            let (downloaded, response) = try await URLSession.shared.download(from: url)
+            // その言語の映像が無いと 404 になる。そのときは日本語の映像へ
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  http.mimeType?.hasPrefix("video/") ?? false else {
+                try? FileManager.default.removeItem(at: downloaded)
+                throw StoreError.notFound
+            }
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(at: file)
+            try FileManager.default.moveItem(at: downloaded, to: file)
+            return file
+        }
+        inFlight[url] = task
+        defer { inFlight[url] = nil }
+        return try await task.value
+    }
+
+    func discard(_ file: URL) {
+        guard file.path.hasPrefix(directory.path) else { return }
+        try? FileManager.default.removeItem(at: file)
+    }
+}
+
 extension AppLanguage {
     /// 機能の紹介の映像の言語（英語は `en`、韓国語は `ko`、日本語は nil）
     static var featureVideoSuffix: String? {

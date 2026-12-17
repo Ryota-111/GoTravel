@@ -314,6 +314,7 @@ private struct LoopingVideoPlayer: UIViewRepresentable {
     final class Coordinator {
         private let player = AVQueuePlayer()
         private var looper: AVPlayerLooper?
+        private var loading: Task<Void, Never>?
         private var statusObservation: NSKeyValueObservation?
         private var wantsPlaying = false
 
@@ -323,23 +324,34 @@ private struct LoopingVideoPlayer: UIViewRepresentable {
             player.preventsDisplaySleepDuringVideoPlayback = false
         }
 
+        /// 順に試し、受け取れた映像をくり返す。
+        ///
+        /// **ウェブの URL をそのまま AVPlayer に渡さない。** 映像を置いている Cloudflare Pages は
+        /// 範囲を指定した読み込み（Range）に応えず毎回まるごと返すので、AVPlayer は読めずに止まる
+        /// （見本の絵のまま動かなかった）。まるごと受け取って端末にしまい、そのファイルを流す
         func attach(to view: PlayerView, urls: [URL], onFail: @escaping () -> Void) {
             view.playerLayer.player = player
-            load(urls, onFail: onFail)
+            loading = Task { [weak self] in
+                for url in urls {
+                    guard let file = try? await FeatureTourVideoStore.shared.localFile(for: url) else { continue }
+                    guard !Task.isCancelled else { return }
+                    self?.play(file, onFail: onFail)
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                onFail()
+            }
         }
 
-        /// 順に試し、読めた映像をくり返す
-        private func load(_ urls: [URL], onFail: @escaping () -> Void) {
-            guard let url = urls.first else { onFail(); return }
-            let item = AVPlayerItem(url: url)
+        private func play(_ file: URL, onFail: @escaping () -> Void) {
+            let item = AVPlayerItem(url: file)
             looper = AVPlayerLooper(player: player, templateItem: item)
-            statusObservation = player.observe(\.currentItem?.status, options: [.new]) { [weak self] player, _ in
+            statusObservation = player.observe(\.currentItem?.status, options: [.new]) { player, _ in
                 guard player.currentItem?.status == .failed else { return }
+                // しまったファイルが壊れていたら消し、次に開いたときに受け取り直す
                 Task { @MainActor in
-                    guard let self else { return }
-                    self.looper?.disableLooping()
-                    self.player.removeAllItems()
-                    self.load(Array(urls.dropFirst()), onFail: onFail)
+                    FeatureTourVideoStore.shared.discard(file)
+                    onFail()
                 }
             }
             if wantsPlaying { player.play() }
@@ -351,6 +363,7 @@ private struct LoopingVideoPlayer: UIViewRepresentable {
         }
 
         func stop() {
+            loading?.cancel()
             statusObservation = nil
             looper?.disableLooping()
             player.pause()

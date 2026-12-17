@@ -19,4 +19,18 @@ struct FeatureTourTests {
         #expect(FeatureTour.fallbackVideoURL(for: item).lastPathComponent == "reservation.mp4")
         #expect(FeatureTour.posterURL(for: item).lastPathComponent == "reservation.jpg")
     }
+
+    @Test("受け取ってしまった映像は、1週間はネットに行かずにそのまま使う")
+    @MainActor
+    func cachedVideoIsReused() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cached = directory.appendingPathComponent("trip.mp4")
+        try Data([0, 1, 2]).write(to: cached)
+        let store = FeatureTourVideoStore(directory: directory)
+        // 届かない URL でも、しまった映像があればそれを返す
+        let file = try await store.localFile(for: URL(string: "https://invalid.example/media/features/trip.mp4")!)
+        #expect(file == cached)
+    }
 }
