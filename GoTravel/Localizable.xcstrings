@@ -2264,6 +2264,22 @@
         }
       }
     },
+    "日付: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜: %@"
+          }
+        }
+      }
+    },
     "日付・時刻・繰り返しを、そのまま文の中に書けます。" : {
       "localizations" : {
         "en" : {
