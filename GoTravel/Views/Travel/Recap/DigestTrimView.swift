@@ -88,9 +88,14 @@ struct DigestTrimView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
+        // 背景は黒なので、端末が明るい表示でも暗い表示の見た目にする（4.4）。
+        // しないと、上の切り替えの文字と題名が黒のままで、黒い背景に溶けて読めなかった（ご報告から）
+        .environment(\.colorScheme, .dark)
         .navigationTitle("編集")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(Color.black, for: .navigationBar, .bottomBar)
+        .toolbarBackground(.visible, for: .navigationBar, .bottomBar)
+        .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
         .toolbar {
             ToolbarItem(placement: .bottomBar) {
                 Button("元に戻す") {
