@@ -717,6 +717,22 @@
         }
       }
     },
+    "あざやかさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채도"
+          }
+        }
+      }
+    },
     "こどもの日" : {
       "localizations" : {
         "en" : {
@@ -1037,6 +1053,22 @@
         }
       }
     },
+    "コントラスト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrast"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대비"
+          }
+        }
+      }
+    },
     "ジューンティーンス" : {
       "localizations" : {
         "en" : {
@@ -1085,6 +1117,22 @@
         }
       }
     },
+    "ダイジェストのコマの明るさと色を変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust Brightness and Color in Digests"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이제스트 장면의 밝기와 색을 바꿀 수 있어요"
+          }
+        }
+      }
+    },
     "ハングルの日" : {
       "localizations" : {
         "en" : {
@@ -1097,6 +1145,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한글날"
+          }
+        }
+      }
+    },
+    "フィルム・シネマなどの色味は、動画を作る画面の「色味」で全体にかけられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks like Film or Cinema can be applied to the whole video under “Color look” on the create screen."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필름·시네마 같은 색감은 동영상을 만드는 화면의 ‘색감’에서 전체에 적용할 수 있어요."
           }
         }
       }
@@ -1928,6 +1992,22 @@
         }
       }
     },
+    "旅のダイジェストで、コマの「編集」から明るさ・コントラスト・あざやかさを変えられます。iPhone で撮った動画が白く飛びすぎていたのも直しました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When editing a digest clip, you can now change its brightness, contrast, and saturation. Videos shot on iPhone no longer look washed out."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 다이제스트에서 장면의 ‘편집’으로 밝기·대비·채도를 바꿀 수 있어요. iPhone으로 찍은 동영상이 너무 하얗게 날아가던 문제도 고쳤어요."
+          }
+        }
+      }
+    },
     "旅行がカレンダーに帯で出ます" : {
       "localizations" : {
         "en" : {
@@ -2004,6 +2084,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "설날"
+          }
+        }
+      }
+    },
+    "明るさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brightness"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기"
+          }
+        }
+      }
+    },
+    "明るさ・色" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light & Color"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기·색"
           }
         }
       }

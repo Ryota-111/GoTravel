@@ -128,6 +128,8 @@ struct WhatsNew: Identifiable {
                      detail: String(localized: "「明日15時 歯医者」のように1行で打つか話すと、日付と時刻を読み取って予定にします。設定のアクションボタンで「ショートカット」から Travory の「予定を入れる」を選ぶと、押すだけで入れられます。コントロールセンターにも置けます。")),
                 Item(icon: "globe", title: String(localized: "予定の時間帯をまとめて変えられます"),
                      detail: String(localized: "旅行の予定の時間帯を変えると、その日のほかの予定も同じ時間帯にするか選べます。時刻の数字はそのままです。")),
+                Item(icon: "slider.horizontal.3", title: String(localized: "ダイジェストのコマの明るさと色を変えられます"),
+                     detail: String(localized: "旅のダイジェストで、コマの「編集」から明るさ・コントラスト・あざやかさを変えられます。iPhone で撮った動画が白く飛びすぎていたのも直しました。")),
                 Item(icon: "bell.badge", title: String(localized: "作るときに通知を選べます"),
                      detail: String(localized: "予定を作る画面で、前日の夜・1時間前・10分前など、鳴らす通知をその場で選べるようになりました。")),
                 Item(icon: "repeat", title: String(localized: "繰り返しが増えました"),
