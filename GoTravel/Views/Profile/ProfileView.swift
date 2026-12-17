@@ -35,6 +35,11 @@ struct ProfileView: View {
                     // 見出しでまとめ、1行を小さくする。名前の編集は上の名前を押して行う。
                     // 「共有コードで参加」はホームとカレンダーの一覧にあるので、ここには置かない
                     VStack(spacing: 22) {
+                        // できることを映像で見る（4.4）。見つけやすいよう、いちばん上に置く
+                        ProfileMenuGroup(title: nil) {
+                            featureTourCard
+                        }
+
                         proCard
 
                         ProfileMenuGroup(title: String(localized: "設定")) {
@@ -325,6 +330,14 @@ struct ProfileView: View {
     private var helpSupportCard: some View {
         NavigationLink(destination: HelpSupportView()) {
             ProfileMenuRow(icon: "questionmark.circle.fill", color: .cyan, title: String(localized: "ヘルプ・ご意見"))
+        }
+    }
+
+    /// Travory でできること（4.4）。機能ごとに映像で使い方を見せる
+    private var featureTourCard: some View {
+        NavigationLink(destination: FeatureTourView()) {
+            ProfileMenuRow(icon: "play.rectangle.fill", color: .orange, title: String(localized: "Travory でできること"),
+                           value: String(localized: "映像で見る"))
         }
     }
 

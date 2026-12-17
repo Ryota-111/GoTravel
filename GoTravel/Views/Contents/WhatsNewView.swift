@@ -77,6 +77,7 @@ struct WhatsNewView: View {
                     VStack(spacing: 24) {
                         header
                         itemList
+                        featureTourLink
                         messageCard
                         buttons
                     }
@@ -132,6 +133,35 @@ struct WhatsNewView: View {
         }
         .padding(18)
         .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(cardFill))
+    }
+
+    // MARK: - ほかにできること（4.4）
+
+    /// 新しく入れた人にも、前からある機能を見てもらう
+    private var featureTourLink: some View {
+        NavigationLink(destination: FeatureTourView()) {
+            HStack(spacing: 12) {
+                Image(systemName: "play.rectangle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("ほかにできることを見る")
+                        .font(.subheadline.bold())
+                        .foregroundColor(onCard)
+                    Text("旅行の計画から思い出まで、映像で使い方を紹介しています")
+                        .font(.caption)
+                        .foregroundColor(onCard.opacity(0.75))
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(onCard.opacity(0.5))
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(cardFill))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Message
