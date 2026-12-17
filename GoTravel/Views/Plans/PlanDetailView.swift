@@ -1966,8 +1966,11 @@ struct PlanDetailView: View {
         guard Calendar.current.isDateInToday(dayDate) else { return nil }
 
         let nowMinutes = minutesOfDay(Date())
-        // 時間未定の予定は「次」にしない
-        return items.firstIndex { !$0.hasUndecidedTime && minutesOfDay($0.time) >= nowMinutes }
+        // 時間未定の予定は「いま」にしない。始まっていて、次の予定がまだ始まっていない予定を「いま」にする
+        // （4.4。以前は次に始まる予定だった）
+        return ScheduleNowPointer.currentIndex(items.map {
+            ScheduleNowPointer.Slot(start: $0.hasUndecidedTime ? nil : minutesOfDay($0.time), end: nil, now: nowMinutes)
+        })
     }
 
     private func scheduleRowState(index: Int, nowIndex: Int?) -> ScheduleRowState {

@@ -229,17 +229,15 @@ struct BottomTimelineCard: View {
         guard timelineItems.indices.contains(index),
               timelineItems[index].hasTime else { return .flat }
 
-        let calendar = Calendar.current
-        func minutes(of date: Date) -> Int {
-            let parts = calendar.dateComponents([.hour, .minute], from: date)
-            return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        let nowMinutes = ScheduleNowPointer.minutes(of: Date())
+        // 「いま」にするのは時刻を持つ予定だけ。終日の予定を挟んで判定しない。
+        // 始まっていて終わっていない予定を「いま」にする（4.4。以前は次に始まる予定だった）
+        let slots = timelineItems.map { item -> ScheduleNowPointer.Slot in
+            let end = item.relatedPlan?.endTime ?? (item.hasTime ? item.externalEvent?.end : nil)
+            return ScheduleNowPointer.Slot(start: item.hasTime ? ScheduleNowPointer.minutes(of: item.time) : nil,
+                                           end: end.map { ScheduleNowPointer.minutes(of: $0) }, now: nowMinutes)
         }
-
-        let nowMinutes = minutes(of: Date())
-        // 次に来るのは「時刻を持つ予定」だけ。終日の予定を挟んで判定しない
-        guard let nowIndex = timelineItems.firstIndex(where: {
-            $0.hasTime && minutes(of: $0.time) >= nowMinutes
-        }) else {
+        guard let nowIndex = ScheduleNowPointer.currentIndex(slots) else {
             return .past
         }
 
