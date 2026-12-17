@@ -719,12 +719,11 @@ struct TravelPlanDetailView: View {
     private func openPlaceCard(for item: ScheduleItem) {
         guard let latitude = item.latitude, let longitude = item.longitude,
               resolvingPlaceItemID == nil else { return }
-        if MapNavigator.preference == .google {
-            let destination = MapDestination(name: item.location ?? item.title,
-                                             coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
-            if let url = MapNavigator.googlePlaceURL(for: destination, appInstalled: MapNavigator.isGoogleMapsInstalled) {
-                UIApplication.shared.open(url)
-            }
+        // Google マップ・NAVER Map（4.4）にしている人は、そのアプリで場所のページを開く
+        let destination = MapDestination(name: item.location ?? item.title,
+                                         coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
+        if let url = MapNavigator.placeURL(for: destination, in: MapNavigator.preference) {
+            UIApplication.shared.open(url)
             return
         }
         resolvingPlaceItemID = item.id

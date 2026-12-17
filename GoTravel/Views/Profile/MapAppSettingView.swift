@@ -50,6 +50,10 @@ struct MapAppSettingView: View {
             } footer: {
                 if preference == MapApp.google.rawValue && !MapNavigator.isGoogleMapsInstalled {
                     Text("Google マップのアプリが入っていないため、ブラウザで開きます。")
+                } else if preference == MapApp.naver.rawValue && !MapNavigator.isNaverMapInstalled {
+                    Text("NAVER Map のアプリが入っていないため、App Store を開きます。")
+                } else if preference == MapApp.naver.rawValue {
+                    Text("NAVER Map では、電車やバスでの経路を出します。")
                 }
             }
         }

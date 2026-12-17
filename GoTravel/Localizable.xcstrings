@@ -199,6 +199,102 @@
         }
       }
     },
+    "NAVER Map" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도"
+          }
+        }
+      }
+    },
+    "NAVER Map では、電車やバスでの経路を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map shows routes by subway and bus."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도에서는 지하철·버스 경로를 보여 줘요."
+          }
+        }
+      }
+    },
+    "NAVER Map で案内" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigate in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도로 길 안내"
+          }
+        }
+      }
+    },
+    "NAVER Map で経路案内できます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directions in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도로 길 안내를 할 수 있어요"
+          }
+        }
+      }
+    },
+    "NAVER Map で見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View in NAVER Map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도에서 보기"
+          }
+        }
+      }
+    },
+    "NAVER Map のアプリが入っていないため、App Store を開きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAVER Map isn't installed, so the App Store will open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이버 지도 앱이 설치되어 있지 않아 App Store를 열어요."
+          }
+        }
+      }
+    },
     "Travory を開いて、1行で予定を入れる画面を出します。" : {
       "localizations" : {
         "en" : {
@@ -1161,6 +1257,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "필름·시네마 같은 색감은 동영상을 만드는 화면의 ‘색감’에서 전체에 적용할 수 있어요."
+          }
+        }
+      }
+    },
+    "プロフィールの「経路案内のアプリ」で NAVER Map を選べます。韓国の旅行で、電車やバスの経路をそのまま見られます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now choose NAVER Map under “Directions App” in your profile, handy for subway and bus routes when traveling in Korea."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필의 ‘길 안내 앱’에서 네이버 지도를 고를 수 있어요. 한국 여행에서 지하철·버스 경로를 바로 볼 수 있어요."
           }
         }
       }

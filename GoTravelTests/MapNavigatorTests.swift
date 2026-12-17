@@ -60,4 +60,42 @@ struct MapNavigatorTests {
         #expect(URLComponents(url: unnamed, resolvingAgainstBaseURL: false)?.queryItems?
             .first { $0.name == "query" }?.value == "35.6249,139.5175")
     }
+
+    // MARK: - NAVER Map（4.4）
+
+    private let gyeongbokgung = CLLocationCoordinate2D(latitude: 37.5796, longitude: 126.977)
+
+    @Test("NAVER Map には公共交通の経路で、座標と名前と呼び出し元を渡す")
+    func naverRoute() throws {
+        let url = try #require(MapNavigator.naverRouteURL(
+            for: MapDestination(name: "경복궁 A+B", coordinate: gyeongbokgung), appInstalled: true, appName: "com.example.app"))
+        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        let items = try #require(components.queryItems)
+        #expect(url.scheme == "nmap")
+        #expect(url.host == "route")
+        #expect(url.path == "/public")
+        #expect(items.first { $0.name == "dlat" }?.value == "37.5796")
+        #expect(items.first { $0.name == "dlng" }?.value == "126.977")
+        #expect(items.first { $0.name == "dname" }?.value == "경복궁 A+B")
+        #expect(items.first { $0.name == "appname" }?.value == "com.example.app")
+    }
+
+    @Test("NAVER Map が入っていなければ App Store を開く")
+    func naverFallsBackToAppStore() {
+        let destination = MapDestination(name: "경복궁", coordinate: gyeongbokgung)
+        #expect(MapNavigator.naverRouteURL(for: destination, appInstalled: false) == MapNavigator.naverMapAppStoreURL)
+        #expect(MapNavigator.naverPlaceURL(for: destination, appInstalled: false) == MapNavigator.naverMapAppStoreURL)
+    }
+
+    @Test("NAVER Map の場所のページは座標と名前で開き、Apple マップのときは iOS の場所カードのまま")
+    func naverPlace() throws {
+        let destination = MapDestination(name: "경복궁", coordinate: gyeongbokgung)
+        let url = try #require(MapNavigator.naverPlaceURL(for: destination, appInstalled: true, appName: "com.example.app"))
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(url.host == "place")
+        #expect(items.first { $0.name == "name" }?.value == "경복궁")
+        #expect(items.first { $0.name == "lat" }?.value == "37.5796")
+        #expect(MapNavigator.placeURL(for: destination, in: .apple) == nil)
+        #expect(MapApp.allCases.contains(.naver))
+    }
 }
