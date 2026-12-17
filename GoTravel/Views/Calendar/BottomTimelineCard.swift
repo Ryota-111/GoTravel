@@ -63,11 +63,16 @@ struct BottomTimelineCard: View {
                             )
 
                         // 「この日に追加」は一覧の最後ではなくシートの下に置き、いつも押せるようにする（4.4）。
-                        // 一覧の最後にあると、シートが低いときに下のタブの裏に隠れていた
-                        addOnThisDayButton
-                            .padding(.horizontal, 20)
-                            .padding(.top, 6)
-                            .padding(.bottom, 10)
+                        // 一覧の最後にあると、シートが低いときに下のタブの裏に隠れていた。
+                        // ただし、6段の月などでシートがとても低いときは、これを置くと一覧の場所が無くなり、
+                        // 1件目の予定の名前が半分しか見えなかった（ご報告から）。そのときは出さず、一覧を見せる
+                        // （見出しの＋からも同じように足せる）
+                        if showsAddButton(in: geometry) {
+                            addOnThisDayButton
+                                .padding(.horizontal, 20)
+                                .padding(.top, 6)
+                                .padding(.bottom, 10)
+                        }
                     }
                 }
                 .frame(height: currentHeight(for: geometry))
@@ -97,6 +102,17 @@ struct BottomTimelineCard: View {
         // カレンダーの下の端からシートの下の端までの空き。シートの見出しが読める高さは残す
         let available = geometry.frame(in: .named("calendarRoot")).maxY - calendarBottom - 6
         return max(min(preferred, available), 150)
+    }
+
+    /// 「この日に追加」の枠（上下の余白を含む）と、予定1件分の行の高さ
+    private static let addButtonBlockHeight: CGFloat = 62
+    private static let rowHeight: CGFloat = 56
+
+    /// シートの下に「この日に追加」を置いても、予定が1件は丸ごと見えるか
+    private func showsAddButton(in geometry: GeometryProxy) -> Bool {
+        if isExpanded || chromeHeight == 0 { return true }
+        let roomForList = currentHeight(for: geometry) - chromeHeight
+        return roomForList - Self.addButtonBlockHeight >= Self.rowHeight
     }
 
     private func maxHeight(for geometry: GeometryProxy) -> CGFloat {
@@ -376,7 +392,7 @@ struct TimelineItemCard: View {
                 if !isLast {
                     Rectangle()
                         .fill(state == .past
-                              ? itemColor.opacity(0.4)
+                              ? markColor.opacity(0.4)
                               : themeManager.currentTheme.secondaryText.opacity(0.18))
                         .frame(width: 2)
                         .frame(maxHeight: .infinity)
@@ -392,7 +408,7 @@ struct TimelineItemCard: View {
                     // 種別は色と小さなアイコンで示す。50ptの丸は要らない
                     Image(systemName: iconName)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(itemColor)
+                        .foregroundColor(markColor)
 
                     Text(item.title)
                         .font(.system(size: 15, weight: state == .now ? .bold : .semibold))
@@ -452,12 +468,12 @@ struct TimelineItemCard: View {
         switch state {
         case .now:
             Circle()
-                .fill(itemColor)
+                .fill(markColor)
                 .frame(width: 12, height: 12)
-                .overlay(Circle().stroke(itemColor.opacity(0.16), lineWidth: 5))
+                .overlay(Circle().stroke(markColor.opacity(0.16), lineWidth: 5))
         case .past:
             Circle()
-                .fill(itemColor.opacity(0.55))
+                .fill(markColor.opacity(0.55))
                 .frame(width: 12, height: 12)
         case .future, .flat:
             Circle()
@@ -466,11 +482,17 @@ struct TimelineItemCard: View {
                 .frame(width: 12, height: 12)
                 .overlay(
                     Circle().strokeBorder(
-                        state == .flat ? itemColor.opacity(0.6) : themeManager.currentTheme.secondaryText.opacity(0.65),
+                        state == .flat ? markColor.opacity(0.6) : themeManager.currentTheme.secondaryText.opacity(0.65),
                         lineWidth: 2.5
                     )
                 )
         }
+    }
+
+    /// アイコンと点に使う色。旅行の色が白や黒のとき、シートの面と同じような色になって見えなかったので（4.4。ご報告から）、
+    /// 面の色と比べて読める濃さまで寄せる。面の明暗はテーマによって違うので、実際の面の色で見る
+    private var markColor: Color {
+        ThemePreset.readableTintEitherWay(itemColor, on: themeManager.currentTheme.elevatedSurface(for: colorScheme))
     }
 
     private var itemColor: Color {
