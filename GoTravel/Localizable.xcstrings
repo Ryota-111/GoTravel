@@ -55,6 +55,102 @@
         }
       }
     },
+    "%@ のうち" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 중"
+          }
+        }
+      }
+    },
+    "%@が%@に払う" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pays %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) %2$@에게 내요"
+          }
+        }
+      }
+    },
+    "%@が払った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 냈어요"
+          }
+        }
+      }
+    },
+    "%@が払ったもの（%@の分を差し引く）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %1$@ for %2$@ (subtracted)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 낸 것 (%2$@ 몫을 빼요)"
+          }
+        }
+      }
+    },
+    "%@が払ったもの（%@の分）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %1$@ for %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 낸 것 (%2$@ 몫)"
+          }
+        }
+      }
+    },
+    "%@で分ける・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split by %1$@ · %2$@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 나눔・1인 %2$@"
+          }
+        }
+      }
+    },
     "%@として合計に入ります。" : {
       "localizations" : {
         "en" : {
@@ -135,6 +231,38 @@
         }
       }
     },
+    "%@をのぞく・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone except %1$@ · %2$@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 제외・1인 %2$@"
+          }
+        }
+      }
+    },
+    "%@（%@払い %@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (paid by %2$@, %3$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@이(가) 냄, %3$@)"
+          }
+        }
+      }
+    },
     "%@（振替）" : {
       "localizations" : {
         "en" : {
@@ -147,6 +275,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (대체)"
+          }
+        }
+      }
+    },
+    "%lld人で分ける・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split %lld ways · %@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld명이 나눔・1인 %@"
+          }
+        }
+      }
+    },
+    "%lld件を選択中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 선택됨"
           }
         }
       }
@@ -1197,6 +1357,22 @@
         }
       }
     },
+    "いつ払う？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When is it paid?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 내요?"
+          }
+        }
+      }
+    },
     "お金" : {
       "localizations" : {
         "en" : {
@@ -1341,6 +1517,86 @@
         }
       }
     },
+    "まだ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직"
+          }
+        }
+      }
+    },
+    "まだ払っていない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Paid Yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 냈어요"
+          }
+        }
+      }
+    },
+    "まだ払っていない予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned, not paid yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 낸 예정 금액"
+          }
+        }
+      }
+    },
+    "まだ払っていない予定（%@）は、精算に入りません。「支出」で「払った」を押すと入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned costs not paid yet (%@) aren't included in Settle Up. Tap “Paid” in Expenses to include them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 낸 예정 금액(%@)은 정산에 들어가지 않아요. ‘지출’에서 ‘냈어요’를 누르면 들어가요."
+          }
+        }
+      }
+    },
+    "まとめて変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한꺼번에 바꾸기"
+          }
+        }
+      }
+    },
     "みどりの日" : {
       "localizations" : {
         "en" : {
@@ -1433,6 +1689,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미국 공휴일"
+          }
+        }
+      }
+    },
+    "オンにすると、まだ払っていない予定は精算に入らず、「支出」で「払った」を押したものだけで計算します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, planned costs not paid yet are left out. Only items marked “Paid” in Expenses are settled."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 아직 안 낸 예정 금액은 정산에 넣지 않고, ‘지출’에서 ‘냈어요’를 누른 것만으로 계산해요."
           }
         }
       }
@@ -1992,6 +2264,22 @@
         }
       }
     },
+    "丸を押すと、払った人や割り勘を変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a circle to change who paid or how it's split"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동그라미를 누르면 낸 사람이나 더치페이를 바꿀 수 있어요"
+          }
+        }
+      }
+    },
     "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。" : {
       "localizations" : {
         "en" : {
@@ -2200,6 +2488,22 @@
         }
       }
     },
+    "人ごとに金額を決める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set amount per person"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사람마다 금액 정하기"
+          }
+        }
+      }
+    },
     "体育の日" : {
       "localizations" : {
         "en" : {
@@ -2212,6 +2516,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "체육의 날"
+          }
+        }
+      }
+    },
+    "何に" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What for"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어디에"
           }
         }
       }
@@ -2392,6 +2712,22 @@
         }
       }
     },
+    "全員で割り勘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split with Everyone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 더치페이"
+          }
+        }
+      }
+    },
     "共有コードを送るだけで、一緒に行く人と同じ計画を見たり直したりできます。アプリが無い人も、ウェブのページで見られます。" : {
       "localizations" : {
         "en" : {
@@ -2404,6 +2740,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공유 코드만 보내면 함께 가는 사람과 같은 계획을 보고 고칠 수 있습니다. 앱이 없는 사람도 웹 페이지로 볼 수 있습니다."
+          }
+        }
+      }
+    },
+    "内訳" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakdown"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내역"
+          }
+        }
+      }
+    },
+    "内訳を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Breakdown"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내역 보기"
+          }
+        }
+      }
+    },
+    "出発前に払った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid before the trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발 전에 냈어요"
+          }
+        }
+      }
+    },
+    "出発前に払ったもの" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid Before the Trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발 전에 낸 것"
           }
         }
       }
@@ -2504,6 +2904,22 @@
         }
       }
     },
+    "割り勘しない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Split"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더치페이 안 함"
+          }
+        }
+      }
+    },
     "労働者の日" : {
       "localizations" : {
         "en" : {
@@ -2584,6 +3000,22 @@
         }
       }
     },
+    "受け取った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받았어요"
+          }
+        }
+      }
+    },
     "受け取った人は「計画」の「共有に参加」でコードを入れる" : {
       "localizations" : {
         "en" : {
@@ -2648,6 +3080,22 @@
         }
       }
     },
+    "同じ額ずつに戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split evenly again"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "똑같이 나누기로 되돌리기"
+          }
+        }
+      }
+    },
     "名前を入れてください" : {
       "localizations" : {
         "en" : {
@@ -2660,6 +3108,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이름을 넣어 주세요"
+          }
+        }
+      }
+    },
+    "名前を長押しすると、名前を変えたり外したりできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a name to rename or remove it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 길게 누르면 이름을 바꾸거나 뺄 수 있어요."
           }
         }
       }
@@ -2792,6 +3256,22 @@
         }
       }
     },
+    "左の丸を押して選ぶと、精算に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the circle on the left and choose who paid to include it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 동그라미를 눌러 고르면 정산에 들어가요."
+          }
+        }
+      }
+    },
     "左右にめくると、ほかの機能を見られます" : {
       "localizations" : {
         "en" : {
@@ -2804,6 +3284,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "좌우로 넘기면 다른 기능을 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "差し引き" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차감 합계"
           }
         }
       }
@@ -2916,6 +3412,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모리얼 데이"
+          }
+        }
+      }
+    },
+    "払ったものだけで精算する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settle only what's been paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 것만으로 정산하기"
+          }
+        }
+      }
+    },
+    "払ったものを入れると、ここに受け渡しが出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what you've paid and who owes whom will appear here."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 것을 넣으면 여기에 주고받을 금액이 나와요."
+          }
+        }
+      }
+    },
+    "払った人が決まっていない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer not set"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람 미정"
+          }
+        }
+      }
+    },
+    "払った人が決まっていない費用が %lld件あります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld costs have no payer yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람이 정해지지 않은 비용이 %lld건 있어요"
+          }
+        }
+      }
+    },
+    "払った人だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer only"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람만"
+          }
+        }
+      }
+    },
+    "払った合計" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 금액 합계"
           }
         }
       }
@@ -3736,6 +4328,54 @@
         }
       }
     },
+    "済ませた精算" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already Settled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝낸 정산"
+          }
+        }
+      }
+    },
+    "済みにする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as Settled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정산 완료"
+          }
+        }
+      }
+    },
+    "渡した" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid back"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줬어요"
+          }
+        }
+      }
+    },
     "独立記念日" : {
       "localizations" : {
         "en" : {
@@ -3832,6 +4472,22 @@
         }
       }
     },
+    "空欄の人は、残りを同じ額ずつ分けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone left blank splits the rest evenly."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비워 둔 사람은 나머지를 똑같이 나눠요."
+          }
+        }
+      }
+    },
     "繰り返しが増えました" : {
       "localizations" : {
         "en" : {
@@ -3912,6 +4568,22 @@
         }
       }
     },
+    "表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기"
+          }
+        }
+      }
+    },
     "表示しない" : {
       "localizations" : {
         "en" : {
@@ -3988,6 +4660,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽은 내용을 확인하고 저장하기"
+          }
+        }
+      }
+    },
+    "誰が払った？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who paid?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 냈어요?"
+          }
+        }
+      }
+    },
+    "誰が誰に払うか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who Pays Whom"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 누구에게 낼까"
+          }
+        }
+      }
+    },
+    "誰の分？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For whom?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구 몫이에요?"
+          }
+        }
+      }
+    },
+    "負担" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부담"
           }
         }
       }
@@ -4120,6 +4856,22 @@
         }
       }
     },
+    "選ばなければ、まだ払っていない予定として、精算に入りません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no one is chosen, it stays a planned cost not paid yet and isn't included in Settle Up."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르지 않으면 아직 안 낸 예정 금액으로 보고 정산에 넣지 않아요."
+          }
+        }
+      }
+    },
     "都道府県を押して、そこで撮った写真を選ぶ" : {
       "localizations" : {
         "en" : {
@@ -4164,6 +4916,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금요일 저녁 7시~9시 회식"
+          }
+        }
+      }
+    },
+    "金額は、1人分を通貨のいちばん小さい単位で四捨五入しています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each person's share is rounded to the currency's smallest unit."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1인분 금액은 통화의 가장 작은 단위로 반올림해요."
+          }
+        }
+      }
+    },
+    "金額を決めて割り勘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split by set amounts"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액을 정해 더치페이"
           }
         }
       }

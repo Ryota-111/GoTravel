@@ -71,9 +71,10 @@ struct TripSplitTests {
         #expect(TripSplitLedger.transfers(from: balances) == [.init(from: "c-a", to: "me", amount: 4_000)])
     }
 
-    @Test("共有している旅行では、払った人が無い費用は精算に入れない")
+    @Test("共有している旅行では、払ったのに払った人が無い費用は精算に入れない")
     func unassignedInSharedPlan() {
-        let p = plan(items: [ScheduleItem(time: start, title: "宿", cost: 20_000)], shared: ["me", "u2"])
+        var p = plan(items: [ScheduleItem(time: start, title: "宿", cost: 20_000)], shared: ["me", "u2"])
+        p.daySchedules[0].scheduleItems[0].prepaid = true
         let members = TripSplitLedger.members(of: p, myUserId: "me")
         let entries = TripSplitLedger.entries(of: p, myUserId: "me")
         #expect(TripSplitLedger.unassigned(entries, members: members).count == 1)
@@ -190,5 +191,130 @@ struct TripSplitTests {
         #expect(try JSONDecoder().decode(ScheduleItem.self, from: data).prepaid == true)
         let old = try JSONEncoder().encode(ScheduleItem(time: start, title: "夕食", cost: 5_000))
         #expect(try JSONDecoder().decode(ScheduleItem.self, from: old).prepaid == nil)
+    }
+
+    // MARK: - 払ったものだけで、2人ずつ精算する（4.5）
+
+    @Test("まだ払っていない予定は精算に入らない。払った人を選ぶ・実際の金額を入れる・支払い済みにすると入る")
+    func onlyPaidEntriesSettle() {
+        let a = TripCompanion(id: "c-a", name: "A")
+        var p = plan(items: [ScheduleItem(time: start, title: "レンタカー", cost: 18_000)], companions: [a])
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        var entries = TripSplitLedger.entries(of: p, myUserId: "me")
+        #expect(entries.map(\.isPaid) == [false])
+        #expect(entries.first?.paidBy == nil)
+        #expect(TripSplitLedger.pairDebts(entries: entries, settlements: [], members: members).isEmpty)
+        #expect(TripSplitLedger.unassigned(entries, members: members).isEmpty)
+
+        // 「払った」で A を選ぶ
+        p.daySchedules[0].scheduleItems[0].paidBy = "c-a"
+        entries = TripSplitLedger.entries(of: p, myUserId: "me")
+        #expect(TripSplitLedger.pairDebts(entries: entries, settlements: [], members: members).map(\.amount) == [9_000])
+
+        // 実際の金額を入れた予定・支払い済みの予定は、選んでいなくても払ったもの（自分払い）
+        var q = plan(items: [ScheduleItem(time: start, title: "夕食", cost: 5_000, actualCost: 6_000),
+                             ScheduleItem(time: start, title: "宿", cost: 20_000)], companions: [a])
+        q.daySchedules[0].scheduleItems[1].prepaid = true
+        let paid = TripSplitLedger.entries(of: q, myUserId: "me")
+        #expect(paid.map(\.isPaid) == [true, true])
+        #expect(paid.map(\.isPrepaid) == [false, true])
+        #expect(paid.allSatisfy { $0.paidBy == "me" })
+    }
+
+    @Test("B が払ったホテル 60,000円を2人で分け、A が払った夕食 8,000円を差し引くと、A → B 26,000円。内訳も出す")
+    func pairDebtWithDetails() {
+        let b = TripCompanion(id: "c-b", name: "B")
+        var hotel = ScheduleItem(time: start, title: "ホテル", cost: 60_000, paidBy: "c-b")
+        hotel.prepaid = true
+        let p = plan(items: [hotel], companions: [b],
+                     expenses: [TripExpense(id: "e-dinner", title: "夕食", amount: 8_000, date: start, paidBy: "me")])
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        let entries = TripSplitLedger.entries(of: p, myUserId: "me")
+        let debts = TripSplitLedger.pairDebts(entries: entries, settlements: [], members: members)
+        #expect(debts.count == 1)
+        let debt = debts[0]
+        #expect(debt.from == "me" && debt.to == "c-b" && debt.amount == 26_000)
+        #expect(debt.lines.map(\.title) == ["ホテル", "夕食"])
+        #expect(debt.lines.map(\.amount) == [30_000, -4_000])
+        #expect(debt.lines.map(\.kind) == [.owed, .offset])
+
+        // 渡したら済みにする → 受け渡しは無くなる
+        let settled = [TripExpense.settlement(from: "me", to: "c-b", amount: 26_000, date: start)]
+        #expect(TripSplitLedger.pairDebts(entries: entries, settlements: settled, members: members).isEmpty)
+        // 一部だけ渡したら、残りと、済ませた分が内訳に出る
+        let partial = [TripExpense.settlement(from: "me", to: "c-b", amount: 6_000, date: start)]
+        let rest = TripSplitLedger.pairDebts(entries: entries, settlements: partial, members: members)
+        #expect(rest.map(\.amount) == [20_000])
+        #expect(rest.first?.lines.last?.kind == .settled)
+        #expect(rest.first?.lines.last?.amount == -6_000)
+    }
+
+    @Test("3人でも付け替えず、2人ずつの受け渡しを出す")
+    func pairDebtsWithThreePeople() {
+        // 自分が 9,000円（3人）、A が 3,000円（3人）を払った
+        let p = plan(items: [ScheduleItem(time: start, title: "夕食", cost: 9_000, paidBy: "me"),
+                             ScheduleItem(time: start, title: "カフェ", cost: 3_000, paidBy: "c-a")],
+                     companions: [TripCompanion(id: "c-a", name: "A"), TripCompanion(id: "c-b", name: "B")])
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        let debts = TripSplitLedger.pairDebts(entries: TripSplitLedger.entries(of: p, myUserId: "me"),
+                                              settlements: [], members: members)
+        // A → 自分 2,000（3,000 − 1,000）、B → 自分 3,000、B → A 1,000
+        #expect(debts.map(\.id) == ["c-b>me", "c-a>me", "c-b>c-a"])
+        #expect(debts.map(\.amount) == [3_000, 2_000, 1_000])
+    }
+
+    @Test("割り勘しない費用（割り勘する人が払った人だけ）は、受け渡しに入らない")
+    func personalCostIsNotSplit() {
+        let p = plan(items: [ScheduleItem(time: start, title: "おみやげ", cost: 5_000, paidBy: "c-a", splitWith: ["c-a"]),
+                             ScheduleItem(time: start, title: "夕食", cost: 6_000, paidBy: "me")],
+                     companions: [TripCompanion(id: "c-a", name: "A")])
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        let debts = TripSplitLedger.pairDebts(entries: TripSplitLedger.entries(of: p, myUserId: "me"),
+                                              settlements: [], members: members)
+        #expect(debts.map(\.amount) == [3_000])
+        #expect(debts.first?.lines.map(\.title) == ["夕食"])
+    }
+
+    @Test("予約の払った人と割り勘は、予約とその行程の予定にそろって入り、別々に予約した分は精算に入らない")
+    func reservationPayment() {
+        var p = plan(items: [ScheduleItem(time: start, title: "ANA 1便", cost: 20_000, reservationId: "r-me"),
+                             ScheduleItem(time: start, title: "JAL 2便", cost: 22_000, reservationId: "r-a")],
+                     companions: [TripCompanion(id: "c-a", name: "A")])
+        p.reservations = [Reservation(id: "r-me", kind: .flight, title: "ANA 1便"),
+                          Reservation(id: "r-a", kind: .flight, title: "JAL 2便")]
+        // それぞれ自分の飛行機を予約して払った
+        p.setPayment(ofReservation: "r-me", paidBy: "me", splitWith: ["me"], splitAmounts: nil)
+        p.setPayment(ofReservation: "r-a", paidBy: "c-a", splitWith: ["c-a"], splitAmounts: nil)
+        #expect(p.reservations.map(\.paidBy) == ["me", "c-a"])
+        #expect(p.daySchedules[0].scheduleItems.map(\.splitWith) == [["me"], ["c-a"]])
+        #expect(p.payment(ofReservation: p.reservations[1]).paidBy == "c-a")
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        #expect(TripSplitLedger.pairDebts(entries: TripSplitLedger.entries(of: p, myUserId: "me"),
+                                          settlements: [], members: members).isEmpty)
+    }
+
+    @Test("4.4 までに保存した旅行は前の計算のまま：まだ払っていない予定も、自分が払ったことにして精算に入れる")
+    func legacyPlanKeepsOldSettlement() throws {
+        // 4.4 が保存した割り勘のデータ（settlesPaidOnly が無い）
+        let json = #"{"companions":[{"id":"c-a","name":"A"}],"expenses":[]}"#
+        let legacy = TripSplit.decode(json)
+        #expect(legacy.settlesPaidOnly == nil)
+        var p = plan(items: [ScheduleItem(time: start, title: "レンタカー", cost: 18_000)])
+        p.split = legacy
+        let members = TripSplitLedger.members(of: p, myUserId: "me")
+        let entries = TripSplitLedger.entries(of: p, myUserId: "me")
+        #expect(entries.map(\.isPaid) == [true])
+        #expect(entries.first?.paidBy == "me")
+        #expect(TripSplitLedger.pairDebts(entries: entries, settlements: [], members: members).map(\.amount) == [9_000])
+        // 保存し直しても前の計算のまま（項目を書かない）
+        #expect(TripSplit.decode(TripSplit.encode(legacy)).settlesPaidOnly == nil)
+
+        // 新しく作った旅行と、割り勘のデータがまだ無い旅行は、払ったものだけ
+        #expect(TripSplit().settlesPaidOnly == true)
+        #expect(TripSplit.decode(nil).settlesPaidOnly == true)
+        var q = p
+        q.split.settlesPaidOnly = true
+        #expect(TripSplitLedger.entries(of: q, myUserId: "me").map(\.isPaid) == [false])
+        #expect(TripSplit.decode(TripSplit.encode(q.split)).settlesPaidOnly == true)
     }
 }

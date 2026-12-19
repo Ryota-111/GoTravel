@@ -66,6 +66,15 @@ struct ReservationEditorView: View {
     @State private var costInput = CostInput()
     /// 費用のメモ（4.0）
     @State private var costNote = ""
+    /// 払った人と割り勘する人（4.5）。別々に予約したときに「割り勘しない」を選べるように
+    @State private var payer: String?
+    /// 割り勘する人。空なら全員
+    @State private var sharers: Set<String> = []
+    /// 人ごとに決めた金額（費用の画面で決めたもの。ここでは変えずに残す）
+    @State private var splitAmounts: [String: Double]?
+    /// 開いたときの払った人と割り勘する人。変えていなければ保存で書き換えない（前からある旅行の精算を変えないように）
+    @State private var loadedPayer: String?
+    @State private var loadedSharers: Set<String> = []
 
     private var plan: TravelPlan? {
         viewModel.travelPlans.first(where: { $0.id == planId })
@@ -283,6 +292,12 @@ struct ReservationEditorView: View {
         costInput = CostInput(cost: reservation.cost, foreign: reservation.foreignCost,
                               base: plan?.currencyCode ?? CurrencyCatalog.yen)
         costNote = reservation.costNote ?? ""
+        let payment = plan?.payment(ofReservation: reservation)
+        payer = payment?.paidBy
+        sharers = Set(payment?.splitWith ?? [])
+        splitAmounts = payment?.splitAmounts
+        loadedPayer = payer
+        loadedSharers = sharers
     }
 
     /// 予約確認メールから入れる。種類を選んでから押すと、その種類として読む
@@ -1066,9 +1081,51 @@ struct ReservationEditorView: View {
     }
 
 
+    // MARK: - 払った人と割り勘（4.5）
+
+    private var splitMembers: [String] {
+        plan.map { TripSplitLedger.members(of: $0, myUserId: authVM.userId) } ?? []
+    }
+
+    private func memberName(_ id: String) -> String {
+        plan?.splitMemberName(id, names: viewModel.memberNames(for: planId), myUserId: authVM.userId) ?? ""
+    }
+
+    /// 誰が払った？・誰の分？（費用の画面と同じ部品）。一緒に行く人がいるときだけ出す
+    @ViewBuilder
+    private var paymentField: some View {
+        if splitMembers.count >= 2 {
+            let total = costInput.result.cost
+            CostPaymentPicker(
+                payer: $payer,
+                sharers: Binding(get: { sharers },
+                                 set: { sharers = $0; splitAmounts = nil }),
+                members: splitMembers,
+                name: memberName,
+                // 前からある旅行（4.4 までの計算）には「まだ払っていない」が無い
+                allowsUnpaid: plan?.split.settlesPaidOnly == true,
+                shareText: { member in
+                    guard let total, total > 0, let plan else { return nil }
+                    let shares = TripSplitLedger.shares(of: total, splitWith: sharers.isEmpty ? nil : Array(sharers),
+                                                        splitAmounts: splitAmounts, members: splitMembers)
+                    return shares[member].map {
+                        TravelPlanTextExporter.currency(CurrencyCatalog.round($0, code: plan.currencyCode), code: plan.currencyCode)
+                    }
+                },
+                ink: textColor,
+                faint: themeManager.currentTheme.secondaryText,
+                tint: accent,
+                fill: cardFill
+            )
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
+        }
+    }
+
     private var optionalFields: some View {
         VStack(spacing: 16) {
             costField
+            paymentField
 
             // 何行でも書ける。行程にも追加すると、予定のメモにもそのまま入る
             VStack(alignment: .leading, spacing: 8) {
@@ -1174,6 +1231,12 @@ struct ReservationEditorView: View {
         // 行程との連動。オンなら行程の予定を予約に合わせる（日程タブで入れた場所やメモは残す）、
         // オフなら消す
         plan.syncScheduleItems(for: edited, previous: previous, isOn: addsToItinerary)
+        // 払った人と割り勘は、予約と行程の予定の両方にそろえる（4.5）
+        if splitMembers.count >= 2, payer != loadedPayer || sharers != loadedSharers {
+            plan.setPayment(ofReservation: edited.id, paidBy: payer,
+                            splitWith: SharedMembers.normalizedParticipants(sharers, members: splitMembers),
+                            splitAmounts: splitAmounts)
+        }
 
         viewModel.update(plan, userId: userId)
 

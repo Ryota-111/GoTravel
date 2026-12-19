@@ -30,6 +30,13 @@ struct BudgetSummaryView: View {
     /// 予算を決める・直す（4.1）
     @State private var showsBudgetPrompt = false
     @State private var budgetText = ""
+    /// 支出か精算か（4.5）
+    @State private var page: CostPage = .spending
+    /// 何件か選んで、払った人をまとめて変えている（4.5）
+    @State private var isSelecting = false
+    @State private var selection: Set<String> = []
+    /// 内訳を見ている受け渡し（4.5）
+    @State private var detailDebt: TripSplitLedger.PairDebt?
 
     /// ViewModelから最新のプランを見る。直した結果を即座に反映するため
     private var currentPlan: TravelPlan {
@@ -68,19 +75,6 @@ struct BudgetSummaryView: View {
     private var expenses: [TripExpense] { currentPlan.split.expenses.filter { !$0.settles } }
     private var settlements: [TripExpense] { currentPlan.split.expenses.filter(\.settles) }
 
-    private var plannedTotal: Double {
-        allItems.compactMap(\.cost).reduce(0, +) + outsideReservations.compactMap(\.cost).reduce(0, +)
-    }
-
-    /// 実際に使った金額。支出は使ったものなので、ここに入れる
-    private var actualTotal: Double {
-        allItems.compactMap(\.actualCost).reduce(0, +) + expenses.map(\.amount).reduce(0, +)
-    }
-
-    private var hasActual: Bool { allItems.contains { $0.actualCost != nil } || !expenses.isEmpty }
-
-    private var hasAnyCost: Bool { plannedTotal > 0 || hasActual }
-
     // MARK: - 割り勘
 
     private var memberNames: [String: String] { travelPlanViewModel.memberNames(for: currentPlan.id) }
@@ -118,6 +112,10 @@ struct BudgetSummaryView: View {
                 .background(Color(.systemGroupedBackground).ignoresSafeArea())
                 .navigationBarHidden(true)
             }
+        }
+        .sheet(item: $detailDebt) { debt in
+            SettlementDetailSheet(debt: debt, name: name, money: money, color: memberColor,
+                                  onSettle: { withAnimation { settle(debt) } })
         }
         .sheet(item: $editing) { target in
             CostSplitEditor(target: target, plan: currentPlan, members: members, myUserId: myUserId, name: name,
@@ -176,40 +174,25 @@ struct BudgetSummaryView: View {
         .padding(.vertical, 8)
     }
 
+    /// 費用の画面のページ（4.5）。「支出」と「精算」に分けて、1ページずつを短くする
+    /// （「画面も操作もごちゃごちゃ」というご意見から）
+    enum CostPage: Hashable {
+        case spending
+        case settlement
+    }
+
     private var content: some View {
         VStack(spacing: 14) {
-            currencyRow
-
-            VStack(alignment: .leading, spacing: 0) {
-                totalSection
-                splitSection
-                if hasAnyCost || !currentPlan.split.expenses.isEmpty {
-                    ledgerSection
-                }
-                if !foreignRates.isEmpty {
-                    exchangeRateSection
-                }
+            Picker(String(localized: "表示"), selection: $page) {
+                Text("支出").tag(CostPage.spending)
+                Text("精算").tag(CostPage.settlement)
             }
-            .padding(.horizontal, 18)
-            .background(RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous).fill(paper))
-            .overlay(RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous).stroke(rule, lineWidth: 1))
+            .pickerStyle(.segmented)
 
-            Button { editing = .newExpense } label: {
-                Label("支出を足す", systemImage: "plus")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(tint)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous).stroke(rule, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-
-            if !hasAnyCost {
-                Text("予定や予約に金額を入れるか、「支出を足す」から入れると、ここに出ます。")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            if page == .spending {
+                spendingPage
+            } else {
+                settlementPage
             }
         }
     }
@@ -305,91 +288,100 @@ struct BudgetSummaryView: View {
         CurrencyCatalog.preferredTripCurrency = code
     }
 
-    // MARK: - 合計
+    // MARK: - 支出のページ（4.5）
 
     /// 自分で決めた予算（4.1）。nil なら決めていない
     private var budget: Double? { currentPlan.split.budget }
 
-    /// 大きく出す金額。使った金額があればそれ、無ければ予定・予約に入れた金額の合計
-    private var shownTotal: Double { hasActual ? actualTotal : plannedTotal }
+    private var paidEntries: [TripSplitLedger.Entry] { entries.filter(\.isPaid) }
+    /// 払ったものの合計
+    private var paidTotal: Double { paidEntries.map(\.amount).reduce(0, +) }
+    /// まだ払っていない予定・予約の合計（見込み）
+    private var unpaidTotal: Double { entries.filter { !$0.isPaid }.map(\.amount).reduce(0, +) }
 
-    /// 何と比べるか。予算を決めていれば予算、決めていなければ予定の金額（使った金額があるときだけ）
-    private var comparison: (label: String, amount: Double)? {
-        if let budget { return (String(localized: "予算 \(money(budget))"), budget) }
-        if hasActual && plannedTotal > 0 { return (String(localized: "予定の金額 \(money(plannedTotal))"), plannedTotal) }
-        return nil
+    private var spendingPage: some View {
+        VStack(spacing: 14) {
+            card { totalSection }
+
+            Button { editing = .newExpense } label: {
+                Label("支出を足す", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(ThemePreset.readableText(on: tint))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(Capsule().fill(tint))
+            }
+            .buttonStyle(.plain)
+
+            if ledgerGroups.isEmpty {
+                Text("予定や予約に金額を入れるか、「支出を足す」から入れると、ここに出ます。")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            } else {
+                card { ledgerSection }
+            }
+
+            if !foreignRates.isEmpty {
+                card { exchangeRateSection }
+            }
+            currencyRow
+        }
     }
 
+    /// 1枚の紙
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) { content() }
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous).fill(paper))
+            .overlay(RoundedRectangle(cornerRadius: AppRadius.large, style: .continuous).stroke(rule, lineWidth: 1))
+    }
+
+    /// 払った合計を大きく、まだ払っていない予定と予算を小さく
     private var totalSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(hasActual ? String(localized: "使った金額") : String(localized: "予定の金額"))
+                Text("払った合計")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(faint)
                 Spacer()
                 Text("\(tripDays)日間").font(.footnote).foregroundColor(faint)
             }
-            Text(money(shownTotal))
+            Text(money(paidTotal))
                 .font(.system(size: 36, weight: .semibold))
                 .monospacedDigit()
-                // 金額が変わったら、桁がめくれて変わる
-                .contentTransition(.numericText(value: shownTotal))
-                .animation(.snappy, value: shownTotal)
+                .contentTransition(.numericText(value: paidTotal))
+                .animation(.snappy, value: paidTotal)
                 .foregroundColor(ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            if let comparison {
-                budgetLine(against: comparison.amount)
+            if unpaidTotal > 0 {
                 HStack {
-                    Text(comparison.label)
+                    Text("まだ払っていない予定")
                     Spacer()
-                    Text(differenceText(against: comparison.amount))
-                        .foregroundColor(budget != nil && shownTotal > comparison.amount ? warning : faint)
+                    Text(money(unpaidTotal)).monospacedDigit()
+                }
+                .font(.footnote)
+                .foregroundColor(faint)
+            }
+            if let budget {
+                budgetLine(against: budget)
+                    .padding(.top, 6)
+                HStack {
+                    Text("予算 \(money(budget))")
+                    Spacer()
+                    Text(budgetDifferenceText(budget))
+                        .foregroundColor(paidTotal + unpaidTotal > budget ? warning : faint)
                 }
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(faint)
             }
-            if !hasActual && plannedTotal > 0 {
-                // 「予算」と呼ばない。どこから来た数字かを書いておく
-                Text(budget == nil
-                     ? String(localized: "予定や予約に入れた金額の合計です。予定を押して「実際に使った金額」を入れると、使った金額と比べられます。")
-                     : String(localized: "予定や予約に入れた金額の合計です。"))
-                    .font(.caption)
-                    .foregroundColor(faint)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            paymentBreakdownView
             budgetButton
         }
         .padding(.vertical, 18)
-    }
-
-    /// 支払い済みと現地で払う分（4.2、ご要望から）。支払い済みにした費用があるときだけ出す
-    @ViewBuilder
-    private var paymentBreakdownView: some View {
-        let breakdown = currentPlan.paymentBreakdown
-        if breakdown.hasPrepaid {
-            VStack(spacing: 4) {
-                breakdownRow(String(localized: "支払い済み"), breakdown.prepaid)
-                breakdownRow(String(localized: "現地で払う"), breakdown.onSite)
-                if let remaining = breakdown.remainingForTrip(budget: budget) {
-                    breakdownRow(String(localized: "予算のうち現地で使える額"), remaining,
-                                 color: remaining < breakdown.onSite ? warning : ink)
-                }
-            }
-            .padding(.top, 8)
-        }
-    }
-
-    private func breakdownRow(_ label: String, _ amount: Double, color: Color? = nil) -> some View {
-        HStack {
-            Text(label).foregroundColor(faint)
-            Spacer()
-            Text(money(amount)).monospacedDigit().foregroundColor(color ?? ink)
-        }
-        .font(.footnote)
-        .accessibilityElement(children: .combine)
     }
 
     /// 予算を決める・直す（4.1）
@@ -406,29 +398,30 @@ struct BudgetSummaryView: View {
         .buttonStyle(.plain)
     }
 
-    /// 決めた額に対してどこまでか（細い線1本）
+    /// 予算に対して、払った分（濃い線）と、まだ払っていない予定（薄い線）がどこまでか
     private func budgetLine(against reference: Double) -> some View {
         GeometryReader { geo in
-            let ratio = min(shownTotal / max(reference, 1), 1)
+            let width = geo.size.width
+            let paidRatio = min(paidTotal / max(reference, 1), 1)
+            let allRatio = min((paidTotal + unpaidTotal) / max(reference, 1), 1)
+            let over = paidTotal + unpaidTotal > reference
             ZStack(alignment: .leading) {
                 Capsule().fill(rule)
-                Capsule().fill(budget != nil && shownTotal > reference ? warning : ink.opacity(0.75))
-                    .frame(width: max(geo.size.width * CGFloat(ratio), 3))
+                Capsule().fill((over ? warning : ink).opacity(0.3))
+                    .frame(width: max(width * CGFloat(allRatio), 3))
+                Capsule().fill(over ? warning : ink.opacity(0.75))
+                    .frame(width: max(width * CGFloat(paidRatio), 3))
             }
         }
-        .frame(height: 3)
+        .frame(height: 4)
     }
 
-    private func differenceText(against reference: Double) -> String {
-        let difference = shownTotal - reference
-        if budget != nil {
-            if difference > 0 { return String(localized: "予算を \(money(difference)) 超えています") }
-            if difference < 0 { return String(localized: "あと \(money(-difference))") }
-            return String(localized: "予算どおり")
-        }
-        if difference > 0 { return String(localized: "予定より \(money(difference)) 多い") }
-        if difference < 0 { return String(localized: "予定より \(money(-difference)) 少ない") }
-        return String(localized: "予定どおり")
+    /// 払った分とまだ払っていない予定を合わせて、予算まであといくらか
+    private func budgetDifferenceText(_ budget: Double) -> String {
+        let difference = paidTotal + unpaidTotal - budget
+        if difference > 0 { return String(localized: "予算を \(money(difference)) 超えています") }
+        if difference < 0 { return String(localized: "あと \(money(-difference))") }
+        return String(localized: "予算どおり")
     }
 
     private func commitBudget() {
@@ -436,206 +429,13 @@ struct BudgetSummaryView: View {
         updatePlan { $0.split.budget = value.flatMap { $0 > 0 ? $0 : nil } }
     }
 
-    // MARK: - 精算
-
-    @ViewBuilder
-    private var splitSection: some View {
-        thinRule
-        if members.count < 2 {
-            VStack(alignment: .leading, spacing: 8) {
-                sectionTitle(String(localized: "割り勘"))
-                Text("一緒に行く人を足すと、誰が誰にいくら払えばよいかを出します。")
-                    .font(.caption)
-                    .foregroundColor(faint)
-                    .fixedSize(horizontal: false, vertical: true)
-                addCompanionButton
-            }
-            .padding(.vertical, 16)
-        } else {
-            settlementBody
-        }
-    }
-
-    private var settlementBody: some View {
-        let balances = TripSplitLedger.balances(entries: entries, settlements: settlements, members: members)
-        let transfers = TripSplitLedger.transfers(from: balances, unit: CurrencyCatalog.minimumUnit(of: currentPlan.currencyCode))
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                sectionTitle(String(localized: "精算"))
-                Spacer()
-                if !transfers.isEmpty {
-                    Text(String(localized: "budget.transferCount", defaultValue: "\(transfers.count)回")).font(.footnote).foregroundColor(faint)
-                }
-                // 受け渡しを文字にして、LINE などで同行者に送る
-                if !entries.isEmpty {
-                    ShareLink(item: settlementText(transfers: transfers, balances: balances)) {
-                        Label("送る", systemImage: "square.and.arrow.up")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundColor(tint)
-                    }
-                    .padding(.leading, 8)
-                }
-            }
-            if transfers.isEmpty {
-                Text(entries.isEmpty ? String(localized: "費用を入れると、ここに受け渡しが出ます。") : String(localized: "精算はいりません。"))
-                    .font(.subheadline)
-                    .foregroundColor(faint)
-            } else {
-                VStack(spacing: 10) {
-                    ForEach(transfers) { transfer in transferRow(transfer) }
-                }
-            }
-            if !settlements.isEmpty { settledList }
-            perPerson(balances)
-            membersRow
-        }
-        .padding(.vertical, 16)
-    }
-
-    private func transferRow(_ transfer: TripSplitLedger.Transfer) -> some View {
-        HStack(spacing: 8) {
-            Text(name(transfer.from)).lineLimit(1)
-            Image(systemName: "arrow.right").font(.caption.weight(.semibold)).foregroundColor(faint)
-            Text(name(transfer.to)).lineLimit(1)
-            Spacer(minLength: 8)
-            Text(money(transfer.amount)).fontWeight(.semibold).monospacedDigit()
-            Button("済み") { settle(transfer) }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(tint)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(name(transfer.from))から\(name(transfer.to))への\(money(transfer.amount))を済みにする")
-        }
-        .font(.subheadline)
-        .foregroundColor(ink)
-    }
-
-    /// 送る精算の文：
-    /// 「沖縄（9月21日(月)〜9月23日(水)）の精算」、受け渡し、ひとりずつの払った額と負担する額
-    private func settlementText(transfers: [TripSplitLedger.Transfer], balances: [TripSplitLedger.Balance]) -> String {
-        var lines = [String(localized: "\(currentPlan.title)（\(TravelPlanTextExporter.dateString(currentPlan.startDate))〜\(TravelPlanTextExporter.dateString(currentPlan.endDate))）の精算"), ""]
-        if transfers.isEmpty {
-            lines.append(String(localized: "精算はいりません。"))
-        } else {
-            lines += transfers.map { "\(name($0.from)) → \(name($0.to))　\(money($0.amount))" }
-        }
-        if !settlements.isEmpty {
-            lines += ["", String(localized: "済み")]
-            lines += settlements.map {
-                "\(name($0.paidBy ?? "")) → \(name($0.splitWith?.first ?? ""))　\(money($0.amount))"
-            }
-        }
-        lines += ["", String(localized: "ひとりずつ（払った額／負担する額）")]
-        lines += balances.map { "\(name($0.member))　\(money($0.paid))／\(money($0.share))" }
-        lines += ["", String(localized: "割り勘した金額の合計 \(money(entries.map(\.amount).reduce(0, +)))")]
-        return lines.joined(separator: "\n")
-    }
-
-    /// 済ませた受け渡し。「取り消す」で、まだ済んでいないことに戻す
-    private var settledList: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("済み").font(.caption.weight(.semibold)).foregroundColor(faint)
-            ForEach(settlements) { settlement in
-                HStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.caption2.weight(.bold))
-                    Text("\(name(settlement.paidBy ?? "")) → \(name(settlement.splitWith?.first ?? ""))")
-                    Spacer()
-                    Text(money(settlement.amount)).monospacedDigit()
-                    Button("取り消す") {
-                        withAnimation { delete(expenseId: settlement.id) }
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(tint)
-                    .padding(.leading, 6)
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(name(settlement.paidBy ?? ""))から\(name(settlement.splitWith?.first ?? ""))への精算の「済み」を取り消す")
-                }
-                .font(.caption)
-                .foregroundColor(faint)
-            }
-        }
-        .padding(.top, 2)
-    }
-
-    /// ひとりずつ：払った額と、その人が負担する額
-    private func perPerson(_ balances: [TripSplitLedger.Balance]) -> some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text("ひとりずつ")
-                Spacer()
-                Text("払った").frame(width: 84, alignment: .trailing)
-                Text("負担する額").frame(width: 84, alignment: .trailing)
-            }
-            .font(.caption2.weight(.semibold))
-            .foregroundColor(faint)
-            ForEach(balances, id: \.member) { balance in
-                HStack {
-                    Text(name(balance.member)).lineLimit(1)
-                    Spacer()
-                    Text(money(balance.paid)).frame(width: 84, alignment: .trailing)
-                    Text(money(balance.share)).frame(width: 84, alignment: .trailing)
-                }
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundColor(ink)
-            }
-        }
-        .padding(.top, 6)
-    }
-
-    /// 割り勘に入る人。同行者は長押しで名前を変えたり外したりできる
-    private var membersRow: some View {
-        ChipFlowLayout(spacing: 6) {
-            ForEach(members, id: \.self) { member in
-                let companion = currentPlan.split.companions.first { $0.id == member }
-                Text(name(member))
-                    .font(.caption)
-                    .foregroundColor(ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(rule))
-                    .contextMenu {
-                        if let companion {
-                            Button("名前を変える", systemImage: "pencil") {
-                                companionName = companion.name
-                                renamingCompanion = companion
-                            }
-                            Button("割り勘から外す", systemImage: "person.badge.minus", role: .destructive) {
-                                removeCompanion(companion)
-                            }
-                        }
-                    }
-            }
-            addCompanionButton
-        }
-        .padding(.top, 4)
-    }
-
-    private var addCompanionButton: some View {
-        Button {
-            companionName = ""
-            showsCompanionPrompt = true
-        } label: {
-            Label("一緒に行く人", systemImage: "plus")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(tint)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - 明細（日ごと）
+    // MARK: - 明細（支出のページ）
 
     private struct LedgerRow: Identifiable {
         var id: String
         var target: CostEditTarget
         var title: String
         var amount: Double?
-        var isActual: Bool
         /// 予算と実際の額が違うときの予算
         var budget: Double?
         var foreignText: String?
@@ -644,8 +444,12 @@ struct BudgetSummaryView: View {
         var paidBy: String?
         var splitWith: [String]?
         var splitAmounts: [String: Double]? = nil
-        /// もう払ってあるか（4.2）
+        /// もう払ったか（4.5）
+        var isPaid: Bool
+        /// 出発前に払ったもの（4.2）
         var prepaid = false
+        /// 「まだ払っていない」に戻せるか。実際の金額を入れた予定・支払い済み・足した支出は払ったもの
+        var canUnpay: Bool
     }
 
     private struct LedgerGroup: Identifiable {
@@ -657,76 +461,86 @@ struct BudgetSummaryView: View {
         var total: Double { rows.compactMap(\.amount).reduce(0, +) }
     }
 
-    private var ledgerGroups: [LedgerGroup] {
-        let fallback = TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId)
-        var groups: [LedgerGroup] = currentPlan.daySchedulesInRange.compactMap { day in
-            var rows = day.scheduleItems
-                .filter { ($0.cost ?? 0) > 0 || ($0.actualCost ?? 0) > 0 || $0.foreignCost != nil }
-                .map { item in
-                    LedgerRow(id: item.id, target: .scheduleItem(item.id), title: item.title,
-                              amount: item.actualCost ?? item.cost, isActual: item.actualCost != nil,
-                              budget: item.actualCost != nil && item.cost != item.actualCost ? item.cost : nil,
-                              foreignText: Self.foreignText(item.foreignCost),
-                              missingRate: item.foreignCost != nil && item.foreignCost?.rate == nil,
-                              note: item.costNote ?? item.reservationId.flatMap { id in
-                                  currentPlan.reservations.first { $0.id == id }?.costNote }, paidBy: item.paidBy ?? fallback, splitWith: item.splitWith,
-                              splitAmounts: item.splitAmounts, prepaid: currentPlan.isPrepaid(item))
-                }
-            rows += expenses.filter { currentPlan.dayNumber(of: $0.date) == day.dayNumber }.map(expenseRow)
-            guard !rows.isEmpty else { return nil }
-            return LedgerGroup(id: "day\(day.dayNumber)", title: formatDate(currentPlan.date(forDay: day.dayNumber)),
-                               subtitle: "Day \(day.dayNumber)", dayNumber: day.dayNumber, rows: rows)
-        }
-        let reservations = outsideReservations.map { reservation in
-            LedgerRow(id: reservation.id, target: .reservation(reservation.id),
-                      title: reservation.title.isEmpty ? reservation.kind.label : reservation.title,
-                      amount: reservation.cost, isActual: false, budget: nil,
-                      foreignText: Self.foreignText(reservation.foreignCost),
-                      missingRate: reservation.foreignCost != nil && reservation.foreignCost?.rate == nil,
-                      note: reservation.costNote, paidBy: reservation.paidBy ?? fallback, splitWith: reservation.splitWith,
-                      splitAmounts: reservation.splitAmounts, prepaid: reservation.prepaid == true)
-        }
-        if !reservations.isEmpty {
-            groups.append(LedgerGroup(id: "reservations", title: String(localized: "予約"), subtitle: String(localized: "行程に無いもの"),
-                                      dayNumber: nil, rows: reservations))
-        }
-        let others = expenses.filter { currentPlan.dayNumber(of: $0.date) == nil }.map(expenseRow)
-        if !others.isEmpty {
-            groups.append(LedgerGroup(id: "others", title: String(localized: "旅行の前後"), subtitle: nil, dayNumber: nil, rows: others))
-        }
-        return groups
+    private func itemRow(_ item: ScheduleItem, fallback: String?) -> LedgerRow {
+        let paid = TripSplitLedger.isPaid(item, in: currentPlan)
+        let prepaid = currentPlan.isPrepaid(item)
+        return LedgerRow(id: item.id, target: .scheduleItem(item.id), title: item.title,
+                         amount: item.actualCost ?? item.cost,
+                         budget: item.actualCost != nil && item.cost != nil && item.cost != item.actualCost ? item.cost : nil,
+                         foreignText: Self.foreignText(item.foreignCost),
+                         missingRate: item.foreignCost != nil && item.foreignCost?.rate == nil,
+                         note: item.costNote ?? item.reservationId.flatMap { id in
+                             currentPlan.reservations.first { $0.id == id }?.costNote },
+                         paidBy: item.paidBy ?? (paid ? fallback : nil), splitWith: item.splitWith,
+                         splitAmounts: item.splitAmounts, isPaid: paid, prepaid: prepaid,
+                         canUnpay: paidOnly && item.actualCost == nil && !prepaid)
+    }
+
+    private func reservationRow(_ reservation: Reservation, fallback: String?) -> LedgerRow {
+        let paid = TripSplitLedger.isPaid(reservation, in: currentPlan)
+        return LedgerRow(id: reservation.id, target: .reservation(reservation.id),
+                         title: reservation.title.isEmpty ? reservation.kind.label : reservation.title,
+                         amount: reservation.cost, budget: nil,
+                         foreignText: Self.foreignText(reservation.foreignCost),
+                         missingRate: reservation.foreignCost != nil && reservation.foreignCost?.rate == nil,
+                         note: reservation.costNote, paidBy: reservation.paidBy ?? (paid ? fallback : nil),
+                         splitWith: reservation.splitWith, splitAmounts: reservation.splitAmounts,
+                         isPaid: paid, prepaid: reservation.prepaid == true, canUnpay: paidOnly && reservation.prepaid != true)
     }
 
     private func expenseRow(_ expense: TripExpense) -> LedgerRow {
         LedgerRow(id: expense.id, target: .expense(expense), title: expense.title.isEmpty ? String(localized: "支出") : expense.title,
                   amount: expense.foreignCost?.rate == nil && expense.foreignCost != nil ? nil : expense.amount,
-                  isActual: true, budget: nil, foreignText: Self.foreignText(expense.foreignCost),
+                  budget: nil, foreignText: Self.foreignText(expense.foreignCost),
                   missingRate: expense.foreignCost != nil && expense.foreignCost?.rate == nil,
                   note: expense.note,
                   paidBy: expense.paidBy ?? TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId),
-                  splitWith: expense.splitWith, splitAmounts: expense.splitAmounts, prepaid: expense.prepaid == true)
+                  splitWith: expense.splitWith, splitAmounts: expense.splitAmounts,
+                  isPaid: true, prepaid: expense.prepaid == true, canUnpay: false)
     }
+
+    /// 出発前に払ったもの → 日ごと → 行程に無い予約 → 旅行の前後
+    private var ledgerGroups: [LedgerGroup] {
+        let fallback = TripSplitLedger.defaultPayer(of: currentPlan, myUserId: myUserId)
+        var prepaidRows: [LedgerRow] = []
+        var groups: [LedgerGroup] = currentPlan.daySchedulesInRange.compactMap { day in
+            var rows = day.scheduleItems
+                .filter { ($0.cost ?? 0) > 0 || ($0.actualCost ?? 0) > 0 || $0.foreignCost != nil }
+                .map { itemRow($0, fallback: fallback) }
+            rows += expenses.filter { currentPlan.dayNumber(of: $0.date) == day.dayNumber }.map(expenseRow)
+            prepaidRows += rows.filter(\.prepaid)
+            rows.removeAll(where: \.prepaid)
+            guard !rows.isEmpty else { return nil }
+            return LedgerGroup(id: "day\(day.dayNumber)", title: formatDate(currentPlan.date(forDay: day.dayNumber)),
+                               subtitle: "Day \(day.dayNumber)", dayNumber: day.dayNumber, rows: rows)
+        }
+        var reservations = outsideReservations.map { reservationRow($0, fallback: fallback) }
+        prepaidRows += reservations.filter(\.prepaid)
+        reservations.removeAll(where: \.prepaid)
+        if !reservations.isEmpty {
+            groups.append(LedgerGroup(id: "reservations", title: String(localized: "予約"), subtitle: String(localized: "行程に無いもの"),
+                                      dayNumber: nil, rows: reservations))
+        }
+        var others = expenses.filter { currentPlan.dayNumber(of: $0.date) == nil }.map(expenseRow)
+        prepaidRows += others.filter(\.prepaid)
+        others.removeAll(where: \.prepaid)
+        if !others.isEmpty {
+            groups.append(LedgerGroup(id: "others", title: String(localized: "旅行の前後"), subtitle: nil, dayNumber: nil, rows: others))
+        }
+        if !prepaidRows.isEmpty {
+            groups.insert(LedgerGroup(id: "prepaid", title: String(localized: "出発前に払ったもの"), subtitle: nil,
+                                      dayNumber: nil, rows: prepaidRows), at: 0)
+        }
+        return groups
+    }
+
+    private var allRows: [LedgerRow] { ledgerGroups.flatMap(\.rows) }
 
     private var ledgerSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if members.count >= 2 {
-                thinRule
-                Label("費用を押すと、払った人と割り勘する人を変えられます", systemImage: "hand.tap")
-                    .font(.caption)
-                    .foregroundColor(faint)
-                    .padding(.vertical, 10)
-            }
-            // 足した支出の消し方が分からないというご意見から（4.3）
-            if !expenses.isEmpty {
-                if members.count < 2 { thinRule }
-                Label("足した支出は、長押しで削除できます", systemImage: "trash")
-                    .font(.caption)
-                    .foregroundColor(faint)
-                    .padding(.top, members.count >= 2 ? 0 : 10)
-                    .padding(.bottom, 10)
-            }
-            ForEach(ledgerGroups) { group in
-                thinRule
+            if members.count >= 2 { selectionBar }
+            ForEach(Array(ledgerGroups.enumerated()), id: \.element.id) { index, group in
+                if index > 0 || members.count >= 2 { thinRule }
                 groupHeader(group)
                 if !(group.dayNumber.map(collapsedDays.contains) ?? false) {
                     VStack(spacing: 0) {
@@ -736,6 +550,52 @@ struct BudgetSummaryView: View {
                 }
             }
         }
+    }
+
+    /// 何件か選んで、払った人をまとめて変える（4.5）
+    private var selectionBar: some View {
+        HStack(spacing: 12) {
+            if isSelecting {
+                Text("\(selection.count)件を選択中")
+                    .font(.footnote)
+                    .foregroundColor(faint)
+                Spacer()
+                Menu {
+                    let targets = allRows.filter { selection.contains($0.id) }
+                    payerChoices(current: nil, allowsUnpaid: paidOnly) { member in
+                        withAnimation { setPayer(member, for: targets) }
+                        finishSelecting()
+                    }
+                    splitChoices(personal: nil) { personal in
+                        withAnimation { setPersonal(personal, for: targets) }
+                        finishSelecting()
+                    }
+                } label: {
+                    Text("まとめて変える")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(selection.isEmpty ? faint : tint)
+                }
+                .disabled(selection.isEmpty)
+                Button("完了") { finishSelecting() }
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(tint)
+            } else {
+                Text("丸を押すと、払った人や割り勘を変えられます")
+                    .font(.footnote)
+                    .foregroundColor(faint)
+                Spacer()
+                Button("選択") { isSelecting = true }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(tint)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, 12)
+    }
+
+    private func finishSelecting() {
+        selection = []
+        isSelecting = false
     }
 
     private func groupHeader(_ group: LedgerGroup) -> some View {
@@ -766,9 +626,10 @@ struct BudgetSummaryView: View {
     }
 
     private func ledgerRow(_ row: LedgerRow) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .center, spacing: 10) {
+            payerBadge(row)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(.subheadline).foregroundColor(ink).lineLimit(1)
+                Text(row.title).font(.subheadline).foregroundColor(row.isPaid ? ink : faint).lineLimit(1)
                 if let detail = detailText(row) {
                     Text(detail).font(.caption).foregroundColor(faint).lineLimit(2)
                 }
@@ -783,52 +644,506 @@ struct BudgetSummaryView: View {
                 Text(row.amount.map(money) ?? "－")
                     .font(.subheadline)
                     .monospacedDigit()
-                    .foregroundColor(row.isActual ? ink : faint)
+                    .foregroundColor(row.isPaid ? ink : faint)
                 if let budget = row.budget {
                     Text("予算 \(money(budget))").font(.caption2).monospacedDigit().foregroundColor(faint)
-                } else if !row.isActual, row.amount != nil, hasActual {
+                } else if !row.isPaid {
                     // 「予定」はここでは実際の金額ではない見込みの意味なので、英語では予定（Plans）と分ける
                     Text(String(localized: "budget.estimateLabel", defaultValue: "予定")).font(.caption2).foregroundColor(faint)
                 }
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(faint.opacity(0.7))
+            if !row.isPaid && !isSelecting {
+                payButton(row)
+            }
         }
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
-        .onTapGesture { editing = row.target }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(members.count >= 2 ? String(localized: "押すと、払った人と割り勘する人を選べます")
-                                              : String(localized: "押すと、支払い済みか現地で払うかを選べます"))
-        .modifier(ExpenseDeleteMenu(expense: row.target.expense, onEdit: { editing = row.target },
+        .onTapGesture {
+            if isSelecting {
+                if selection.contains(row.id) { selection.remove(row.id) } else { selection.insert(row.id) }
+            } else {
+                editing = row.target
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .modifier(ExpenseDeleteMenu(expense: isSelecting ? nil : row.target.expense, onEdit: { editing = row.target },
                                     onDelete: { id in withAnimation { delete(expenseId: id) } }))
     }
 
-    /// 「自分払い・父をのぞく ・ 2人分 ・ $120」
+    /// 行の左の丸。払った人の頭文字（押すとその場で変えられる）。まだ払っていなければ空の丸
+    @ViewBuilder
+    private func payerBadge(_ row: LedgerRow) -> some View {
+        if isSelecting {
+            Image(systemName: selection.contains(row.id) ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 24))
+                .foregroundColor(selection.contains(row.id) ? tint : faint)
+                .frame(width: 32, height: 32)
+        } else if members.count < 2 {
+            // ひとりの旅行：払ったかどうかだけ。押すと切り替える
+            Button {
+                guard row.isPaid ? row.canUnpay : true else { return }
+                withAnimation { setPayer(row.isPaid ? nil : members.first, for: [row]) }
+            } label: {
+                Image(systemName: row.isPaid ? "checkmark.circle.fill" : "circle.dashed")
+                    .font(.system(size: 24))
+                    .foregroundColor(row.isPaid ? tint : faint)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(row.isPaid ? String(localized: "払った") : String(localized: "まだ払っていない"))
+        } else {
+            Menu {
+                payerChoices(current: row.isPaid ? row.paidBy : nil, allowsUnpaid: row.canUnpay && row.isPaid) { member in
+                    withAnimation { setPayer(member, for: [row]) }
+                }
+                if row.isPaid, let payer = row.paidBy, members.contains(payer) {
+                    splitChoices(personal: splitState(row)) { personal in
+                        withAnimation { setPersonal(personal, for: [row]) }
+                    }
+                }
+            } label: {
+                memberCircle(row)
+            }
+            .accessibilityLabel(payerAccessibilityLabel(row))
+        }
+    }
+
+    private func payerAccessibilityLabel(_ row: LedgerRow) -> String {
+        guard row.isPaid else { return String(localized: "まだ払っていない") }
+        guard let payer = row.paidBy, members.contains(payer) else { return String(localized: "払った人が決まっていない") }
+        return String(localized: "\(name(payer))が払った")
+    }
+
+    @ViewBuilder
+    private func memberCircle(_ row: LedgerRow) -> some View {
+        if !row.isPaid {
+            Circle()
+                .strokeBorder(faint, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
+                .frame(width: 32, height: 32)
+        } else if let payer = row.paidBy, members.contains(payer) {
+            MemberInitial(name: name(payer), color: memberColor(payer))
+        } else {
+            Circle()
+                .fill(warning.opacity(0.15))
+                .overlay(Text("?").font(.subheadline.weight(.bold)).foregroundColor(warning))
+                .frame(width: 32, height: 32)
+        }
+    }
+
+    /// 払った人の選択肢。今の人にはチェック。「まだ払っていない」に戻せるものは、その選択肢も出す
+    @ViewBuilder
+    private func payerChoices(current: String?, allowsUnpaid: Bool, choose: @escaping (String?) -> Void) -> some View {
+        Section(String(localized: "払った人")) {
+            ForEach(members, id: \.self) { member in
+                Button {
+                    choose(member)
+                } label: {
+                    if member == current { Label(name(member), systemImage: "checkmark") } else { Text(name(member)) }
+                }
+            }
+        }
+        if allowsUnpaid {
+            Button {
+                choose(nil)
+            } label: {
+                Label("まだ払っていない", systemImage: "circle.dashed")
+            }
+        }
+    }
+
+    /// 割り勘するか（4.5）。はじめは全員で割り勘。払った人だけの費用は「割り勘しない」に変えられる
+    /// （「割り勘が強制なのをやめたい」というご意見から）。
+    /// `personal` は今の状態：true = 割り勘しない、false = 全員で割り勘、nil = どちらでもない（一部の人だけ・まとめて選んだとき）
+    @ViewBuilder
+    private func splitChoices(personal: Bool?, choose: @escaping (Bool) -> Void) -> some View {
+        Section(String(localized: "割り勘")) {
+            Button {
+                choose(false)
+            } label: {
+                if personal == false { Label("全員で割り勘", systemImage: "checkmark") } else { Text("全員で割り勘") }
+            }
+            Button {
+                choose(true)
+            } label: {
+                if personal == true { Label("割り勘しない", systemImage: "checkmark") } else { Text("割り勘しない") }
+            }
+        }
+    }
+
+    /// 払った人だけで持つ費用か（割り勘しない）
+    private func isPersonal(_ row: LedgerRow) -> Bool {
+        guard let payer = row.paidBy, row.splitAmounts?.isEmpty ?? true else { return false }
+        return row.splitWith == [payer]
+    }
+
+    private func splitState(_ row: LedgerRow) -> Bool? {
+        if isPersonal(row) { return true }
+        let allShare = (row.splitAmounts?.isEmpty ?? true)
+            && TripSplitLedger.sharers(of: row.splitWith, members: members).count == members.count
+        return allShare ? false : nil
+    }
+
+    /// まだ払っていない予定の右の「払った」。押して払った人を選ぶと、払ったものになる
+    @ViewBuilder
+    private func payButton(_ row: LedgerRow) -> some View {
+        let label = Text("払った")
+            .font(.caption.weight(.semibold))
+            .foregroundColor(tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
+        if members.count < 2 {
+            Button { withAnimation { setPayer(members.first, for: [row]) } } label: { label }
+                .buttonStyle(.plain)
+        } else {
+            Menu {
+                payerChoices(current: nil, allowsUnpaid: false) { member in
+                    withAnimation { setPayer(member, for: [row]) }
+                }
+            } label: { label }
+        }
+    }
+
+    /// 人ごとの色（丸の色）。並び順で決める
+    private func memberColor(_ member: String) -> Color {
+        MemberInitial.color(for: member, in: members)
+    }
+
+    /// 「2人で分ける・1人 ¥30,000」「Aをのぞく」「支払い済み」、メモ、外貨
     private func detailText(_ row: LedgerRow) -> String? {
         var parts: [String] = []
-        if row.prepaid { parts.append(String(localized: "支払い済み")) }
-        if members.count >= 2 {
-            parts.append(splitText(paidBy: row.paidBy, splitWith: row.splitWith, splitAmounts: row.splitAmounts))
+        if members.count >= 2, isPersonal(row) {
+            parts.append(String(localized: "割り勘しない"))
+        } else if members.count >= 2, let amount = row.amount {
+            parts.append(splitText(amount: amount, splitWith: row.splitWith, splitAmounts: row.splitAmounts))
         }
         if let note = row.note, !note.isEmpty { parts.append(note) }
         if let foreign = row.foreignText { parts.append(foreign) }
         return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
     }
 
-    private func splitText(paidBy: String?, splitWith: [String]?, splitAmounts: [String: Double]? = nil) -> String {
-        let payer = paidBy.flatMap { members.contains($0) ? String(localized: "\(name($0))払い") : nil } ?? String(localized: "払った人が未定")
-        if let splitAmounts, !splitAmounts.isEmpty { return String(localized: "\(payer)・金額を決めて割り勘") }
+    private func splitText(amount: Double, splitWith: [String]?, splitAmounts: [String: Double]?) -> String {
+        if let splitAmounts, !splitAmounts.isEmpty { return String(localized: "金額を決めて割り勘") }
         let sharers = TripSplitLedger.sharers(of: splitWith, members: members)
-        if sharers.count == members.count { return String(localized: "\(payer)・全員") }
+        let each = money(CurrencyCatalog.round(amount / Double(max(sharers.count, 1)), code: currentPlan.currencyCode))
+        if sharers.count == members.count {
+            return String(localized: "\(sharers.count)人で分ける・1人 \(each)")
+        }
         let excluded = members.filter { !sharers.contains($0) }
         if excluded.count < sharers.count {
             let names = excluded.map(name).joined(separator: "・")
-            return String(localized: "\(payer)・\(names)をのぞく")
+            return String(localized: "\(names)をのぞく・1人 \(each)")
         }
         let names = sharers.map(name).joined(separator: "・")
-        return String(localized: "\(payer)・\(names)で割り勘")
+        return String(localized: "\(names)で分ける・1人 \(each)")
+    }
+
+    // MARK: - 精算のページ（4.5）
+
+    private var unit: Double { CurrencyCatalog.minimumUnit(of: currentPlan.currencyCode) }
+
+    /// 払ったものだけで精算するか（4.5）。前からある旅行は false（4.4 までと同じ計算。`TripSplit.settlesPaidOnly`）
+    private var paidOnly: Bool { currentPlan.split.settlesPaidOnly == true }
+
+    private var debts: [TripSplitLedger.PairDebt] {
+        // 前からある3人以上の旅行は、4.4 までと同じ「回数を減らした受け渡し」のまま出す。
+        // 2人ずつに変えると、4.4 で済ませた精算と組が合わず、済んだのに受け渡しが残って見えるため。
+        // （2人なら組は1つなので、どちらで出しても同じ額）
+        if !paidOnly && members.count >= 3 {
+            let balances = TripSplitLedger.balances(entries: entries, settlements: settlements, members: members)
+            return TripSplitLedger.transfers(from: balances, unit: unit).map {
+                TripSplitLedger.PairDebt(from: $0.from, to: $0.to, amount: $0.amount, lines: [])
+            }
+        }
+        return TripSplitLedger.pairDebts(entries: entries, settlements: settlements, members: members, unit: unit)
+    }
+
+    private var settlementPage: some View {
+        VStack(spacing: 14) {
+            if members.count < 2 {
+                card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        sectionTitle(String(localized: "割り勘"))
+                        Text("一緒に行く人を足すと、誰が誰にいくら払えばよいかを出します。")
+                            .font(.subheadline)
+                            .foregroundColor(ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        addCompanionButton
+                    }
+                    .padding(.vertical, 18)
+                }
+            } else {
+                let unassignedRows = allRows.filter { row in
+                    row.isPaid && !(row.paidBy.map(members.contains) ?? false)
+                }
+                if !unassignedRows.isEmpty {
+                    card {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Label(String(localized: "払った人が決まっていない費用が \(unassignedRows.count)件あります"),
+                                  systemImage: "exclamationmark.circle")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(warning)
+                                .padding(.top, 14)
+                            Text("左の丸を押して選ぶと、精算に入ります。")
+                                .font(.caption)
+                                .foregroundColor(faint)
+                                .padding(.bottom, 4)
+                            ForEach(unassignedRows) { row in ledgerRow(row) }
+                        }
+                        .padding(.bottom, 8)
+                    }
+                }
+                card { debtsSection }
+                card { perPersonSection }
+                card { membersSection }
+                if !paidOnly {
+                    card { paidOnlySwitch }
+                }
+                if unpaidTotal > 0 {
+                    Text("まだ払っていない予定（\(money(unpaidTotal))）は、精算に入りません。「支出」で「払った」を押すと入ります。")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                }
+            }
+        }
+    }
+
+    /// 前からある旅行で、新しい計算（払ったものだけで精算）に切り替える。はじめはオフ（4.4 までと同じ）
+    private var paidOnlySwitch: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: Binding(get: { paidOnly },
+                                 set: { on in withAnimation { updatePlan { $0.split.settlesPaidOnly = on ? true : nil } } })) {
+                Text("払ったものだけで精算する")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(ink)
+            }
+            .tint(tint)
+            Text("オンにすると、まだ払っていない予定は精算に入らず、「支出」で「払った」を押したものだけで計算します。")
+                .font(.caption)
+                .foregroundColor(faint)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 16)
+    }
+
+    private var debtsSection: some View {
+        let debts = debts
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                sectionTitle(String(localized: "誰が誰に払うか"))
+                Spacer()
+                // 受け渡しを文字にして、LINE などで同行者に送る
+                if !paidEntries.isEmpty {
+                    ShareLink(item: settlementText(debts: debts)) {
+                        Label("送る", systemImage: "square.and.arrow.up")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(tint)
+                    }
+                }
+            }
+            if debts.isEmpty {
+                Text(paidEntries.isEmpty ? String(localized: "払ったものを入れると、ここに受け渡しが出ます。") : String(localized: "精算はいりません。"))
+                    .font(.subheadline)
+                    .foregroundColor(faint)
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(debts) { debt in debtRow(debt) }
+                }
+            }
+            if !settlements.isEmpty { settledList }
+        }
+        .padding(.vertical, 18)
+    }
+
+    /// 受け渡し1つ。押すと内訳の画面を開く
+    private func debtRow(_ debt: TripSplitLedger.PairDebt) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                MemberInitial(name: name(debt.from), color: memberColor(debt.from), size: 24)
+                Text(name(debt.from)).font(.subheadline.weight(.semibold)).foregroundColor(ink).lineLimit(1)
+                Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundColor(faint)
+                MemberInitial(name: name(debt.to), color: memberColor(debt.to), size: 24)
+                Text(name(debt.to)).font(.subheadline.weight(.semibold)).foregroundColor(ink).lineLimit(1)
+                Spacer(minLength: 4)
+                Text(money(debt.amount))
+                    .font(.title3.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(ink)
+            }
+            HStack {
+                if !debt.lines.isEmpty {
+                    Text("内訳を見る")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(tint)
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundColor(tint)
+                }
+                Spacer()
+                Button("済みにする") { withAnimation { settle(debt) } }
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(tint)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(name(debt.from))から\(name(debt.to))への\(money(debt.amount))を済みにする")
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous).fill(rule.opacity(0.6)))
+        .contentShape(Rectangle())
+        .onTapGesture { if !debt.lines.isEmpty { detailDebt = debt } }
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// 送る精算の文：受け渡しと、それぞれの内訳
+    private func settlementText(debts: [TripSplitLedger.PairDebt]) -> String {
+        var lines = [String(localized: "\(currentPlan.title)（\(TravelPlanTextExporter.dateString(currentPlan.startDate))〜\(TravelPlanTextExporter.dateString(currentPlan.endDate))）の精算"), ""]
+        if debts.isEmpty {
+            lines.append(String(localized: "精算はいりません。"))
+        }
+        for debt in debts {
+            lines.append("\(name(debt.from)) → \(name(debt.to))　\(money(debt.amount))")
+            for line in debt.lines {
+                lines.append("　\(lineTitle(line))　\(signedMoney(line.amount))")
+            }
+            lines.append("")
+        }
+        if !settlements.isEmpty {
+            lines.append(String(localized: "済み"))
+            lines += settlements.map {
+                "\(name($0.paidBy ?? "")) → \(name($0.splitWith?.first ?? ""))　\(money($0.amount))"
+            }
+        }
+        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func lineTitle(_ line: TripSplitLedger.PairLine) -> String {
+        switch line.kind {
+        case .owed, .offset:
+            return String(localized: "\(line.title)（\(name(line.paidBy))払い \(money(line.total))）")
+        case .settled:
+            return String(localized: "済ませた精算")
+        }
+    }
+
+    private func signedMoney(_ amount: Double) -> String {
+        amount < 0 ? "−" + money(-amount) : money(amount)
+    }
+
+    /// 済ませた受け渡し。「取り消す」で、まだ済んでいないことに戻す
+    private var settledList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("済み").font(.caption.weight(.semibold)).foregroundColor(faint)
+            ForEach(settlements) { settlement in
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark").font(.caption2.weight(.bold))
+                    Text("\(name(settlement.paidBy ?? "")) → \(name(settlement.splitWith?.first ?? ""))")
+                    Spacer()
+                    Text(money(settlement.amount)).monospacedDigit()
+                    Button("取り消す") {
+                        withAnimation { delete(expenseId: settlement.id) }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(tint)
+                    .padding(.leading, 6)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(name(settlement.paidBy ?? ""))から\(name(settlement.splitWith?.first ?? ""))への精算の「済み」を取り消す")
+                }
+                .font(.caption)
+                .foregroundColor(faint)
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    /// ひとりずつ：払った額・負担する額・差し引き
+    private var perPersonSection: some View {
+        let balances = TripSplitLedger.balances(entries: entries, settlements: [], members: members)
+        return VStack(spacing: 8) {
+            HStack {
+                sectionTitle(String(localized: "ひとりずつ"))
+                Spacer()
+                Text("払った").frame(width: 78, alignment: .trailing)
+                Text("負担").frame(width: 78, alignment: .trailing)
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(faint)
+            ForEach(balances, id: \.member) { balance in
+                HStack(spacing: 8) {
+                    MemberInitial(name: name(balance.member), color: memberColor(balance.member), size: 22)
+                    Text(name(balance.member)).lineLimit(1)
+                    Spacer()
+                    Text(money(balance.paid)).frame(width: 78, alignment: .trailing)
+                    Text(money(balance.share)).frame(width: 78, alignment: .trailing)
+                }
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundColor(ink)
+            }
+        }
+        .padding(.vertical, 18)
+    }
+
+    private var membersSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(String(localized: "一緒に行く人"))
+            membersRow
+            if !currentPlan.split.companions.isEmpty {
+                Text("名前を長押しすると、名前を変えたり外したりできます。")
+                    .font(.caption2)
+                    .foregroundColor(faint)
+            }
+        }
+        .padding(.vertical, 18)
+    }
+
+    /// 割り勘に入る人。同行者は長押しで名前を変えたり外したりできる
+    private var membersRow: some View {
+        ChipFlowLayout(spacing: 6) {
+            ForEach(members, id: \.self) { member in
+                let companion = currentPlan.split.companions.first { $0.id == member }
+                HStack(spacing: 6) {
+                    MemberInitial(name: name(member), color: memberColor(member), size: 20)
+                    Text(name(member))
+                        .font(.caption)
+                        .foregroundColor(ink)
+                }
+                .padding(.leading, 4)
+                .padding(.trailing, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(rule))
+                .contextMenu {
+                    if let companion {
+                        Button("名前を変える", systemImage: "pencil") {
+                            companionName = companion.name
+                            renamingCompanion = companion
+                        }
+                        Button("割り勘から外す", systemImage: "person.badge.minus", role: .destructive) {
+                            removeCompanion(companion)
+                        }
+                    }
+                }
+            }
+            addCompanionButton
+        }
+    }
+
+    private var addCompanionButton: some View {
+        Button {
+            companionName = ""
+            showsCompanionPrompt = true
+        } label: {
+            Label("一緒に行く人", systemImage: "plus")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(tint)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private var thinRule: some View {
@@ -852,8 +1167,7 @@ struct BudgetSummaryView: View {
     /// 旅行ごとのレート。ここで直すと、その通貨の費用がすべて円に直し直される
     private var exchangeRateSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            thinRule
-            sectionTitle(String(localized: "為替レート")).padding(.top, 14)
+            sectionTitle(String(localized: "為替レート")).padding(.top, 16)
             ForEach(foreignRates, id: \.code) { entry in
                 ExchangeRateRow(code: entry.code, rate: entry.rate, baseCurrency: currentPlan.currencyCode,
                                 textColor: ink, secondaryText: faint,
@@ -894,6 +1208,9 @@ struct BudgetSummaryView: View {
                                let r = plan.reservations.firstIndex(where: { $0.id == reservationId }) {
                                 plan.reservations[r].prepaid = prepaid
                                 plan.daySchedules[d].scheduleItems[i].prepaid = nil
+                                // 払った人と割り勘も、予約とその予定すべてにそろえる（4.5）
+                                plan.setPayment(ofReservation: reservationId, paidBy: paidBy, splitWith: splitWith,
+                                                splitAmounts: splitAmounts)
                             } else {
                                 plan.daySchedules[d].scheduleItems[i].prepaid = prepaid
                             }
@@ -927,10 +1244,68 @@ struct BudgetSummaryView: View {
         updatePlan { $0.split.expenses.removeAll { $0.id == expenseId } }
     }
 
-    private func settle(_ transfer: TripSplitLedger.Transfer) {
+    private func settle(_ debt: TripSplitLedger.PairDebt) {
         updatePlan {
-            $0.split.expenses.append(.settlement(from: transfer.from, to: transfer.to, amount: transfer.amount,
-                                                 date: Date()))
+            $0.split.expenses.append(.settlement(from: debt.from, to: debt.to, amount: debt.amount, date: Date()))
+        }
+    }
+
+    /// 払った人を変える（4.5）。nil なら「まだ払っていない」（予定・予約だけ。足した支出は払った人を外さない）
+    /// 割り勘しない費用は、払った人を変えると、新しく払った人だけの費用になる
+    private func setPayer(_ member: String?, for rows: [LedgerRow]) {
+        modifyCosts(rows) { row, paidBy, splitWith, _ in
+            if case .expense = row.target, member == nil { return }
+            let personal = isPersonal(row)
+            paidBy = member
+            if personal { splitWith = member.map { [$0] } }
+        }
+    }
+
+    /// 割り勘しない（払った人だけで持つ）か、全員で割り勘にするか（4.5）。
+    /// 割り勘しないは「割り勘する人＝払った人だけ」として持つので、保存の形は変わらず、前のバージョンでも同じ精算になる
+    private func setPersonal(_ personal: Bool, for rows: [LedgerRow]) {
+        let targets = personal ? rows.filter { $0.isPaid && ($0.paidBy.map(members.contains) ?? false) } : rows
+        modifyCosts(targets) { row, _, splitWith, splitAmounts in
+            splitWith = personal ? row.paidBy.map { [$0] } : nil
+            splitAmounts = nil
+        }
+    }
+
+    /// 予定・予約・支出の、払った人と割り勘を書き換える
+    private func modifyCosts(_ rows: [LedgerRow],
+                             _ change: (LedgerRow, inout String?, inout [String]?, inout [String: Double]?) -> Void) {
+        updatePlan { plan in
+            for row in rows {
+                switch row.target {
+                case .scheduleItem(let id):
+                    for d in plan.daySchedules.indices {
+                        if let i = plan.daySchedules[d].scheduleItems.firstIndex(where: { $0.id == id }) {
+                            var item = plan.daySchedules[d].scheduleItems[i]
+                            change(row, &item.paidBy, &item.splitWith, &item.splitAmounts)
+                            plan.daySchedules[d].scheduleItems[i] = item
+                            // 予約から作った予定なら、予約の側（予約確認の画面）にもそろえる
+                            if let reservationId = item.reservationId {
+                                plan.setPayment(ofReservation: reservationId, paidBy: item.paidBy,
+                                                splitWith: item.splitWith, splitAmounts: item.splitAmounts)
+                            }
+                        }
+                    }
+                case .reservation(let id):
+                    if let i = plan.reservations.firstIndex(where: { $0.id == id }) {
+                        var reservation = plan.reservations[i]
+                        change(row, &reservation.paidBy, &reservation.splitWith, &reservation.splitAmounts)
+                        plan.reservations[i] = reservation
+                    }
+                case .expense(let expense):
+                    if let i = plan.split.expenses.firstIndex(where: { $0.id == expense.id }) {
+                        var updated = plan.split.expenses[i]
+                        change(row, &updated.paidBy, &updated.splitWith, &updated.splitAmounts)
+                        plan.split.expenses[i] = updated
+                    }
+                case .newExpense:
+                    break
+                }
+            }
         }
     }
 
@@ -976,6 +1351,144 @@ struct BudgetSummaryView: View {
         let formatter = DateFormatter.japanese
         formatter.dateFormat = AppLanguage.dateFormat("M月d日(E)", template: "MMMdE")
         return formatter.string(from: date)
+    }
+}
+
+// MARK: - 受け渡しの内訳（4.5）
+
+/// 「A → B ¥26,000」の内訳。2人のあいだの費用を1件ずつ、相手の分を足し、差し引きを出す
+/// （「誰が誰にいくら払わないといけないのか、詳細つきで見たい」というご要望から）
+private struct SettlementDetailSheet: View {
+    let debt: TripSplitLedger.PairDebt
+    let name: (String) -> String
+    let money: (Double) -> String
+    let color: (String) -> Color
+    let onSettle: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var owed: [TripSplitLedger.PairLine] { debt.lines.filter { $0.kind == .owed } }
+    private var offset: [TripSplitLedger.PairLine] { debt.lines.filter { $0.kind == .offset } }
+    private var settled: [TripSplitLedger.PairLine] { debt.lines.filter { $0.kind == .settled } }
+
+    @ObservedObject private var themeManager = ThemeManager.shared
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var style: AppEditorStyle { AppEditorStyle(theme: themeManager.currentTheme, colorScheme: colorScheme) }
+
+    var body: some View {
+        AppEditorScaffold(title: String(localized: "内訳"), actionTitle: String(localized: "済みにする"),
+                          onClose: { dismiss() },
+                          onAction: {
+                              onSettle()
+                              dismiss()
+                          }) {
+            AppEditorSection {
+                VStack(spacing: 10) {
+                    HStack(spacing: 12) {
+                        person(debt.from)
+                        Image(systemName: "arrow.right").font(.headline).foregroundColor(style.secondary)
+                        person(debt.to)
+                    }
+                    Text("\(name(debt.from))が\(name(debt.to))に払う")
+                        .font(.subheadline)
+                        .foregroundColor(style.secondary)
+                    Text(money(debt.amount))
+                        .font(.system(size: 36, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundColor(style.text)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+            if !owed.isEmpty {
+                AppEditorSection(title: String(localized: "\(name(debt.to))が払ったもの（\(name(debt.from))の分）"),
+                                 icon: "arrow.down.left.circle.fill") {
+                    linesCard(owed)
+                }
+            }
+            if !offset.isEmpty {
+                AppEditorSection(title: String(localized: "\(name(debt.from))が払ったもの（\(name(debt.to))の分を差し引く）"),
+                                 icon: "arrow.up.right.circle.fill") {
+                    linesCard(offset)
+                }
+            }
+            if !settled.isEmpty {
+                AppEditorSection(title: String(localized: "済ませた精算"), icon: "checkmark.circle.fill") {
+                    VStack(spacing: 0) {
+                        ForEach(settled) { line in
+                            HStack {
+                                Text(line.amount < 0 ? String(localized: "渡した") : String(localized: "受け取った"))
+                                Spacer()
+                                Text(signed(line.amount)).monospacedDigit()
+                            }
+                            .font(.subheadline)
+                            .foregroundColor(style.text)
+                            .padding(14)
+                        }
+                    }
+                    .background(style.field)
+                    .cornerRadius(AppRadius.medium)
+                }
+            }
+            AppEditorSection(showsRule: false) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("差し引き").font(.headline)
+                        Spacer()
+                        Text(money(debt.amount)).font(.headline).monospacedDigit()
+                    }
+                    .foregroundColor(style.text)
+                    .padding(14)
+                    .background(style.accent.opacity(0.12))
+                    .cornerRadius(AppRadius.medium)
+                    Text("金額は、1人分を通貨のいちばん小さい単位で四捨五入しています。")
+                        .font(.caption)
+                        .foregroundColor(style.secondary)
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+
+    private func person(_ member: String) -> some View {
+        VStack(spacing: 4) {
+            MemberInitial(name: name(member), color: color(member), size: 48)
+            Text(name(member)).font(.caption.weight(.semibold)).foregroundColor(style.text).lineLimit(1)
+        }
+    }
+
+    private func linesCard(_ lines: [TripSplitLedger.PairLine]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                if index > 0 { Rectangle().fill(style.rule).frame(height: 1).padding(.leading, 14) }
+                lineRow(line).padding(14)
+            }
+        }
+        .background(style.field)
+        .cornerRadius(AppRadius.medium)
+    }
+
+    private func lineRow(_ line: TripSplitLedger.PairLine) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(line.title.isEmpty ? String(localized: "支出") : line.title)
+                    .font(.subheadline)
+                    .foregroundColor(style.text)
+                Text("\(money(line.total)) のうち")
+                    .font(.caption)
+                    .foregroundColor(style.secondary)
+            }
+            Spacer()
+            Text(signed(line.amount))
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundColor(line.amount < 0 ? style.secondary : style.text)
+        }
+    }
+
+    private func signed(_ amount: Double) -> String {
+        amount < 0 ? "−" + money(-amount) : money(amount)
     }
 }
 
@@ -1130,138 +1643,232 @@ private struct CostSplitEditor: View {
 
     private var canSave: Bool { (!isExpense || enteredAmount != nil) && amountProblem == nil }
 
+    // MARK: 色（アプリのほかの編集画面と同じ）
+
+    @ObservedObject private var themeManager = ThemeManager.shared
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var style: AppEditorStyle { AppEditorStyle(theme: themeManager.currentTheme, colorScheme: colorScheme) }
+    private var ink: Color { style.text }
+    private var faint: Color { style.secondary }
+    private var fieldFill: Color { style.field }
+    private var tint: Color { style.accent }
+    private var warning: Color { style.error }
+
+    private func money(_ value: Double) -> String {
+        TravelPlanTextExporter.currency(CurrencyCatalog.round(value, code: plan.currencyCode), code: plan.currencyCode)
+    }
+
+    /// 1人分（いまの選び方で）
+    private var previewShares: [String: Double] {
+        guard let total else { return [:] }
+        return TripSplitLedger.shares(of: total, splitWith: sharers.isEmpty ? nil : Array(sharers),
+                                      splitAmounts: byAmount ? fixedAmounts : nil, members: members)
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                if isExpense {
-                    Section {
-                        TextField("何に（水・お土産 など）", text: $title)
-                        HStack {
-                            TextField("金額", text: $costInput.amountText)
-                                .keyboardType(CurrencyCatalog.fractionDigits(of: costInput.currencyCode) == 0 ? .numberPad : .decimalPad)
-                                .focused($amountFocused)
-                            currencyMenu
-                        }
-                        if costInput.isForeign {
-                            HStack(spacing: 8) {
-                                Text("1 \(costInput.currencyCode) =")
-                                TextField("レート", text: $costInput.rateText)
-                                    .keyboardType(.decimalPad)
-                                    .multilineTextAlignment(.trailing)
-                                Text(CurrencyCatalog.unitLabel(of: plan.currencyCode)).foregroundColor(.secondary)
-                            }
-                            Toggle("この支払いだけ別のレート",
-                                   isOn: Binding(get: { costInput.customRate },
-                                                 set: { costInput.setCustomRate($0, tripRates: tripRates) }))
-                        }
-                        DatePicker("日", selection: $date, displayedComponents: .date)
-                        TextField("メモ（例：〇〇カード・現金・手数料込み）", text: $note)
-                    } footer: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            if costInput.isForeign {
-                                Text(foreignNote)
-                            }
-                            Text("予定にしない買い物や立て替えを入れます。日程には出ません。")
-                        }
-                    }
-                } else {
-                    Section {
-                        HStack {
-                            Text(summary.title).lineLimit(1)
-                            Spacer()
-                            if let amount = summary.amount {
-                                Text(TravelPlanTextExporter.currency(amount, code: plan.currencyCode)).monospacedDigit().foregroundColor(.secondary)
-                            }
-                        }
-                    } footer: {
-                        Text("金額は、実際に使った金額があればそれを、無ければ予定の金額を使います。")
-                    }
-                }
+        AppEditorScaffold(
+            title: isExpense ? (existingExpense == nil ? String(localized: "支出を足す") : String(localized: "支出"))
+                : (members.count >= 2 ? String(localized: "割り勘") : String(localized: "支払い")),
+            canAct: canSave,
+            onClose: { dismiss() },
+            onAction: { save() }
+        ) {
+            if isExpense {
+                expenseFields
+            } else {
+                AppEditorSection { costHeader }
+            }
 
-                Section {
-                    Picker("支払い", selection: $prepaid) {
-                        Text("現地で払う").tag(false)
-                        Text("支払い済み").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                } header: {
-                    Text("支払い")
-                } footer: {
-                    Text("旅行の前に払った宿や航空券は「支払い済み」にすると、費用の画面で現地で払う分と分けて合計を出します。")
-                }
-
-                if members.count >= 2 {
-                    Section {
-                        ForEach(members, id: \.self) { member in
-                            // もう一度押すと選択を外す
-                            choiceRow(name(member), isOn: payer == member) { payer = payer == member ? nil : member }
-                        }
-                    } header: {
-                        Text("払った人")
-                    } footer: {
-                        if payer == nil {
-                            Text(plan.isShared ? String(localized: "選ばなければ、精算には入りません。") : String(localized: "選ばなければ、自分が払ったことにします。"))
-                        }
-                    }
-                    Section {
-                        Picker("分け方", selection: $byAmount) {
-                            Text("均等に分ける").tag(false)
-                            Text("金額を決める").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        ForEach(members, id: \.self) { member in
-                            sharerRow(member)
-                        }
-                    } header: {
-                        Text("割り勘する人")
-                    } footer: {
-                        if byAmount {
-                            VStack(alignment: .leading, spacing: 4) {
-                                if let amountProblem {
-                                    Text(amountProblem).foregroundColor(.red)
-                                }
-                                Text("空欄の人は、残りを同じ額ずつ分けます。チェックを外すと、その人は払いません。")
-                            }
-                        } else {
-                            Text("チェックの付いた人で同じ額ずつ分けます。押すと外したり戻したりできます（運転した人を外す、など）。")
-                        }
-                    }
-                }
-
-                if members.count >= 2, payer != nil || !sharers.isEmpty || byAmount {
-                    Section {
-                        Button("選択を外して、はじめの状態に戻す") {
-                            payer = nil
-                            sharers = []
-                            byAmount = false
-                            amountTexts = [:]
-                        }
-                    } footer: {
-                        Text("払った人を選ばず、全員で割り勘する状態に戻します。")
-                    }
-                }
-
-                if let existingExpense {
-                    Section {
-                        Button("この支出を削除", role: .destructive) {
-                            onDelete(existingExpense.id)
-                            dismiss()
-                        }
-                    }
+            if members.count >= 2 {
+                AppEditorSection {
+                    CostPaymentPicker(payer: $payer, sharers: $sharers, members: members, name: name,
+                                      allowsUnpaid: !isExpense && plan.split.settlesPaidOnly == true,
+                                      shareText: { member in previewShares[member].map(money) },
+                                      ink: ink, faint: faint, tint: tint, fill: fieldFill)
+                    amountSection
                 }
             }
-            .navigationTitle(isExpense ? (existingExpense == nil ? String(localized: "支出を足す") : String(localized: "支出"))
-                             : (members.count >= 2 ? String(localized: "割り勘") : String(localized: "支払い")))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }.fontWeight(.semibold).disabled(!canSave)
-                }
+
+            AppEditorSection(title: String(localized: "いつ払う？"), icon: "creditcard.fill",
+                             showsRule: existingExpense != nil) {
+                paymentTimingSection
             }
-            .onAppear(perform: load)
+
+            if let existingExpense {
+                Button(role: .destructive) {
+                    onDelete(existingExpense.id)
+                    dismiss()
+                } label: {
+                    Label("この支出を削除", systemImage: "trash")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(warning)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                }
+                .buttonStyle(.plain)
+            }
         }
-        .presentationDetents(isExpense ? [.large] : [.medium, .large])
+        .onAppear(perform: load)
+        .presentationDetents([.large])
+    }
+
+    /// 入力欄の地と枠（アプリのほかの編集画面と同じ）
+    private func fieldBox<V: View>(_ view: V) -> some View {
+        view
+            .padding(14)
+            .background(fieldFill)
+            .cornerRadius(AppRadius.medium)
+            .overlay(RoundedRectangle(cornerRadius: AppRadius.medium).stroke(tint.opacity(0.3), lineWidth: 1.5))
+    }
+
+    /// 予定・予約：名前と金額を大きく
+    private var costHeader: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(summary.title)
+                .font(.headline)
+                .foregroundColor(ink)
+                .lineLimit(2)
+            if let amount = summary.amount {
+                Text(money(amount))
+                    .font(.system(size: 34, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundColor(ink)
+            }
+        }
+    }
+
+    /// 支出：何に・いくら・いつ・メモ
+    @ViewBuilder
+    private var expenseFields: some View {
+        AppEditorSection(title: String(localized: "何に"), icon: "pencil") {
+            fieldBox(TextField("何に（水・お土産 など）", text: $title).foregroundColor(ink))
+        }
+        AppEditorSection(title: String(localized: "金額"), icon: plan.usesYen ? "yensign.circle.fill" : "banknote.fill") {
+            fieldBox(HStack {
+                TextField("金額", text: $costInput.amountText)
+                    .font(.title2.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(ink)
+                    .keyboardType(CurrencyCatalog.fractionDigits(of: costInput.currencyCode) == 0 ? .numberPad : .decimalPad)
+                    .focused($amountFocused)
+                currencyMenu
+            })
+            if costInput.isForeign {
+                fieldBox(VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text("1 \(costInput.currencyCode) =").foregroundColor(ink)
+                        TextField("レート", text: $costInput.rateText)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .foregroundColor(ink)
+                        Text(CurrencyCatalog.unitLabel(of: plan.currencyCode)).foregroundColor(faint)
+                    }
+                    Toggle("この支払いだけ別のレート",
+                           isOn: Binding(get: { costInput.customRate },
+                                         set: { costInput.setCustomRate($0, tripRates: tripRates) }))
+                        .foregroundColor(ink)
+                        .tint(tint)
+                })
+                .font(.subheadline)
+                Text(foreignNote).font(.caption).foregroundColor(faint)
+            }
+        }
+        AppEditorSection(title: String(localized: "日"), icon: "calendar") {
+            HStack {
+                DatePicker("", selection: $date, displayedComponents: .date)
+                    .colorMultiply(tint)
+                    .labelsHidden()
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(fieldFill)
+            .cornerRadius(AppRadius.medium)
+        }
+        AppEditorSection(title: String(localized: "メモ"), icon: "note.text") {
+            fieldBox(TextField("メモ（例：〇〇カード・現金・手数料込み）", text: $note).foregroundColor(ink))
+        }
+    }
+
+    /// 人ごとに金額を決める（開いたときだけ欄を出す）
+    @ViewBuilder
+    private var amountSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.snappy) {
+                    byAmount.toggle()
+                    if !byAmount { amountTexts = [:] }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(byAmount ? String(localized: "同じ額ずつに戻す") : String(localized: "人ごとに金額を決める"))
+                    Image(systemName: byAmount ? "arrow.uturn.backward" : "chevron.right")
+                        .font(.system(size: 10, weight: .bold))
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(tint)
+            }
+            .buttonStyle(.plain)
+            if byAmount {
+                VStack(spacing: 0) {
+                    ForEach(members.filter { chosenSharers.contains($0) }, id: \.self) { member in
+                        HStack(spacing: 10) {
+                            MemberInitial(name: name(member), color: MemberInitial.color(for: member, in: members), size: 26)
+                            Text(name(member)).foregroundColor(ink).lineLimit(1)
+                            Spacer()
+                            Text(CurrencyCatalog.symbol(of: plan.currencyCode)).foregroundColor(faint)
+                            TextField(restShare.map { CurrencyCatalog.editingText(CurrencyCatalog.round($0, code: plan.currencyCode)) } ?? "0",
+                                      text: Binding(get: { amountTexts[member] ?? "" },
+                                                    set: { amountTexts[member] = $0 }))
+                                .keyboardType(plan.usesYen ? .numberPad : .decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .monospacedDigit()
+                                .foregroundColor(ink)
+                                .frame(maxWidth: 110)
+                        }
+                        .font(.subheadline)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                    }
+                }
+                .background(fieldFill)
+                .cornerRadius(AppRadius.medium)
+                .overlay(RoundedRectangle(cornerRadius: AppRadius.medium).stroke(tint.opacity(0.3), lineWidth: 1.5))
+                Text(amountProblem ?? String(localized: "空欄の人は、残りを同じ額ずつ分けます。"))
+                    .font(.caption)
+                    .foregroundColor(amountProblem == nil ? faint : warning)
+            }
+        }
+    }
+
+    /// 支払い：現地で払う／出発前に払った
+    private var paymentTimingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                timingChip(String(localized: "現地で払う"), isOn: !prepaid) { prepaid = false }
+                timingChip(String(localized: "出発前に払った"), isOn: prepaid) {
+                    prepaid = true
+                    // 出発前に払ったなら払ったもの。払った人が決まっていなければ自分にする
+                    if payer == nil, members.count >= 2 {
+                        payer = members.first { $0 == myUserId } ?? members.first
+                    }
+                }
+            }
+        }
+    }
+
+    private func timingChip(_ label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(isOn ? ThemePreset.readableText(on: tint) : ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(isOn ? tint : fieldFill))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// 金額の右の通貨。押すと選べる（現地の通貨で払った支出を、そのまま入れられるように。4.4）
@@ -1286,9 +1893,10 @@ private struct CostSplitEditor: View {
                     .font(.system(size: 10, weight: .semibold))
             }
             .font(.subheadline.weight(.semibold))
+            .foregroundColor(tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Capsule().fill(Color.accentColor.opacity(0.12)))
+            .background(Capsule().fill(tint.opacity(0.12)))
         }
         .accessibilityLabel(Text("通貨：\(CurrencyCatalog.name(of: costInput.currencyCode))"))
     }
@@ -1306,61 +1914,8 @@ private struct CostSplitEditor: View {
         return converted + String(localized: "この旅行の \(costInput.currencyCode) は、すべてこのレートで\(baseName)に直します。")
     }
 
-    private func choiceRow(_ label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Text(label).foregroundColor(.primary)
-                Spacer()
-                if isOn { Image(systemName: "checkmark").foregroundColor(.accentColor).fontWeight(.semibold) }
-            }
-        }
-    }
-
-    /// 割り勘する人の1行。金額を決めるときは、右に金額の欄を出す（空欄なら残りの等分を薄く出す）
-    @ViewBuilder
-    private func sharerRow(_ member: String) -> some View {
-        let isOn = chosenSharers.contains(member)
-        if byAmount {
-            HStack {
-                Button { toggleSharer(member) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(isOn ? .accentColor : .secondary)
-                        Text(name(member)).foregroundColor(.primary)
-                    }
-                }
-                .buttonStyle(.borderless)
-                Spacer()
-                if isOn {
-                    Text(CurrencyCatalog.symbol(of: plan.currencyCode)).foregroundColor(.secondary)
-                    TextField(restShare.map { CurrencyCatalog.editingText(CurrencyCatalog.round($0, code: plan.currencyCode)) } ?? "0",
-                              text: Binding(get: { amountTexts[member] ?? "" },
-                                            set: { amountTexts[member] = $0 }))
-                        .keyboardType(plan.usesYen ? .numberPad : .decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .monospacedDigit()
-                        .frame(maxWidth: 110)
-                }
-            }
-        } else {
-            choiceRow(name(member), isOn: isOn) { toggleSharer(member) }
-        }
-    }
-
     /// 今チェックが付いている人（何も選んでいなければ全員）
     private var chosenSharers: Set<String> { sharers.isEmpty ? Set(members) : sharers }
-
-    /// 押した人を外す・戻す。全員に付いたら「全員」として持つ。最後の1人は外せない
-    private func toggleSharer(_ member: String) {
-        var chosen = chosenSharers
-        if chosen.contains(member) {
-            guard chosen.count > 1 else { return }
-            chosen.remove(member)
-        } else {
-            chosen.insert(member)
-        }
-        sharers = chosen.count == members.count ? [] : chosen
-    }
 
     /// 保存してある選択をそのまま出す（選んでいなければ何も付けない）
     private func load() {
