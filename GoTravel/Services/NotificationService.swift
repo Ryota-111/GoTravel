@@ -13,15 +13,6 @@ class NotificationService {
         return cal
     }
 
-    // MARK: - Authorization
-    func requestAuthorization(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            DispatchQueue.main.async {
-                completion(granted)
-            }
-        }
-    }
-
     // MARK: - Travel Plan Notifications
     func scheduleTravelPlanNotifications(for plan: TravelPlan) {
         // 空データモードで作ったデモ予定の通知を実機に残さない。
@@ -100,6 +91,13 @@ class NotificationService {
         for plan in plans where plan.endDate >= yesterday {
             scheduleTravelPlanNotifications(for: plan)
         }
+    }
+
+    /// 許可されたときに、それまでに作った旅行・予定・やることの通知を入れる（4.4.1）
+    func scheduleAll(travelPlans: [TravelPlan], plans: [Plan], tasks: [TaskItem]) {
+        travelPlans.forEach(scheduleTravelPlanNotifications)
+        plans.forEach(schedulePlanNotifications)
+        tasks.filter { !$0.isCompleted }.forEach(scheduleTaskNotifications)
     }
 
     func cancelTravelPlanNotifications(for planId: String) {
@@ -219,13 +217,7 @@ class NotificationService {
         UNUserNotificationCenter.current().add(request) { error in
             // Silent fail
         }
-    }
-
-    func checkAuthorizationStatus(completion: @escaping (UNAuthorizationStatus) -> Void) {
-        UNUserNotificationCenter.current().getNotificationSettings { settings in
-            DispatchQueue.main.async {
-                completion(settings.authorizationStatus)
-            }
-        }
+        // まだ許可を聞いていなければ、ここで聞く（4.4.1）。許可されたら MainTabView が全部入れ直す
+        Task { @MainActor in NotificationPermissionPrompt.shared.askIfNeeded() }
     }
 }

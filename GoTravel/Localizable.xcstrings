@@ -241,6 +241,54 @@
         }
       }
     },
+    "旅行の1週間前と前日、予定の前などに通知します。予定ごとに、いつ知らせるかも選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory can notify you a week and a day before a trip, and before your plans. You can choose the timing for each plan."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일주일 전과 전날, 일정 전에 알림을 보내 드려요. 일정마다 언제 알릴지도 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "旅行や予定の前に、お知らせしますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get reminders before trips and plans?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행이나 일정 전에 알려 드릴까요?"
+          }
+        }
+      }
+    },
+    "日曜はじまり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start on Sunday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일요일 시작"
+          }
+        }
+      }
+    },
     "月曜はじまり" : {
       "localizations" : {
         "en" : {
@@ -273,6 +321,22 @@
         }
       }
     },
+    "知らせてもらう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on reminders"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 받기"
+          }
+        }
+      }
+    },
     "終わる日" : {
       "localizations" : {
         "en" : {
@@ -285,6 +349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "종료일"
+          }
+        }
+      }
+    },
+    "週の始まり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First day of the week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주의 시작"
           }
         }
       }

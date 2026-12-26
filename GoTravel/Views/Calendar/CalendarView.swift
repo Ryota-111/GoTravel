@@ -124,18 +124,9 @@ struct CalendarView: View {
     @Environment(\.colorScheme) var colorScheme
     @Namespace private var animation
 
-    private let calendar: Calendar = {
-        var cal = Calendar.current
-        cal.firstWeekday = 2  // 2 = 月曜日始まり (1 = 日曜日, 2 = 月曜日)
-        return cal
-    }()
-    /// 月曜はじまりの曜日。日本語は「月 火 水…」、英語は「Mon Tue Wed…」
-    private let daysOfWeek: [String] = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = AppLanguage.locale
-        let symbols = calendar.shortStandaloneWeekdaySymbols
-        return Array(symbols[1...]) + [symbols[0]]
-    }()
+    /// 週の始まり（4.4.1）。右上の表示のメニューから選ぶ
+    @AppStorage(WeekStart.storageKey) private var weekStart = WeekStart.monday
+    private var calendar: Calendar { weekStart.calendar }
 
     var body: some View {
         NavigationView {
@@ -870,9 +861,7 @@ struct CalendarView: View {
         // 月の最初の日の曜日を取得
         let firstDayWeekday = calendar.component(.weekday, from: monthInterval.start)
 
-        // 月曜日始まりの場合のオフセット計算
-        // weekday: 1=日, 2=月, 3=火, ... 7=土
-        // 月曜始まりの場合: 月=0, 火=1, 水=2, 木=3, 金=4, 土=5, 日=6
+        // 1日の前に空けるマスの数。weekday: 1=日, 2=月, 3=火, ... 7=土
         let offset = (firstDayWeekday - calendar.firstWeekday + 7) % 7
 
         // 空白セルを追加
@@ -933,11 +922,10 @@ struct CalendarView: View {
     private var monthCalendarGrid: some View {
         VStack(spacing: 12) {
             HStack(spacing: 0) {
-                ForEach(Array(daysOfWeek.enumerated()), id: \.offset) { index, day in
-                    Text(day)
+                ForEach(weekStart.weekdaySymbols(), id: \.weekday) { weekday, name in
+                    Text(name)
                         .font(.caption.weight(.semibold))
-                        // 月曜はじまりなので、最後の列が日曜
-                        .foregroundColor(index == 6 && holidayRegion != .off
+                        .foregroundColor(weekday == 1 && holidayRegion != .off
                                          ? CalendarHolidayStyle.color(for: colorScheme)
                                          : (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1))
                         .frame(maxWidth: .infinity)
@@ -1167,6 +1155,9 @@ struct CalendarView: View {
                     Label(style.title, systemImage: style.systemImage).tag(style)
                 }
             }
+            Picker("週の始まり", selection: $weekStart.animation()) {
+                ForEach(WeekStart.allCases) { Text($0.title).tag($0) }
+            }
         } label: {
             Image(systemName: displayStyle.systemImage)
                 .font(.title3)
@@ -1179,7 +1170,7 @@ struct CalendarView: View {
 
     // MARK: - 週・1日の時間割（4.4）
 
-    /// 時間割に並べる日。週は選んでいる日を含む月曜から日曜まで
+    /// 時間割に並べる日。週は選んでいる日を含む7日（始まりは `weekStart`）
     private var scheduleDays: [Date] {
         let day = calendar.startOfDay(for: selectedDate)
         guard displayStyle == .week else { return [day] }

@@ -147,6 +147,11 @@ struct MainTabView: View {
                 ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans)
             }
         }
+        // 通知が許可されたら、それまでに作った分も入れる（4.4.1）
+        .onReceive(NotificationCenter.default.publisher(for: NotificationPermissionPrompt.granted)) { _ in
+            NotificationService.shared.scheduleAll(travelPlans: travelPlanViewModel.travelPlans,
+                                                   plans: plansViewModel.plans, tasks: TaskManager.shared.tasks)
+        }
         // .ics を「Travory で開く」で受け取ったら、カレンダーのタブで確かめる
         .onChange(of: icsInbox.file?.id) { _, id in
             if id != nil { selectedTab = 1 }
