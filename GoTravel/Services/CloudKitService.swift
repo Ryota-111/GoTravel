@@ -763,8 +763,13 @@ final class CloudKitService {
         }
     }
 
-    /// 共有プランをパブリックDBに公開・更新する
-    func publishSharedTravelPlan(_ plan: TravelPlan) async throws {
+    /// 共有プランをパブリックDBに公開・更新する。
+    ///
+    /// **`basis` に、突き合わせに使った相手の内容の更新時刻を渡すこと（4.4.1）。**
+    /// 突き合わせてから書くまでの間に、ほかの人が保存していることがある。以前はそのまま上書きしていたため、
+    /// 2人がほぼ同時に保存すると、先に保存した人の編集が消えていた。変わっていたら書かずに
+    /// `CloudKitError.changedOnServer` を投げるので、取り直して突き合わせからやり直す
+    func publishSharedTravelPlan(_ plan: TravelPlan, basis: SharedPublishBasis) async throws {
         guard let planId = plan.id else {
             Self.shareLogger.error("公開中止: plan.id が nil")
             throw CloudKitError.recordNotFound
@@ -777,35 +782,17 @@ final class CloudKitService {
             isShared=\(plan.isShared, privacy: .public)
             """)
 
-        let recordID = CKRecord.ID(recordName: "shared_\(planId)")
-
-        let record: CKRecord
-        do {
-            record = try await publicDatabase.record(for: recordID)
-        } catch {
-            record = CKRecord(recordType: Self.sharedPlanRecordType, recordID: recordID)
-        }
-
-        applySharedPlanFields(to: record, from: plan)
-        var cover = applySharedCover(to: record, from: plan, planId: planId)
+        var cover: (version: String, file: URL)?
         defer {
             // 載せるために縮めた写真の一時ファイルは、送り終えたら消す
             if let file = cover?.file { try? FileManager.default.removeItem(at: file) }
         }
-
         do {
-            _ = try await publicDatabase.save(record)
-        } catch let ckError as CKError where ckError.code == .serverRecordChanged {
-            // 他メンバーと同時保存が競合した場合はサーバー側レコードに再適用して保存
-            guard let serverRecord = ckError.serverRecord else { throw ckError }
-            applySharedPlanFields(to: serverRecord, from: plan)
-            if let file = cover?.file { try? FileManager.default.removeItem(at: file) }
-            cover = applySharedCover(to: serverRecord, from: plan, planId: planId)
-            do {
-                _ = try await publicDatabase.save(serverRecord)
-            } catch {
-                Self.logShareFailure(error, planId: planId, phase: "save(conflict)")
-                throw error
+            try await saveSharedRecord(CKRecord.ID(recordName: "shared_\(planId)"), type: Self.sharedPlanRecordType,
+                                       basis: basis, in: publicDatabase) { record in
+                applySharedPlanFields(to: record, from: plan)
+                if let file = cover?.file { try? FileManager.default.removeItem(at: file) }
+                cover = applySharedCover(to: record, from: plan, planId: planId)
             }
         } catch {
             // 呼び出し側が try? で握り潰しており、失敗しても誰にも見えなかった。
@@ -822,6 +809,36 @@ final class CloudKitService {
         }
 
         Self.shareLogger.notice("公開成功 env=\(Self.environmentHint, privacy: .public) planId=\(planId, privacy: .public)")
+    }
+
+    /// 共有レコードを、ほかの人の保存を消さずに書く（4.4.1）。旅行計画・カテゴリ・カテゴリの予定で使う。
+    ///
+    /// 取り直して `apply` で中身を入れ、保存する。保存の瞬間に競合したら、最新のレコードで確かめ直す。
+    /// 呼び方や「ウェブで見る」だけが変わったとき（更新時刻は同じ）は、そのまま載せ直してよい
+    func saveSharedRecord(_ id: CKRecord.ID, type: String, basis: SharedPublishBasis, in database: CKDatabase,
+                          apply: (CKRecord) -> Void) async throws {
+        var record: CKRecord
+        do {
+            record = try await database.record(for: id)
+        } catch let ckError as CKError where ckError.code == .unknownItem {
+            // 前はあったのに無くなっていたら、共有が終わっている。作り直すと、やめた共有が復活する
+            guard case .overwrite = basis else { throw CloudKitError.recordNotFound }
+            record = CKRecord(recordType: type, recordID: id)
+        }
+
+        var attempt = 0
+        while true {
+            guard basis.allowsWriting(over: record["updatedAt"] as? Date) else { throw CloudKitError.changedOnServer }
+            apply(record)
+            do {
+                _ = try await database.save(record)
+                return
+            } catch let ckError as CKError where ckError.code == .serverRecordChanged && attempt < 2 {
+                guard let serverRecord = ckError.serverRecord else { throw ckError }
+                record = serverRecord
+                attempt += 1
+            }
+        }
     }
 
     /// ヘッダー写真を載せるなら、縮めた写真と新しい版を記録に入れる（`SharedCoverPhoto` のルール）。
@@ -1031,7 +1048,35 @@ final class CloudKitService {
         return names
     }
 
-    /// 共有レコードから自分だけを外す（退会のとき）。メンバーの一覧と表示名から消す。
+    /// 共有レコードに自分を足す（参加するとき。4.4.1）。
+    ///
+    /// **計画の中身には触らない。** 以前は取ってきた計画まるごとを送り返していたため、
+    /// 参加した瞬間にほかの人が保存した編集を消すことがあった。もう無ければ `recordNotFound`
+    func addSharedMember(planId: String, userId: String) async throws {
+        let recordID = CKRecord.ID(recordName: "shared_\(planId)")
+        var attempt = 0
+        while true {
+            let record: CKRecord
+            do {
+                record = try await publicDatabase.record(for: recordID)
+            } catch let ckError as CKError where ckError.code == .unknownItem {
+                throw CloudKitError.recordNotFound
+            }
+            let members = record["sharedWith"] as? [String] ?? []
+            guard !members.contains(userId) else { return }
+            record["sharedWith"] = members + [userId]
+            record["lastEditedBy"] = userId
+            record["updatedAt"] = Date()
+            do {
+                _ = try await publicDatabase.save(record)
+                return
+            } catch let ckError as CKError where ckError.code == .serverRecordChanged && attempt < 2 {
+                attempt += 1
+            }
+        }
+    }
+
+    /// 共有レコードから自分だけを外す（旅行から抜けるとき・退会のとき）。メンバーの一覧と表示名から消す。
     ///
     /// **計画の中身には触らない。** 手元の計画を送り直す形にすると、まだ取り込んでいない
     /// 他の人の編集を古い内容で上書きしてしまう。
@@ -1057,6 +1102,9 @@ final class CloudKitService {
 
             let members = (record["sharedWith"] as? [String] ?? []).filter { $0 != userId }
             record["sharedWith"] = members.isEmpty ? nil : members
+            // 時刻を進めないと、ほかのメンバーの端末が「変わっていない」とみなして、一覧に残り続ける（4.4.1）
+            record["updatedAt"] = Date()
+            record["lastEditedBy"] = userId
             var names = Self.memberNames(in: record)
             if names.removeValue(forKey: userId) != nil, let data = try? JSONEncoder().encode(names) {
                 record["memberNamesJSON"] = String(data: data, encoding: .utf8)
@@ -1194,12 +1242,30 @@ final class CloudKitService {
     }
 }
 
+// MARK: - 共有レコードに書いてよいか（4.4.1）
+
+/// 共有レコードを書くときの前提
+enum SharedPublishBasis: Equatable {
+    /// はじめて公開する・作り直す。今の中身は見ずに書く
+    case overwrite
+    /// この更新時刻の内容と突き合わせて作った。サーバーがそこから進んでいたら書かない
+    case updatedAt(Date?)
+
+    func allowsWriting(over serverDate: Date?) -> Bool {
+        guard case .updatedAt(let expected) = self, let expected, let serverDate else { return true }
+        // CloudKit は1ミリ秒より細かい部分を落とす
+        return abs(expected.timeIntervalSince(serverDate)) < 0.001
+    }
+}
+
 // MARK: - CloudKit Errors
 enum CloudKitError: LocalizedError {
     case accountNotAvailable
     case invalidImageData
     case recordNotFound
     case permissionDenied
+    /// 突き合わせてから書くまでの間に、ほかの人が保存していた（4.4.1）。取り直してやり直す
+    case changedOnServer
 
     var errorDescription: String? {
         switch self {
@@ -1211,6 +1277,8 @@ enum CloudKitError: LocalizedError {
             return String(localized: "レコードが見つかりませんでした。")
         case .permissionDenied:
             return String(localized: "iCloudへのアクセスが拒否されました。")
+        case .changedOnServer:
+            return String(localized: "ほかの人の変更と重なりました。もう一度お試しください。")
         }
     }
 }

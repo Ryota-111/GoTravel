@@ -193,18 +193,17 @@ final class SharedAlbumSync: ObservableObject {
         Task { try? await cloud.deleteSharedAlbumPhotos(keys: mine) }
     }
 
-    /// 持ち主が共有をやめた・旅行を消した。載っている写真をすべて消し、端末の覚えも捨てる
+    /// 持ち主が共有をやめた・旅行を消した。端末の覚えを捨てる（載っている写真は `SharedRemovalQueue` が消す）
     func didStopSharing(planId: String) {
         forget(planId: planId)
-        Task { try? await cloud.deleteAllSharedAlbumPhotos(planId: planId) }
     }
 
-    /// 旅行から抜けた。自分の写真だけ共有から消す（ほかの人の写真は手元に残る）
-    func didLeave(planId: String, userId: String) {
+    /// 旅行から抜けた。端末の覚えを捨て、共有から消す自分の写真を返す（消すのは `SharedRemovalQueue`）。
+    /// ほかの人の写真は手元に残る
+    func didLeave(planId: String, userId: String) -> [String] {
         let mine = known(planId).filter { $0.value == userId }.map(\.key)
         forget(planId: planId)
-        guard !mine.isEmpty else { return }
-        Task { try? await cloud.deleteSharedAlbumPhotos(keys: mine) }
+        return mine
     }
 
     private func forget(planId: String) {

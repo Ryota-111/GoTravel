@@ -49,6 +49,22 @@
         }
       }
     },
+    "ほかの人の変更と重なりました。もう一度お試しください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else saved changes at the same time. Please try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람의 변경과 겹쳤어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
     "もう一度保存する" : {
       "localizations" : {
         "en" : {
