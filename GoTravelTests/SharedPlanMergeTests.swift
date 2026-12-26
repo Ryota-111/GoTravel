@@ -51,6 +51,33 @@ struct SharedPlanMergeTests {
         #expect(decision.takenPlan != nil)
     }
 
+    @Test("ヘッダー写真だけを変えたときも送る（中身は同じでも、変えた写真を同行者に届ける）")
+    func pushesWhenOnlyCoverChanged() {
+        let local = makePlan(updatedAt: t(10))
+        let remote = makePlan(updatedAt: t(0))
+        let base = makePlan(updatedAt: t(0))
+
+        // 写真を変えていなければ、送るものは無い
+        guard case .doNothing = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me") else {
+            Issue.record("送るものが無いのに送ろうとした"); return
+        }
+        guard case .pushLocal(let sent) = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me",
+                                                                 hasUnsentCover: true) else {
+            Issue.record("変えた写真を送っていない"); return
+        }
+        #expect(sent.updatedAt == t(10))
+    }
+
+    @Test("前に送れなかったヘッダー写真は、更新時刻が同じでも次の同期で送る")
+    func pushesPendingCoverWithSameTimestamp() {
+        let plan = makePlan(updatedAt: t(0))
+        guard case .pushLocal(let sent) = SharedPlanMerge.decide(local: plan, remote: plan, base: plan, myUserId: "me",
+                                                                 hasUnsentCover: true) else {
+            Issue.record("変えた写真を送っていない"); return
+        }
+        #expect(sent.updatedAt > plan.updatedAt)
+    }
+
     @Test("相手のほうが新しければ取り込む")
     func takesRemoteWhenNewer() {
         let local = makePlan(updatedAt: t(0))

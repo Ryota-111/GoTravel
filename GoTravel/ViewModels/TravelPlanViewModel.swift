@@ -774,7 +774,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         switch SharedPlanMerge.decide(local: local,
                                       remote: remote,
                                       base: base,
-                                      myUserId: userId) {
+                                      myUserId: userId,
+                                      hasUnsentCover: SharedCoverPhoto.isChanged(planId: planId)
+                                          && local.map(SharedCoverPhoto.hasLocalPhoto) == true) {
         case .takeRemote(let merged):
             guard localIsUnchanged() else { return false }
             try await saveSharedPlanLocally(merged)

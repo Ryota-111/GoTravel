@@ -16,6 +16,9 @@ struct EditTravelPlanBasicInfoView: View {
     @State private var startDate: Date
     @State private var endDate: Date
     @State private var selectedImage: UIImage?
+    /// 開いたときに入っていた写真。選び直していなければ、写真は変えたことにしない（4.4.1）。
+    /// 共有した旅行では、変えたことにすると名前を直しただけでも全員の写真を自分の写真に置き換えてしまう
+    @State private var originalImage: UIImage?
     @State private var showImagePicker = false
     @State private var isUploading = false
     @State private var showShortenWarning = false
@@ -46,6 +49,7 @@ struct EditTravelPlanBasicInfoView: View {
         if let localImageFileName = plan.localImageFileName,
            let image = FileManager.documentsImage(named: localImageFileName) {
             _selectedImage = State(initialValue: image)
+            _originalImage = State(initialValue: image)
         }
     }
 
@@ -479,9 +483,8 @@ struct EditTravelPlanBasicInfoView: View {
     }
 
     private func handleImageSave(_ image: UIImage) {
-        if let existingFileName = plan.localImageFileName,
-           FileManager.documentsImage(named: existingFileName) == image {
-            saveUpdatedPlan(with: existingFileName)
+        if image === originalImage {
+            saveUpdatedPlan(with: plan.localImageFileName)
         } else {
             saveNewImage(image)
         }
@@ -534,7 +537,7 @@ struct EditTravelPlanBasicInfoView: View {
         updatedPlan.realignDaySchedules(previousStartDate: previousStartDate, shift: shift)
 
         if let userId = authVM.userId {
-            viewModel.update(updatedPlan, userId: userId, image: selectedImage)
+            viewModel.update(updatedPlan, userId: userId, image: selectedImage === originalImage ? nil : selectedImage)
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

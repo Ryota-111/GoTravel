@@ -60,10 +60,15 @@ enum SharedPlanMerge {
     /// - 相手と共有しているぶんが相手と違えば **送る**
     /// - 手元と違えば **保存する**
     /// をそれぞれ判断する。自分だけの持ち物を触っただけなら、送るものは何もない。
+    ///
+    /// - Parameter hasUnsentCover: ヘッダー写真を変えて、まだ載せていないか（`SharedCoverPhoto`）。
+    ///   写真は中身の比べに入っていないので、これを見ないと写真だけを変えたときに何も送らず、
+    ///   変えた本人にしか新しい写真が出なかった（4.4.1、ご要望から）
     static func decide(local: TravelPlan?,
                        remote: TravelPlan,
                        base: TravelPlan? = nil,
-                       myUserId: String) -> Decision {
+                       myUserId: String,
+                       hasUnsentCover: Bool = false) -> Decision {
         // まだ手元に無い共有計画は、そのまま取り込む
         guard let local else {
             return .takeRemote(adopt(remote, local: nil, base: nil, myUserId: myUserId))
@@ -71,13 +76,13 @@ enum SharedPlanMerge {
 
         // 更新時刻が同じ＝どちらも変わっていない。
         // ここで無理に送り合うと、往復し続けて落ち着かなくなる
-        if local.updatedAt == remote.updatedAt {
+        if local.updatedAt == remote.updatedAt, !hasUnsentCover {
             return .doNothing
         }
 
         var merged = combine(local: local, remote: remote, base: base, myUserId: myUserId)
 
-        let needsPush = !merged.isSharedContentEqual(to: remote)
+        let needsPush = hasUnsentCover || !merged.isSharedContentEqual(to: remote)
         let needsSave = !merged.isContentEqual(to: local)
 
         if needsPush {
