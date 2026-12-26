@@ -80,21 +80,9 @@ extension PlanEntity {
 extension PlanEntity {
     /// Plan構造体に変換
     func toPlan() -> Plan {
-        // placesをデコード
-        var places: [PlannedPlace] = []
-        if let data = placesData {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            places = (try? decoder.decode([PlannedPlace].self, from: data)) ?? []
-        }
-
-        // scheduleItemsをデコード
-        var scheduleItems: [PlanScheduleItem] = []
-        if let data = scheduleItemsData {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            scheduleItems = (try? decoder.decode([PlanScheduleItem].self, from: data)) ?? []
-        }
+        // 1件読めないだけで全件が空にならないよう、1件ずつ読む（4.4.1）
+        let places = PreservingJSON.decode(PlannedPlace.self, from: placesData)
+        let scheduleItems = PreservingJSON.decode(PlanScheduleItem.self, from: scheduleItemsData)
 
         // タグをデコード（持っているのはIDだけ。名前と色は PlanTagManager が解決する）
         var tagIDs: [String] = []
@@ -175,13 +163,9 @@ extension PlanEntity {
         // 空になったときも必ず書くこと。
         // 空なら書かない作りだと、最後の1件を消しても前の値が残り、
         // 画面を開き直したときに消したはずのものが復活する
-        self.placesData = plan.places.isEmpty
-            ? nil
-            : try? encoder.encode(plan.places)
-
-        self.scheduleItemsData = plan.scheduleItems.isEmpty
-            ? nil
-            : try? encoder.encode(plan.scheduleItems)
+        // 読めない項目が入っていたときだけ、それを残す（4.4.1、`PreservingJSON`）
+        self.placesData = PreservingJSON.encode(plan.places, keeping: placesData)
+        self.scheduleItemsData = PreservingJSON.encode(plan.scheduleItems, keeping: scheduleItemsData)
 
         self.tagIDsData = plan.tagIDs.isEmpty
             ? nil

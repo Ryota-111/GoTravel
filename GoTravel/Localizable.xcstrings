@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "%@ の空き容量が足りません。いま入れた内容は、アプリを閉じると消えることがあります。設定の「一般」→「%@ストレージ」で空きを作ってから、もう一度保存してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ is low on storage. What you just entered may be lost when you close the app. Free up space in Settings → General → %2$@ Storage, then save again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 저장 공간이 부족해요. 방금 입력한 내용은 앱을 닫으면 사라질 수 있어요. 설정의 “일반” → “%2$@ 저장 공간”에서 공간을 확보한 뒤 다시 저장해 주세요."
+          }
+        }
+      }
+    },
     "1日だけ" : {
       "localizations" : {
         "en" : {
@@ -45,6 +61,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "꽉 채우기"
+          }
+        }
+      }
+    },
+    "いま入れた内容は、アプリを閉じると消えることがあります。少し待ってから、もう一度保存してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you just entered may be lost when you close the app. Wait a moment, then save again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 입력한 내용은 앱을 닫으면 사라질 수 있어요. 잠시 뒤 다시 저장해 주세요."
+          }
+        }
+      }
+    },
+    "この版では読めない内容があります。Travory を最新のバージョンにしてから、もう一度お試しください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This contains items this version cannot read. Update Travory to the latest version and try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 읽을 수 없는 내용이 있어요. Travory를 최신 버전으로 업데이트한 뒤 다시 시도해 주세요."
           }
         }
       }

@@ -310,7 +310,11 @@ enum DataExportService {
             }
 
             if context.hasChanges {
-                try? context.save()
+                do {
+                    try context.save()
+                } catch {
+                    CoreDataManager.shared.reportSaveFailure(error)
+                }
             }
         }
 

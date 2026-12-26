@@ -66,6 +66,14 @@ struct TripSplit: Codable, Equatable {
         return (try? decoder.decode(TripSplit.self, from: data)) ?? TripSplit()
     }
 
+    /// 読めるか。無ければ読めたことにする（読めないものを空で上書きしないために見る。4.4.1）
+    static func isReadable(_ json: String?) -> Bool {
+        guard let data = json?.data(using: .utf8) else { return true }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(TripSplit.self, from: data)) != nil
+    }
+
     /// 何も無ければ nil（保存する欄を空のままにする）
     static func encode(_ split: TripSplit) -> String? {
         guard !split.isEmpty else { return nil }

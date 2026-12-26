@@ -146,6 +146,12 @@ extension CloudKitService {
         record["scheduleItemsJSON"] = (try? encoder.encode(plan.scheduleItems)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
+    /// この版で全部読めるか（考え方は旅行計画の `checkReadable` と同じ。4.4.1）
+    private static func isReadable(_ record: CKRecord) -> Bool {
+        PreservingJSON.isFullyReadable(PlannedPlace.self, record["placesJSON"] as? String)
+            && PreservingJSON.isFullyReadable(PlanScheduleItem.self, record["scheduleItemsJSON"] as? String)
+    }
+
     private static func parsePlan(_ record: CKRecord) -> Plan? {
         guard record.recordID.recordName.hasPrefix("sharedplan_"),
               let title = record["title"] as? String,
@@ -188,7 +194,10 @@ extension CloudKitService {
 
     func fetchSharedPlan(planId: String) async throws -> Plan? {
         do {
-            return Self.parsePlan(try await publicDB.record(for: Self.planRecordID(planId)))
+            let record = try await publicDB.record(for: Self.planRecordID(planId))
+            // 「無い」とは分けて投げる。nil を返すと、消されたとみなして手元の予定も消してしまう
+            guard Self.isReadable(record), let plan = Self.parsePlan(record) else { throw CloudKitError.unreadableRecord }
+            return plan
         } catch let ckError as CKError where ckError.code == .unknownItem {
             return nil
         }
@@ -203,7 +212,7 @@ extension CloudKitService {
             (results, cursor) = try await publicDB.records(continuingMatchFrom: next)
             records += results.compactMap { try? $0.1.get() }
         }
-        return records.compactMap(Self.parsePlan)
+        return records.filter(Self.isReadable).compactMap(Self.parsePlan)
     }
 
     func deleteSharedPlan(planId: String) async throws {

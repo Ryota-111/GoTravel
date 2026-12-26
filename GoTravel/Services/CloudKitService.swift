@@ -960,6 +960,7 @@ final class CloudKitService {
         let recordID = CKRecord.ID(recordName: "shared_\(planId)")
         do {
             let record = try await publicDatabase.record(for: recordID)
+            try Self.checkReadable(record)
             return parseSharedTravelPlan(from: record)
         } catch let ckError as CKError where ckError.code == .unknownItem {
             return nil
@@ -973,6 +974,7 @@ final class CloudKitService {
         guard let record = records.first else {
             return nil
         }
+        try Self.checkReadable(record)
         return parseSharedTravelPlan(from: record)
     }
 
@@ -998,7 +1000,8 @@ final class CloudKitService {
             recordsMap[record.recordID.recordName] = record
         }
 
-        let plans = recordsMap.values.compactMap { parseSharedTravelPlan(from: $0) }
+        let plans = recordsMap.values.filter { (try? Self.checkReadable($0)) != nil }
+            .compactMap { parseSharedTravelPlan(from: $0) }
 
         // 「引っぱっても更新されない」の切り分け用。
         // 0件なのか、取れているのに解釈で落ちているのかで原因が全く違う
@@ -1019,6 +1022,22 @@ final class CloudKitService {
         } catch let ckError as CKError where ckError.code == .unknownItem {
             // 既に存在しない場合は成功扱い
         }
+    }
+
+    /// 共有レコードの中身を全部読めるか確かめる（4.4.1）。
+    ///
+    /// 新しいバージョンの人が足した、この版では読めない項目があると、突き合わせで「相手が消した」とみなして
+    /// 手元からも相手からも消してしまう。**読めないものが1つでもあれば、この版では取り込みも送信もしない**
+    private static func checkReadable(_ record: CKRecord) throws {
+        let isReadable = PreservingJSON.isFullyReadable(DaySchedule.self, record["daySchedulesJSON"] as? String)
+            && PreservingJSON.isFullyReadable(Reservation.self, record["reservationsJSON"] as? String)
+            && PreservingJSON.isFullyReadable(PackingItem.self, record["packingItemsJSON"] as? String)
+            && PreservingJSON.isFullyReadable(TripMemo.self, record["memosJSON"] as? String)
+            && PreservingJSON.isFullyReadable(WishPlace.self, record["wishPlacesJSON"] as? String)
+            && TripSplit.isReadable(record["splitJSON"] as? String)
+        guard !isReadable else { return }
+        shareLogger.error("この版では読めない項目があるため、同期しない id=\(record.recordID.recordName, privacy: .public)")
+        throw CloudKitError.unreadableRecord
     }
 
     /// パブリックDBのCKRecordからTravelPlanをパース
@@ -1266,6 +1285,8 @@ enum CloudKitError: LocalizedError {
     case permissionDenied
     /// 突き合わせてから書くまでの間に、ほかの人が保存していた（4.4.1）。取り直してやり直す
     case changedOnServer
+    /// この版では読めない項目が入っている（新しい版の人が足した）
+    case unreadableRecord
 
     var errorDescription: String? {
         switch self {
@@ -1277,6 +1298,8 @@ enum CloudKitError: LocalizedError {
             return String(localized: "レコードが見つかりませんでした。")
         case .permissionDenied:
             return String(localized: "iCloudへのアクセスが拒否されました。")
+        case .unreadableRecord:
+            return String(localized: "この版では読めない内容があります。Travory を最新のバージョンにしてから、もう一度お試しください。")
         case .changedOnServer:
             return String(localized: "ほかの人の変更と重なりました。もう一度お試しください。")
         }

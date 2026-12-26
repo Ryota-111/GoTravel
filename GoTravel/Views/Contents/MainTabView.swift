@@ -162,6 +162,9 @@ struct MainTabView: View {
             // 新しく出せず、次の予定へ進めるのもアプリが動いているときだけなので
             updateWidgetSnapshot()
 
+            // 前に保存できなかった分（空き容量が無かったなど）があれば、保存し直す（4.4.1）
+            if phase == .active { CoreDataManager.shared.retryPendingSave() }
+
             // アプリに戻ってきたときに、同行者の編集を取り込む。
             // ホームの onAppear はバックグラウンドから戻っても呼ばれないため、
             // ここが無いと、引っぱって更新するまで最初の内容のまま見え続けていた

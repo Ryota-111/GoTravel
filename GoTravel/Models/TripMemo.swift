@@ -144,9 +144,6 @@ enum TripMemoLegacy {
     }
 
     static func decode(_ json: String?) -> [TripMemo] {
-        guard let data = json?.data(using: .utf8) else { return [] }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([TripMemo].self, from: data)) ?? []
+        PreservingJSON.decode(TripMemo.self, from: json)
     }
 }

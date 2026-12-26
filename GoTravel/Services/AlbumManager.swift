@@ -116,7 +116,8 @@ final class AlbumManager: NSObject, ObservableObject {
             }
             _ = AlbumEntity.create(from: album, context: context)
         }
-        CoreDataManager.shared.saveContext()
+        // 保存できなければ元データを残し、次の起動でやり直す（4.4.1）
+        guard CoreDataManager.shared.saveContext() else { return }
 
         UserDefaults.standard.set(true, forKey: migrationDoneKey)
 

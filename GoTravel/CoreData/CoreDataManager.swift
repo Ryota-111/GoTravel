@@ -235,8 +235,25 @@ class CoreDataManager: ObservableObject {
             #if DEBUG
             print("[CoreDataManager] 保存に失敗: \(error)")
             #endif
+            reportSaveFailure(error)
             return false
         }
+    }
+
+    /// 保存できなかったことを画面で知らせる（4.4.1、`SaveFailureNotifier`）。
+    /// 端末のロックで書けなかっただけのときは知らせない。アプリに戻ったときに保存し直す（`retryPendingSave`）
+    func reportSaveFailure(_ error: Error) {
+        let failure = StoreLoadFailure(error as NSError, availableCapacity: Self.availableCapacity())
+        DispatchQueue.main.async {
+            guard !failure.isDeviceLocked, Self.isProtectedDataAvailable() else { return }
+            SaveFailureNotifier.shared.report(failure)
+        }
+    }
+
+    /// 前に保存できなかった分が残っていれば、保存し直す。アプリが前に出たときに呼ぶ
+    func retryPendingSave() {
+        guard isStoreLoaded, viewContext.hasChanges else { return }
+        saveContext()
     }
 
     /// バックグラウンドコンテキストで処理を実行
