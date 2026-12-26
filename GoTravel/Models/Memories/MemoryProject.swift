@@ -121,6 +121,26 @@ struct MemoryProject: Codable, Equatable, Identifiable {
     var updatedAt = Date()
 }
 
+// MARK: - 日記のページを足す・消す（4.5。「1日4枚では足りない」というご要望から）
+
+extension MemoryProject {
+    /// その日の続きのページを、いまのページのすぐ後ろに足す。足したページの位置を返す
+    @discardableResult
+    mutating func addDiaryPage(after index: Int) -> Int? {
+        guard pages.indices.contains(index) else { return nil }
+        let page = DiaryPage(dayNumber: pages[index].dayNumber, date: pages[index].date)
+        pages.insert(page, at: index + 1)
+        return index + 1
+    }
+
+    /// ページを消す。最後の1ページは消さない。消したあとに見せるページの位置を返す
+    mutating func removeDiaryPage(at index: Int) -> Int? {
+        guard pages.count > 1, pages.indices.contains(index) else { return nil }
+        pages.remove(at: index)
+        return min(index, pages.count - 1)
+    }
+}
+
 /// 作ったものを端末の中に保存する（`Documents/Memories/<旅行の id>_<種類>.json`）
 enum MemoryStore {
     private static var directory: URL {

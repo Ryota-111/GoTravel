@@ -36,7 +36,7 @@ final class MemoryEditorModel: ObservableObject {
         switch kind {
         case .poster: return 2400
         case .photoDump: return 1600
-        // 日記は全ページの写真（1日4枚）を持つので小さめに。貼る大きさ（書き出しで 900px ほど）に足りる
+        // 日記は全ページの写真（1ページ4枚）を持つので小さめに。貼る大きさ（書き出しで 900px ほど）に足りる
         case .diary: return 900
         }
     }
@@ -122,7 +122,7 @@ final class MemoryEditorModel: ObservableObject {
                 guard let image = MemoryRenderer.render(templateId: project.templateId, project: project, images: images,
                                                         showsWatermark: showsWatermark, pageIndex: page),
                       let data = image.jpegData(compressionQuality: 0.92) else { return }
-                let name = kind == .diary ? "Travory_\(kind.rawValue)_Day\(page + 1).jpg" : "Travory_\(kind.rawValue).jpg"
+                let name = kind == .diary ? "Travory_\(kind.rawValue)_\(page + 1).jpg" : "Travory_\(kind.rawValue).jpg"
                 let url = directory.appendingPathComponent(name)
                 if (try? data.write(to: url, options: .atomic)) != nil { urls.append(url) }
             }

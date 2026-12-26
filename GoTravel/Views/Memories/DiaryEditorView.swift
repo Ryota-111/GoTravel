@@ -17,6 +17,7 @@ private struct DiaryHeadlineTarget: Identifiable {
 /// 旅行日記を作る画面（3.8）。1日1ページ。
 ///
 /// 写真と一言は自動で入る。項目を押すと一言・写真を直せ、「＋」で足せる（1ページ4つまで）。
+/// 4つでは足りない日は、同じ日のページを好きなだけ足せる（4.5。ご要望から）。
 /// 日記は自分だけのもの（同行者には送らない）
 struct DiaryEditorView: View {
     @StateObject private var model: MemoryEditorModel
@@ -30,6 +31,7 @@ struct DiaryEditorView: View {
     @State private var editingTime: DiaryEntryTarget?
     @State private var showsPro = false
     @State private var confirmsRebuild = false
+    @State private var confirmsPageRemoval = false
     @State private var share: MemoryShareItems?
     @State private var toast: String?
     @State private var isExporting = false
@@ -154,10 +156,19 @@ struct DiaryEditorView: View {
         .sheet(isPresented: $showsPro) { ProSheet(highlighted: nil) }
         .sheet(item: $share) { item in ShareSheet(items: item.items) }
         .confirmationDialog("写真と一言を選び直しますか？", isPresented: $confirmsRebuild, titleVisibility: .visible) {
-            Button("選び直す", role: .destructive) { model.rebuildDiary() }
+            Button("選び直す", role: .destructive) {
+                model.rebuildDiary()
+                page = min(page, max(model.project.pages.count - 1, 0))
+            }
             Button("キャンセル", role: .cancel) {}
         } message: {
-            Text("書いた一言も、自動で入れたものに戻ります")
+            Text("書いた一言も、自動で入れたものに戻ります。足したページは消えます")
+        }
+        .confirmationDialog("このページを消しますか？", isPresented: $confirmsPageRemoval, titleVisibility: .visible) {
+            Button("消す", role: .destructive) { removePage() }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("書いた一言も消えます。写真は写真アプリに残ります")
         }
         .overlay(alignment: .top) {
             if let toast {
@@ -195,11 +206,18 @@ struct DiaryEditorView: View {
             HStack(spacing: 0) {
                 MemoryToolButton(title: String(localized: "項目を足す"), systemImage: "plus.square.on.square") {
                     guard model.project.pages.indices.contains(page) else { return }
-                    if model.project.pages[page].entries.count >= DiaryFormat.maxEntries {
-                        show(String(localized: "1ページに入るのは\(DiaryFormat.maxEntries)つまでです"))
-                    } else {
-                        addingTo = DiaryHeadlineTarget(pageIndex: page)
+                    // いっぱいなら、同じ日の続きのページを足してそこへ入れる
+                    if model.project.pages[page].entries.count >= DiaryFormat.maxEntries { addPage() }
+                    addingTo = DiaryHeadlineTarget(pageIndex: page)
+                }
+                Menu {
+                    Button { addPage() } label: { Label("この日のページを足す", systemImage: "plus.rectangle.portrait") }
+                    Button(role: .destructive) { confirmsPageRemoval = true } label: {
+                        Label("このページを消す", systemImage: "trash")
                     }
+                    .disabled(model.project.pages.count <= 1)
+                } label: {
+                    toolLabel(String(localized: "ページ"), systemImage: "doc.on.doc")
                 }
                 Menu {
                     ForEach(MemoryTemplate.templates(for: .diary)) { template in
@@ -235,6 +253,19 @@ struct DiaryEditorView: View {
             .padding(.bottom, 8)
         }
         .background(Color(.systemGroupedBackground))
+    }
+
+    /// いまのページの日の続きを足して、そのページを開く
+    private func addPage() {
+        var added: Int?
+        model.update { added = $0.addDiaryPage(after: page) }
+        if let added { withAnimation { page = added } }
+    }
+
+    private func removePage() {
+        var shown: Int?
+        model.update { shown = $0.removeDiaryPage(at: page) }
+        if let shown { withAnimation { page = shown } }
     }
 
     private func toolLabel(_ title: String, systemImage: String) -> some View {

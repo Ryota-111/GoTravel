@@ -79,4 +79,18 @@ struct MemoryBuilderTests {
         MemoryStore.delete(planId: project.planId, kind: .poster)
         #expect(MemoryStore.load(planId: project.planId, kind: .poster) == nil)
     }
+
+    @Test("日記のページは同じ日の続きとしてすぐ後ろに足せ、最後の1ページは消せない")
+    func diaryPagesAddAndRemove() {
+        var project = MemoryProject(planId: "p", kind: .diary, templateId: "", aspect: .story)
+        project.pages = [DiaryPage(dayNumber: 1, date: date(11, 15)), DiaryPage(dayNumber: 2, date: date(11, 16))]
+        #expect(project.addDiaryPage(after: 0) == 1)
+        #expect(project.pages.map(\.dayNumber) == [1, 1, 2])
+        #expect(project.pages[1].date == date(11, 15) && project.pages[1].entries.isEmpty)
+        #expect(project.addDiaryPage(after: 9) == nil)
+        #expect(project.removeDiaryPage(at: 2) == 1)
+        #expect(project.removeDiaryPage(at: 0) == 0)
+        #expect(project.removeDiaryPage(at: 0) == nil)
+        #expect(project.pages.count == 1)
+    }
 }

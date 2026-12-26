@@ -81,6 +81,54 @@
         }
       }
     },
+    "このページを消しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this page?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 페이지를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "このページを消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this page"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 페이지 삭제"
+          }
+        }
+      }
+    },
+    "この日のページを足す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a page for this day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이날의 페이지 추가"
+          }
+        }
+      }
+    },
     "この版では読めない内容があります。Travory を最新のバージョンにしてから、もう一度お試しください。" : {
       "localizations" : {
         "en" : {
@@ -349,6 +397,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일요일 시작"
+          }
+        }
+      }
+    },
+    "書いた一言も、自動で入れたものに戻ります。足したページは消えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notes will go back to the automatic ones, and pages you added will be removed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 한마디도 자동으로 넣은 내용으로 돌아가요. 추가한 페이지는 사라져요."
+          }
+        }
+      }
+    },
+    "書いた一言も消えます。写真は写真アプリに残ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notes on this page will be deleted. Photos stay in the Photos app."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 한마디도 사라져요. 사진은 사진 앱에 남아요."
           }
         }
       }
