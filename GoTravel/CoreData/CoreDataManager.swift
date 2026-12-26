@@ -274,6 +274,7 @@ class CoreDataManager: ObservableObject {
             ("VisitedPlaceEntity", byUser),
             ("TravelPlanEntity", NSPredicate(format: "userId == %@ OR ownerId == %@", userId, userId)),
             ("PackingPresetEntity", byUser),
+            ("EventWishEntity", byUser),
             ("TaskEntity", byUser),
             ("PhotoAssetEntity", byUser)
         ]

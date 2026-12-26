@@ -17,6 +17,38 @@
         }
       }
     },
+    "%@を上へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ up"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 위로"
+          }
+        }
+      }
+    },
+    "%@を下へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ down"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 아래로"
+          }
+        }
+      }
+    },
     "1日だけ" : {
       "localizations" : {
         "en" : {
@@ -29,6 +61,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하루만"
+          }
+        }
+      }
+    },
+    "1週間前と前日に通知します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifies you a week before and the day before"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1주일 전과 전날에 알려 드려요"
+          }
+        }
+      }
+    },
+    "「%@」は%@です。行くなら、予定にしておきましょう。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is on %2$@. If you are going, add it to your plans."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”은(는) %2$@이에요. 갈 거라면 일정으로 만들어 두세요."
+          }
+        }
+      }
+    },
+    "「%@」は%@までです。行く日を決めて、予定にしませんか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” runs until %2$@. Pick a day and add it to your plans?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”은(는) %2$@까지예요. 갈 날을 정해서 일정으로 만들어 볼까요?"
+          }
+        }
+      }
+    },
+    "「%@」は明日です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is tomorrow."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 내일이에요."
+          }
+        }
+      }
+    },
+    "「%@」は明日で終わります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ends tomorrow."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 내일 끝나요."
+          }
+        }
+      }
+    },
+    "「%@」を削除します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” will be deleted."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 삭제해요."
+          }
+        }
+      }
+    },
+    "あと%lld日で始まる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts in %lld days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 뒤 시작"
           }
         }
       }
@@ -65,6 +209,38 @@
         }
       }
     },
+    "いつまでやっているかを控えておき、行く日が決まったら予定にできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note how long it runs, then turn it into a plan once you pick a day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제까지 하는지 적어 두고, 갈 날이 정해지면 일정으로 만들 수 있어요"
+          }
+        }
+      }
+    },
+    "いつやっているか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it is on"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 하는지"
+          }
+        }
+      }
+    },
     "いま入れた内容は、アプリを閉じると消えることがあります。少し待ってから、もう一度保存してください。" : {
       "localizations" : {
         "en" : {
@@ -77,6 +253,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "방금 입력한 내용은 앱을 닫으면 사라질 수 있어요. 잠시 뒤 다시 저장해 주세요."
+          }
+        }
+      }
+    },
+    "このイベントを削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이벤트 삭제"
+          }
+        }
+      }
+    },
+    "このイベントを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this event?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이벤트를 삭제할까요?"
           }
         }
       }
@@ -145,6 +353,38 @@
         }
       }
     },
+    "すべて見る（%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all (%lld)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 보기(%lld)"
+          }
+        }
+      }
+    },
+    "はじめの並びに戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to default"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 순서로 되돌리기"
+          }
+        }
+      }
+    },
     "ほかの人の変更と重なりました。もう一度お試しください。" : {
       "localizations" : {
         "en" : {
@@ -173,6 +413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 저장"
+          }
+        }
+      }
+    },
+    "イベントの名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름"
           }
         }
       }
@@ -209,6 +465,54 @@
         }
       }
     },
+    "ホームに出す欄と、その順番を選べます。隠しても、入れた内容は消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose which sections appear on Home and in what order. Hiding a section does not delete anything."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에 표시할 항목과 순서를 고를 수 있어요. 숨겨도 입력한 내용은 사라지지 않아요."
+          }
+        }
+      }
+    },
+    "ホームをカスタマイズ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize Home"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 맞춤 설정"
+          }
+        }
+      }
+    },
+    "予定にしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정으로 만들었어요"
+          }
+        }
+      }
+    },
     "予定にする" : {
       "localizations" : {
         "en" : {
@@ -221,6 +525,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정으로 만들기"
+          }
+        }
+      }
+    },
+    "今日まで" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends today"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘까지"
+          }
+        }
+      }
+    },
+    "例：〇〇公園" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. City Park"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: ○○공원"
+          }
+        }
+      }
+    },
+    "例：クリスマスマーケット" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Christmas market"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 크리스마스 마켓"
+          }
+        }
+      }
+    },
+    "例：入場は17時まで・前売りあり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Last entry 5 PM, advance tickets available"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 입장은 17시까지, 예매 가능"
           }
         }
       }
@@ -269,6 +637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전체 넣기"
+          }
+        }
+      }
+    },
+    "地図から選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose on map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도에서 선택"
           }
         }
       }
@@ -369,6 +753,22 @@
         }
       }
     },
+    "旅行の日程・費用・持ち物" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip schedules, costs and packing"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정, 비용, 준비물"
+          }
+        }
+      }
+    },
     "旅行や予定の前に、お知らせしますか？" : {
       "localizations" : {
         "en" : {
@@ -385,6 +785,38 @@
         }
       }
     },
+    "旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show, hide or reorder trips, events and plans."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 계획, 가고 싶은 이벤트, 일정 계획을 표시하거나 숨기고 순서를 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "日にちは決めていないけれど、行けたら行きたいもの" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Things you would like to go to, with no date set yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜는 정하지 않았지만 갈 수 있으면 가고 싶은 것"
+          }
+        }
+      }
+    },
     "日曜はじまり" : {
       "localizations" : {
         "en" : {
@@ -397,6 +829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일요일 시작"
+          }
+        }
+      }
+    },
+    "普段の予定・おでかけ・記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday plans, outings and anniversaries"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 일정, 외출, 기념일"
           }
         }
       }
@@ -449,6 +897,38 @@
         }
       }
     },
+    "期間は未定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates not set"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간 미정"
+          }
+        }
+      }
+    },
+    "期間：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간: %@"
+          }
+        }
+      }
+    },
     "決まっていない" : {
       "localizations" : {
         "en" : {
@@ -481,6 +961,38 @@
         }
       }
     },
+    "終わった・予定にしたもの（%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended or planned (%lld)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝났거나 일정으로 만든 것(%lld)"
+          }
+        }
+      }
+    },
+    "終わりが近づいたら知らせる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me before it ends"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나기 전에 알림"
+          }
+        }
+      }
+    },
     "終わる日" : {
       "localizations" : {
         "en" : {
@@ -497,6 +1009,182 @@
         }
       }
     },
+    "終わる日の1週間前と前日に通知します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifies you a week before and the day before it ends"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나는 날 1주일 전과 전날에 알려 드려요"
+          }
+        }
+      }
+    },
+    "行きたいイベント" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트"
+          }
+        }
+      }
+    },
+    "行きたいイベント %lld件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld events"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 %lld개"
+          }
+        }
+      }
+    },
+    "行きたいイベントが1週間後です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit is a week away"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 1주일 뒤예요"
+          }
+        }
+      }
+    },
+    "行きたいイベントがあと1週間で終わります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit ends in a week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 1주일 뒤에 끝나요"
+          }
+        }
+      }
+    },
+    "行きたいイベントは明日です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit is tomorrow"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 내일이에요"
+          }
+        }
+      }
+    },
+    "行きたいイベントは明日までです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit ends tomorrow"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 내일까지예요"
+          }
+        }
+      }
+    },
+    "行きたいイベントを控える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save events you want to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 적어 두기"
+          }
+        }
+      }
+    },
+    "行きたいイベントを編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 편집"
+          }
+        }
+      }
+    },
+    "行きたいイベントを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 추가"
+          }
+        }
+      }
+    },
+    "近づいたら知らせる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me beforehand"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다가오면 알림"
+          }
+        }
+      }
+    },
     "週の始まり" : {
       "localizations" : {
         "en" : {
@@ -509,6 +1197,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한 주의 시작"
+          }
+        }
+      }
+    },
+    "開催中・あと%lld日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On now · %lld days left"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중 · %lld일 남음"
           }
         }
       }

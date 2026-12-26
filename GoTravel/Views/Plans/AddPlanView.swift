@@ -20,6 +20,8 @@ struct AddPlanView: View {
     var initialCategoryId: String? = nil
     /// すぐ作る画面（`QuickAddPlanSheet`）で入れた内容（4.4）。「詳しく入れる」から続けたときに入る
     var draft: Plan? = nil
+    /// 下書きの日付がまだ決まっていないとき（行きたいイベントを予定にするとき。4.5）。日付を選ぶところから始める
+    var startsAtDate = false
     var onSave: (Plan) -> Void
 
     // Wizard state
@@ -1184,7 +1186,7 @@ struct AddPlanView: View {
             if let endTime = draft.endTime { dailyEndTime = endTime }
         }
         // 記念日は日付で終わるので日付から。ほかは場所から
-        currentStep = draft.planType == .anniversary ? 1 : 2
+        currentStep = draft.planType == .anniversary || startsAtDate ? 1 : 2
     }
 
     private func applyHistory(_ entry: HistoryEntry) {

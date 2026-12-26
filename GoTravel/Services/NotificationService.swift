@@ -195,6 +195,29 @@ class NotificationService {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
 
+    // MARK: - 行きたいイベント（4.5）
+
+    /// いま入れておくべきお知らせの id。前のお知らせを片付けるときに、最新のものを消さないために見る
+    private var eventNoticeIds: Set<String> = []
+
+    /// 行きたいイベントのお知らせを、いまの一覧に合わせて入れ直す。消した・予定にしたイベントの分は取り消す
+    func syncEventNotifications(_ events: [EventWish]) {
+        guard !CoreDataManager.isEmptyDataMode else { return }
+        let notices = events.flatMap { $0.notices(calendar: calendar) }
+        eventNoticeIds = Set(notices.map(\.id))
+        for notice in notices {
+            var components = calendar.dateComponents(in: TimeZone.current, from: notice.date)
+            components.second = 0
+            scheduleNotification(id: notice.id, title: notice.title, body: notice.body, dateComponents: components)
+        }
+        Task { @MainActor in
+            let center = UNUserNotificationCenter.current()
+            let pending = await center.pendingNotificationRequests().map(\.identifier)
+            let stale = pending.filter { $0.hasPrefix(EventWish.noticePrefix) && !eventNoticeIds.contains($0) }
+            if !stale.isEmpty { center.removePendingNotificationRequests(withIdentifiers: stale) }
+        }
+    }
+
     // MARK: - Helper Methods
     private func scheduleNotification(id: String, title: String, body: String, dateComponents: DateComponents) {
         let content = UNMutableNotificationContent()

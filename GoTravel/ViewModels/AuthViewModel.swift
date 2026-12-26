@@ -145,6 +145,7 @@ final class AuthViewModel: ObservableObject {
             PlanTagManager.shared.deleteAllData(userId: userId)
             PlanCategoryManager.shared.deleteAllData(userId: userId)
             CoreDataManager.shared.deleteAllUserData(userId: userId)
+            EventWishStore.shared.reset()
         }
 
         let deletedUserId = userId

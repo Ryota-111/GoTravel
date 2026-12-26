@@ -59,6 +59,20 @@ struct EnjoyWorldView: View {
     @Environment(\.colorScheme) var colorScheme
     @Namespace private var animation
     @State private var showTodayDate = true
+    /// ホームの欄の順番と、出す・隠す（4.5）
+    @AppStorage(HomeLayout.storageKey) private var homeLayout = HomeLayout()
+    @State private var showsHomeLayout = false
+    /// 行きたいイベント（4.5）
+    @ObservedObject private var eventStore = EventWishStore.shared
+    @State private var eventEditor: EventEditorTarget?
+    @State private var eventToPlan: EventWish?
+    @State private var eventToDelete: EventWish?
+
+    /// 直すイベント（nil なら新しく足す）
+    private struct EventEditorTarget: Identifiable {
+        let id = UUID()
+        let event: EventWish?
+    }
 
     // MARK: - Computed Properties
     private var travelPlansState: ViewState {
@@ -255,13 +269,8 @@ struct EnjoyWorldView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
                     }
-                    travelEventsTitleSection
-                    tabSelectionSection
-                    travelPlansSection
-                    recentlyDeletedLink
-                    planEventsTitleSection
-                    planTabSelectionSection
-                    planEventsListSection
+                    // 欄の順番と、出す・隠すは「ホームをカスタマイズ」で変えられる（4.5）
+                    ForEach(homeLayout.visible) { homeSection($0) }
                     }
                     .readableWidth(WideLayout.galleryWidth)
                 }
@@ -298,6 +307,29 @@ struct EnjoyWorldView: View {
                         showAuthError = true
                     }
                 }
+            }
+            .sheet(isPresented: $showsHomeLayout) { HomeLayoutView() }
+            .sheet(item: $eventEditor) { target in
+                EventWishEditorView(editing: target.event, onSave: eventStore.save, onDelete: eventStore.delete)
+            }
+            // 行きたいイベントを予定にする。日を選ぶところから始める
+            .sheet(item: $eventToPlan) { event in
+                let draft = event.draftPlan()
+                AddPlanView(historyPlans: plansViewModel.plans, initialDate: draft.startDate, draft: draft, startsAtDate: true) { newPlan in
+                    if let userId = authVM.userId {
+                        plansViewModel.add(newPlan, userId: userId)
+                        eventStore.markPlanned(event.id, planId: newPlan.id)
+                    } else {
+                        showAuthError = true
+                    }
+                }
+            }
+            .alert("このイベントを削除しますか？", isPresented: Binding(get: { eventToDelete != nil }, set: { if !$0 { eventToDelete = nil } }),
+                   presenting: eventToDelete) { event in
+                Button("削除", role: .destructive) { withAnimation { eventStore.delete(event) } }
+                Button("キャンセル", role: .cancel) {}
+            } message: { event in
+                Text("「\(event.title)」を削除します。")
             }
             .sheet(isPresented: $showJoinPlan) {
                 JoinTravelPlanView()
@@ -364,6 +396,7 @@ struct EnjoyWorldView: View {
             }
             .onAppear {
                 selectedTab = hasOngoingPlans ? .ongoing : .all
+                if let userId = authVM.userId { eventStore.setup(userId: userId) }
 
                 // 初回のみCore DataのFetchedResultsControllerをセットアップ
                 if !hasLoadedData, let userId = authVM.userId {
@@ -395,16 +428,24 @@ struct EnjoyWorldView: View {
     // MARK: - View Components
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .leading) {
-                Text("Travory")
-                    .opacity(showTodayDate ? 1 : 0)
-                Text("次の予定")
-                    .opacity(showTodayDate ? 0 : 1)
+            HStack(alignment: .bottom, spacing: 8) {
+                ZStack(alignment: .leading) {
+                    Text("Travory")
+                        .opacity(showTodayDate ? 1 : 0)
+                    Text("次の予定")
+                        .opacity(showTodayDate ? 0 : 1)
+                }
+                .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
+                .padding(.leading, 40)
+                .font(.caption.weight(.bold))
+                .animation(.easeInOut(duration: 0.6), value: showTodayDate)
+
+                Spacer(minLength: 8)
+
+                customizeHomeButton
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 8)
             }
-            .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
-            .padding(.horizontal, 40)
-            .font(.caption.weight(.bold))
-            .animation(.easeInOut(duration: 0.6), value: showTodayDate)
             .padding(.top, 10)
             
             HStack {
@@ -494,6 +535,84 @@ struct EnjoyWorldView: View {
                 .tracking(2.16)     // 0.24em
                 .foregroundColor(themeManager.currentTheme.tertiaryText)
         }
+    }
+
+    // MARK: - ホームの欄（4.5）
+
+    @ViewBuilder
+    private func homeSection(_ section: HomeSection) -> some View {
+        switch section {
+        case .travel:
+            travelEventsTitleSection
+            tabSelectionSection
+            travelPlansSection
+            recentlyDeletedLink
+        case .events:
+            eventsTitleSection
+            eventsListSection
+        case .plans:
+            planEventsTitleSection
+            planTabSelectionSection
+            planEventsListSection
+        }
+    }
+
+    private var eventsTitleSection: some View {
+        HStack {
+            Text("行きたいイベント")
+                .foregroundColor(colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
+                .font(chipStyle.hasDisplayFont
+                      ? chipStyle.displayFont(size: 23)
+                      : .title.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            sectionRule("EVENTS")
+
+            Spacer()
+
+            sectionAddButton(label: String(localized: "行きたいイベントを追加")) { eventEditor = EventEditorTarget(event: nil) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+    }
+
+    private var eventsListSection: some View {
+        Group {
+            if eventStore.events.isEmpty {
+                emptyAddCard(title: String(localized: "行きたいイベントを控える"),
+                             subtitle: String(localized: "いつまでやっているかを控えておき、行く日が決まったら予定にできます")) {
+                    eventEditor = EventEditorTarget(event: nil)
+                }
+            } else {
+                EventWishListView(events: eventStore.events,
+                                  onOpen: { eventEditor = EventEditorTarget(event: $0) },
+                                  onMakePlan: { eventToPlan = $0 },
+                                  onDelete: { eventToDelete = $0 })
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+    }
+
+    /// 欄の並べ替えの入口。はじめは一番下に置いていたが気づきにくかったので、いつも見える上に置く
+    private var customizeHomeButton: some View {
+        Button { showsHomeLayout = true } label: {
+            // 色は、すぐ下の丸いボタン（タスク・プロフィール）と同じ。テーマの色だと上の青い背景で読みにくい
+            Label("ホームをカスタマイズ", systemImage: "slider.horizontal.3")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundColor(.primary)
+                .padding(.vertical, 7)
+                .padding(.horizontal, 12)
+                .background(
+                    Capsule().fill(Color(.systemGray6))
+                        .shadow(color: Color.black.opacity(0.1), radius: 3, x: 0, y: 2)
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private var travelEventsTitleSection: some View {

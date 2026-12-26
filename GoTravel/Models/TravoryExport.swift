@@ -40,6 +40,8 @@ struct TravoryExport: Codable {
     var planCategories: [PlanCategory] = []
     var categories: [CustomPlaceCategory] = []
     var packingPresets: [PackingPresetRecord] = []
+    /// 行きたいイベント（4.5）
+    var events: [EventWish] = []
     var tasks: [TaskItem] = []
     var albums: [Album] = []
     /// 一緒に入れた写真（"Documents/xxx.jpg" / "Albums/xxx.jpg"）
@@ -49,7 +51,7 @@ struct TravoryExport: Codable {
 
     /// 何か入っているか（空の控えで上書きしないため）
     var isEmpty: Bool {
-        travelPlans.isEmpty && plans.isEmpty && places.isEmpty
+        travelPlans.isEmpty && plans.isEmpty && places.isEmpty && events.isEmpty
     }
 
     /// 確認の画面に出す件数（ゴミ箱の旅行計画は数えない）
@@ -58,6 +60,7 @@ struct TravoryExport: Codable {
         let active = travelPlans.filter { $0.deletedAt == nil }.count
         if active > 0 { parts.append(String(localized: "旅行計画 \(active)件")) }
         if !plans.isEmpty { parts.append(String(localized: "予定 \(plans.count)件")) }
+        if !events.isEmpty { parts.append(String(localized: "行きたいイベント \(events.count)件")) }
         if !places.isEmpty { parts.append(String(localized: "保存した場所 \(places.count)件")) }
         if !albums.isEmpty { parts.append(String(localized: "アルバム \(albums.count)件")) }
         if !imagePaths.isEmpty { parts.append(String(localized: "写真 \(imagePaths.count)枚")) }
@@ -68,7 +71,7 @@ struct TravoryExport: Codable {
 
     enum CodingKeys: String, CodingKey {
         case formatVersion, exportedAt, appVersion, userId, travelPlans, plans, places, tags, planCategories, categories
-        case packingPresets, tasks, albums, imagePaths
+        case packingPresets, events, tasks, albums, imagePaths
     }
 
     init(from decoder: Decoder) throws {
@@ -84,6 +87,7 @@ struct TravoryExport: Codable {
         planCategories = Self.lenient(c, .planCategories)
         categories = Self.lenient(c, .categories)
         packingPresets = Self.lenient(c, .packingPresets)
+        events = Self.lenient(c, .events)
         tasks = Self.lenient(c, .tasks)
         albums = Self.lenient(c, .albums)
         imagePaths = (try? c.decodeIfPresent([String].self, forKey: .imagePaths)) ?? []

@@ -92,6 +92,8 @@ struct MainTabView: View {
                 // 持ち物・お土産・やりたいことの「よく使う」候補。
                 // 旅行ごとではなくユーザーに紐づく
                 PackingPresetManager.shared.setup(userId: userId)
+                // 行きたいイベント（4.5）。ほかの端末で足した分のお知らせも、ここで入れる
+                EventWishStore.shared.setup(userId: userId)
 
                 // 写真の預け直し。
                 // `ProStore` は起動直後に所有状態を確かめるが、そのときまだ
@@ -151,6 +153,7 @@ struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: NotificationPermissionPrompt.granted)) { _ in
             NotificationService.shared.scheduleAll(travelPlans: travelPlanViewModel.travelPlans,
                                                    plans: plansViewModel.plans, tasks: TaskManager.shared.tasks)
+            EventWishStore.shared.rescheduleNotifications()
         }
         // .ics を「Travory で開く」で受け取ったら、カレンダーのタブで確かめる
         .onChange(of: icsInbox.file?.id) { _, id in

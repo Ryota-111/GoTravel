@@ -1204,6 +1204,7 @@ struct HelpSupportView: View {
 struct AppSettingView: View {
     @ObservedObject var themeManager = ThemeManager.shared
     @AppStorage(TravelPlanDetailView.tabSwipeKey) private var switchesTabBySwipe = true
+    @State private var showsHomeLayout = false
     @Environment(\.colorScheme) var colorScheme
     @State private var animateCards = false
     /// 未購入のテーマが選ばれたとき、どれから開かれたかを覚えて購入画面を出す
@@ -1278,6 +1279,7 @@ struct AppSettingView: View {
                     .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: animateCards)
 
                     operationSection
+                    homeLayoutSection
                         .padding(.horizontal)
                         .opacity(animateCards ? 1 : 0)
                         .offset(y: animateCards ? 0 : 20)
@@ -1376,6 +1378,36 @@ struct AppSettingView: View {
             endPoint: .bottomTrailing
         )
         .ignoresSafeArea()
+    }
+
+    // MARK: - ホーム（4.5）
+
+    private var homeLayoutSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("ホーム")
+                .font(.headline)
+                .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
+            Button { showsHomeLayout = true } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("ホームをカスタマイズ")
+                            .font(.subheadline.weight(.semibold))
+                        Text("旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。")
+                            .font(.caption)
+                            .opacity(0.75)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).opacity(0.5)
+                }
+                .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
+                .padding()
+                .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(themeManager.currentTheme.cardBackground2))
+                .overlay(RoundedRectangle(cornerRadius: AppRadius.large).stroke(themeManager.currentTheme.cardBorder, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+        .sheet(isPresented: $showsHomeLayout) { HomeLayoutView() }
     }
 
     // MARK: - 操作
