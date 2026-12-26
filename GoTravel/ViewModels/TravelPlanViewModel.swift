@@ -8,7 +8,6 @@ import os
 final class TravelPlanViewModel: NSObject, ObservableObject {
     // MARK: - Published Properties
     @Published var travelPlans: [TravelPlan] = []
-    @Published var planImages: [String: UIImage] = [:] // planId: image
     @Published var isLoading: Bool = false
 
     /// 共有計画ごとの同期の様子。画面に出すために持つ。
@@ -40,7 +39,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         // 届いたら表紙の写真を読み直す（読み直さないと、最初に読めなかった旅行は写真が無いままになる）
         NotificationCenter.default.publisher(for: PhotoSyncService.photosMayHaveArrived)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.loadLocalImages() }
+            .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }
 
@@ -101,9 +100,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             SyncDiagnosticsLog.recordPlanCount(travelPlans.count)
         }
 
-        // ローカル画像を読み込み
-        loadLocalImages()
-
         // 端末に控えを書き出す（iCloud が外れても読めるように。`TravelPlanBackupStore`）
         scheduleBackup()
 
@@ -129,18 +125,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         }
         backupWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
-    }
-
-    /// ローカルファイルシステムから画像を読み込む
-    private func loadLocalImages() {
-        for plan in travelPlans {
-            guard let fileName = plan.localImageFileName,
-                  let planId = plan.id else { continue }
-
-            if let image = FileManager.documentsImage(named: fileName) {
-                planImages[planId] = image
-            }
-        }
     }
 
     // MARK: - CRUD Operations
@@ -431,36 +415,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             // この旅行に紐づくアルバムも一緒に片付ける（travelPlanIdが宙に浮くのを防ぐ）
             DispatchQueue.main.async {
                 AlbumManager.shared.deleteAlbums(forTravelPlanId: planId)
-                self.planImages[planId] = nil
             }
         }
         context.delete(entity)
-    }
-
-    // MARK: - Image Loading
-
-    /// 特定のTravelPlanの画像を取得（ローカルファイルから）
-    func loadImage(for planId: String) async -> UIImage? {
-        // キャッシュをチェック
-        if let cached = planImages[planId] {
-            return cached
-        }
-
-        // プランを検索して画像ファイル名を取得
-        guard let plan = travelPlans.first(where: { $0.id == planId }),
-              let fileName = plan.localImageFileName else {
-            return nil
-        }
-
-        // ローカルファイルから読み込み
-        if let image = FileManager.documentsImage(named: fileName) {
-            await MainActor.run {
-                self.planImages[planId] = image
-            }
-            return image
-        }
-
-        return nil
     }
 
     // MARK: - Sharing Methods
@@ -778,8 +735,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                 // 写真のファイル名は端末の中の話なので、送り返さずに手元だけ書き換える
                 try await saveSharedPlanLocally(updated)
                 if let oldFileName { try? FileManager.removeDocumentFile(named: oldFileName) }
-                // カードと詳細の写真はここから読むので、すぐ差し替える
-                planImages[planId] = UIImage(data: data)
                 SharedCoverPhoto.setAdopted(version, planId: planId)
                 CloudKitService.shareLogger.notice("ヘッダー写真を取り込み planId=\(planId, privacy: .public)")
             } catch {

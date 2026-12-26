@@ -1687,12 +1687,8 @@ struct TravelPlanDetailView: View {
                 .frame(height: headerHeight)
                 .overlay {
                     Group {
-                        if let planId = plan.id, let image = viewModel.planImages[planId] {
-                            Image(uiImage: image)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } else if let localImageFileName = plan.localImageFileName,
-                                  let image = FileManager.documentsImage(named: localImageFileName) {
+                        if let localImageFileName = plan.localImageFileName,
+                           let image = LocalPhotoCache.image(named: localImageFileName, maxPixel: UIImage.storedPhotoMaxPixel) {
                             Image(uiImage: image)
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)

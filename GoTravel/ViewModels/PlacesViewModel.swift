@@ -8,7 +8,6 @@ import CoreData
 final class PlacesViewModel: NSObject, ObservableObject {
     // MARK: - Published Properties
     @Published var places: [VisitedPlace] = []
-    @Published var placeImages: [String: UIImage] = [:] // placeId: image
     @Published var isLoading: Bool = false
 
     // MARK: - Private Properties
@@ -24,7 +23,7 @@ final class PlacesViewModel: NSObject, ObservableObject {
         // 新しい端末では、場所の記録が先に届いて写真があとから届く。届いたら読み直す
         NotificationCenter.default.publisher(for: PhotoSyncService.photosMayHaveArrived)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.loadLocalImages() }
+            .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }
 
@@ -65,21 +64,6 @@ final class PlacesViewModel: NSObject, ObservableObject {
         }
 
         places = entities.map { $0.toVisitedPlace() }
-
-        // ローカル画像を読み込み
-        loadLocalImages()
-    }
-
-    /// ローカルファイルシステムから画像を読み込む
-    private func loadLocalImages() {
-        for place in places {
-            guard let fileName = place.localPhotoFileName,
-                  let placeId = place.id else { continue }
-
-            if let image = FileManager.documentsImage(named: fileName) {
-                placeImages[placeId] = image
-            }
-        }
     }
 
     // MARK: - CRUD Operations
@@ -174,32 +158,6 @@ final class PlacesViewModel: NSObject, ObservableObject {
             } catch {
             }
         }
-    }
-
-    // MARK: - Image Loading
-
-    /// 特定のVisitedPlaceの画像を取得（ローカルファイルから）
-    func loadImage(for placeId: String) async -> UIImage? {
-        // キャッシュをチェック
-        if let cached = placeImages[placeId] {
-            return cached
-        }
-
-        // プレイスを検索して画像ファイル名を取得
-        guard let place = places.first(where: { $0.id == placeId }),
-              let fileName = place.localPhotoFileName else {
-            return nil
-        }
-
-        // ローカルファイルから読み込み
-        if let image = FileManager.documentsImage(named: fileName) {
-            await MainActor.run {
-                self.placeImages[placeId] = image
-            }
-            return image
-        }
-
-        return nil
     }
 }
 

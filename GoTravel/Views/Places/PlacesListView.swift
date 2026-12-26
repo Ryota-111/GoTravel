@@ -388,7 +388,7 @@ struct PlacesListView: View {
             .frame(width: 84, height: 72)
             .overlay {
                 if let fileName = place.localPhotoFileName,
-                   let image = FileManager.documentsImage(named: fileName) {
+                   let image = LocalPhotoCache.image(named: fileName, maxPixel: 500) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()

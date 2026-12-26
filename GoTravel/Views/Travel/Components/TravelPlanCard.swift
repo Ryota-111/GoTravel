@@ -145,14 +145,8 @@ struct TravelPlanCard: View {
     // 写真の無いカードでは起きないので気づきにくい
     @ViewBuilder
     private var ticketArtBackground: some View {
-        if let planId = plan.id, let image = viewModel.planImages[planId] {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 216, height: 170)
-                .clipped()
-        } else if let name = plan.localImageFileName,
-                  let image = FileManager.documentsImage(named: name) {
+        if let name = plan.localImageFileName,
+           let image = LocalPhotoCache.image(named: name, maxPixel: 1000) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -296,18 +290,8 @@ struct TravelPlanCard: View {
 
     private var cardBackground: some View {
         ZStack {
-            // CloudKitから取得した画像を優先的に表示
-            if let planId = plan.id,
-               let image = viewModel.planImages[planId] {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 200, height: 200)
-                    .clipped()
-                    .cornerRadius(theme.style.cardRadius)
-            } else if let localImageFileName = plan.localImageFileName,
-                      let image = FileManager.documentsImage(named: localImageFileName) {
-                // フォールバック：ローカルストレージから画像を取得
+            if let localImageFileName = plan.localImageFileName,
+               let image = LocalPhotoCache.image(named: localImageFileName, maxPixel: 1000) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
