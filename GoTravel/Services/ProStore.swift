@@ -156,6 +156,7 @@ final class ProStore: ObservableObject {
         var owned = false
         var plans: Set<Plan> = []
         var subscriptionEnd: Date?
+        var lifetime: LifetimeProof.StoreAnswer = .none
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   let plan = Plan(productId: transaction.productID),
@@ -165,6 +166,15 @@ final class ProStore: ObservableObject {
             owned = true
             plans.insert(plan)
             if plan.isSubscription { subscriptionEnd = transaction.expirationDate }
+            if plan == .lifetime, transaction.ownershipType == .purchased {
+                lifetime = .owned(originalTransactionId: transaction.originalID, isProduction: transaction.environment == .production)
+            }
+        }
+        // 「メディアと購入」を別のアカウントに切り替えていると、買い切りの記録が見えない。
+        // この端末で前に確かめてあれば、同じ人が使っている間は Pro のままにする（4.5、`LifetimeProof`）
+        if await holdsLifetimeProof(answer: lifetime) {
+            owned = true
+            plans.insert(.lifetime)
         }
         activePlan = plans.contains(.lifetime) ? .lifetime : (plans.contains(.yearly) ? .yearly : plans.first)
         renewalDate = activePlan?.isSubscription == true ? subscriptionEnd : nil
@@ -179,6 +189,26 @@ final class ProStore: ObservableObject {
         // 写真の iCloud 同期も買い切りに含まれる。
         // 買った直後は、それまでの写真を預けるところから始まる
         PhotoSyncService.shared.setEnabled(owned)
+    }
+
+    /// 控えを App Store の答えに合わせて新しくし、控えで Pro を使えるかを返す
+    private func holdsLifetimeProof(answer: LifetimeProof.StoreAnswer) async -> Bool {
+        var answer = answer
+        // 持っていないと返ったのが、返金のためかを確かめる（`currentEntitlements` は返金された購入を返さない）
+        if answer == .none, case .verified(let latest)? = await Transaction.latest(for: Self.productId),
+           latest.revocationDate != nil {
+            answer = .refunded(originalTransactionId: latest.originalID)
+        }
+        let userId = UserDefaults.standard.string(forKey: "appleSignInUserId")
+        let saved = LifetimeProof.load()
+        let proof = LifetimeProof.updated(saved, answer: answer, userId: userId)
+        if proof != saved { LifetimeProof.store(proof) }
+        #if DEBUG
+        let acceptsTestPurchases = true
+        #else
+        let acceptsTestPurchases = false
+        #endif
+        return proof?.grantsPro(userId: userId, acceptsTestPurchases: acceptsTestPurchases) ?? false
     }
 
     /// 月額・年額の自動更新を止めているか
