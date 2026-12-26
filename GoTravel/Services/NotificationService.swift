@@ -88,11 +88,12 @@ class NotificationService {
         }
     }
 
-    /// 旅行のお知らせの中身を増やしたとき（3.8 で旅のダイジェストを足した）に、まだ終わっていない旅行のお知らせを1回だけ入れ直す。
+    /// 旅行のお知らせの中身を増やしたとき（3.8 で旅のダイジェストを足した）や、入れ直しの漏れを直したとき
+    /// （4.4.1。参加した旅行に入っておらず、同行者が変えた日付にも合っていなかった）に、まだ終わっていない旅行のお知らせを1回だけ入れ直す。
     /// お知らせは保存したときにしか入らないので、入れ直さないと、前からある旅行には新しいお知らせが届かない
     func rescheduleTravelPlansIfNeeded(_ plans: [TravelPlan]) {
         let key = "TravelPlanNotificationsVersion"
-        let version = 2
+        let version = 3
         guard !plans.isEmpty, UserDefaults.standard.integer(forKey: key) < version else { return }
         UserDefaults.standard.set(version, forKey: key)
         let yesterday = Date().addingTimeInterval(-60 * 60 * 24)

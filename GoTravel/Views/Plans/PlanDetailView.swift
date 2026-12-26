@@ -2252,7 +2252,9 @@ struct PlanDetailView: View {
         updatedPlan.tagIDs = editedTagIDs
         updatedPlan.categoryId = editedCategoryId
         // 記念日は毎年で固定。種別を変えたときに古い設定が残らないようにする
-        updatedPlan.recurrence = editedPlanType == .anniversary ? .yearly : editedRecurrence
+        // 同じ繰り返しのままなら元の値を使う（2/29 の記念日など、覚えている本当の日を落とさないため）
+        let recurrence = editedPlanType == .anniversary ? .yearly : editedRecurrence
+        updatedPlan.recurrence = recurrence == plan.recurrence ? plan.recurrence : recurrence
 
         // 日常と記念日は1日で完結する。終了日の欄はおでかけにしか出ないので、
         // ここで揃えないと日付を変えたときに古い終了日が残り、

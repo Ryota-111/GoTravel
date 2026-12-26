@@ -100,8 +100,32 @@ final class PackingPresetManager: NSObject, ObservableObject {
 
         do {
             try controller.performFetch()
+            removeDuplicatePresets()
             updatePresets()
         } catch {
+        }
+    }
+
+    /// 同じ種類・同じ名前の候補が2つ以上あれば、古いほうだけを残す（4.4.1）。
+    ///
+    /// 機種変更や入れ直しの直後は、前の候補が iCloud から届く前にはじめの候補を入れてしまい、
+    /// 届いたあとに同じものが2つずつ並んでいた。手で足すときは同じ名前を入れられないので、消しても困らない
+    private func removeDuplicatePresets() {
+        let entities = fetchedResultsController?.fetchedObjects ?? []
+        let ids = Set(Self.duplicateIds(entities.compactMap { entity in
+            guard let id = entity.id, let name = entity.name, let kind = entity.kind else { return nil }
+            return (id, kind, name, entity.createdAt ?? .distantPast)
+        }))
+        guard !ids.isEmpty else { return }
+        entities.filter { ids.contains($0.id ?? "") }.forEach(context.delete)
+        CoreDataManager.shared.saveContext()
+    }
+
+    /// 消してよい候補の id。2台で同時に動いても同じ答えになるよう、並びは作った時刻と id だけで決める
+    static func duplicateIds(_ presets: [(id: String, kind: String, name: String, createdAt: Date)]) -> [String] {
+        Dictionary(grouping: presets) { "\($0.kind)|\($0.name)" }.values.flatMap { group in
+            let sorted = group.sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
+            return sorted.dropFirst().map(\.id).filter { $0 != sorted[0].id }
         }
     }
 
@@ -233,5 +257,8 @@ extension PackingPresetManager: NSFetchedResultsControllerDelegate {
     /// 他の端末から降ってきた変更もここに来る
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
         updatePresets()
+        // 届いた候補が、こちらではじめに入れた候補と重なっていることがある。
+        // 知らせを受けている最中に消すと入れ子になるので、終わってから
+        DispatchQueue.main.async { self.removeDuplicatePresets() }
     }
 }

@@ -944,6 +944,11 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                         _ = TravelPlanEntity.create(from: localPlan, context: self.context)
                     }
                     CoreDataManager.shared.saveContext()
+                    // 同行者が日付や題名を変えたら、お知らせも入れ直す。参加した旅行にも入る（4.4.1。
+                    // 以前は自分で保存したときしか入れ直さず、前の日付のまま鳴っていた）
+                    DispatchQueue.main.async {
+                        NotificationService.shared.scheduleTravelPlanNotifications(for: localPlan)
+                    }
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)

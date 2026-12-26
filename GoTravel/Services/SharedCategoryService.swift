@@ -307,7 +307,7 @@ final class SharedCategoryService {
         let base = PlanShareBaseStore.load(planId: remote.id)
         switch PlanShareMerge.decide(local: local, remote: remote, base: base, myUserId: userId) {
         case .takeRemote(let merged):
-            saveLocal(merged, userId: userId, isNew: local == nil)
+            saveLocal(merged, userId: userId)
             PlanShareBaseStore.save(remote)
         case .pushLocal(let plan):
             try await CloudKitService.shared.publishSharedPlan(plan, basis: .updatedAt(remote.updatedAt))
@@ -373,7 +373,7 @@ final class SharedCategoryService {
         (try? PlanEntity.fetchById(id: id, context: context))?.toPlan()
     }
 
-    private func saveLocal(_ plan: Plan, userId: String, isNew: Bool = false) {
+    private func saveLocal(_ plan: Plan, userId: String) {
         var copy = plan
         copy.userId = userId
         if let entity = try? PlanEntity.fetchById(id: plan.id, context: context) {
@@ -382,8 +382,9 @@ final class SharedCategoryService {
             _ = PlanEntity.create(from: copy, context: context)
         }
         CoreDataManager.shared.saveContext()
-        // 参加して届いた予定にも、既定の通知を入れる（通知は各自のもの）
-        if isNew { NotificationService.shared.schedulePlanNotifications(for: copy) }
+        // 参加して届いた予定にも、既定の通知を入れる（通知は各自のもの）。
+        // 相手が日時を変えたときも、前の日時で鳴らないように入れ直す（4.4.1）
+        NotificationService.shared.schedulePlanNotifications(for: copy)
     }
 
     private func deleteLocal(planId: String) {

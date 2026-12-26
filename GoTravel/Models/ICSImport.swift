@@ -423,9 +423,10 @@ enum ICSImportRule {
         if let until = rule.until { return until }
         guard let count = rule.count else { return nil }
         var date = start
+        var current = recurrence
         for _ in 1..<max(count, 1) {
-            guard let next = step(recurrence, after: date, calendar: calendar) else { break }
-            date = next
+            guard let next = current.next(after: date, calendar: calendar) else { break }
+            (date, current) = next
         }
         return date
     }

@@ -81,6 +81,7 @@ final class AlbumManager: NSObject, ObservableObject {
     }
 
     private func updateAlbums() {
+        mergeDuplicateDefaultAlbums()
         albums = fetchedResultsController?.fetchedObjects?.map { $0.toAlbum() } ?? []
     }
 
@@ -572,6 +573,44 @@ final class AlbumManager: NSObject, ObservableObject {
     }
 
     // MARK: - Default Albums
+
+    /// 同じ種類の既定のアルバムが2つ以上あれば、1つにまとめる（4.4.1）。
+    ///
+    /// 機種変更や入れ直しの直後は、前のアルバムが iCloud から届く前に既定のフォトマップを作ってしまい、
+    /// 届いたあとに2つ並んでいた（既定のアルバムは消せないので、直しようもなかった）。
+    /// いちばん古いものを残し、ほかの写真は足し合わせる。写真のファイルは消さない
+    private func mergeDuplicateDefaultAlbums() {
+        let entities = fetchedResultsController?.fetchedObjects ?? []
+        guard let merge = Self.duplicateDefaultMerge(entities.map { $0.toAlbum() }) else { return }
+        for album in merge.kept {
+            entities.first { $0.id == album.id }?.update(from: album)
+        }
+        for id in merge.removedIds {
+            entities.filter { $0.id == id }.forEach(context.delete)
+        }
+        CoreDataManager.shared.saveContext()
+    }
+
+    /// 残すアルバム（写真を足し合わせた姿。変わったものだけ）と、消すアルバム。二重が無ければ nil。
+    /// 2台で同時に動いても同じ答えになるよう、並びは作った時刻と id だけで決める
+    static func duplicateDefaultMerge(_ albums: [Album]) -> (kept: [Album], removedIds: [String])? {
+        var kept: [Album] = []
+        var removedIds: [String] = []
+        for (_, group) in Dictionary(grouping: albums.filter(\.isDefaultAlbum), by: \.type) where group.count > 1 {
+            let sorted = group.sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
+            var keeper = sorted[0]
+            for other in sorted.dropFirst() where other.id != keeper.id {
+                let existing = Set(keeper.photoFileNames)
+                keeper.photoFileNames += other.photoFileNames.filter { !existing.contains($0) }
+                removedIds.append(other.id)
+            }
+            if keeper.photoFileNames != sorted[0].photoFileNames {
+                keeper.updatedAt = Date()
+                kept.append(keeper)
+            }
+        }
+        return removedIds.isEmpty ? nil : (kept, removedIds)
+    }
 
     private func initializeDefaultAlbums(userId: String) {
         // 種別で判定するのでタイトルを変更されても重複作成されない。
