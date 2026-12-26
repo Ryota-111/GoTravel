@@ -81,6 +81,38 @@
         }
       }
     },
+    "iPhone の「メディアと購入」を別のアカウントに切り替えると、買い切りの Pro が使えなくなっていたのを直しました。買ったアカウントのまま一度 Travory を開いておけば、切り替えたあともその iPhone で使えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a one-time purchase, Pro stopped working when you switched Media & Purchases to another account. That is fixed. Open Travory once with the account you bought it with, and Pro keeps working on that device after you switch."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기의 미디어 및 구입 항목을 다른 계정으로 바꾸면 한 번 구매로 산 Pro를 쓸 수 없던 문제를 고쳤어요. 구매한 계정으로 Travory를 한 번 열어 두면, 계정을 바꾼 뒤에도 그 기기에서 계속 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "iPhone の文字サイズを大きくしていると、予定の名前・場所・メモなども合わせて大きくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you use larger text on your device, plan names, places, notes and more now grow with it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기의 글자 크기를 크게 설정하면 일정 이름, 장소, 메모 등도 함께 커져요."
+          }
+        }
+      }
+    },
     "「%@」は%@です。行くなら、予定にしておきましょう。" : {
       "localizations" : {
         "en" : {
@@ -369,6 +401,22 @@
         }
       }
     },
+    "そのほかの直し" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other fixes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 밖의 수정"
+          }
+        }
+      }
+    },
     "はじめの並びに戻す" : {
       "localizations" : {
         "en" : {
@@ -433,6 +481,54 @@
         }
       }
     },
+    "カレンダーの右上の表示の切り替えから、「月曜はじまり」と「日曜はじまり」を選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the view menu at the top right of the calendar, you can start the week on Monday or Sunday."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 보기 메뉴에서 월요일 시작과 일요일 시작을 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "コマの「編集」で「全体」を押すか、2本の指で縮めると、横向きの写真も切れずに全体が入ります。空いたところは黒になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a clip’s Edit screen, tap Fit all or pinch in to fit a landscape photo without cropping it. The empty space is filled with black."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장면의 편집에서 전체를 누르거나 두 손가락으로 줄이면 가로 사진도 잘리지 않고 전체가 들어가요. 빈 곳은 검은색이 돼요."
+          }
+        }
+      }
+    },
+    "ダイジェストで写真を丸ごと入れられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit whole photos in your trip digest"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이제스트에 사진 전체를 넣을 수 있어요"
+          }
+        }
+      }
+    },
     "ページ" : {
       "localizations" : {
         "en" : {
@@ -461,6 +557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "홈"
+          }
+        }
+      }
+    },
+    "ホームに並ぶ旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。隠しても中身は消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show, hide or reorder Trips, Events to visit and Plans on Home. Hiding a section never deletes what is in it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에 나오는 여행 계획, 가고 싶은 이벤트, 일정 계획을 보이거나 숨기고 순서를 바꿀 수 있어요. 숨겨도 내용은 지워지지 않아요."
           }
         }
       }
@@ -497,6 +609,22 @@
         }
       }
     },
+    "ホームをカスタマイズできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize your Home"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈을 원하는 대로 꾸밀 수 있어요"
+          }
+        }
+      }
+    },
     "予定にしました" : {
       "localizations" : {
         "en" : {
@@ -525,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정으로 만들기"
+          }
+        }
+      }
+    },
+    "予約番号を入れても、フライトの日付がずれません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a booking number no longer moves your flight"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 번호를 넣어도 항공편 날짜가 바뀌지 않아요"
           }
         }
       }
@@ -641,6 +785,86 @@
         }
       }
     },
+    "共有した旅行で表紙の写真だけを変えると、変えた本人にしか新しい写真が出ていなかったのを直しました。同行者の画面でも、次に開いたときに新しい写真になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you changed only the cover photo of a shared trip, the new photo showed up just for you. That is fixed, and your companions see it the next time they open the trip."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 여행에서 표지 사진만 바꾸면 바꾼 본인에게만 새 사진이 보이던 문제를 고쳤어요. 동행자 화면에도 다음에 열 때 새 사진이 나와요."
+          }
+        }
+      }
+    },
+    "共有した旅行の変更が消えないようにしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to shared trips no longer get lost"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 여행의 변경 내용이 사라지지 않아요"
+          }
+        }
+      }
+    },
+    "割り勘と費用の画面を作り直しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs and splitting, redesigned"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용과 더치페이 화면을 새로 만들었어요"
+          }
+        }
+      }
+    },
+    "同行者が変えた旅行の名前や日付が、自分が別のところを直したときに前の内容へ戻ることがあったのを直しました。2人が同時に保存しても、両方の変更が残ります。圏外で消した共有の旅行も、つながったときにきちんと片付きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a travel companion changed the trip name or dates, your own edit elsewhere could bring back the old values. That is fixed, and when two people save at the same time, both changes are kept. Shared trips you delete while offline are now cleaned up once you are back online."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동행자가 바꾼 여행 이름이나 날짜가, 내가 다른 곳을 고쳤을 때 이전 내용으로 돌아가던 문제를 고쳤어요. 두 사람이 동시에 저장해도 양쪽 변경이 모두 남아요. 오프라인에서 지운 공유 여행도 다시 연결되면 제대로 정리돼요."
+          }
+        }
+      }
+    },
+    "同行者が旅行の日付を変えるとお知らせも新しい日付に合うようにし、31日の「毎月」の予定が短い月のあとにずれないようにしました。保存できなかったときは画面でお知らせします。写真が多いときの動きも軽くしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now follow when a companion changes the trip dates, and monthly plans on the 31st no longer drift after a shorter month. Travory tells you if something could not be saved, and runs lighter with lots of photos."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동행자가 여행 날짜를 바꾸면 알림도 새 날짜에 맞춰지고, 31일의 매월 일정이 짧은 달 뒤에 밀리지 않아요. 저장하지 못했을 때는 화면으로 알려 드려요. 사진이 많을 때의 동작도 가볍게 했어요."
+          }
+        }
+      }
+    },
     "地図から選ぶ" : {
       "localizations" : {
         "en" : {
@@ -737,6 +961,22 @@
         }
       }
     },
+    "文字サイズの設定に合わせて大きくなります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text follows your text size setting"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글자 크기 설정에 맞춰 커져요"
+          }
+        }
+      }
+    },
     "旅行の1週間前と前日、予定の前などに通知します。予定ごとに、いつ知らせるかも選べます。" : {
       "localizations" : {
         "en" : {
@@ -769,6 +1009,22 @@
         }
       }
     },
+    "旅行の表紙の写真が同行者にも届きます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New trip cover photos reach your companions"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꾼 여행 표지 사진이 동행자에게도 보여요"
+          }
+        }
+      }
+    },
     "旅行や予定の前に、お知らせしますか？" : {
       "localizations" : {
         "en" : {
@@ -781,6 +1037,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행이나 일정 전에 알려 드릴까요?"
+          }
+        }
+      }
+    },
+    "旅行日記の「ページ」から、1日に何ページでも足せます。1ページに入りきらない写真や項目も残せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Page in the travel diary, add as many pages as you like to a day, so photos and notes that do not fit on one page have a place too."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일기의 페이지에서 하루에 몇 페이지든 추가할 수 있어요. 한 페이지에 다 들어가지 않는 사진이나 항목도 남길 수 있어요."
+          }
+        }
+      }
+    },
+    "旅行日記のページを足せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add pages to your travel diary"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일기에 페이지를 추가할 수 있어요"
           }
         }
       }
@@ -817,6 +1105,22 @@
         }
       }
     },
+    "日にちは決めていないけれど行けたら行きたい展示やフェスを、いつまでやっているかと一緒に残せます。終わる日の1週間前と前日にお知らせし、行く日が決まったら、そのまま予定にできます。ホームの上の「ホームをカスタマイズ」から出せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save exhibitions, festivals and other events you might go to, along with how long they run. Travory reminds you a week before and the day before they end, and you can turn one into a plan once you pick a day. Turn it on from Customize Home at the top of Home."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜는 정하지 않았지만 갈 수 있으면 가고 싶은 전시나 축제를 언제까지 하는지와 함께 남길 수 있어요. 끝나는 날 1주일 전과 전날에 알려 드리고, 갈 날이 정해지면 바로 일정으로 만들 수 있어요. 홈 위쪽의 홈 맞춤 설정에서 켤 수 있어요."
+          }
+        }
+      }
+    },
     "日曜はじまり" : {
       "localizations" : {
         "en" : {
@@ -829,6 +1133,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일요일 시작"
+          }
+        }
+      }
+    },
+    "日程の移動に予約番号を入れると、予約の日付が入力した日になり、日程から消えることがあったのを直しました。旅行の日付をずらしたあとに直したときも消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a booking number to a flight or other ride in the schedule could change its date to the day you typed it in and remove it from the schedule. That is fixed, also after you change the trip dates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 이동에 예약 번호를 넣으면 예약 날짜가 입력한 날로 바뀌고 일정에서 사라지던 문제를 고쳤어요. 여행 날짜를 옮긴 뒤에 수정해도 사라지지 않아요."
           }
         }
       }
@@ -1121,6 +1441,22 @@
         }
       }
     },
+    "行きたいイベントを控えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a list of events you want to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트를 적어 둘 수 있어요"
+          }
+        }
+      }
+    },
     "行きたいイベントを控える" : {
       "localizations" : {
         "en" : {
@@ -1169,6 +1505,38 @@
         }
       }
     },
+    "費用の画面を「支出」と「精算」に分けました。使った金額を日ごとに見られ、左の丸を押すと払った人をその場で選べます。精算は、新しい旅行では払ったものだけで計算し、誰が誰にいくら払うかを内訳までたどれます。前からある旅行の精算の額は変わりません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The costs screen now has two pages, Expenses and Settle Up. See what you spent day by day, and tap the circle on the left to choose who paid. New trips settle up only what has been paid, and you can trace who owes whom down to each cost. Amounts in your existing trips stay the same."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면을 지출과 정산으로 나눴어요. 쓴 금액을 날짜별로 볼 수 있고, 왼쪽 동그라미를 누르면 낸 사람을 바로 고를 수 있어요. 새 여행은 낸 것만으로 정산하고, 누가 누구에게 얼마를 내는지 내역까지 볼 수 있어요. 기존 여행의 정산 금액은 바뀌지 않아요."
+          }
+        }
+      }
+    },
+    "購入用アカウントを切り替えても Pro が使えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro stays when you switch your purchase account"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매용 계정을 바꿔도 Pro를 쓸 수 있어요"
+          }
+        }
+      }
+    },
     "近づいたら知らせる" : {
       "localizations" : {
         "en" : {
@@ -1197,6 +1565,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한 주의 시작"
+          }
+        }
+      }
+    },
+    "週の始まりを選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the first day of the week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주의 시작 요일을 고를 수 있어요"
           }
         }
       }
