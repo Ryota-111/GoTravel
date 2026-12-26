@@ -124,7 +124,7 @@ enum SharedPlanMerge {
                                 remote: TravelPlan,
                                 base: TravelPlan?,
                                 myUserId: String) -> TravelPlan {
-        // タイトルや日程のような1つしかない値は、新しいほうを採る
+        // 土台は新しいほう。1つしかない値は、下でそれぞれ変えた側にそろえる
         let newer = local.updatedAt > remote.updatedAt ? local : remote
         var merged = newer
 
@@ -144,6 +144,11 @@ enum SharedPlanMerge {
             return merged
         }
 
+        // 1つしかない値（題名・日付・行き先など）も、前回から変えた側を採る（4.4.1）。
+        // 以前は新しいほうの計画の値をそのまま使っていたため、相手が題名や日付を変えたのがまだ届いていない間に
+        // こちらが持ち物を1つ足しただけで、古い題名と日付を送り返して相手の変更を消していた
+        mergeSingleValues(into: &merged, local: local, remote: remote, base: base, newer: newer)
+
         // 割り勘（3.1）：同行者と支出（済ませた精算を含む）は、1つずつ書き換えたほうを採る
         merged.split.companions = merge(local: local.split.companions, remote: remote.split.companions,
                                         base: base.split.companions, id: \.id, hasBase: true)
@@ -161,7 +166,7 @@ enum SharedPlanMerge {
             hasBase: true
         )
 
-        merged.daySchedules = mergeDaySchedules(local: local, remote: remote, base: base, frame: newer)
+        merged.daySchedules = mergeDaySchedules(local: local, remote: remote, base: base, frame: frame(for: merged, local: local, remote: remote, newer: newer))
 
         // 後から参加した人を、古い手元の内容で外さない
         merged.sharedWith = merge(
@@ -188,6 +193,51 @@ enum SharedPlanMerge {
         return merged
     }
 
+    /// 題名・日付・行き先・色・人数・通貨・予算・共有コードを、それぞれ変えた側にそろえる
+    private static func mergeSingleValues(into merged: inout TravelPlan, local: TravelPlan, remote: TravelPlan,
+                                          base: TravelPlan, newer: TravelPlan) {
+        /// 前回の控えは JSON なので、日付の1秒より細かい部分が落ちている。そのまま比べると
+        /// 「どちらも変えた」ことになるため、秒までで比べる
+        func isSameDate(_ lhs: Date, _ rhs: Date) -> Bool { abs(lhs.timeIntervalSince(rhs)) < 1 }
+        /// 変えたのがどちらかを決める。両方が変えた・どちらも変えていないときは新しいほう
+        func side(_ isSame: (TravelPlan, TravelPlan) -> Bool) -> TravelPlan {
+            let localChanged = !isSame(local, base)
+            let remoteChanged = !isSame(remote, base)
+            if localChanged == remoteChanged { return newer }
+            return localChanged ? local : remote
+        }
+
+        merged.title = side { $0.title == $1.title }.title
+
+        // 出発日と最終日は組で動かす。別々に採ると、最終日が出発日より前になることがある
+        let dates = side { isSameDate($0.startDate, $1.startDate) && isSameDate($0.endDate, $1.endDate) }
+        merged.startDate = dates.startDate
+        merged.endDate = dates.endDate
+
+        // 行き先の名前と位置も組で動かす。行き先を変えていなくても、位置だけ引き直していることがある
+        let place = side { $0.destination == $1.destination && $0.latitude == $1.latitude && $0.longitude == $1.longitude }
+        merged.destination = place.destination
+        merged.latitude = place.latitude
+        merged.longitude = place.longitude
+
+        merged.cardColor = side { $0.cardColorHex == $1.cardColorHex }.cardColor
+        merged.customSplitCount = side { $0.customSplitCount == $1.customSplitCount }.customSplitCount
+        merged.split.currencyCode = side { $0.split.currencyCode == $1.split.currencyCode }.split.currencyCode
+        merged.split.budget = side { $0.split.budget == $1.split.budget }.split.budget
+        // 払ったものだけで精算するか（4.5）。精算の額が変わるので、変えた側にそろえる
+        merged.split.settlesPaidOnly = side { $0.split.settlesPaidOnly == $1.split.settlesPaidOnly }.split.settlesPaidOnly
+        merged.shareCode = side { $0.shareCode == $1.shareCode }.shareCode
+    }
+
+    /// 日数と日付の土台にする計画。採った日付を持っているほうにする
+    private static func frame(for merged: TravelPlan, local: TravelPlan, remote: TravelPlan, newer: TravelPlan) -> TravelPlan {
+        func hasMergedDates(_ plan: TravelPlan) -> Bool {
+            plan.startDate == merged.startDate && plan.endDate == merged.endDate
+        }
+        if hasMergedDates(newer) { return newer }
+        return hasMergedDates(local) ? local : remote
+    }
+
     /// 1つしかない値の突き合わせ。前回そろえたときから変えた側を採る
     private static func mergeValue<Value: Equatable>(local: Value, remote: Value, base: Value, newer: Value) -> Value {
         if local == base { return remote }
@@ -197,7 +247,7 @@ enum SharedPlanMerge {
 
     // MARK: - 予定（日ごとに入れ子になっている）
 
-    /// - Parameter frame: 日数と日付の土台にする計画。新しいほうを渡す
+    /// - Parameter frame: 日数と日付の土台にする計画（`frame(for:local:remote:newer:)`）
     private static func mergeDaySchedules(local: TravelPlan,
                                           remote: TravelPlan,
                                           base: TravelPlan?,
