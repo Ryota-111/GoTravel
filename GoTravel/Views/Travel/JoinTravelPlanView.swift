@@ -133,7 +133,7 @@ struct JoinTravelPlanView: View {
                 .foregroundColor(textColor)
 
             TextField("例: TRAVEL-ABCD1234 / PLAN-ABCD1234", text: $shareCode)
-                .font(.system(size: 20, weight: .medium, design: .monospaced))
+                .scaledFont(20, weight: .medium, design: .monospaced)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)

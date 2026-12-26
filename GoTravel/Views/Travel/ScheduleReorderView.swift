@@ -131,7 +131,7 @@ struct ScheduleReorderView: View {
                     // 何日目かと日付は位置に付く。動かした日の予定はその日付に移る
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("\(index + 1)日目")
-                            .font(.system(size: 13, weight: .bold))
+                            .scaledFont(13, weight: .bold)
                         if originalDays.indices.contains(index) {
                             Text(Self.dateText(originalDays[index].date))
                                 .font(.caption2)

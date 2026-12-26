@@ -87,7 +87,7 @@ struct ItineraryImportView: View {
     private var inputSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("AI で作った旅程の文章を貼り付けてください。「1日目」「12/1」などの見出しで日を分け、「9:00 首里城」のように時刻から始まる行を予定として読み取ります。")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -110,7 +110,7 @@ struct ItineraryImportView: View {
                     .padding(8)
                 if text.isEmpty {
                     Text("例）\n1日目\n9:00 那覇空港に到着\n10:30 首里城\n12:30 国際通りでランチ\n\n2日目\n9:00 美ら海水族館")
-                        .font(.system(size: 13))
+                        .scaledFont(13)
                         .foregroundColor(theme.secondaryText.opacity(0.7))
                         .padding(.horizontal, 13)
                         .padding(.vertical, 16)
@@ -122,13 +122,13 @@ struct ItineraryImportView: View {
             if foundNothing {
                 Label("時刻から始まる行が見つかりませんでした。「9:00 首里城」のように、行の頭に時刻を書いてからお試しください。",
                       systemImage: "exclamationmark.circle")
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Label("文章はこの端末の中だけで読み取ります。どこにも送りません。", systemImage: "lock")
-                .font(.system(size: 11))
+                .scaledFont(11)
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -139,7 +139,7 @@ struct ItineraryImportView: View {
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("入れない予定は、押して外してください。場所が書いてある予定は、地図で探して場所も入れます。費用は、入れたあとに予定を押して足せます。")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -159,14 +159,14 @@ struct ItineraryImportView: View {
         HStack(spacing: 8) {
             if let number {
                 Text("Day \(number)")
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(15, weight: .bold)
                     .foregroundColor(accent)
                 Text(Self.dateText(latestPlan.date(forDay: number)))
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(theme.secondaryText)
             } else {
                 Label("旅行の日数を超えるため入れません", systemImage: "calendar.badge.exclamationmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(theme.secondaryText)
             }
         }
@@ -187,17 +187,17 @@ struct ItineraryImportView: View {
                     .frame(minWidth: 46, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .multilineTextAlignment(.leading)
                     if let location = item.location {
                         Label(location, systemImage: "mappin.and.ellipse")
-                            .font(.system(size: 12, weight: .semibold))
+                            .scaledFont(12, weight: .semibold)
                             .foregroundColor(accent)
                             .lineLimit(1)
                     }
                     if let notes = item.notes {
                         Text(notes)
-                            .font(.system(size: 12))
+                            .scaledFont(12)
                             .foregroundColor(theme.secondaryText)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)

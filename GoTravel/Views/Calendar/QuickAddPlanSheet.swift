@@ -96,7 +96,7 @@ struct QuickAddPlanSheet: View {
             Spacer()
 
             Text("新しい予定")
-                .font(.system(size: 16, weight: .bold))
+                .scaledFont(16, weight: .bold)
                 .foregroundColor(textColor)
 
             Spacer()
@@ -180,11 +180,11 @@ struct QuickAddPlanSheet: View {
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.system(size: 11, weight: .bold))
                             Text(plan.title)
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(13, weight: .semibold)
                                 .lineLimit(1)
                             if plan.planType == .daily, let time = plan.time {
                                 Text(Self.timeFormatter.string(from: time))
-                                    .font(.system(size: 12, weight: .medium))
+                                    .scaledFont(12, weight: .medium)
                                     .monospacedDigit()
                                     .opacity(0.6)
                             }
@@ -215,7 +215,7 @@ struct QuickAddPlanSheet: View {
                         Image(systemName: type.icon)
                             .font(.system(size: 11, weight: .bold))
                         Text(type.displayName)
-                            .font(.system(size: 13, weight: .bold))
+                            .scaledFont(13, weight: .bold)
                     }
                     .foregroundColor(isSelected ? .white : textColor.opacity(0.6))
                     .frame(maxWidth: .infinity)
@@ -245,14 +245,14 @@ struct QuickAddPlanSheet: View {
                 row(icon: "clock", title: String(localized: "時刻")) {
                     if isTimeUndecided {
                         Text("時間未定")
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(15, weight: .semibold)
                             .foregroundColor(textColor.opacity(0.5))
                     } else {
                         HStack(spacing: 4) {
                             picker(startBinding, .hourAndMinute)
                             // 始まりと終わりのあいだ。薄く小さいと見えず、同じ時刻が2つあるように見えた
                             Text("〜")
-                                .font(.system(size: 17, weight: .bold))
+                                .scaledFont(17, weight: .bold)
                                 .foregroundColor(textColor.opacity(0.75))
                                 .padding(.horizontal, 2)
                                 // 時刻の欄に場所を取られて消えないように
@@ -270,7 +270,7 @@ struct QuickAddPlanSheet: View {
                             .foregroundColor(textColor.opacity(0.45))
                             .frame(width: 22)
                         Text("時間未定")
-                            .font(.system(size: 15, weight: .medium))
+                            .scaledFont(15, weight: .medium)
                             .foregroundColor(textColor)
                     }
                 }
@@ -291,7 +291,7 @@ struct QuickAddPlanSheet: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text(recurrence.displayName)
-                                .font(.system(size: 15, weight: .semibold))
+                                .scaledFont(15, weight: .semibold)
                             Image(systemName: "chevron.up.chevron.down")
                                 .font(.system(size: 11, weight: .bold))
                         }
@@ -320,7 +320,7 @@ struct QuickAddPlanSheet: View {
                         .foregroundColor(textColor.opacity(0.45))
                         .frame(width: 22)
                     Text("毎年くり返して、あと何日かを数えます")
-                        .font(.system(size: 13))
+                        .scaledFont(13)
                         .foregroundColor(textColor.opacity(0.55))
                     Spacer()
                 }
@@ -359,7 +359,7 @@ struct QuickAddPlanSheet: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(PlanReminder.summary(active))
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(15, weight: .semibold)
                             .lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 11, weight: .bold))
@@ -391,7 +391,7 @@ struct QuickAddPlanSheet: View {
                 .foregroundColor(textColor.opacity(0.45))
                 .frame(width: 22)
             Text(title)
-                .font(.system(size: 15, weight: .medium))
+                .scaledFont(15, weight: .medium)
                 .foregroundColor(textColor)
             Spacer(minLength: 8)
             content()
@@ -438,7 +438,7 @@ struct QuickAddPlanSheet: View {
                         HStack(spacing: 5) {
                             Circle().fill(tag.color).frame(width: 7, height: 7)
                             Text(tag.name)
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(13, weight: .semibold)
                                 .lineLimit(1)
                         }
                         .foregroundColor(isOn
@@ -470,7 +470,7 @@ struct QuickAddPlanSheet: View {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 14, weight: .semibold))
                 Text(planType == .anniversary ? String(localized: "詳しく入れる") : String(localized: "場所やメモも入れる"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, weight: .semibold)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .bold))

@@ -242,7 +242,7 @@ struct AddScheduleItemView: View {
                     .font(.system(size: 16))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("AI と一緒に作る")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("条件を選んで AI に頼み、返事を貼るだけで日ごとの予定に入れられます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)

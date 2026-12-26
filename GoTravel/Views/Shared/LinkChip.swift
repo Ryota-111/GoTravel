@@ -16,7 +16,7 @@ struct LinkChip: View {
                     Image(systemName: "link")
                         .font(.system(size: 10))
                     Text(label ?? url.host ?? String(localized: "リンクを開く"))
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .lineLimit(1)
                     Image(systemName: "arrow.up.right")
                         .font(.system(size: 9, weight: .bold))

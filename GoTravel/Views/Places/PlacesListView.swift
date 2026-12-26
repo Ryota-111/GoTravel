@@ -325,13 +325,13 @@ struct PlacesListView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .top, spacing: 6) {
                         Text(place.title)
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                             .foregroundColor(textColor)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 4)
                         Text(category.name)
-                            .font(.system(size: 10, weight: .bold))
+                            .scaledFont(10, weight: .bold)
                             .foregroundColor(accent)
                             .lineLimit(1)
                             .padding(.horizontal, 7)
@@ -341,14 +341,14 @@ struct PlacesListView: View {
 
                     // 日付の無い場所は「いつか行きたい」（3.1、ご要望から）
                     Label(formattedDate(place), systemImage: place.visitedAt == nil ? "sparkles" : "calendar")
-                        .font(.system(size: 11))
+                        .scaledFont(11)
                         .foregroundColor(secondaryTextColor)
                         .lineLimit(1)
 
                     // 同じ名前の店が複数あっても見分けられるように住所を出す
                     if let address = place.address, !address.isEmpty {
                         Label(address, systemImage: "mappin.and.ellipse")
-                            .font(.system(size: 11))
+                            .scaledFont(11)
                             .foregroundColor(secondaryTextColor)
                             .lineLimit(1)
                     }
@@ -791,7 +791,7 @@ struct PlacesListView: View {
                 Image(systemName: "map")
                     .font(.system(size: 12, weight: .semibold))
                 Text(selectedArea?.title ?? String(localized: "県"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))
@@ -833,12 +833,12 @@ struct PlacesListView: View {
                     .foregroundColor(isSelected ? ThemePreset.readableText(on: color) : color)
 
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(isSelected ? ThemePreset.readableText(on: color) : textColor)
                     .lineLimit(1)
 
                 Text("\(count)")
-                    .font(.system(size: 11, weight: .bold))
+                    .scaledFont(11, weight: .bold)
                     .monospacedDigit()
                     .foregroundColor(isSelected
                                      ? ThemePreset.readableText(on: color).opacity(0.85)

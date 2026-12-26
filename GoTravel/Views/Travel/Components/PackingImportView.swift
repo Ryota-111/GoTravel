@@ -212,7 +212,7 @@ private struct PackingImportItemsView: View {
                 onImport(items.filter { selected.contains($0.id) })
             } label: {
                 Text(selected.isEmpty ? String(localized: "持ってくるものを選んでください") : String(localized: "\(selected.count)件を追加"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(16, weight: .semibold)
                     .foregroundColor(selected.isEmpty ? theme.secondaryText : ThemePreset.readableText(on: theme.actionFill))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)

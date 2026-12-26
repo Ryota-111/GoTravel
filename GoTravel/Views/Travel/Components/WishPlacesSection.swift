@@ -52,7 +52,7 @@ struct WishPlacesSection: View {
 
             if places.isEmpty {
                 Text("スケジュールに入れるほどではないけれど気になっている場所を、「場所保存」から足しておけます。地図に ☆ で出て、近くにあるものがすぐ分かります。")
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .foregroundColor(textColor.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -148,7 +148,7 @@ struct WishPlacesSection: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(wish.name)
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(textColor)
                     .lineLimit(1)
                 if let subtitle = subtitle(of: wish) {

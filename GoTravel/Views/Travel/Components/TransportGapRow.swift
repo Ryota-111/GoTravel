@@ -196,10 +196,10 @@ private struct TransportBadge: View {
             HStack(spacing: 0) {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(mode.title)
-                        .font(.system(size: 10, weight: .bold))
+                        .scaledFont(10, weight: .bold)
                     if let durationText {
                         Text(durationText)
-                            .font(.system(size: 10, weight: .semibold))
+                            .scaledFont(10, weight: .semibold)
                             .monospacedDigit()
                     }
                 }

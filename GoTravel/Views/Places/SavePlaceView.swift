@@ -174,7 +174,7 @@ struct SavePlaceView: View {
                                         .foregroundColor(isSelected ? ThemePreset.readableText(on: cat.color) : cat.color)
                                 }
                                 Text(cat.name)
-                                    .font(.system(size: 10, weight: .medium))
+                                    .scaledFont(10, weight: .medium)
                                     .foregroundColor(isSelected ? cat.color : themeManager.currentTheme.secondaryText)
                                     .lineLimit(1)
                             }

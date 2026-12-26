@@ -513,7 +513,7 @@ struct ProView: View {
                     .font(.caption2.bold())
                     .foregroundColor(theme.secondaryText)
                 Text("2026年10月6日　SKY 111便\n神戸 07:30 → 那覇 09:35\n予約番号：K7Q2PX\nお支払金額：12,800円")
-                    .font(.system(size: 11, design: .monospaced))
+                    .scaledFont(11, design: .monospaced)
                     .foregroundColor(theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -550,7 +550,7 @@ struct ProView: View {
                     demoEndpoint(String(localized: "那覇空港"), "09:35")
                 }
                 Text("予約番号  K7Q2PX")
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                    .scaledFont(13, weight: .semibold, design: .monospaced)
                     .foregroundColor(theme.text)
             }
             .padding(12)
@@ -570,7 +570,7 @@ struct ProView: View {
                 .font(.caption.bold())
                 .foregroundColor(theme.text)
             Text(time)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .scaledFont(16, weight: .bold, design: .rounded)
                 .foregroundColor(theme.text)
         }
     }

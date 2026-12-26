@@ -74,7 +74,7 @@ struct PlanTagPicker: View {
         } label: {
             HStack(spacing: 4) {
                 Text(tag.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .lineLimit(1)
             }
                 .foregroundColor(isSelected ? .white : tag.color)
@@ -97,7 +97,7 @@ struct PlanTagPicker: View {
                 Image(systemName: "plus")
                     .font(.system(size: 10, weight: .bold))
                 Text("新しいタグ")
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .lineLimit(1)
             }
             .foregroundColor(accentColor.opacity(0.55))
@@ -119,7 +119,7 @@ struct PlanTagPicker: View {
     private var starterSuggestions: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("予定を仕分ける名前をつけます。一覧はこのタグで絞り込めます")
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(accentColor.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -130,7 +130,7 @@ struct PlanTagPicker: View {
                         selectedIDs.append(created.id)
                     } label: {
                         Text("＋ \(name)")
-                            .font(.system(size: 13, weight: .semibold))
+                            .scaledFont(13, weight: .semibold)
                             .lineLimit(1)
                             .foregroundColor(accentColor.opacity(0.6))
                             .frame(maxWidth: .infinity)

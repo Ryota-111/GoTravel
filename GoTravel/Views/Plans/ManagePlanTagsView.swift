@@ -253,7 +253,7 @@ struct PlanTagEditorView: View {
     private var preview: some View {
         HStack(spacing: 12) {
             Text(trimmedName.isEmpty ? String(localized: "タグ名") : trimmedName)
-                .font(.system(size: 13, weight: .bold))
+                .scaledFont(13, weight: .bold)
                 .foregroundColor(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)

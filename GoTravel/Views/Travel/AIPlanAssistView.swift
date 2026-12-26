@@ -44,7 +44,7 @@ struct AIPlanAssistView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 22) {
                         Text("条件を選ぶと、AI に送るお願いの文を作ります。AI の返事をこの画面に戻って貼ると、日ごとの予定にまとめて入れられます。")
-                            .font(.system(size: 13))
+                            .scaledFont(13)
                             .foregroundColor(theme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -102,7 +102,7 @@ struct AIPlanAssistView: View {
             label("お願い（あれば）")
             TextField("例：首里城は必ず行きたい・車は使わない", text: $request, axis: .vertical)
                 .focused($isRequestFocused)
-                .font(.system(size: 14))
+                .scaledFont(14)
                 .lineLimit(1...4)
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
@@ -111,9 +111,9 @@ struct AIPlanAssistView: View {
                 Toggle(isOn: $includesExisting) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("もう入っている予定も伝える")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                         Text("飛行機や宿の時間に合わせて組んでもらえます。予定の時刻と名前が、お願いの文に入ります")
-                            .font(.system(size: 11))
+                            .scaledFont(11)
                             .foregroundColor(theme.secondaryText)
                     }
                 }
@@ -131,7 +131,7 @@ struct AIPlanAssistView: View {
             // 送る文は全部見られるように（途中で切らない）。長いときは枠の中でスクロールする
             ScrollView {
                 Text(prompt.text)
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(theme.text)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,7 +158,7 @@ struct AIPlanAssistView: View {
             .buttonStyle(.plain)
 
             Label("この文は、あなたがコピーして AI に送るまで、どこにも送りません。", systemImage: "lock")
-                .font(.system(size: 11))
+                .scaledFont(11)
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -170,7 +170,7 @@ struct AIPlanAssistView: View {
     private var haveReplySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("AI で作った旅程がもう手元にあるとき")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(theme.text)
             HStack(spacing: 10) {
                 PasteButton(payloadType: String.self) { strings in
@@ -201,7 +201,7 @@ struct AIPlanAssistView: View {
         VStack(alignment: .leading, spacing: 12) {
             stepTitle(3, "AI の返事を取り込む")
             Text("AI の返事の旅程の枠にある「コピー」を押してから、ここを押してください。AI のアプリの共有メニューから「Travory」→「旅程として送る」でも取り込めます。")
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             PasteButton(payloadType: String.self) { strings in
@@ -231,7 +231,7 @@ struct AIPlanAssistView: View {
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(accent))
             Text(title)
-                .font(.system(size: 16, weight: .bold))
+                .scaledFont(16, weight: .bold)
                 .foregroundColor(theme.text)
         }
         .accessibilityElement(children: .combine)
@@ -240,14 +240,14 @@ struct AIPlanAssistView: View {
 
     private func label(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(.system(size: 12, weight: .semibold))
+            .scaledFont(12, weight: .semibold)
             .foregroundColor(theme.secondaryText)
     }
 
     private func chip(_ text: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(text)
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(isOn ? ThemePreset.readableText(on: accent) : theme.text)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
@@ -260,7 +260,7 @@ struct AIPlanAssistView: View {
     /// AI を開くボタンはどれも同じ見た目（どの AI が上ということはないので）
     private func actionLabel(_ text: LocalizedStringKey, systemImage: String) -> some View {
         Label(text, systemImage: systemImage)
-            .font(.system(size: 15, weight: .semibold))
+            .scaledFont(15, weight: .semibold)
             .foregroundColor(theme.tintedLabel(on: cardFill))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)

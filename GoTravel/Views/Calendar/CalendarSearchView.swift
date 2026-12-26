@@ -184,7 +184,7 @@ struct CalendarSearchView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundColor(theme.secondary)
             TextField("", text: $query, prompt: Text("予定・場所・旅行を探す").foregroundColor(theme.secondaryText))
-                .font(.system(size: 17, weight: .medium))
+                .scaledFont(17, weight: .medium)
                 .foregroundColor(textColor)
                 .focused($isFieldFocused)
                 .submitLabel(.search)
@@ -225,7 +225,7 @@ struct CalendarSearchView: View {
                             HStack(spacing: 5) {
                                 Circle().fill(tag.color).frame(width: 7, height: 7)
                                 Text(tag.name)
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .scaledFont(13, weight: .semibold)
                                     .foregroundColor(textColor)
                             }
                             .padding(.horizontal, 12)
@@ -256,9 +256,9 @@ struct CalendarSearchView: View {
         } label: {
             HStack(spacing: 5) {
                 Text(title)
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                 Text("\(count)")
-                    .font(.system(size: 12, weight: .heavy))
+                    .scaledFont(12, weight: .heavy)
                     .monospacedDigit()
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
@@ -294,13 +294,13 @@ struct CalendarSearchView: View {
             LazyVStack(alignment: .leading, spacing: 8, pinnedViews: []) {
                 if trimmedQuery.isEmpty {
                     Text("これからの予定")
-                        .font(.system(size: 13, weight: .bold))
+                        .scaledFont(13, weight: .bold)
                         .foregroundColor(theme.secondaryText)
                         .padding(.top, 4)
                 }
                 ForEach(monthGroups, id: \.key) { group in
                     Text(monthTitle(group.key))
-                        .font(.system(size: 15, weight: .heavy))
+                        .scaledFont(15, weight: .heavy)
                         .foregroundColor(textColor)
                         .padding(.top, 10)
                         .padding(.leading, 4)
@@ -325,7 +325,7 @@ struct CalendarSearchView: View {
                 dateBadge(result, color: color)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(highlighted(result.title, size: 16))
-                        .font(.system(size: 16, weight: .semibold))
+                        .scaledFont(16, weight: .semibold)
                         .foregroundColor(textColor)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -334,7 +334,7 @@ struct CalendarSearchView: View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(color)
                         Text(highlighted(detail(for: result), size: 12))
-                            .font(.system(size: 12))
+                            .scaledFont(12)
                             .foregroundColor(theme.secondaryText)
                             .lineLimit(1)
                     }
@@ -363,13 +363,13 @@ struct CalendarSearchView: View {
         let tint = ThemePreset.readableTint(color, on: surface)
         return VStack(spacing: 0) {
             Text(weekday.string(from: result.start))
-                .font(.system(size: 10, weight: .bold))
+                .scaledFont(10, weight: .bold)
             Text("\(calendar.component(.day, from: result.start))")
-                .font(.system(size: 21, weight: .heavy, design: .rounded))
+                .scaledFont(21, weight: .heavy, design: .rounded)
                 .monospacedDigit()
             if isMultiDay {
                 Text("〜\(calendar.component(.day, from: result.end))")
-                    .font(.system(size: 9, weight: .bold))
+                    .scaledFont(9, weight: .bold)
                     .monospacedDigit()
             }
         }
@@ -401,11 +401,11 @@ struct CalendarSearchView: View {
                 .frame(width: 64, height: 64)
                 .background(Circle().fill(surface))
             Text(trimmedQuery.isEmpty ? String(localized: "これからの予定はありません") : String(localized: "「\(trimmedQuery)」は見つかりませんでした"))
-                .font(.system(size: 16, weight: .bold))
+                .scaledFont(16, weight: .bold)
                 .foregroundColor(textColor)
                 .multilineTextAlignment(.center)
             Text("予定の名前・場所・メモから探せます。")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(theme.secondaryText)
         }
         .padding(.horizontal, 32)

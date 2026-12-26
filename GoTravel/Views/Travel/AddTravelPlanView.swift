@@ -195,7 +195,7 @@ struct AddTravelPlanView: View {
     private func stepHeading(_ stepName: String, question: String, sub: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("ステップ \(currentStep + 1) · \(stepName)")
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(filledTripColor)
             Text(question)
                 .font(.system(size: 27, weight: .heavy))
@@ -203,7 +203,7 @@ struct AddTravelPlanView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let sub {
                 Text(sub)
-                    .font(.system(size: 14))
+                    .scaledFont(14)
                     .foregroundColor(uiAccentColor.opacity(0.55))
             }
         }
@@ -265,7 +265,7 @@ struct AddTravelPlanView: View {
             if currentStep == 3 && selectedImage == nil {
                 Button(action: saveTravelPlan) {
                     Text("表紙なしで保存")
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(14, weight: .semibold)
                         .foregroundColor(uiAccentColor.opacity(0.5))
                 }
                 .disabled(isUploading)
@@ -296,7 +296,7 @@ struct AddTravelPlanView: View {
                           onChange: ((String) -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(label)
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(uiAccentColor.opacity(0.5))
             ZStack(alignment: .leading) {
                 if text.wrappedValue.isEmpty {
@@ -376,7 +376,7 @@ struct AddTravelPlanView: View {
                 if startDate <= endDate {
                     let nights = Calendar.current.dayDifference(from: startDate, to: endDate)
                     Text(nights == 0 ? String(localized: "日帰り") : String(localized: "\(nights)泊\(nights + 1)日"))
-                        .font(.system(size: 15, weight: .bold))
+                        .scaledFont(15, weight: .bold)
                         .foregroundColor(filledTripColor)
                         .padding(.horizontal, 20)
                 }
@@ -395,10 +395,10 @@ struct AddTravelPlanView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(label)
-                            .font(.system(size: 12, weight: .bold))
+                            .scaledFont(12, weight: .bold)
                             .foregroundColor(uiAccentColor.opacity(0.5))
                         Text(TravelPlanTextExporter.dateString(date.wrappedValue))
-                            .font(.system(size: 22, weight: .bold))
+                            .scaledFont(22, weight: .bold)
                             .foregroundColor(uiAccentColor)
                     }
                     Spacer()
@@ -483,7 +483,7 @@ struct AddTravelPlanView: View {
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundColor(filledTripColor)
                 Text("写真を選ぶ")
-                    .font(.system(size: 16, weight: .bold))
+                    .scaledFont(16, weight: .bold)
                     .foregroundColor(uiAccentColor)
             }
             .frame(maxWidth: .infinity)

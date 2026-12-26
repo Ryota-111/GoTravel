@@ -455,7 +455,7 @@ struct EnjoyWorldView: View {
 
                             if taskManager.pendingCount > 0 {
                                 Text("\(min(taskManager.pendingCount, 99))")
-                                    .font(.system(size: 9, weight: .bold))
+                                    .scaledFont(9, weight: .bold)
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 2)

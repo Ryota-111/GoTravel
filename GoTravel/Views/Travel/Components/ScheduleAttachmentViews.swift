@@ -200,7 +200,7 @@ struct ScheduleAttachmentChips: View {
                                 Image(systemName: attachment.isPDF ? "doc.richtext" : "photo")
                                     .font(.system(size: 11, weight: .semibold))
                                 Text(attachment.displayName)
-                                    .font(.system(size: 12, weight: .medium))
+                                    .scaledFont(12, weight: .medium)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                                     .frame(maxWidth: 140, alignment: .leading)

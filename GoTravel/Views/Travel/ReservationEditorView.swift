@@ -230,11 +230,11 @@ struct ReservationEditorView: View {
     private func importNotesBanner(_ notes: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("メールから読み取りました。内容を確かめてから保存してください", systemImage: "envelope.open")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(textColor)
             if !pendingImports.isEmpty {
                 Text("このメールには、あと\(pendingImports.count)件の予約があります。保存すると次の予約を開きます。")
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(12, weight: .semibold)
                     .foregroundColor(textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -311,7 +311,7 @@ struct ReservationEditorView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hasChosenKind ? String(localized: "\(reservation.kind.label)の予約メール・画像から取り込む") : String(localized: "予約メール・画像から取り込む"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("確認メールやスクリーンショットから、読み取れた予約番号・日時・金額を入れます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -351,7 +351,7 @@ struct ReservationEditorView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text("確認メールやスクショから、予約の入力を手伝います")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                             .foregroundColor(textColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -359,7 +359,7 @@ struct ReservationEditorView: View {
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                     Text("Travory Pro")
-                        .font(.system(size: 10, weight: .bold))
+                        .scaledFont(10, weight: .bold)
                         .foregroundColor(accent)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -420,7 +420,7 @@ struct ReservationEditorView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("日程から取り込む")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("タイムスケジュールに書いた予定から選べます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -483,7 +483,7 @@ struct ReservationEditorView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $addsToItinerary) {
                     Text("行程にも追加する")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(textColor)
                 }
                 .tint(accent)
@@ -501,7 +501,7 @@ struct ReservationEditorView: View {
                      ? String(localized: "タイムスケジュールに、\(itineraryPreviewText)が並びます。")
                        + String(localized: "行程の名前や場所・メモは日程タブで書き換えられ、予約を直しても残ります。予約を消すと、この予定も一緒に消えます。")
                      : String(localized: "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。"))
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -522,7 +522,7 @@ struct ReservationEditorView: View {
             Image(systemName: icon)
                 .font(.system(size: 13))
             Text(text)
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -1035,7 +1035,7 @@ struct ReservationEditorView: View {
                 get: { reservation.confirmationNumber ?? "" },
                 set: { reservation.confirmationNumber = $0 }
             ))
-            .font(.system(size: 17, design: .monospaced))
+            .scaledFont(17, design: .monospaced)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.characters)
             .foregroundColor(textColor)
@@ -1266,7 +1266,7 @@ private struct ReservationKindButton: View {
                 Image(systemName: kind.icon)
                     .font(.system(size: 16))
                 Text(kind.label)
-                    .font(.system(size: 10))
+                    .scaledFont(10)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

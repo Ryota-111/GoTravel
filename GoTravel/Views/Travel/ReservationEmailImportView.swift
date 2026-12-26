@@ -100,10 +100,12 @@ struct ReservationEmailImportView: View {
 
     private var pasteSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(kind.map { String(localized: "\($0.label)の予約確認メールの本文を貼り付けるか、") }
-                 ?? String(localized: "予約確認メールの本文を貼り付けるか、"))
-                + Text("予約の確認画面のスクリーンショットや e チケットの PDF を選んでください。予約番号・日時・金額などを読み取り、読み取れたものを入力欄に入れます。書き方や写り方によっては、読み取れない項目もあります。")
-            .font(.system(size: 13))
+            Group {
+                Text(kind.map { String(localized: "\($0.label)の予約確認メールの本文を貼り付けるか、") }
+                     ?? String(localized: "予約確認メールの本文を貼り付けるか、"))
+                    + Text("予約の確認画面のスクリーンショットや e チケットの PDF を選んでください。予約番号・日時・金額などを読み取り、読み取れたものを入力欄に入れます。書き方や写り方によっては、読み取れない項目もあります。")
+            }
+            .scaledFont(13)
             .foregroundColor(themeManager.currentTheme.secondaryText)
 
             PasteButton(payloadType: String.self) { strings in
@@ -140,21 +142,21 @@ struct ReservationEmailImportView: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("文字を読み取っています…")
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
             if pdfReadFailed {
                 Label("PDF から文字を読み取れませんでした。鍵のかかっていない PDF を選んでください。",
                       systemImage: "exclamationmark.circle")
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if imageReadFailed {
                 Label("画像から文字を読み取れませんでした。文字がはっきり写った画像を選んでください。",
                       systemImage: "exclamationmark.circle")
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -169,7 +171,7 @@ struct ReservationEmailImportView: View {
                     .padding(8)
                 if text.isEmpty {
                     Text("ここにメールの本文を貼り付け（写真や PDF から読み取った文字もここに入ります）")
-                        .font(.system(size: 13))
+                        .scaledFont(13)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .padding(.horizontal, 13)
                         .padding(.vertical, 16)
@@ -182,7 +184,7 @@ struct ReservationEmailImportView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("日時や予約番号が見つかりませんでした。本文全体を貼り付けているか確かめてください。",
                           systemImage: "exclamationmark.circle")
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     // 行き止まりにしない（3.8。「読み取る」を押しても先へ進めない、というご報告から）。
@@ -192,7 +194,7 @@ struct ReservationEmailImportView: View {
                             Task { await importDrafts(partialDrafts) }
                         } label: {
                             Label("読み取れたところだけで入れる", systemImage: "square.and.pencil")
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(13, weight: .semibold)
                                 .foregroundColor(accent)
                         }
                         .buttonStyle(.plain)
@@ -223,7 +225,7 @@ struct ReservationEmailImportView: View {
 
             Label("メールや画像・PDF の内容はこの端末の中だけで読み取ります。どこにも送りません。",
                   systemImage: "lock")
-                .font(.system(size: 11))
+                .scaledFont(11)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -231,7 +233,7 @@ struct ReservationEmailImportView: View {
 
     private func outlinedLabel(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
-            .font(.system(size: 15, weight: .medium))
+            .scaledFont(15, weight: .medium)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 12)
@@ -266,7 +268,7 @@ struct ReservationEmailImportView: View {
                     helpStep(2, String(localized: "印刷の画面の右上にある共有ボタン（四角から矢印）を押す"))
                     helpStep(3, String(localized: "「Travory」を選ぶ。次に Travory を開くと、どの旅行の予約か選んで取り込めます"))
                     Text("本文を長押しして選び、「共有」から「Travory」を選んでも送れます。")
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
@@ -286,7 +288,7 @@ struct ReservationEmailImportView: View {
                 .frame(width: 18, height: 18)
                 .background(Circle().fill(accent))
             Text(text)
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(textColor)
                 .fixedSize(horizontal: false, vertical: true)
         }

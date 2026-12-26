@@ -877,11 +877,11 @@ struct AlbumCard: View {
                     .monospacedDigit()
                 if let map = album.type.regionMap {
                     Text("/ \(map.shapes.count)")
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 } else {
                     Text("か国・地域")
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
@@ -912,12 +912,12 @@ struct AlbumCard: View {
                                 .monospacedDigit()
                                 .minimumScaleFactor(0.6)
                             Text("/\(total)")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .scaledFont(13, weight: .semibold, design: .rounded)
                                 .foregroundColor(themeManager.currentTheme.secondaryText)
                         }
                         .lineLimit(1)
                         Text("都道府県")
-                            .font(.system(size: 11, weight: .semibold))
+                            .scaledFont(11, weight: .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -955,7 +955,7 @@ struct AlbumCard: View {
                 Image(systemName: "photo.on.rectangle.angled")
                     .font(.system(size: 10, weight: .semibold))
                 Text("\(photoCount)")
-                    .font(.system(size: 11, weight: .bold))
+                    .scaledFont(11, weight: .bold)
             }
             .foregroundColor(.white)
             .padding(.horizontal, 8)
@@ -1003,7 +1003,7 @@ struct AlbumCard: View {
             Image(systemName: icon)
                 .font(.system(size: 9))
             Text(text)
-                .font(.system(size: 10, weight: .semibold))
+                .scaledFont(10, weight: .semibold)
         }
         .foregroundColor(resolvedCoverColor)
         .padding(.horizontal, 6)

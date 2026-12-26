@@ -141,7 +141,7 @@ struct PlaceImportView: View {
                         switch source {
                         case .text(let text):
                             Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
-                                .font(.system(size: 12))
+                                .scaledFont(12)
                                 .foregroundColor(textColor.opacity(0.8))
                                 .lineLimit(4)
                                 .frame(width: sources.count == 1 ? nil : 220, alignment: .leading)
@@ -262,19 +262,19 @@ struct PlaceImportView: View {
     private var proNotice: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("スクリーンショットから場所を読むのは、Travory Pro の機能です", systemImage: "sparkles")
-                .font(.system(size: 14, weight: .semibold))
+                .scaledFont(14, weight: .semibold)
                 .foregroundColor(textColor)
                 .fixedSize(horizontal: false, vertical: true)
             Text("お試しの\(PlaceScreenshotTrial.limit)回を使い終わりました。Pro なら、Instagram や TikTok のスクリーンショットから、何枚でも場所を探せます。"
                  + String(localized: "下の「名前で探す」から保存するのは無料です。"))
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 showsProSheet = true
             } label: {
                 Text("Travory Pro について")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(ThemePreset.readableText(on: accent))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)

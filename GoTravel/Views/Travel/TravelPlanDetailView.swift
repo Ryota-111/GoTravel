@@ -673,7 +673,7 @@ struct TravelPlanDetailView: View {
             Image(systemName: move.transportMode.systemImage)
                 .font(.system(size: 11, weight: .semibold))
             Text(move.detailText ?? move.transportMode.title)
-                .font(.system(size: 12, weight: .semibold))
+                .scaledFont(12, weight: .semibold)
                 .lineLimit(2)
         }
         .foregroundColor(scheduleAccentColor)
@@ -685,7 +685,7 @@ struct TravelPlanDetailView: View {
             HStack(spacing: 4) {
                 if let route {
                     Text(route)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
                 }
@@ -699,7 +699,7 @@ struct TravelPlanDetailView: View {
                             Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
                                 .font(.system(size: 10))
                             Text("案内")
-                                .font(.system(size: 11, weight: .semibold))
+                                .scaledFont(11, weight: .semibold)
                         }
                         .foregroundColor(themeManager.currentTheme.info)
                         .padding(.horizontal, 8)
@@ -795,18 +795,18 @@ struct TravelPlanDetailView: View {
               if arrival, let endTime = item.endTime {
                 // 「前日 22:00〜」の下に、着く時刻を大きく出す
                 Text("\(item.endDayOffset == 1 ? "前日" : "\(item.endDayOffset)日前") \(item.timeText)〜")
-                    .font(.system(size: 9, weight: .bold))
+                    .scaledFont(9, weight: .bold)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(ScheduleClock.timeText(endTime, in: item.endTimeZone))
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let label = item.arrivalZoneLabel {
                     Text(label)
-                        .font(.system(size: 9, weight: .semibold))
+                        .scaledFont(9, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -814,19 +814,19 @@ struct TravelPlanDetailView: View {
                 // 時間帯を直して日付をまたいだ予定（「前日 17:00」）
                 if let shift = item.dayShiftLabel {
                     Text(shift)
-                        .font(.system(size: 9, weight: .bold))
+                        .scaledFont(9, weight: .bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 Text(item.timeText)
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 // 時差をまたぐ移動は、それぞれの時刻がどこの時計かを添える（「パリ発」「ドーハ着」）
                 if let departure = item.departureZoneLabel {
                     Text(departure)
-                        .font(.system(size: 9, weight: .semibold))
+                        .scaledFont(9, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -834,7 +834,7 @@ struct TravelPlanDetailView: View {
                 // 終わりの時刻があれば、始まりの下に小さく添える（次の予定までの間が分かる）
                 if let endText = item.endTimeColumnText {
                     Text(endText)
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -842,7 +842,7 @@ struct TravelPlanDetailView: View {
                 }
                 if let arrival = item.arrivalZoneLabel {
                     Text(arrival)
-                        .font(.system(size: 9, weight: .semibold))
+                        .scaledFont(9, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -850,7 +850,7 @@ struct TravelPlanDetailView: View {
                 // 見ている人の時計と違う予定だけ、どこの時刻かを添える
                 if !item.crossesTimeZones, let zoneLabel = item.zoneLabel(destination: destinationTimeZone) {
                     Text(zoneLabel)
-                        .font(.system(size: 9, weight: .semibold))
+                        .scaledFont(9, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -888,7 +888,7 @@ struct TravelPlanDetailView: View {
             HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(item.title)
-                    .font(.system(size: 16, weight: state == .now ? .bold : .semibold))
+                    .scaledFont(16, weight: state == .now ? .bold : .semibold)
                     .foregroundColor(state == .past ? themeManager.currentTheme.secondaryText : accentColor)
 
                 // 移動（3.4）：乗り物と便・のりば・座席。名前を自分で付けたときは発着地も
@@ -899,7 +899,7 @@ struct TravelPlanDetailView: View {
                 // 全員の時間軸を見ているときだけ、全員のものでない予定に参加する人を添える
                 if memberFilter == nil, let label = participantLabel(item, plan: plan) {
                     Label(label, systemImage: "person.fill")
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .foregroundColor(scheduleAccentColor)
                         .lineLimit(1)
                 }
@@ -914,7 +914,7 @@ struct TravelPlanDetailView: View {
                                     Image(systemName: "mappin.circle.fill")
                                         .font(.system(size: 12))
                                     Text(location)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .scaledFont(13, weight: .semibold)
                                         .lineLimit(1)
                                     if resolvingPlaceItemID == item.id {
                                         ProgressView()
@@ -943,7 +943,7 @@ struct TravelPlanDetailView: View {
                                     Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
                                         .font(.system(size: 10))
                                     Text("案内")
-                                        .font(.system(size: 11, weight: .semibold))
+                                        .scaledFont(11, weight: .semibold)
                                 }
                                 .foregroundColor(themeManager.currentTheme.info)
                                 .padding(.horizontal, 8)
@@ -957,7 +957,7 @@ struct TravelPlanDetailView: View {
                                 .font(.system(size: 11))
                                 .foregroundColor(scheduleAccentColor.opacity(0.7))
                             Text(location)
-                                .font(.system(size: 12))
+                                .scaledFont(12)
                                 .foregroundColor(themeManager.currentTheme.secondaryText)
                                 .lineLimit(1)
                         }
@@ -973,7 +973,7 @@ struct TravelPlanDetailView: View {
                                 Image(systemName: plan.usesYen ? "yensign.circle" : "banknote")
                                     .font(.system(size: 11))
                                 Text(item.actualCost == nil ? plan.money(cost) : String(localized: "予算 \(plan.money(cost))"))
-                                    .font(.system(size: 12))
+                                    .scaledFont(12)
                             }
                             .foregroundColor(themeManager.currentTheme.secondaryText)
                         }
@@ -983,14 +983,14 @@ struct TravelPlanDetailView: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: 11))
                                 Text("実績 \(plan.money(actualCost))")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .scaledFont(12, weight: .semibold)
                             }
                             .foregroundColor(themeManager.currentTheme.info)
                         }
 
                         if let costNote = item.costNote {
                             Text(costNote)
-                                .font(.system(size: 12))
+                                .scaledFont(12)
                                 .foregroundColor(themeManager.currentTheme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -1001,7 +1001,7 @@ struct TravelPlanDetailView: View {
                 // 書いた情報を現地で見るため（2行で切っていたら続きが見えなかった）
                 if let notes = item.notes, !notes.isEmpty {
                     Text(notes)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1141,7 +1141,7 @@ struct TravelPlanDetailView: View {
             }
         } label: {
             Text(title)
-                .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                .scaledFont(13, weight: isSelected ? .semibold : .regular)
                 .foregroundColor(isSelected ? .white : scheduleAccentColor)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -1738,7 +1738,7 @@ struct TravelPlanDetailView: View {
             ZStack {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(plan.destination) · \(formatTripDuration())")
-                    .font(.system(size: 13, weight: .medium))
+                    .scaledFont(13, weight: .medium)
                     .foregroundColor(.white.opacity(0.75))
                     .lineLimit(1)
 
@@ -1749,7 +1749,7 @@ struct TravelPlanDetailView: View {
                     .minimumScaleFactor(0.8)
 
                 Text(tripDateRange(plan: plan))
-                    .font(.system(size: 15, weight: .medium))
+                    .scaledFont(15, weight: .medium)
                     .foregroundColor(.white.opacity(0.9))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -1790,7 +1790,7 @@ struct TravelPlanDetailView: View {
                         .font(.caption)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                     Text(formatBudgetAmount(plan: plan))
-                        .font(.system(size: 22, weight: .bold))
+                        .scaledFont(22, weight: .bold)
                         .foregroundColor(accentColor)
                 }
 
@@ -1819,7 +1819,7 @@ struct TravelPlanDetailView: View {
             // セクションヘッダー
             HStack {
                 Text("タイムスケジュール")
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(16, weight: .semibold)
                     .foregroundColor(accentColor)
                 Spacer()
 
@@ -1827,7 +1827,7 @@ struct TravelPlanDetailView: View {
                 if !isSelectingItems,
                    plan.timelineScheduleItems(onDay: selectedDay, for: memberFilter).count >= 2 || plan.daySchedules.count >= 2 {
                     Button("並び替え") { showsReorder = true }
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(13, weight: .semibold)
                         .foregroundColor(scheduleAccentColor)
                         .padding(.trailing, 4)
                 }
@@ -1851,7 +1851,7 @@ struct TravelPlanDetailView: View {
                         Image(systemName: "plus")
                             .font(.system(size: 13, weight: .bold))
                         Text("追加")
-                            .font(.system(size: 13, weight: .semibold))
+                            .scaledFont(13, weight: .semibold)
                     }
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
@@ -2063,7 +2063,7 @@ struct TravelPlanDetailView: View {
                     } label: {
                         VStack(spacing: 6) {
                             Text(tab.rawValue.localizedForDisplay)
-                                .font(.system(size: 15, weight: selectedTab == tab ? .bold : .regular))
+                                .scaledFont(15, weight: selectedTab == tab ? .bold : .regular)
                                 .foregroundColor(selectedTab == tab ? scheduleAccentColor : themeManager.currentTheme.secondaryText)
 
                             // 選択中の下線。幅を文字に合わせるため VStack の中に置く
@@ -2114,17 +2114,17 @@ struct TravelPlanDetailView: View {
                         }) {
                             VStack(spacing: 4) {
                                 Text("Day \(day)")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .scaledFont(13, weight: .bold)
                                     .foregroundColor(isSelected ? .white : accentColor)
 
                                 Text(formatDate(dayDate))
-                                    .font(.system(size: 10))
+                                    .scaledFont(10)
                                     .foregroundColor(isSelected ? .white.opacity(0.8) : themeManager.currentTheme.secondaryText)
 
                                 // 0件のときに行ごと消すと、その日のタブだけ低くなって
                                 // 帯がでこぼこになる。予定が無いことも情報なので出す
                                 Text("\(itemCount)件")
-                                    .font(.system(size: 10, weight: .medium))
+                                    .scaledFont(10, weight: .medium)
                                     .monospacedDigit()
                                     .foregroundColor(dayTabCountColor(itemCount: itemCount, isSelected: isSelected))
                             }
@@ -2177,7 +2177,7 @@ struct TravelPlanDetailView: View {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .font(.system(size: 12, weight: .semibold))
                         Text("大きく見る")
-                            .font(.system(size: 12, weight: .semibold))
+                            .scaledFont(12, weight: .semibold)
                     }
                     .foregroundColor(accentColor)
                     .padding(.horizontal, 12)
@@ -2307,9 +2307,9 @@ struct TravelPlanDetailView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Text("Day \(day)")
-                                .font(.system(size: 13, weight: .bold))
+                                .scaledFont(13, weight: .bold)
                             Text(formatDate(dayDate))
-                                .font(.system(size: 11))
+                                .scaledFont(11)
                                 .opacity(0.8)
                         }
                         .foregroundColor(isSelected ? .white : accentColor)
@@ -2424,7 +2424,7 @@ struct TravelPlanDetailView: View {
                 .buttonStyle(.plain)
 
                 Text("※ プロモーションを含みます")
-                    .font(.system(size: 10))
+                    .scaledFont(10)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
             }
             .padding(.top, 20)
@@ -2559,11 +2559,11 @@ struct TravelPlanDetailView: View {
         return VStack(spacing: 3) {
             HStack(spacing: 4) {
                 Text("\(dayNumber)日目")
-                    .font(.system(size: 11, weight: .bold))
+                    .scaledFont(11, weight: .bold)
                     .foregroundColor(isToday ? scheduleAccentColor : themeManager.currentTheme.secondaryText)
 
                 Text(DateFormatter.japaneseMonthDayCompact.string(from: date))
-                    .font(.system(size: 10))
+                    .scaledFont(10)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
             }
 
@@ -2575,17 +2575,17 @@ struct TravelPlanDetailView: View {
 
             HStack(spacing: 4) {
                 Text("\(Int(weather.highTemperature))°")
-                    .font(.system(size: 14, weight: .bold))
+                    .scaledFont(14, weight: .bold)
                     .foregroundColor(accentColor)
                 Text("\(Int(weather.lowTemperature))°")
-                    .font(.system(size: 11))
+                    .scaledFont(11)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
 
                 HStack(spacing: 1) {
                     Image(systemName: "umbrella.fill")
                         .font(.system(size: 8))
                     Text(weather.precipitationText)
-                        .font(.system(size: 10))
+                        .scaledFont(10)
                 }
                 .foregroundColor(themeManager.currentTheme.secondaryText)
             }
@@ -2625,7 +2625,7 @@ struct TravelPlanDetailView: View {
                 .frame(width: 42, height: 34)
 
             Text(weather.condition)
-                .font(.system(size: 20, weight: .medium))
+                .scaledFont(20, weight: .medium)
                 .foregroundColor(accentColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -2637,7 +2637,7 @@ struct TravelPlanDetailView: View {
                     .font(.system(size: 26, weight: .bold))
                     .foregroundColor(accentColor)
                 Text("\(Int(weather.lowTemperature))°")
-                    .font(.system(size: 17))
+                    .scaledFont(17)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
             }
 
@@ -2646,7 +2646,7 @@ struct TravelPlanDetailView: View {
                 Image(systemName: "umbrella.fill")
                     .font(.caption)
                 Text(weather.precipitationText)
-                    .font(.system(size: 13))
+                    .scaledFont(13)
             }
             .foregroundColor(themeManager.currentTheme.secondaryText)
         }
@@ -2659,7 +2659,7 @@ struct TravelPlanDetailView: View {
                 // いつの予報か（1時間たつまでは取り直さない）
                 if let fetchedAt = weatherFetchedAt {
                     Text("\(Self.weatherUpdatedText(fetchedAt))に更新")
-                        .font(.system(size: 9))
+                        .scaledFont(9)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
                 Spacer(minLength: 0)
@@ -2672,7 +2672,7 @@ struct TravelPlanDetailView: View {
 
                 Link(destination: attribution.legalPageURL) {
                     Text("その他のデータソース")
-                        .font(.system(size: 9))
+                        .scaledFont(9)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
@@ -2980,11 +2980,11 @@ struct TravelPlanDetailView: View {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     Text(countdown.caption)
-                        .font(.system(size: 9, weight: .medium))
+                        .scaledFont(9, weight: .medium)
                         .foregroundColor(.white.opacity(0.85))
 
                     Text(countdown.value)
-                        .font(.system(size: 19, weight: .bold))
+                        .scaledFont(19, weight: .bold)
                         .foregroundColor(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)

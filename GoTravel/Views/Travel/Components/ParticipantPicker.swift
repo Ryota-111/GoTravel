@@ -77,7 +77,7 @@ struct ParticipantPicker: View {
     private func chip(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                .scaledFont(13, weight: isSelected ? .semibold : .regular)
                 .foregroundColor(isSelected ? .white : tint)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)

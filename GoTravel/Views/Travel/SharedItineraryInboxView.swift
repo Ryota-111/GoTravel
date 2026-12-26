@@ -98,7 +98,7 @@ struct SharedItineraryInboxView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundColor(theme.secondaryText)
             Text(currentText.trimmingCharacters(in: .whitespacesAndNewlines))
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(textColor)
                 .lineLimit(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,7 +118,7 @@ struct SharedItineraryInboxView: View {
                     .font(.system(size: 20))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("新しい旅行計画を作る")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("名前と出発日を確かめて、この旅程の予定を入れた旅行を作ります")
                         .font(.caption2)
                         .foregroundColor(theme.secondaryText)
@@ -141,7 +141,7 @@ struct SharedItineraryInboxView: View {
         if !plans.upcoming.isEmpty || !plans.past.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("今ある旅行に入れる")
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(16, weight: .semibold)
                     .foregroundColor(theme.adaptiveText(for: colorScheme))
                 ForEach(plans.upcoming) { plan in planRow(plan) }
                 if !plans.past.isEmpty {
@@ -162,11 +162,11 @@ struct SharedItineraryInboxView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(textColor)
                         .lineLimit(1)
                     Text(dateRangeText(plan) + "・" + plan.destination)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(theme.secondaryText)
                         .lineLimit(1)
                 }
@@ -193,7 +193,7 @@ struct SharedItineraryInboxView: View {
             moveToNext()
         } label: {
             Text("取り込まずに捨てる")
-                .font(.system(size: 14))
+                .scaledFont(14)
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, 4)

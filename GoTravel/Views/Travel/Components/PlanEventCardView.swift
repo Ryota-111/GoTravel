@@ -76,7 +76,7 @@ struct PlanEventCardView: View {
                 tagChip
 
                 Text(subtitle)
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(subTextColor)
                     .lineLimit(1)
             }
@@ -131,7 +131,7 @@ struct PlanEventCardView: View {
                 .font(theme.style.monoFont(size: 15))
                 .foregroundColor(titleColor)
             Text(stubWeekday)
-                .font(.system(size: 10))
+                .scaledFont(10)
                 .foregroundColor(subTextColor)
         }
         .frame(width: theme.style.dateStubWidth)
@@ -245,12 +245,12 @@ struct PlanEventCardView: View {
                 ForEach(todayItems.prefix(Self.foldedLineLimit)) { item in
                     HStack(spacing: 8) {
                         Text(item.timeText)
-                            .font(.system(size: 11, weight: .semibold))
+                            .scaledFont(11, weight: .semibold)
                             .monospacedDigit()
                             .foregroundColor(mainColor)
 
                         Text(item.title)
-                            .font(.system(size: 12))
+                            .scaledFont(12)
                             .foregroundColor(titleColor.opacity(0.85))
                             .lineLimit(1)
                     }
@@ -258,7 +258,7 @@ struct PlanEventCardView: View {
 
                 if todayItems.count > Self.foldedLineLimit {
                     Text("＋\(todayItems.count - Self.foldedLineLimit)件")
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .foregroundColor(subTextColor)
                 }
             }
@@ -290,7 +290,7 @@ struct PlanEventCardView: View {
         // 曜日は本文の頭へ回した。3行にすると、この列がカードの高さを決めてしまう
         VStack(spacing: 1) {
             Text(isToday ? String(localized: "今日") : monthText)
-                .font(.system(size: 10, weight: .bold))
+                .scaledFont(10, weight: .bold)
                 .opacity(isToday ? 0.86 : 0.78)
 
             Text(dayText)
@@ -366,7 +366,7 @@ struct PlanEventCardView: View {
     private var tagChip: some View {
         if let tag = primaryTag {
             Text(tag.name)
-                .font(.system(size: 10, weight: .bold))
+                .scaledFont(10, weight: .bold)
                 .lineLimit(1)
                 .foregroundColor(tag.color)
                 .padding(.horizontal, 7)
@@ -379,7 +379,7 @@ struct PlanEventCardView: View {
             // 2つ目以降は数だけ。名前を全部出すと日付や時刻が押し出される
             if extraTagCount > 0 {
                 Text("+\(extraTagCount)")
-                    .font(.system(size: 10, weight: .bold))
+                    .scaledFont(10, weight: .bold)
                     .foregroundColor(subTextColor)
             }
         }

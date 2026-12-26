@@ -236,7 +236,7 @@ struct ProfileView: View {
                         // メールアドレスが無い人（Apple ID で共有しなかった人など）は、空の枠を出さない（3.8）
                         if let email = authVM.userEmail?.trimmingCharacters(in: .whitespacesAndNewlines), !email.isEmpty {
                             Text(email)
-                                .font(.system(size: 15, weight: .medium))
+                                .scaledFont(15, weight: .medium)
                                 .foregroundColor(themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 8)
@@ -447,11 +447,11 @@ struct GlassMenuCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     // 半透明のカードの明るさから文字の色を決める（デフォルトカラーのダークモードでは黒）
                     Text(title)
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .scaledFont(18, weight: .bold, design: .rounded)
                         .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
 
                     Text(subtitle)
-                        .font(.system(size: 14, weight: .medium))
+                        .scaledFont(14, weight: .medium)
                         .foregroundColor(themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))
                         .lineLimit(1)
                 }
@@ -481,7 +481,7 @@ struct ProfileMenuGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(themeManager.currentTheme.secondaryTextOnScreen(for: colorScheme))
                     .padding(.leading, 6)
             }
@@ -529,7 +529,7 @@ struct ProfileMenuRow: View {
             // 文字の色は、行の地（半透明のカード）の明るさから決める。
             // デフォルトカラーのダークモードではカードが明るい灰色になるので、黒い文字になる
             Text(title)
-                .font(.system(size: 16, weight: .medium))
+                .scaledFont(16, weight: .medium)
                 .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
                 // 名前は1行に収め、狭いときは右の値のほうを省く（「書き出し・読み込み」が2行に折れていた。3.8）
                 .lineLimit(1)
@@ -537,7 +537,7 @@ struct ProfileMenuRow: View {
             Spacer(minLength: 8)
             if let value {
                 Text(value)
-                    .font(.system(size: 14))
+                    .scaledFont(14)
                     .foregroundColor(valueIsWarning
                                      ? ThemePreset.readableTint(.orange, on: cardSurface)
                                      : themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))

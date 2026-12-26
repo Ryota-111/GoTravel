@@ -211,7 +211,7 @@ struct ExportOptionsView: View {
     private var exportButton: some View {
         Button(action: export) {
             Text(exportButtonTitle)
-                .font(.system(size: 16, weight: .semibold))
+                .scaledFont(16, weight: .semibold)
                 .foregroundColor(canExport
                                  ? ThemePreset.readableText(on: accent)
                                  : themeManager.currentTheme.secondaryText)

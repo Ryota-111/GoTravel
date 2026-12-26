@@ -118,7 +118,7 @@ struct SharedImportInboxView: View {
                 switch item.content {
                 case .text(let text):
                     Text(text.trimmingCharacters(in: .whitespacesAndNewlines))
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(textColor)
                         .lineLimit(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,12 +157,12 @@ struct SharedImportInboxView: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("PDF")
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, weight: .semibold)
                     .foregroundColor(textColor)
                 let pages = ReservationPDFTextReader.pageCount(at: url)
                 if pages > 0 {
                     Text("\(pages)ページ")
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
@@ -177,12 +177,12 @@ struct SharedImportInboxView: View {
         let plans = sortedPlans
         VStack(alignment: .leading, spacing: 10) {
             Text("どの旅行の予約ですか？")
-                .font(.system(size: 16, weight: .semibold))
+                .scaledFont(16, weight: .semibold)
                 .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
 
             if plans.upcoming.isEmpty && plans.past.isEmpty {
                 Text("旅行計画がまだありません。先に旅行計画を作ってから、もう一度アプリを開いてください。")
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -212,11 +212,11 @@ struct SharedImportInboxView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(textColor)
                         .lineLimit(1)
                     Text(dateRangeText(plan) + "・" + plan.destination)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
                 }
@@ -242,18 +242,18 @@ struct SharedImportInboxView: View {
     private var proNotice: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("確認メールや画像からの取り込みは、Travory Pro の機能です。")
-                .font(.system(size: 14, weight: .semibold))
+                .scaledFont(14, weight: .semibold)
                 .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
             Text("買うと、このまま旅行を選んで取り込めます。予約は手で入れることもできます（無料）。")
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 showsProSheet = true
             } label: {
                 Text("Travory Pro について")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(ThemePreset.readableText(on: accent))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -269,7 +269,7 @@ struct SharedImportInboxView: View {
             moveToNext()
         } label: {
             Text("取り込まずに捨てる")
-                .font(.system(size: 14))
+                .scaledFont(14)
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, 4)
