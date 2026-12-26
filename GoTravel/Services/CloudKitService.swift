@@ -39,28 +39,6 @@ final class CloudKitService {
 
     // MARK: - Basic CRUD Operations
 
-    /// レコードを保存
-    func save(_ record: CKRecord) async throws -> CKRecord {
-
-        do {
-            let savedRecord = try await privateDatabase.save(record)
-            return savedRecord
-        } catch {
-            throw error
-        }
-    }
-
-    /// 複数のレコードを保存
-    func saveRecords(_ records: [CKRecord]) async throws -> [CKRecord] {
-        let (savedRecords, _) = try await privateDatabase.modifyRecords(saving: records, deleting: [])
-        return savedRecords.compactMap { try? $0.value.get() }
-    }
-
-    /// レコードを取得
-    func fetch(recordID: CKRecord.ID) async throws -> CKRecord {
-        return try await privateDatabase.record(for: recordID)
-    }
-
     /// クエリでレコードを検索
     func query(recordType: String, predicate: NSPredicate = NSPredicate(value: true), sortDescriptors: [NSSortDescriptor] = []) async throws -> [CKRecord] {
         let query = CKQuery(recordType: recordType, predicate: predicate)
@@ -70,68 +48,12 @@ final class CloudKitService {
         return results.compactMap { try? $0.1.get() }
     }
 
-    /// 全レコードを取得（index不要）
-    func fetchAllRecords(recordType: String) async throws -> [CKRecord] {
-        var allRecords: [CKRecord] = []
-        let query = CKQuery(recordType: recordType, predicate: NSPredicate(value: true))
-        let operation = CKQueryOperation(query: query)
-        operation.resultsLimit = CKQueryOperation.maximumResults
-
-        return try await withCheckedThrowingContinuation { continuation in
-            operation.recordMatchedBlock = { recordID, result in
-                if case .success(let record) = result {
-                    allRecords.append(record)
-                }
-            }
-
-            operation.queryResultBlock = { result in
-                switch result {
-                case .success(_):
-                    continuation.resume(returning: allRecords)
-                case .failure(let error):
-                    continuation.resume(throwing: error)
-                }
-            }
-
-            privateDatabase.add(operation)
-        }
-    }
-
     /// レコードを削除
     func delete(recordID: CKRecord.ID) async throws {
         _ = try await privateDatabase.deleteRecord(withID: recordID)
     }
 
-    /// 複数のレコードを削除
-    func deleteRecords(recordIDs: [CKRecord.ID]) async throws {
-        let (_, deletedIDs) = try await privateDatabase.modifyRecords(saving: [], deleting: recordIDs)
-        _ = deletedIDs.compactMap { try? $0.value.get() }
-    }
-
     // MARK: - Asset Operations
-
-    /// 画像をCKAssetとして保存
-    func saveImage(_ image: UIImage, recordType: String, recordName: String) async throws -> CKRecord {
-        guard let imageData = image.jpegData(compressionQuality: 0.8) else {
-            throw CloudKitError.invalidImageData
-        }
-
-        // 一時ファイルに保存
-        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try imageData.write(to: tempURL)
-
-        let asset = CKAsset(fileURL: tempURL)
-        let recordID = CKRecord.ID(recordName: recordName)
-        let record = CKRecord(recordType: recordType, recordID: recordID)
-        record["image"] = asset
-
-        let savedRecord = try await save(record)
-
-        // 一時ファイルを削除
-        try? FileManager.default.removeItem(at: tempURL)
-
-        return savedRecord
-    }
 
     /// CKAssetから画像を取得
     func fetchImage(from record: CKRecord, key: String = "image") async throws -> UIImage? {
@@ -143,117 +65,7 @@ final class CloudKitService {
         return UIImage(data: data)
     }
 
-    // MARK: - Subscription (リアルタイム更新)
-
-    /// サブスクリプションを作成してリアルタイム更新を受け取る
-    func createSubscription(recordType: String, predicate: NSPredicate = NSPredicate(value: true)) async throws {
-        let subscription = CKQuerySubscription(
-            recordType: recordType,
-            predicate: predicate,
-            subscriptionID: "\(recordType)Subscription",
-            options: [.firesOnRecordCreation, .firesOnRecordUpdate, .firesOnRecordDeletion]
-        )
-
-        let notificationInfo = CKSubscription.NotificationInfo()
-        notificationInfo.shouldSendContentAvailable = true
-        subscription.notificationInfo = notificationInfo
-
-        _ = try await privateDatabase.save(subscription)
-    }
-
-    /// サブスクリプションを削除
-    func deleteSubscription(subscriptionID: String) async throws {
-        _ = try await privateDatabase.deleteSubscription(withID: subscriptionID)
-    }
-
     // MARK: - VisitedPlace Operations
-
-    /// VisitedPlaceをCloudKitに保存（画像付き）
-    func saveVisitedPlace(_ place: VisitedPlace, userId: String, image: UIImage? = nil) async throws -> VisitedPlace {
-
-        let recordName = place.id ?? UUID().uuidString
-
-        let recordID = CKRecord.ID(recordName: recordName)
-
-        // 既存のレコードを取得してから更新、存在しない場合は新規作成
-        let record: CKRecord
-        if place.id != nil {
-            // 既存レコードの取得を試みる
-            do {
-                record = try await privateDatabase.record(for: recordID)
-            } catch {
-                // レコードが存在しない場合は新規作成
-                record = CKRecord(recordType: "VisitedPlace", recordID: recordID)
-            }
-        } else {
-            // idがnilの場合は新規作成
-            record = CKRecord(recordType: "VisitedPlace", recordID: recordID)
-        }
-
-        // Required fields
-        record["userId"] = userId
-        record["title"] = place.title
-        record["latitude"] = place.latitude
-        record["longitude"] = place.longitude
-        record["createdAt"] = place.createdAt
-
-        // Optional fields
-        if let notes = place.notes {
-            record["notes"] = notes
-        }
-        if let visitedAt = place.visitedAt {
-            record["visitedDate"] = visitedAt
-        }
-        if let tags = place.tags, !tags.isEmpty {
-            record["tags"] = tags
-        }
-        if let address = place.address {
-            record["address"] = address
-        }
-        if let travelPlanId = place.travelPlanId {
-            record["travelPlanId"] = travelPlanId
-        }
-
-        record["category"] = place.categoryId
-
-        // 画像ファイル名（ローカルファイル名を保持）
-        if let fileName = place.localPhotoFileName {
-            record["imageFileNames"] = [fileName]
-        }
-
-        // 画像をCKAssetとして保存
-        var tempURL: URL?
-        if let image = image {
-            guard let imageData = image.jpegData(compressionQuality: 0.8) else {
-                throw CloudKitError.invalidImageData
-            }
-
-            _ = Double(imageData.count) / 1024.0 / 1024.0
-
-            // 一時ファイルに保存
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
-            try imageData.write(to: url)
-            tempURL = url
-
-            let asset = CKAsset(fileURL: url)
-            record["image"] = asset
-        }
-
-        // レコードを保存（CloudKitが一時ファイルをアップロード）
-        let savedRecord = try await save(record)
-
-        // アップロード完了後に一時ファイルを削除
-        if let tempURL = tempURL {
-            try? FileManager.default.removeItem(at: tempURL)
-        }
-
-        // 保存されたレコードからVisitedPlaceを再構築
-        var updatedPlace = place
-        updatedPlace.id = savedRecord.recordID.recordName
-        updatedPlace.userId = userId
-
-        return updatedPlace
-    }
 
     /// ユーザーのVisitedPlaceを全て取得（画像付き）
     func fetchVisitedPlaces(userId: String) async throws -> [(place: VisitedPlace, image: UIImage?)] {
@@ -270,13 +82,6 @@ final class CloudKitService {
         }
 
         return results
-    }
-
-    /// VisitedPlaceの画像のみを取得
-    func fetchVisitedPlaceImage(placeId: String) async throws -> UIImage? {
-        let recordID = CKRecord.ID(recordName: placeId)
-        let record = try await fetch(recordID: recordID)
-        return try await fetchImage(from: record, key: "image")
     }
 
     /// VisitedPlaceを削除
@@ -325,69 +130,6 @@ final class CloudKitService {
     }
 
     // MARK: - Plan Operations
-
-    /// PlanをCloudKitに保存
-    func savePlan(_ plan: Plan, userId: String) async throws -> Plan {
-
-        let recordID = CKRecord.ID(recordName: plan.id)
-
-        // 既存のレコードを取得してから更新、存在しない場合は新規作成
-        let record: CKRecord
-        do {
-            record = try await privateDatabase.record(for: recordID)
-        } catch {
-            record = CKRecord(recordType: "Plan", recordID: recordID)
-        }
-
-        // Required fields
-        record["userId"] = userId
-        record["title"] = plan.title
-        record["startDate"] = plan.startDate
-        record["endDate"] = plan.endDate
-        record["createdAt"] = plan.createdAt
-        record["planType"] = plan.planType.rawValue
-
-        // Optional fields
-        if let cardColorHex = plan.cardColorHex {
-            record["cardColorHex"] = cardColorHex
-        }
-        if let localImageFileName = plan.localImageFileName {
-            record["localImageFileName"] = localImageFileName
-        }
-        if let time = plan.time {
-            record["time"] = time
-        }
-        if let description = plan.description {
-            record["description"] = description
-        }
-        if let linkURL = plan.linkURL {
-            record["linkURL"] = linkURL
-        }
-
-        // JSON fields
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-
-        // places を JSON文字列に変換
-        if let placesData = try? encoder.encode(plan.places),
-           let placesJSON = String(data: placesData, encoding: .utf8) {
-            record["placesJSON"] = placesJSON
-        }
-
-        // scheduleItems を JSON文字列に変換
-        if let scheduleItemsData = try? encoder.encode(plan.scheduleItems),
-           let scheduleItemsJSON = String(data: scheduleItemsData, encoding: .utf8) {
-            record["scheduleItemsJSON"] = scheduleItemsJSON
-        }
-
-        _ = try await save(record)
-
-        // 保存されたレコードからPlanを再構築
-        var updatedPlan = plan
-        updatedPlan.userId = userId
-
-        return updatedPlan
-    }
 
     /// ユーザーのPlanを全て取得
     func fetchPlans(userId: String) async throws -> [Plan] {
@@ -461,121 +203,6 @@ final class CloudKitService {
 
     // MARK: - TravelPlan Operations
 
-    /// TravelPlanをCloudKitに保存（画像付き）
-    func saveTravelPlan(_ plan: TravelPlan, userId: String, image: UIImage? = nil) async throws -> TravelPlan {
-
-        let recordName = plan.id ?? UUID().uuidString
-
-        let recordID = CKRecord.ID(recordName: recordName)
-
-        // 既存のレコードを取得してから更新、存在しない場合は新規作成
-        let record: CKRecord
-        if plan.id != nil {
-            // 既存レコードの取得を試みる
-            do {
-                record = try await privateDatabase.record(for: recordID)
-            } catch {
-                // レコードが存在しない場合は新規作成
-                record = CKRecord(recordType: "TravelPlan", recordID: recordID)
-            }
-        } else {
-            // idがnilの場合は新規作成
-            record = CKRecord(recordType: "TravelPlan", recordID: recordID)
-        }
-
-        // Required fields
-        record["userId"] = userId
-        record["title"] = plan.title
-        record["startDate"] = plan.startDate
-        record["endDate"] = plan.endDate
-        record["destination"] = plan.destination
-        record["createdAt"] = plan.createdAt
-        record["updatedAt"] = plan.updatedAt
-
-        // Optional location fields
-        if let latitude = plan.latitude {
-            record["latitude"] = latitude
-        }
-        if let longitude = plan.longitude {
-            record["longitude"] = longitude
-        }
-
-        // Optional fields
-        if let cardColorHex = plan.cardColorHex {
-            record["cardColorHex"] = cardColorHex
-        }
-        if let localImageFileName = plan.localImageFileName {
-            record["localImageFileName"] = localImageFileName
-        }
-
-        // Sharing fields
-        record["isShared"] = plan.isShared
-        if let shareCode = plan.shareCode {
-            record["shareCode"] = shareCode
-        }
-        if !plan.sharedWith.isEmpty {
-            record["sharedWith"] = plan.sharedWith
-        }
-        if let ownerId = plan.ownerId {
-            record["ownerId"] = ownerId
-        }
-        if let lastEditedBy = plan.lastEditedBy {
-            record["lastEditedBy"] = lastEditedBy
-        }
-
-        // JSON fields
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-
-        // daySchedules を JSON文字列に変換
-        if !plan.daySchedules.isEmpty {
-            if let daySchedulesData = try? encoder.encode(plan.daySchedules),
-               let daySchedulesJSON = String(data: daySchedulesData, encoding: .utf8) {
-                record["daySchedulesJSON"] = daySchedulesJSON
-            }
-        }
-
-        // packingItems を JSON文字列に変換
-        if !plan.packingItems.isEmpty {
-            if let packingItemsData = try? encoder.encode(plan.packingItems),
-               let packingItemsJSON = String(data: packingItemsData, encoding: .utf8) {
-                record["packingItemsJSON"] = packingItemsJSON
-            }
-        }
-
-        // 画像をCKAssetとして保存
-        var tempURL: URL?
-        if let image = image {
-            guard let imageData = image.jpegData(compressionQuality: 0.8) else {
-                throw CloudKitError.invalidImageData
-            }
-
-            _ = Double(imageData.count) / 1024.0 / 1024.0
-
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
-            try imageData.write(to: url)
-            tempURL = url
-
-            let asset = CKAsset(fileURL: url)
-            record["image"] = asset
-        }
-
-        // レコードを保存
-        let savedRecord = try await save(record)
-
-        // アップロード完了後に一時ファイルを削除
-        if let tempURL = tempURL {
-            try? FileManager.default.removeItem(at: tempURL)
-        }
-
-        // 保存されたレコードからTravelPlanを再構築
-        var updatedPlan = plan
-        updatedPlan.id = savedRecord.recordID.recordName
-        updatedPlan.userId = userId
-
-        return updatedPlan
-    }
-
     /// ユーザーのTravelPlanを全て取得（画像付き）
     func fetchTravelPlans(userId: String) async throws -> [(plan: TravelPlan, image: UIImage?)] {
 
@@ -619,20 +246,7 @@ final class CloudKitService {
             }
         }
 
-
         return results
-    }
-
-    /// 共有コードでTravelPlanを検索
-    func findTravelPlanByShareCode(_ shareCode: String) async throws -> TravelPlan? {
-        let predicate = NSPredicate(format: "shareCode == %@", shareCode)
-        let records = try await query(recordType: "TravelPlan", predicate: predicate)
-
-        guard let record = records.first else {
-            return nil
-        }
-
-        return parseTravelPlan(from: record)
     }
 
     // MARK: - Shared TravelPlan Operations (Public Database)
@@ -1165,13 +779,6 @@ final class CloudKitService {
                 attempt += 1
             }
         }
-    }
-
-    /// TravelPlanの画像のみを取得
-    func fetchTravelPlanImage(planId: String) async throws -> UIImage? {
-        let recordID = CKRecord.ID(recordName: planId)
-        let record = try await fetch(recordID: recordID)
-        return try await fetchImage(from: record, key: "image")
     }
 
     /// TravelPlanを削除

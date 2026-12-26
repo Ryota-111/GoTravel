@@ -263,14 +263,6 @@ final class AlbumManager: NSObject, ObservableObject {
         }
     }
 
-    func addPhoto(_ image: UIImage, to album: Album) {
-        addPhotos([image], to: album.id)
-    }
-
-    func removePhoto(fileName: String, from album: Album) {
-        removePhotos(fileNames: [fileName], from: album.id)
-    }
-
     /// 複数枚をまとめて削除する（保存は1回で済ませる）
     /// - Parameter propagatesToSharing: 共有した旅行のアルバムなら、共有のほうにも伝える（3.8）。
     ///   共有から外れた写真を手元から外すときは false
@@ -288,25 +280,6 @@ final class AlbumManager: NSObject, ObservableObject {
         let targets = Set(fileNames)
         mutateAlbum(id: albumId) { album in
             album.photoFileNames.removeAll { targets.contains($0) }
-        }
-    }
-
-    /// 写真の並び替え
-    func reorderPhotos(in albumId: String, from source: IndexSet, to destination: Int) {
-        mutateAlbum(id: albumId) { album in
-            album.photoFileNames.move(fromOffsets: source, toOffset: destination)
-        }
-    }
-
-    /// 写真を別のアルバムへ移す
-    func movePhoto(fileName: String, from sourceAlbumId: String, to destinationAlbumId: String) {
-        guard sourceAlbumId != destinationAlbumId else { return }
-
-        mutateAlbum(id: sourceAlbumId) { album in
-            album.photoFileNames.removeAll { $0 == fileName }
-        }
-        mutateAlbum(id: destinationAlbumId) { album in
-            album.photoFileNames.append(fileName)
         }
     }
 
@@ -473,20 +446,6 @@ final class AlbumManager: NSObject, ObservableObject {
             album.photoFileNames.append(contentsOf: fileNames)
         }
         return fileNames.count
-    }
-
-    func removeJapanPhoto(_ fileName: String, from albumId: String) {
-        removeJapanPhotos([fileName], from: albumId)
-    }
-
-    /// まとめて消す。アルバムの保存は1回にする（1枚ずつ保存すると同期が枚数ぶん走る）
-    func removeJapanPhotos(_ fileNames: [String], from albumId: String) {
-        guard !fileNames.isEmpty else { return }
-        fileNames.forEach(JapanPhotoManager.shared.removeFile)
-        let targets = Set(fileNames)
-        mutateAlbum(id: albumId) { album in
-            album.photoFileNames.removeAll { targets.contains($0) }
-        }
     }
 
     /// 並びからだけ外す（ファイルは残す）。「元に戻す」のため、外した写真と元の位置を返す（4.2）

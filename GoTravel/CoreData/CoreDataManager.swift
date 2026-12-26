@@ -263,25 +263,6 @@ class CoreDataManager: ObservableObject {
 
     // MARK: - Batch Operations
 
-    /// すべてのデータを削除（開発・デバッグ用）
-    func deleteAllData() {
-        let entities = persistentContainer.managedObjectModel.entities
-
-        for entity in entities {
-            guard let entityName = entity.name else { continue }
-
-            let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entityName)
-            let batchDeleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
-
-            do {
-                try viewContext.execute(batchDeleteRequest)
-            } catch {
-            }
-        }
-
-        saveContext()
-    }
-
     /// 指定ユーザーの全データを削除（アカウント削除用）
     /// NSBatchDeleteRequestはCloudKitへ同期されないため、オブジェクト単位で削除する
     ///
@@ -316,33 +297,6 @@ class CoreDataManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "PackingPresetsSeeded_v1")
     }
 
-    // MARK: - CloudKit Status
-
-    /// CloudKitアカウントの状態を確認
-    func checkCloudKitStatus() async -> Bool {
-        let container = CKContainer(identifier: "iCloud.com.gmail.taismryotasis.Travory")
-
-        do {
-            let status = try await container.accountStatus()
-
-            switch status {
-            case .available:
-                return true
-            case .noAccount:
-                return false
-            case .restricted:
-                return false
-            case .couldNotDetermine:
-                return false
-            case .temporarilyUnavailable:
-                return false
-            @unknown default:
-                return false
-            }
-        } catch {
-            return false
-        }
-    }
 }
 
 // MARK: - Notification Names

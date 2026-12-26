@@ -43,11 +43,6 @@ class ThemeManager: ObservableObject {
         UserDefaults.standard.set(currentTheme.type.rawValue, forKey: themeKey)
     }
 
-    /// 全テーマタイプを取得
-    func allThemeTypes() -> [ThemePreset.ThemeType] {
-        return ThemePreset.ThemeType.allCases
-    }
-
     // MARK: - 購入状態
 
     /// そのテーマを今使えるか。
@@ -143,41 +138,5 @@ extension View {
     func themedCard(_ radius: ThemeStyle.Radius = .large, fill: Color? = nil) -> some View {
         modifier(ThemedCard(radius: radius, fill: fill))
     }
-
-    /// テーマの角丸で切り抜く
-    func themedCorners(_ radius: ThemeStyle.Radius = .large) -> some View {
-        clipShape(RoundedRectangle(cornerRadius: ThemeManager.shared.currentTheme.radius(radius)))
-    }
-
-    /// 見出しの書体
-    func themedDisplayFont(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> some View {
-        font(ThemeManager.shared.currentTheme.displayFont(style, weight: weight))
-    }
-
-    /// 本文の書体
-    func themedBodyFont(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> some View {
-        font(ThemeManager.shared.currentTheme.bodyFont(style, weight: weight))
-    }
 }
 
-extension View {
-    func themedBackground() -> some View {
-        self.background(ThemeManager.shared.currentTheme.backgroundLight.ignoresSafeArea())
-    }
-
-    func themedCardBackground() -> some View {
-        self.background(ThemeManager.shared.currentTheme.cardBackground2)
-    }
-
-    func themedText() -> some View {
-        self.foregroundColor(ThemeManager.shared.currentTheme.text)
-    }
-
-    func themedSecondaryText() -> some View {
-        self.foregroundColor(ThemeManager.shared.currentTheme.secondaryText)
-    }
-
-    func themedPrimary() -> some View {
-        self.foregroundColor(ThemeManager.shared.currentTheme.primary)
-    }
-}

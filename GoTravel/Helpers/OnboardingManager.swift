@@ -32,9 +32,4 @@ class OnboardingManager {
         // オンボーディングは起動直後に終わるので、新規の人も true になる
         WhatsNewManager.markAsShown()
     }
-
-    /// Reset onboarding state (for testing purposes)
-    func resetOnboarding() {
-        hasCompletedOnboarding = false
-    }
 }

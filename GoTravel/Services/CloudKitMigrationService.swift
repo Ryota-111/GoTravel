@@ -27,11 +27,6 @@ final class CloudKitMigrationService {
         UserDefaults.standard.set(true, forKey: migrationKey)
     }
 
-    /// 移行フラグをリセット（テスト用）
-    func resetMigrationFlag() {
-        UserDefaults.standard.removeObject(forKey: migrationKey)
-    }
-
     // MARK: - Migration Process
 
     /// 全データをCloudKitからCore Dataに移行
@@ -42,7 +37,6 @@ final class CloudKitMigrationService {
         guard !hasMigrated else {
             return
         }
-
 
         do {
             // TravelPlanを移行
@@ -293,27 +287,4 @@ final class CloudKitMigrationService {
         return results.compactMap { $0.place.id }
     }
 
-    // MARK: - Manual Migration (for testing)
-
-    /// 特定のTravelPlanを手動で移行（テスト用）
-    func migrateSingleTravelPlan(_ plan: TravelPlan, image: UIImage?) async {
-        await context.perform {
-            var updatedPlan = plan
-
-            // 画像をローカルファイルに保存
-            if let image = image {
-                let fileName = "travel_plan_\(UUID().uuidString).jpg"
-                if let imageData = image.storedPhotoData() {
-                    do {
-                        try FileManager.saveImageDataToDocuments(data: imageData, named: fileName)
-                        updatedPlan.localImageFileName = fileName
-                    } catch {
-                    }
-                }
-            }
-
-            _ = TravelPlanEntity.create(from: updatedPlan, context: self.context)
-            CoreDataManager.shared.saveContext()
-        }
-    }
 }

@@ -1408,27 +1408,6 @@ struct PlanDetailView: View {
         return String(localized: "終了")
     }
 
-    private var isPlanFinished: Bool {
-        Calendar.current.startOfDay(for: Date()) > Calendar.current.startOfDay(for: plan.endDate)
-    }
-
-    @ViewBuilder
-    private var statusPill: some View {
-        if let planStatusText {
-            Text(planStatusText)
-                .font(.caption.weight(.bold))
-                // 終わった予定は色を抜く
-                .foregroundColor(isPlanFinished ? themeManager.currentTheme.secondaryText : planColor)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(
-                    Capsule().fill(isPlanFinished
-                                   ? themeManager.currentTheme.secondaryText.opacity(0.12)
-                                   : planColor.opacity(colorScheme == .dark ? 0.24 : 0.14))
-                )
-        }
-    }
-
     // MARK: - 今すぐ使う操作
     //
     // 旅行計画には無い行。当日その場で開いて押すものを、見出しのすぐ下に並べる。

@@ -73,14 +73,6 @@ extension TravelPlanEntity {
         request.fetchLimit = 1
         return try context.fetch(request).first
     }
-
-    /// 共有コードで検索
-    static func fetchByShareCode(shareCode: String, context: NSManagedObjectContext) throws -> TravelPlanEntity? {
-        let request = fetchRequest()
-        request.predicate = NSPredicate(format: "shareCode == %@", shareCode)
-        request.fetchLimit = 1
-        return try context.fetch(request).first
-    }
 }
 
 // MARK: - Conversion: Entity ⇔ TravelPlan

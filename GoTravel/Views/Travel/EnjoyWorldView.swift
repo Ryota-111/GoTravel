@@ -119,16 +119,6 @@ struct EnjoyWorldView: View {
         }.sorted { $0.startDate < $1.startDate }
     }
 
-    private var pastFilteredPlans: [Plan] {
-        filteredPlans.filter { plan in
-            let calendar = Calendar.current
-            let now = Date()
-            let todayStart = calendar.startOfDay(for: now)
-            let planEnd = calendar.startOfDay(for: plan.endDate)
-            return planEnd < todayStart
-        }.sorted { $0.endDate > $1.endDate }
-    }
-
     private var filteredTravelPlans: [TravelPlan] {
         let now = Date()
         let plans = travelPlanViewModel.travelPlans

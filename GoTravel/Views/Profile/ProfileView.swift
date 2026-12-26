@@ -385,23 +385,6 @@ struct ProfileView: View {
         .animation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.15), value: animateCards)
     }
 
-    // MARK: - CloudKit Test Card
-    private var cloudKitTestCard: some View {
-        NavigationLink(destination: CloudKitTestView()) {
-            GlassMenuCard(
-                icon: "icloud.fill",
-                title: String(localized: "CloudKit テスト"),
-                subtitle: String(localized: "iCloud接続確認、データ同期"),
-                gradientColors: [Color.purple, Color.pink]
-            )
-        }
-        .buttonStyle(CardButtonStyle())
-        .opacity(animateCards ? 1 : 0)
-        .scaleEffect(animateCards ? 1 : 0.8)
-        .offset(y: animateCards ? 0 : 30)
-        .animation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.45), value: animateCards)
-    }
-
 }
 
 // MARK: - Glass Menu Card
@@ -1941,8 +1924,6 @@ struct TipRow: View {
         }
     }
 }
-
-
 
 /// Travory の連絡先と公式アカウント（2026-10 に開設）
 enum TravoryLinks {

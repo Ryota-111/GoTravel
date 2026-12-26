@@ -65,14 +65,6 @@ extension PlanEntity {
         request.fetchLimit = 1
         return try context.fetch(request).first
     }
-
-    /// PlanTypeでフィルタリング
-    static func fetchByType(planType: PlanType, userId: String, context: NSManagedObjectContext) throws -> [PlanEntity] {
-        let request = fetchRequest()
-        request.predicate = NSPredicate(format: "userId == %@ AND planType == %@", userId, planType.rawValue)
-        request.sortDescriptors = [NSSortDescriptor(key: "startDate", ascending: false)]
-        return try context.fetch(request)
-    }
 }
 
 // MARK: - Conversion: Entity ⇔ Plan

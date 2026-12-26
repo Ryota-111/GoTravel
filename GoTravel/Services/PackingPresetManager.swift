@@ -211,17 +211,6 @@ final class PackingPresetManager: NSObject, ObservableObject {
         updatePresets()
     }
 
-    func rename(_ preset: Preset, to name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty,
-              let entity = try? PackingPresetEntity.fetchById(id: preset.id, context: context)
-        else { return }
-
-        entity.name = trimmed
-        CoreDataManager.shared.saveContext()
-        updatePresets()
-    }
-
     func delete(_ preset: Preset) {
         guard let entity = try? PackingPresetEntity.fetchById(id: preset.id, context: context) else { return }
         context.delete(entity)

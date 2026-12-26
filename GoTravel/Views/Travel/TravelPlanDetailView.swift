@@ -1773,47 +1773,6 @@ struct TravelPlanDetailView: View {
         .animation(.spring(response: 0.6, dampingFraction: 0.8), value: animateContent)
     }
 
-    private func budgetCard(plan: TravelPlan) -> some View {
-        Button(action: { showBudgetSummary = true }) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(scheduleAccentColor.opacity(0.12))
-                        .frame(width: 48, height: 48)
-                    Image(systemName: plan.usesYen ? "yensign.circle.fill" : "banknote.fill")
-                        .font(.system(size: 24))
-                        .foregroundColor(scheduleAccentColor.opacity(0.8))
-                }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("合計予算")
-                        .font(.caption)
-                        .foregroundColor(themeManager.currentTheme.secondaryText)
-                    Text(formatBudgetAmount(plan: plan))
-                        .scaledFont(22, weight: .bold)
-                        .foregroundColor(accentColor)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(themeManager.currentTheme.secondaryText.opacity(0.5))
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: AppRadius.large)
-                    .fill(colorScheme == .dark ? themeManager.currentTheme.secondaryBackgroundDark : themeManager.currentTheme.secondaryBackgroundLight)
-                    .shadow(color: themeManager.currentTheme.effectiveShadow, radius: 6, x: 0, y: 2)
-            )
-        }
-        .buttonStyle(PlainButtonStyle())
-        .padding(.top, 12)
-        .opacity(animateContent ? 1 : 0)
-        .offset(y: animateContent ? 0 : 10)
-        .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.15), value: animateContent)
-    }
-
     private func dayScheduleSection(plan: TravelPlan) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             // セクションヘッダー
@@ -2908,21 +2867,6 @@ struct TravelPlanDetailView: View {
     /// 起きる順に並べる。時間帯が違う予定が混ざっていても、実際の順になる
     private func sortedScheduleItems(_ items: [ScheduleItem]) -> [ScheduleItem] {
         items.sorted(by: ScheduleItem.chronologically)
-    }
-
-    private func formatBudgetAmount(plan: TravelPlan) -> String {
-        plan.money(plan.totalPlannedCost)
-    }
-
-    private func formatTotalCost(plan: TravelPlan) -> String {
-        let total = plan.totalPlannedCost
-        return total == 0 ? String(localized: "まだ金額が登録されていません") : String(localized: "合計: \(plan.money(total))")
-    }
-
-    private func formatDateWithWeekday(_ date: Date) -> String {
-        let formatter = DateFormatter.japanese
-        formatter.dateFormat = AppLanguage.dateFormat("yyyy年MM月dd日(E)", template: "yMMMdE")
-        return formatter.string(from: date)
     }
 
     private func dateRangeString(plan: TravelPlan) -> String {

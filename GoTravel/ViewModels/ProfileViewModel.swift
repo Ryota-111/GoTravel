@@ -39,15 +39,4 @@ final class ProfileViewModel: ObservableObject {
         avatarImage = nil
         UserDefaults.standard.removeObject(forKey: avatarFileNameKey)
     }
-    
-    func signOut(completion: @escaping (Result<Void, Error>) -> Void) {
-        // Sign out is now handled by AuthViewModel
-        completion(.success(()))
-    }
-
-    func deleteAccount(completion: @escaping (Result<Void, Error>) -> Void) {
-        // Account deletion for Apple Sign In requires revoking token through Apple's API
-        // For now, just clear local data
-        completion(.success(()))
-    }
 }

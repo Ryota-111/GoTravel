@@ -850,8 +850,6 @@ struct ReservationEditorView: View {
         .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
     }
 
-    private var isFlight: Bool { reservation.kind == .flight }
-
     // MARK: - どこの時計で入れるか
 
     /// 海外の旅行でだけ、現地時間・日本時間の切り替えを出す

@@ -657,23 +657,6 @@ struct CalendarView: View {
     }
 
     // MARK: - Computed Properties
-    private var selectedDatePlans: [Plan] {
-        visiblePlans.filter { plan in
-            isDateInPlanRange(date: selectedDate, plan: plan)
-        }.sorted { plan1, plan2 in
-            // 時系列順にソート (0時→24時)
-            let time1 = plan1.time ?? calendar.startOfDay(for: plan1.startDate)
-            let time2 = plan2.time ?? calendar.startOfDay(for: plan2.startDate)
-
-            let components1 = calendar.dateComponents([.hour, .minute], from: time1)
-            let components2 = calendar.dateComponents([.hour, .minute], from: time2)
-
-            let minutes1 = (components1.hour ?? 0) * 60 + (components1.minute ?? 0)
-            let minutes2 = (components2.hour ?? 0) * 60 + (components2.minute ?? 0)
-
-            return minutes1 < minutes2
-        }
-    }
 
     private var dailyTimeline: [CalendarTimelineItem] {
         timelineItems(on: selectedDate)
@@ -1412,18 +1395,6 @@ struct CalendarView: View {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             selectedDate = date
         }
-    }
-
-    private func hasEventsOn(date: Date) -> Bool {
-        let hasPlans = visiblePlans.contains { plan in
-            isDateInPlanRange(date: date, plan: plan)
-        }
-
-        let hasTravelPlans = visibleTravelPlans.contains { travelPlan in
-            isDateInTravelPlanRange(date: date, travelPlan: travelPlan)
-        }
-
-        return hasPlans || hasTravelPlans
     }
 
     // 指定日が旅行プランの範囲内かチェック
