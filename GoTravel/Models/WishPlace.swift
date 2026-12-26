@@ -82,10 +82,7 @@ struct WishPlace: Identifiable, Codable, Equatable {
     // MARK: 保存
 
     static func decode(_ json: String?) -> [WishPlace] {
-        guard let data = json?.data(using: .utf8) else { return [] }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([WishPlace].self, from: data)) ?? []
+        PreservingJSON.decode(WishPlace.self, from: json)
     }
 
     /// 1つも無ければ nil（保存する欄を空のままにする）

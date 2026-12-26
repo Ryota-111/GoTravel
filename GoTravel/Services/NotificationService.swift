@@ -13,15 +13,6 @@ class NotificationService {
         return cal
     }
 
-    // MARK: - Authorization
-    func requestAuthorization(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            DispatchQueue.main.async {
-                completion(granted)
-            }
-        }
-    }
-
     // MARK: - Travel Plan Notifications
     func scheduleTravelPlanNotifications(for plan: TravelPlan) {
         // 空データモードで作ったデモ予定の通知を実機に残さない。
@@ -88,17 +79,25 @@ class NotificationService {
         }
     }
 
-    /// 旅行のお知らせの中身を増やしたとき（3.8 で旅のダイジェストを足した）に、まだ終わっていない旅行のお知らせを1回だけ入れ直す。
+    /// 旅行のお知らせの中身を増やしたとき（3.8 で旅のダイジェストを足した）や、入れ直しの漏れを直したとき
+    /// （4.4.1。参加した旅行に入っておらず、同行者が変えた日付にも合っていなかった）に、まだ終わっていない旅行のお知らせを1回だけ入れ直す。
     /// お知らせは保存したときにしか入らないので、入れ直さないと、前からある旅行には新しいお知らせが届かない
     func rescheduleTravelPlansIfNeeded(_ plans: [TravelPlan]) {
         let key = "TravelPlanNotificationsVersion"
-        let version = 2
+        let version = 3
         guard !plans.isEmpty, UserDefaults.standard.integer(forKey: key) < version else { return }
         UserDefaults.standard.set(version, forKey: key)
         let yesterday = Date().addingTimeInterval(-60 * 60 * 24)
         for plan in plans where plan.endDate >= yesterday {
             scheduleTravelPlanNotifications(for: plan)
         }
+    }
+
+    /// 許可されたときに、それまでに作った旅行・予定・やることの通知を入れる（4.4.1）
+    func scheduleAll(travelPlans: [TravelPlan], plans: [Plan], tasks: [TaskItem]) {
+        travelPlans.forEach(scheduleTravelPlanNotifications)
+        plans.forEach(schedulePlanNotifications)
+        tasks.filter { !$0.isCompleted }.forEach(scheduleTaskNotifications)
     }
 
     func cancelTravelPlanNotifications(for planId: String) {
@@ -196,6 +195,29 @@ class NotificationService {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
 
+    // MARK: - 行きたいイベント（4.5）
+
+    /// いま入れておくべきお知らせの id。前のお知らせを片付けるときに、最新のものを消さないために見る
+    private var eventNoticeIds: Set<String> = []
+
+    /// 行きたいイベントのお知らせを、いまの一覧に合わせて入れ直す。消した・予定にしたイベントの分は取り消す
+    func syncEventNotifications(_ events: [EventWish]) {
+        guard !CoreDataManager.isEmptyDataMode else { return }
+        let notices = events.flatMap { $0.notices(calendar: calendar) }
+        eventNoticeIds = Set(notices.map(\.id))
+        for notice in notices {
+            var components = calendar.dateComponents(in: TimeZone.current, from: notice.date)
+            components.second = 0
+            scheduleNotification(id: notice.id, title: notice.title, body: notice.body, dateComponents: components)
+        }
+        Task { @MainActor in
+            let center = UNUserNotificationCenter.current()
+            let pending = await center.pendingNotificationRequests().map(\.identifier)
+            let stale = pending.filter { $0.hasPrefix(EventWish.noticePrefix) && !eventNoticeIds.contains($0) }
+            if !stale.isEmpty { center.removePendingNotificationRequests(withIdentifiers: stale) }
+        }
+    }
+
     // MARK: - Helper Methods
     private func scheduleNotification(id: String, title: String, body: String, dateComponents: DateComponents) {
         let content = UNMutableNotificationContent()
@@ -218,13 +240,7 @@ class NotificationService {
         UNUserNotificationCenter.current().add(request) { error in
             // Silent fail
         }
-    }
-
-    func checkAuthorizationStatus(completion: @escaping (UNAuthorizationStatus) -> Void) {
-        UNUserNotificationCenter.current().getNotificationSettings { settings in
-            DispatchQueue.main.async {
-                completion(settings.authorizationStatus)
-            }
-        }
+        // まだ許可を聞いていなければ、ここで聞く（4.4.1）。許可されたら MainTabView が全部入れ直す
+        Task { @MainActor in NotificationPermissionPrompt.shared.askIfNeeded() }
     }
 }

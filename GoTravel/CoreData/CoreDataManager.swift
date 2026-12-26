@@ -235,8 +235,25 @@ class CoreDataManager: ObservableObject {
             #if DEBUG
             print("[CoreDataManager] 保存に失敗: \(error)")
             #endif
+            reportSaveFailure(error)
             return false
         }
+    }
+
+    /// 保存できなかったことを画面で知らせる（4.4.1、`SaveFailureNotifier`）。
+    /// 端末のロックで書けなかっただけのときは知らせない。アプリに戻ったときに保存し直す（`retryPendingSave`）
+    func reportSaveFailure(_ error: Error) {
+        let failure = StoreLoadFailure(error as NSError, availableCapacity: Self.availableCapacity())
+        DispatchQueue.main.async {
+            guard !failure.isDeviceLocked, Self.isProtectedDataAvailable() else { return }
+            SaveFailureNotifier.shared.report(failure)
+        }
+    }
+
+    /// 前に保存できなかった分が残っていれば、保存し直す。アプリが前に出たときに呼ぶ
+    func retryPendingSave() {
+        guard isStoreLoaded, viewContext.hasChanges else { return }
+        saveContext()
     }
 
     /// バックグラウンドコンテキストで処理を実行
@@ -245,25 +262,6 @@ class CoreDataManager: ObservableObject {
     }
 
     // MARK: - Batch Operations
-
-    /// すべてのデータを削除（開発・デバッグ用）
-    func deleteAllData() {
-        let entities = persistentContainer.managedObjectModel.entities
-
-        for entity in entities {
-            guard let entityName = entity.name else { continue }
-
-            let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entityName)
-            let batchDeleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
-
-            do {
-                try viewContext.execute(batchDeleteRequest)
-            } catch {
-            }
-        }
-
-        saveContext()
-    }
 
     /// 指定ユーザーの全データを削除（アカウント削除用）
     /// NSBatchDeleteRequestはCloudKitへ同期されないため、オブジェクト単位で削除する
@@ -276,6 +274,7 @@ class CoreDataManager: ObservableObject {
             ("VisitedPlaceEntity", byUser),
             ("TravelPlanEntity", NSPredicate(format: "userId == %@ OR ownerId == %@", userId, userId)),
             ("PackingPresetEntity", byUser),
+            ("EventWishEntity", byUser),
             ("TaskEntity", byUser),
             ("PhotoAssetEntity", byUser)
         ]
@@ -299,33 +298,6 @@ class CoreDataManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "PackingPresetsSeeded_v1")
     }
 
-    // MARK: - CloudKit Status
-
-    /// CloudKitアカウントの状態を確認
-    func checkCloudKitStatus() async -> Bool {
-        let container = CKContainer(identifier: "iCloud.com.gmail.taismryotasis.Travory")
-
-        do {
-            let status = try await container.accountStatus()
-
-            switch status {
-            case .available:
-                return true
-            case .noAccount:
-                return false
-            case .restricted:
-                return false
-            case .couldNotDetermine:
-                return false
-            case .temporarilyUnavailable:
-                return false
-            @unknown default:
-                return false
-            }
-        } catch {
-            return false
-        }
-    }
 }
 
 // MARK: - Notification Names

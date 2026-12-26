@@ -229,6 +229,34 @@ struct DigestClipEditTests {
         #expect(abs(edit.focusY - (1 - canvas.height / 2 / size.height)) < 0.0001)
     }
 
+    @Test("全体を入れると、写真が端まで画面に入り、真ん中に置かれる。それより小さくはならない")
+    func fitsWhole() {
+        let edit = DigestClipEdit(focusX: 0.2, zoom: 2).fittingWhole(of: photo, in: canvas)
+        let size = DigestClipEdit.filledSize(of: photo, in: canvas, zoom: edit.zoom)
+        #expect(abs(size.width - 1080) < 0.001 && size.height < 1920)
+        let origin = DigestClipEdit.origin(of: photo, in: canvas, zoom: edit.zoom, focus: CGPoint(x: 0.5, y: 0.5))
+        #expect(abs(origin.x) < 0.001 && abs(origin.y - (1920 - size.height) / 2) < 0.001)
+        #expect(edit.showsWhole(of: photo, in: canvas))
+        // 縮めたものは「変えていない」とみなさない（みなすと、決めても元に戻ってしまう）
+        #expect(!edit.isUncropped && !edit.isDefault)
+        #expect(DigestClipEdit(zoom: 0.01).clamped(source: photo, canvas: canvas).zoom == edit.zoom)
+        // 余っている向きには動かせず、はみ出している向きには動かせる
+        let partly = DigestClipEdit(focusX: 0, focusY: 0, zoom: 0.7).clamped(source: photo, canvas: canvas)
+        #expect(partly.focusY == 0.5 && partly.focusX < 0.5)
+        // 画面と同じ形の写真では、いっぱいに広げた状態がそのまま全体
+        #expect(DigestClipEdit.minZoom(of: canvas, in: canvas) == 1)
+    }
+
+    @Test("縮めたコマは、少しずつ寄せる動きをかけない。ふつうのコマは今までどおり")
+    func motionKeepsWhole() {
+        let whole = DigestClipEdit().fittingWhole(of: photo, in: canvas)
+        #expect(whole.drawnZoom(motion: 1.06, source: photo, canvas: canvas) == whole.zoom)
+        #expect(DigestClipEdit().drawnZoom(motion: 1.06, source: photo, canvas: canvas) == 1.06)
+        // 縦長の動画で全体を入れたあと正方形に変えても、全体より小さくならない
+        let square = CGSize(width: 1080, height: 1080)
+        #expect(whole.drawnZoom(motion: 1, source: photo, canvas: square) == DigestClipEdit.minZoom(of: photo, in: square))
+    }
+
     @Test("動画は決めていなければ真ん中、決めたらそこから。後ろにはみ出さず、短い動画は全部使う")
     func videoRange() {
         #expect(DigestClipEdit().videoRange(duration: 10, length: 2) == (4, 2))

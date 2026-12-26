@@ -85,14 +85,14 @@ struct ScheduleItemPickerView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(textColor)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
                 if let location = item.location, !location.isEmpty {
                     Text(location)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
                 }

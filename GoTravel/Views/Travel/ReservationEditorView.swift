@@ -66,6 +66,15 @@ struct ReservationEditorView: View {
     @State private var costInput = CostInput()
     /// 費用のメモ（4.0）
     @State private var costNote = ""
+    /// 払った人と割り勘する人（4.5）。別々に予約したときに「割り勘しない」を選べるように
+    @State private var payer: String?
+    /// 割り勘する人。空なら全員
+    @State private var sharers: Set<String> = []
+    /// 人ごとに決めた金額（費用の画面で決めたもの。ここでは変えずに残す）
+    @State private var splitAmounts: [String: Double]?
+    /// 開いたときの払った人と割り勘する人。変えていなければ保存で書き換えない（前からある旅行の精算を変えないように）
+    @State private var loadedPayer: String?
+    @State private var loadedSharers: Set<String> = []
 
     private var plan: TravelPlan? {
         viewModel.travelPlans.first(where: { $0.id == planId })
@@ -221,11 +230,11 @@ struct ReservationEditorView: View {
     private func importNotesBanner(_ notes: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("メールから読み取りました。内容を確かめてから保存してください", systemImage: "envelope.open")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(textColor)
             if !pendingImports.isEmpty {
                 Text("このメールには、あと\(pendingImports.count)件の予約があります。保存すると次の予約を開きます。")
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(12, weight: .semibold)
                     .foregroundColor(textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -283,6 +292,12 @@ struct ReservationEditorView: View {
         costInput = CostInput(cost: reservation.cost, foreign: reservation.foreignCost,
                               base: plan?.currencyCode ?? CurrencyCatalog.yen)
         costNote = reservation.costNote ?? ""
+        let payment = plan?.payment(ofReservation: reservation)
+        payer = payment?.paidBy
+        sharers = Set(payment?.splitWith ?? [])
+        splitAmounts = payment?.splitAmounts
+        loadedPayer = payer
+        loadedSharers = sharers
     }
 
     /// 予約確認メールから入れる。種類を選んでから押すと、その種類として読む
@@ -296,7 +311,7 @@ struct ReservationEditorView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hasChosenKind ? String(localized: "\(reservation.kind.label)の予約メール・画像から取り込む") : String(localized: "予約メール・画像から取り込む"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("確認メールやスクリーンショットから、読み取れた予約番号・日時・金額を入れます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -336,7 +351,7 @@ struct ReservationEditorView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text("確認メールやスクショから、予約の入力を手伝います")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                             .foregroundColor(textColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -344,7 +359,7 @@ struct ReservationEditorView: View {
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                     Text("Travory Pro")
-                        .font(.system(size: 10, weight: .bold))
+                        .scaledFont(10, weight: .bold)
                         .foregroundColor(accent)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -405,7 +420,7 @@ struct ReservationEditorView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("日程から取り込む")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                     Text("タイムスケジュールに書いた予定から選べます")
                         .font(.caption2)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
@@ -468,7 +483,7 @@ struct ReservationEditorView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $addsToItinerary) {
                     Text("行程にも追加する")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(textColor)
                 }
                 .tint(accent)
@@ -486,7 +501,7 @@ struct ReservationEditorView: View {
                      ? String(localized: "タイムスケジュールに、\(itineraryPreviewText)が並びます。")
                        + String(localized: "行程の名前や場所・メモは日程タブで書き換えられ、予約を直しても残ります。予約を消すと、この予定も一緒に消えます。")
                      : String(localized: "オンにすると、\(dayNumber)日目のタイムスケジュールにも並びます。"))
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -507,7 +522,7 @@ struct ReservationEditorView: View {
             Image(systemName: icon)
                 .font(.system(size: 13))
             Text(text)
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -835,8 +850,6 @@ struct ReservationEditorView: View {
         .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
     }
 
-    private var isFlight: Bool { reservation.kind == .flight }
-
     // MARK: - どこの時計で入れるか
 
     /// 海外の旅行でだけ、現地時間・日本時間の切り替えを出す
@@ -1020,7 +1033,7 @@ struct ReservationEditorView: View {
                 get: { reservation.confirmationNumber ?? "" },
                 set: { reservation.confirmationNumber = $0 }
             ))
-            .font(.system(size: 17, design: .monospaced))
+            .scaledFont(17, design: .monospaced)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.characters)
             .foregroundColor(textColor)
@@ -1066,9 +1079,51 @@ struct ReservationEditorView: View {
     }
 
 
+    // MARK: - 払った人と割り勘（4.5）
+
+    private var splitMembers: [String] {
+        plan.map { TripSplitLedger.members(of: $0, myUserId: authVM.userId) } ?? []
+    }
+
+    private func memberName(_ id: String) -> String {
+        plan?.splitMemberName(id, names: viewModel.memberNames(for: planId), myUserId: authVM.userId) ?? ""
+    }
+
+    /// 誰が払った？・誰の分？（費用の画面と同じ部品）。一緒に行く人がいるときだけ出す
+    @ViewBuilder
+    private var paymentField: some View {
+        if splitMembers.count >= 2 {
+            let total = costInput.result.cost
+            CostPaymentPicker(
+                payer: $payer,
+                sharers: Binding(get: { sharers },
+                                 set: { sharers = $0; splitAmounts = nil }),
+                members: splitMembers,
+                name: memberName,
+                // 前からある旅行（4.4 までの計算）には「まだ払っていない」が無い
+                allowsUnpaid: plan?.split.settlesPaidOnly == true,
+                shareText: { member in
+                    guard let total, total > 0, let plan else { return nil }
+                    let shares = TripSplitLedger.shares(of: total, splitWith: sharers.isEmpty ? nil : Array(sharers),
+                                                        splitAmounts: splitAmounts, members: splitMembers)
+                    return shares[member].map {
+                        TravelPlanTextExporter.currency(CurrencyCatalog.round($0, code: plan.currencyCode), code: plan.currencyCode)
+                    }
+                },
+                ink: textColor,
+                faint: themeManager.currentTheme.secondaryText,
+                tint: accent,
+                fill: cardFill
+            )
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
+        }
+    }
+
     private var optionalFields: some View {
         VStack(spacing: 16) {
             costField
+            paymentField
 
             // 何行でも書ける。行程にも追加すると、予定のメモにもそのまま入る
             VStack(alignment: .leading, spacing: 8) {
@@ -1174,6 +1229,12 @@ struct ReservationEditorView: View {
         // 行程との連動。オンなら行程の予定を予約に合わせる（日程タブで入れた場所やメモは残す）、
         // オフなら消す
         plan.syncScheduleItems(for: edited, previous: previous, isOn: addsToItinerary)
+        // 払った人と割り勘は、予約と行程の予定の両方にそろえる（4.5）
+        if splitMembers.count >= 2, payer != loadedPayer || sharers != loadedSharers {
+            plan.setPayment(ofReservation: edited.id, paidBy: payer,
+                            splitWith: SharedMembers.normalizedParticipants(sharers, members: splitMembers),
+                            splitAmounts: splitAmounts)
+        }
 
         viewModel.update(plan, userId: userId)
 
@@ -1203,7 +1264,7 @@ private struct ReservationKindButton: View {
                 Image(systemName: kind.icon)
                     .font(.system(size: 16))
                 Text(kind.label)
-                    .font(.system(size: 10))
+                    .scaledFont(10)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

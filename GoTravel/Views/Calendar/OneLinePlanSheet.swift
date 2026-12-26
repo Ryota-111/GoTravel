@@ -63,7 +63,7 @@ struct OneLinePlanSheet: View {
             .accessibilityLabel("閉じる")
             Spacer()
             Text("1行で予定を入れる")
-                .font(.system(size: 16, weight: .bold))
+                .scaledFont(16, weight: .bold)
                 .foregroundColor(textColor)
             Spacer()
             Button(action: save) {
@@ -82,7 +82,7 @@ struct OneLinePlanSheet: View {
     private var field: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("", text: $text, prompt: Text("明日15時 歯医者").foregroundColor(textColor.opacity(0.25)))
-                .font(.system(size: 22, weight: .bold))
+                .scaledFont(22, weight: .bold)
                 .foregroundColor(textColor)
                 .tint(filledColor)
                 .focused($isFocused)
@@ -99,7 +99,7 @@ struct OneLinePlanSheet: View {
     private var examples: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("日付・時刻・繰り返しを、そのまま文の中に書けます。")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(textColor.opacity(0.55))
             ForEach([String(localized: "明日15時 歯医者"), String(localized: "金曜 19時〜21時 飲み会"),
                      String(localized: "毎週月曜 朝7時 ジョギング")], id: \.self) { example in
@@ -110,7 +110,7 @@ struct OneLinePlanSheet: View {
                         Image(systemName: "text.cursor")
                             .font(.system(size: 11, weight: .bold))
                         Text(example)
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                     }
                     .foregroundColor(textColor.opacity(0.7))
                     .padding(.horizontal, 12)
@@ -154,11 +154,11 @@ struct OneLinePlanSheet: View {
                 .foregroundColor(textColor.opacity(0.45))
                 .frame(width: 22)
             Text(title)
-                .font(.system(size: 15, weight: .medium))
+                .scaledFont(15, weight: .medium)
                 .foregroundColor(textColor)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 15, weight: .semibold))
+                .scaledFont(15, weight: .semibold)
                 .foregroundColor(isEmpty ? textColor.opacity(0.4) : filledColor)
                 .lineLimit(1)
         }

@@ -320,7 +320,7 @@ struct PlanDetailView: View {
 
                 if let planStatusText {
                     Text(planStatusText)
-                        .font(.system(size: 11, weight: .bold))
+                        .scaledFont(11, weight: .bold)
                         .foregroundColor(planColor)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -334,7 +334,7 @@ struct PlanDetailView: View {
                 .lineLimit(2)
 
             Text(outingHeaderDateText)
-                .font(.system(size: 13, weight: .medium))
+                .scaledFont(13, weight: .medium)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -378,7 +378,7 @@ struct PlanDetailView: View {
 
                         if let endTime = plan.endTime {
                             Text("〜 " + DateFormatter.japaneseTime.string(from: endTime))
-                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .scaledFont(17, weight: .bold, design: .rounded)
                                 .foregroundColor(planColor.opacity(0.75))
                                 .monospacedDigit()
                         }
@@ -386,7 +386,7 @@ struct PlanDetailView: View {
 
                     VStack(alignment: .leading, spacing: 5) {
                         Text(DateFormatter.japaneseDate.string(from: plan.startDate))
-                            .font(.system(size: 14, weight: .bold))
+                            .scaledFont(14, weight: .bold)
                             .foregroundColor(titleColor)
 
                         if let countdown = dailyCountdownText {
@@ -394,7 +394,7 @@ struct PlanDetailView: View {
                                 Image(systemName: "clock")
                                     .font(.system(size: 10, weight: .bold))
                                 Text(countdown)
-                                    .font(.system(size: 12, weight: .bold))
+                                    .scaledFont(12, weight: .bold)
                             }
                             .foregroundColor(planColor)
                             .padding(.horizontal, 9)
@@ -425,7 +425,7 @@ struct PlanDetailView: View {
             Image(systemName: planTypeIcon)
                 .font(.system(size: 10, weight: .bold))
             Text(planTypeText)
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
         }
         .foregroundColor(planColor)
         .padding(.horizontal, 10)
@@ -440,7 +440,7 @@ struct PlanDetailView: View {
         HStack(spacing: 6) {
             ForEach(planTags) { tag in
                 Text(tag.name)
-                    .font(.system(size: 12, weight: .semibold))
+                    .scaledFont(12, weight: .semibold)
                     .foregroundColor(tag.color)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
@@ -457,7 +457,7 @@ struct PlanDetailView: View {
                         Image(systemName: "plus")
                             .font(.system(size: 9, weight: .bold))
                         Text("タグ")
-                            .font(.system(size: 12, weight: .semibold))
+                            .scaledFont(12, weight: .semibold)
                     }
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .padding(.horizontal, 10)
@@ -492,7 +492,7 @@ struct PlanDetailView: View {
     // MARK: - 内容
     private func descriptionCard(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 15))
+            .scaledFont(15)
             .foregroundColor(titleColor.opacity(0.85))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
@@ -525,13 +525,13 @@ struct PlanDetailView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(place.name)
-                        .font(.system(size: 16, weight: .bold))
+                        .scaledFont(16, weight: .bold)
                         .foregroundColor(titleColor)
                         .lineLimit(1)
 
                     if let address = place.address, !address.isEmpty {
                         Text(address)
-                            .font(.system(size: 12))
+                            .scaledFont(12)
                             .foregroundColor(themeManager.currentTheme.secondaryText)
                             .lineLimit(1)
                     }
@@ -544,7 +544,7 @@ struct PlanDetailView: View {
                         Image(systemName: "location.fill")
                             .font(.system(size: 11, weight: .bold))
                         Text("経路")
-                            .font(.system(size: 13, weight: .bold))
+                            .scaledFont(13, weight: .bold)
                     }
                     .foregroundColor(planColor)
                     .padding(.horizontal, 12)
@@ -573,10 +573,10 @@ struct PlanDetailView: View {
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text("場所を追加")
-                            .font(.system(size: 15, weight: .bold))
+                            .scaledFont(15, weight: .bold)
                             .foregroundColor(titleColor)
                         Text("入れておくと、この画面から経路案内を開けます。")
-                            .font(.system(size: 12))
+                            .scaledFont(12)
                             .foregroundColor(themeManager.currentTheme.secondaryText)
                             .multilineTextAlignment(.leading)
                     }
@@ -650,14 +650,14 @@ struct PlanDetailView: View {
                     .foregroundColor(isEnabled ? planColor : themeManager.currentTheme.secondaryText.opacity(0.5))
 
                 Text(title)
-                    .font(.system(size: 12, weight: .bold))
+                    .scaledFont(12, weight: .bold)
                     .foregroundColor(isEnabled
                                      ? (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1)
                                      : themeManager.currentTheme.secondaryText.opacity(0.5))
 
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 10, weight: .semibold))
+                        .scaledFont(10, weight: .semibold)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
                 }
@@ -759,13 +759,13 @@ struct PlanDetailView: View {
                     .frame(width: 24)
 
                 Text(title)
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(15, weight: .bold)
                     .foregroundColor(titleColor)
 
                 Spacer(minLength: 0)
 
                 Text(value)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(isSet ? planColor : themeManager.currentTheme.secondaryText)
 
                 Image(systemName: "chevron.right")
@@ -1255,7 +1255,7 @@ struct PlanDetailView: View {
 
                 Button(action: { showImagePicker = true }) {
                     Text("変更")
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(14, weight: .semibold)
                         .foregroundColor(planColor)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -1288,7 +1288,7 @@ struct PlanDetailView: View {
                         Image(systemName: "plus")
                             .font(.system(size: 11, weight: .bold))
                         Text("写真を追加")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                     }
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .padding(.horizontal, 14)
@@ -1408,27 +1408,6 @@ struct PlanDetailView: View {
         return String(localized: "終了")
     }
 
-    private var isPlanFinished: Bool {
-        Calendar.current.startOfDay(for: Date()) > Calendar.current.startOfDay(for: plan.endDate)
-    }
-
-    @ViewBuilder
-    private var statusPill: some View {
-        if let planStatusText {
-            Text(planStatusText)
-                .font(.caption.weight(.bold))
-                // 終わった予定は色を抜く
-                .foregroundColor(isPlanFinished ? themeManager.currentTheme.secondaryText : planColor)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(
-                    Capsule().fill(isPlanFinished
-                                   ? themeManager.currentTheme.secondaryText.opacity(0.12)
-                                   : planColor.opacity(colorScheme == .dark ? 0.24 : 0.14))
-                )
-        }
-    }
-
     // MARK: - 今すぐ使う操作
     //
     // 旅行計画には無い行。当日その場で開いて押すものを、見出しのすぐ下に並べる。
@@ -1493,7 +1472,7 @@ struct PlanDetailView: View {
                 .monospacedDigit()
 
             Text("\(anniversaryOccurrence)回目 · \(DateFormatter.japaneseDate.string(from: plan.startDate))から")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(themeManager.currentTheme.secondaryText)
         }
         .frame(maxWidth: .infinity)
@@ -1625,7 +1604,7 @@ struct PlanDetailView: View {
                 // 何件あるかは、開かなくても分かるほうがいい
                 if !plan.scheduleItems.isEmpty {
                     Text("\(plan.scheduleItems.count)件")
-                        .font(.system(size: 12, weight: .bold))
+                        .scaledFont(12, weight: .bold)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -1755,7 +1734,7 @@ struct PlanDetailView: View {
             // 時刻は塗らず等幅で右に揃える。レールを読ませるため
             // 時間未定の予定は「未定」（3.5）
             Text(item.hasUndecidedTime ? ScheduleUndecided.label : formatTime(item.time))
-                .font(.system(size: 13, weight: .bold))
+                .scaledFont(13, weight: .bold)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -2083,7 +2062,7 @@ struct PlanDetailView: View {
                         .foregroundColor(typeColor)
 
                     Text(schedulePlan.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
                         .lineLimit(1)
 
@@ -2099,7 +2078,7 @@ struct PlanDetailView: View {
                 HStack(spacing: 6) {
                     if let tag = tags.first {
                         Text(tag.name)
-                            .font(.system(size: 10, weight: .bold))
+                            .scaledFont(10, weight: .bold)
                             .lineLimit(1)
                             .foregroundColor(tag.color)
                             .padding(.horizontal, 6)
@@ -2111,7 +2090,7 @@ struct PlanDetailView: View {
                     }
 
                     Text(sidebarDateText(for: schedulePlan))
-                        .font(.system(size: 11))
+                        .scaledFont(11)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
 
@@ -2252,7 +2231,9 @@ struct PlanDetailView: View {
         updatedPlan.tagIDs = editedTagIDs
         updatedPlan.categoryId = editedCategoryId
         // 記念日は毎年で固定。種別を変えたときに古い設定が残らないようにする
-        updatedPlan.recurrence = editedPlanType == .anniversary ? .yearly : editedRecurrence
+        // 同じ繰り返しのままなら元の値を使う（2/29 の記念日など、覚えている本当の日を落とさないため）
+        let recurrence = editedPlanType == .anniversary ? .yearly : editedRecurrence
+        updatedPlan.recurrence = recurrence == plan.recurrence ? plan.recurrence : recurrence
 
         // 日常と記念日は1日で完結する。終了日の欄はおでかけにしか出ないので、
         // ここで揃えないと日付を変えたときに古い終了日が残り、

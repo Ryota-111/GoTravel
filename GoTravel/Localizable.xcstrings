@@ -1,6 +1,1622 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "%@ の空き容量が足りません。いま入れた内容は、アプリを閉じると消えることがあります。設定の「一般」→「%@ストレージ」で空きを作ってから、もう一度保存してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ is low on storage. What you just entered may be lost when you close the app. Free up space in Settings → General → %2$@ Storage, then save again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 저장 공간이 부족해요. 방금 입력한 내용은 앱을 닫으면 사라질 수 있어요. 설정의 “일반” → “%2$@ 저장 공간”에서 공간을 확보한 뒤 다시 저장해 주세요."
+          }
+        }
+      }
+    },
+    "%@を上へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ up"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 위로"
+          }
+        }
+      }
+    },
+    "%@を下へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ down"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 아래로"
+          }
+        }
+      }
+    },
+    "1日だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루만"
+          }
+        }
+      }
+    },
+    "1週間前と前日に通知します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifies you a week before and the day before"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1주일 전과 전날에 알려 드려요"
+          }
+        }
+      }
+    },
+    "iPhone の「メディアと購入」を別のアカウントに切り替えると、買い切りの Pro が使えなくなっていたのを直しました。買ったアカウントのまま一度 Travory を開いておけば、切り替えたあともその iPhone で使えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a one-time purchase, Pro stopped working when you switched Media & Purchases to another account. That is fixed. Open Travory once with the account you bought it with, and Pro keeps working on that device after you switch."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기의 미디어 및 구입 항목을 다른 계정으로 바꾸면 한 번 구매로 산 Pro를 쓸 수 없던 문제를 고쳤어요. 구매한 계정으로 Travory를 한 번 열어 두면, 계정을 바꾼 뒤에도 그 기기에서 계속 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "iPhone の文字サイズを大きくしていると、予定の名前・場所・メモなども合わせて大きくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you use larger text on your device, plan names, places, notes and more now grow with it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기의 글자 크기를 크게 설정하면 일정 이름, 장소, 메모 등도 함께 커져요."
+          }
+        }
+      }
+    },
+    "「%@」は%@です。行くなら、予定にしておきましょう。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is on %2$@. If you are going, add it to your plans."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”은(는) %2$@이에요. 갈 거라면 일정으로 만들어 두세요."
+          }
+        }
+      }
+    },
+    "「%@」は%@までです。行く日を決めて、予定にしませんか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” runs until %2$@. Pick a day and add it to your plans?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”은(는) %2$@까지예요. 갈 날을 정해서 일정으로 만들어 볼까요?"
+          }
+        }
+      }
+    },
+    "「%@」は明日です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is tomorrow."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 내일이에요."
+          }
+        }
+      }
+    },
+    "「%@」は明日で終わります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ends tomorrow."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 내일 끝나요."
+          }
+        }
+      }
+    },
+    "「%@」を削除します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” will be deleted."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 삭제해요."
+          }
+        }
+      }
+    },
+    "あと%lld日で始まる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts in %lld days"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 뒤 시작"
+          }
+        }
+      }
+    },
+    "いっぱい" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꽉 채우기"
+          }
+        }
+      }
+    },
+    "いっぱいに広げる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꽉 채우기"
+          }
+        }
+      }
+    },
+    "いつまでやっているかを控えておき、行く日が決まったら予定にできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note how long it runs, then turn it into a plan once you pick a day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제까지 하는지 적어 두고, 갈 날이 정해지면 일정으로 만들 수 있어요"
+          }
+        }
+      }
+    },
+    "いつやっているか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it is on"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 하는지"
+          }
+        }
+      }
+    },
+    "いま入れた内容は、アプリを閉じると消えることがあります。少し待ってから、もう一度保存してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you just entered may be lost when you close the app. Wait a moment, then save again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 입력한 내용은 앱을 닫으면 사라질 수 있어요. 잠시 뒤 다시 저장해 주세요."
+          }
+        }
+      }
+    },
+    "このイベントを削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이벤트 삭제"
+          }
+        }
+      }
+    },
+    "このイベントを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this event?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이벤트를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "このページを消しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this page?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 페이지를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "このページを消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this page"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 페이지 삭제"
+          }
+        }
+      }
+    },
+    "この日のページを足す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a page for this day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이날의 페이지 추가"
+          }
+        }
+      }
+    },
+    "この版では読めない内容があります。Travory を最新のバージョンにしてから、もう一度お試しください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This contains items this version cannot read. Update Travory to the latest version and try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 읽을 수 없는 내용이 있어요. Travory를 최신 버전으로 업데이트한 뒤 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "すべて見る（%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all (%lld)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 보기(%lld)"
+          }
+        }
+      }
+    },
+    "そのほかの直し" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other fixes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 밖의 수정"
+          }
+        }
+      }
+    },
+    "はじめの並びに戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to default"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 순서로 되돌리기"
+          }
+        }
+      }
+    },
+    "ほかの人の変更と重なりました。もう一度お試しください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else saved changes at the same time. Please try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람의 변경과 겹쳤어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "もう一度保存する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save again"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 저장"
+          }
+        }
+      }
+    },
+    "イベントの名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름"
+          }
+        }
+      }
+    },
+    "カレンダーの右上の表示の切り替えから、「月曜はじまり」と「日曜はじまり」を選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the view menu at the top right of the calendar, you can start the week on Monday or Sunday."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 오른쪽 위의 보기 메뉴에서 월요일 시작과 일요일 시작을 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "コマの「編集」で「全体」を押すか、2本の指で縮めると、横向きの写真も切れずに全体が入ります。空いたところは黒になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a clip’s Edit screen, tap Fit all or pinch in to fit a landscape photo without cropping it. The empty space is filled with black."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장면의 편집에서 전체를 누르거나 두 손가락으로 줄이면 가로 사진도 잘리지 않고 전체가 들어가요. 빈 곳은 검은색이 돼요."
+          }
+        }
+      }
+    },
+    "ダイジェストで写真を丸ごと入れられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit whole photos in your trip digest"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이제스트에 사진 전체를 넣을 수 있어요"
+          }
+        }
+      }
+    },
+    "ページ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지"
+          }
+        }
+      }
+    },
+    "ホーム" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈"
+          }
+        }
+      }
+    },
+    "ホームに並ぶ旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。隠しても中身は消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show, hide or reorder Trips, Events to visit and Plans on Home. Hiding a section never deletes what is in it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에 나오는 여행 계획, 가고 싶은 이벤트, 일정 계획을 보이거나 숨기고 순서를 바꿀 수 있어요. 숨겨도 내용은 지워지지 않아요."
+          }
+        }
+      }
+    },
+    "ホームに出す欄と、その順番を選べます。隠しても、入れた内容は消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose which sections appear on Home and in what order. Hiding a section does not delete anything."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에 표시할 항목과 순서를 고를 수 있어요. 숨겨도 입력한 내용은 사라지지 않아요."
+          }
+        }
+      }
+    },
+    "ホームをカスタマイズ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize Home"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 맞춤 설정"
+          }
+        }
+      }
+    },
+    "ホームをカスタマイズできます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize your Home"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈을 원하는 대로 꾸밀 수 있어요"
+          }
+        }
+      }
+    },
+    "予定にしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정으로 만들었어요"
+          }
+        }
+      }
+    },
+    "予定にする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a plan"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정으로 만들기"
+          }
+        }
+      }
+    },
+    "予約番号を入れても、フライトの日付がずれません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a booking number no longer moves your flight"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 번호를 넣어도 항공편 날짜가 바뀌지 않아요"
+          }
+        }
+      }
+    },
+    "今日まで" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends today"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘까지"
+          }
+        }
+      }
+    },
+    "例：〇〇公園" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. City Park"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: ○○공원"
+          }
+        }
+      }
+    },
+    "例：クリスマスマーケット" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Christmas market"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 크리스마스 마켓"
+          }
+        }
+      }
+    },
+    "例：入場は17時まで・前売りあり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Last entry 5 PM, advance tickets available"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 입장은 17시까지, 예매 가능"
+          }
+        }
+      }
+    },
+    "保存できませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "全体" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "全体を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 넣기"
+          }
+        }
+      }
+    },
+    "共有した旅行で表紙の写真だけを変えると、変えた本人にしか新しい写真が出ていなかったのを直しました。同行者の画面でも、次に開いたときに新しい写真になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you changed only the cover photo of a shared trip, the new photo showed up just for you. That is fixed, and your companions see it the next time they open the trip."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 여행에서 표지 사진만 바꾸면 바꾼 본인에게만 새 사진이 보이던 문제를 고쳤어요. 동행자 화면에도 다음에 열 때 새 사진이 나와요."
+          }
+        }
+      }
+    },
+    "共有した旅行の変更が消えないようにしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to shared trips no longer get lost"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 여행의 변경 내용이 사라지지 않아요"
+          }
+        }
+      }
+    },
+    "割り勘と費用の画面を作り直しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs and splitting, redesigned"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용과 더치페이 화면을 새로 만들었어요"
+          }
+        }
+      }
+    },
+    "同行者が変えた旅行の名前や日付が、自分が別のところを直したときに前の内容へ戻ることがあったのを直しました。2人が同時に保存しても、両方の変更が残ります。圏外で消した共有の旅行も、つながったときにきちんと片付きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a travel companion changed the trip name or dates, your own edit elsewhere could bring back the old values. That is fixed, and when two people save at the same time, both changes are kept. Shared trips you delete while offline are now cleaned up once you are back online."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동행자가 바꾼 여행 이름이나 날짜가, 내가 다른 곳을 고쳤을 때 이전 내용으로 돌아가던 문제를 고쳤어요. 두 사람이 동시에 저장해도 양쪽 변경이 모두 남아요. 오프라인에서 지운 공유 여행도 다시 연결되면 제대로 정리돼요."
+          }
+        }
+      }
+    },
+    "同行者が旅行の日付を変えるとお知らせも新しい日付に合うようにし、31日の「毎月」の予定が短い月のあとにずれないようにしました。保存できなかったときは画面でお知らせします。写真が多いときの動きも軽くしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders now follow when a companion changes the trip dates, and monthly plans on the 31st no longer drift after a shorter month. Travory tells you if something could not be saved, and runs lighter with lots of photos."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동행자가 여행 날짜를 바꾸면 알림도 새 날짜에 맞춰지고, 31일의 매월 일정이 짧은 달 뒤에 밀리지 않아요. 저장하지 못했을 때는 화면으로 알려 드려요. 사진이 많을 때의 동작도 가볍게 했어요."
+          }
+        }
+      }
+    },
+    "地図から選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose on map"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도에서 선택"
+          }
+        }
+      }
+    },
+    "場所を外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove place"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소 빼기"
+          }
+        }
+      }
+    },
+    "始まる日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작일"
+          }
+        }
+      }
+    },
+    "押すと直せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to edit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누르면 고칠 수 있어요"
+          }
+        }
+      }
+    },
+    "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」で端まで入ります。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to choose what to show, and pinch to resize. “Fit all” shows the whole frame. Use the strip below to choose which part of the video to use. Change the direction with “Rotate”."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손가락으로 움직여 보여 줄 곳을 맞추고, 두 손가락으로 크기를 바꿀 수 있어요. ‘전체’를 누르면 끝까지 들어가요. 아래 띠에서 동영상의 어디부터 어디까지 쓸지 고를 수 있어요. 방향은 ‘회전’으로 바꿔요."
+          }
+        }
+      }
+    },
+    "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」を押すと端まで入り、余ったところは黒くなります。向きは「回転」で変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to choose what to show, and pinch to resize. “Fit all” shows the whole photo with black bars in the empty space. Change the direction with “Rotate”."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손가락으로 움직여 보여 줄 곳을 맞추고, 두 손가락으로 크기를 바꿀 수 있어요. ‘전체’를 누르면 끝까지 들어가고 남는 곳은 검은색이 돼요. 방향은 ‘회전’으로 바꿔요."
+          }
+        }
+      }
+    },
+    "文字サイズの設定に合わせて大きくなります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text follows your text size setting"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글자 크기 설정에 맞춰 커져요"
+          }
+        }
+      }
+    },
+    "旅行の1週間前と前日、予定の前などに通知します。予定ごとに、いつ知らせるかも選べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travory can notify you a week and a day before a trip, and before your plans. You can choose the timing for each plan."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일주일 전과 전날, 일정 전에 알림을 보내 드려요. 일정마다 언제 알릴지도 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "旅行の日程・費用・持ち物" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip schedules, costs and packing"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일정, 비용, 준비물"
+          }
+        }
+      }
+    },
+    "旅行の表紙の写真が同行者にも届きます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New trip cover photos reach your companions"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꾼 여행 표지 사진이 동행자에게도 보여요"
+          }
+        }
+      }
+    },
+    "旅行や予定の前に、お知らせしますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get reminders before trips and plans?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행이나 일정 전에 알려 드릴까요?"
+          }
+        }
+      }
+    },
+    "旅行日記の「ページ」から、1日に何ページでも足せます。1ページに入りきらない写真や項目も残せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Page in the travel diary, add as many pages as you like to a day, so photos and notes that do not fit on one page have a place too."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일기의 페이지에서 하루에 몇 페이지든 추가할 수 있어요. 한 페이지에 다 들어가지 않는 사진이나 항목도 남길 수 있어요."
+          }
+        }
+      }
+    },
+    "旅行日記のページを足せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add pages to your travel diary"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 일기에 페이지를 추가할 수 있어요"
+          }
+        }
+      }
+    },
+    "旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show, hide or reorder trips, events and plans."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 계획, 가고 싶은 이벤트, 일정 계획을 표시하거나 숨기고 순서를 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "日にちは決めていないけれど、行けたら行きたいもの" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Things you would like to go to, with no date set yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜는 정하지 않았지만 갈 수 있으면 가고 싶은 것"
+          }
+        }
+      }
+    },
+    "日にちは決めていないけれど行けたら行きたい展示やフェスを、いつまでやっているかと一緒に残せます。終わる日の1週間前と前日にお知らせし、行く日が決まったら、そのまま予定にできます。ホームの上の「ホームをカスタマイズ」から出せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save exhibitions, festivals and other events you might go to, along with how long they run. Travory reminds you a week before and the day before they end, and you can turn one into a plan once you pick a day. Turn it on from Customize Home at the top of Home."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜는 정하지 않았지만 갈 수 있으면 가고 싶은 전시나 축제를 언제까지 하는지와 함께 남길 수 있어요. 끝나는 날 1주일 전과 전날에 알려 드리고, 갈 날이 정해지면 바로 일정으로 만들 수 있어요. 홈 위쪽의 홈 맞춤 설정에서 켤 수 있어요."
+          }
+        }
+      }
+    },
+    "日曜はじまり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start on Sunday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일요일 시작"
+          }
+        }
+      }
+    },
+    "日程の移動に予約番号を入れると、予約の日付が入力した日になり、日程から消えることがあったのを直しました。旅行の日付をずらしたあとに直したときも消えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a booking number to a flight or other ride in the schedule could change its date to the day you typed it in and remove it from the schedule. That is fixed, also after you change the trip dates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 이동에 예약 번호를 넣으면 예약 날짜가 입력한 날로 바뀌고 일정에서 사라지던 문제를 고쳤어요. 여행 날짜를 옮긴 뒤에 수정해도 사라지지 않아요."
+          }
+        }
+      }
+    },
+    "普段の予定・おでかけ・記念日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday plans, outings and anniversaries"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 일정, 외출, 기념일"
+          }
+        }
+      }
+    },
+    "書いた一言も、自動で入れたものに戻ります。足したページは消えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notes will go back to the automatic ones, and pages you added will be removed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 한마디도 자동으로 넣은 내용으로 돌아가요. 추가한 페이지는 사라져요."
+          }
+        }
+      }
+    },
+    "書いた一言も消えます。写真は写真アプリに残ります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notes on this page will be deleted. Photos stay in the Photos app."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 한마디도 사라져요. 사진은 사진 앱에 남아요."
+          }
+        }
+      }
+    },
+    "月曜はじまり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start on Monday"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월요일 시작"
+          }
+        }
+      }
+    },
+    "期間は未定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates not set"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간 미정"
+          }
+        }
+      }
+    },
+    "期間：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간: %@"
+          }
+        }
+      }
+    },
+    "決まっていない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미정"
+          }
+        }
+      }
+    },
+    "知らせてもらう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on reminders"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 받기"
+          }
+        }
+      }
+    },
+    "終わった・予定にしたもの（%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended or planned (%lld)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝났거나 일정으로 만든 것(%lld)"
+          }
+        }
+      }
+    },
+    "終わりが近づいたら知らせる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me before it ends"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나기 전에 알림"
+          }
+        }
+      }
+    },
+    "終わる日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료일"
+          }
+        }
+      }
+    },
+    "終わる日の1週間前と前日に通知します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifies you a week before and the day before it ends"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나는 날 1주일 전과 전날에 알려 드려요"
+          }
+        }
+      }
+    },
+    "行きたいイベント" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트"
+          }
+        }
+      }
+    },
+    "行きたいイベント %lld件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld events"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 %lld개"
+          }
+        }
+      }
+    },
+    "行きたいイベントが1週間後です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit is a week away"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 1주일 뒤예요"
+          }
+        }
+      }
+    },
+    "行きたいイベントがあと1週間で終わります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit ends in a week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 1주일 뒤에 끝나요"
+          }
+        }
+      }
+    },
+    "行きたいイベントは明日です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit is tomorrow"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 내일이에요"
+          }
+        }
+      }
+    },
+    "行きたいイベントは明日までです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An event you want to visit ends tomorrow"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트가 내일까지예요"
+          }
+        }
+      }
+    },
+    "行きたいイベントを控えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a list of events you want to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트를 적어 둘 수 있어요"
+          }
+        }
+      }
+    },
+    "行きたいイベントを控える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save events you want to visit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 적어 두기"
+          }
+        }
+      }
+    },
+    "行きたいイベントを編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 편집"
+          }
+        }
+      }
+    },
+    "行きたいイベントを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an event"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가고 싶은 이벤트 추가"
+          }
+        }
+      }
+    },
+    "費用の画面を「支出」と「精算」に分けました。使った金額を日ごとに見られ、左の丸を押すと払った人をその場で選べます。精算は、新しい旅行では払ったものだけで計算し、誰が誰にいくら払うかを内訳までたどれます。前からある旅行の精算の額は変わりません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The costs screen now has two pages, Expenses and Settle Up. See what you spent day by day, and tap the circle on the left to choose who paid. New trips settle up only what has been paid, and you can trace who owes whom down to each cost. Amounts in your existing trips stay the same."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 화면을 지출과 정산으로 나눴어요. 쓴 금액을 날짜별로 볼 수 있고, 왼쪽 동그라미를 누르면 낸 사람을 바로 고를 수 있어요. 새 여행은 낸 것만으로 정산하고, 누가 누구에게 얼마를 내는지 내역까지 볼 수 있어요. 기존 여행의 정산 금액은 바뀌지 않아요."
+          }
+        }
+      }
+    },
+    "購入用アカウントを切り替えても Pro が使えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro stays when you switch your purchase account"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매용 계정을 바꿔도 Pro를 쓸 수 있어요"
+          }
+        }
+      }
+    },
+    "近づいたら知らせる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me beforehand"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다가오면 알림"
+          }
+        }
+      }
+    },
+    "週の始まり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First day of the week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주의 시작"
+          }
+        }
+      }
+    },
+    "週の始まりを選べます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the first day of the week"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주의 시작 요일을 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "開催中・あと%lld日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On now · %lld days left"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중 · %lld일 남음"
+          }
+        }
+      }
+    },
+    "開催日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개최일"
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -51,6 +1667,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@에 ‘%3$@’ 일정을 넣었어요."
+          }
+        }
+      }
+    },
+    "%@ のうち" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 중"
+          }
+        }
+      }
+    },
+    "%@が%@に払う" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pays %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) %2$@에게 내요"
+          }
+        }
+      }
+    },
+    "%@が払った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 냈어요"
+          }
+        }
+      }
+    },
+    "%@が払ったもの（%@の分を差し引く）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %1$@ for %2$@ (subtracted)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 낸 것 (%2$@ 몫을 빼요)"
+          }
+        }
+      }
+    },
+    "%@が払ったもの（%@の分）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by %1$@ for %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 낸 것 (%2$@ 몫)"
+          }
+        }
+      }
+    },
+    "%@で分ける・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split by %1$@ · %2$@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@이(가) 나눔・1인 %2$@"
           }
         }
       }
@@ -135,6 +1847,38 @@
         }
       }
     },
+    "%@をのぞく・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone except %1$@ · %2$@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 제외・1인 %2$@"
+          }
+        }
+      }
+    },
+    "%@（%@払い %@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (paid by %2$@, %3$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@이(가) 냄, %3$@)"
+          }
+        }
+      }
+    },
     "%@（振替）" : {
       "localizations" : {
         "en" : {
@@ -147,6 +1891,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (대체)"
+          }
+        }
+      }
+    },
+    "%lld人で分ける・1人 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split %lld ways · %@ each"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld명이 나눔・1인 %@"
+          }
+        }
+      }
+    },
+    "%lld件を選択中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 선택됨"
           }
         }
       }
@@ -1197,6 +2973,22 @@
         }
       }
     },
+    "いつ払う？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When is it paid?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 내요?"
+          }
+        }
+      }
+    },
     "お金" : {
       "localizations" : {
         "en" : {
@@ -1341,6 +3133,86 @@
         }
       }
     },
+    "まだ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직"
+          }
+        }
+      }
+    },
+    "まだ払っていない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Paid Yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 냈어요"
+          }
+        }
+      }
+    },
+    "まだ払っていない予定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned, not paid yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 낸 예정 금액"
+          }
+        }
+      }
+    },
+    "まだ払っていない予定（%@）は、精算に入りません。「支出」で「払った」を押すと入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned costs not paid yet (%@) aren't included in Settle Up. Tap “Paid” in Expenses to include them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 낸 예정 금액(%@)은 정산에 들어가지 않아요. ‘지출’에서 ‘냈어요’를 누르면 들어가요."
+          }
+        }
+      }
+    },
+    "まとめて変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한꺼번에 바꾸기"
+          }
+        }
+      }
+    },
     "みどりの日" : {
       "localizations" : {
         "en" : {
@@ -1433,6 +3305,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미국 공휴일"
+          }
+        }
+      }
+    },
+    "オンにすると、まだ払っていない予定は精算に入らず、「支出」で「払った」を押したものだけで計算します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, planned costs not paid yet are left out. Only items marked “Paid” in Expenses are settled."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 아직 안 낸 예정 금액은 정산에 넣지 않고, ‘지출’에서 ‘냈어요’를 누른 것만으로 계산해요."
           }
         }
       }
@@ -1992,6 +3880,22 @@
         }
       }
     },
+    "丸を押すと、払った人や割り勘を変えられます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a circle to change who paid or how it's split"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동그라미를 누르면 낸 사람이나 더치페이를 바꿀 수 있어요"
+          }
+        }
+      }
+    },
     "予定と予定の間の移動手段と、「移動」の乗り物に、ロープウェイを足しました。" : {
       "localizations" : {
         "en" : {
@@ -2200,6 +4104,22 @@
         }
       }
     },
+    "人ごとに金額を決める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set amount per person"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사람마다 금액 정하기"
+          }
+        }
+      }
+    },
     "体育の日" : {
       "localizations" : {
         "en" : {
@@ -2212,6 +4132,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "체육의 날"
+          }
+        }
+      }
+    },
+    "何に" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What for"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어디에"
           }
         }
       }
@@ -2392,6 +4328,22 @@
         }
       }
     },
+    "全員で割り勘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split with Everyone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 더치페이"
+          }
+        }
+      }
+    },
     "共有コードを送るだけで、一緒に行く人と同じ計画を見たり直したりできます。アプリが無い人も、ウェブのページで見られます。" : {
       "localizations" : {
         "en" : {
@@ -2404,6 +4356,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공유 코드만 보내면 함께 가는 사람과 같은 계획을 보고 고칠 수 있습니다. 앱이 없는 사람도 웹 페이지로 볼 수 있습니다."
+          }
+        }
+      }
+    },
+    "内訳" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakdown"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내역"
+          }
+        }
+      }
+    },
+    "内訳を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Breakdown"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내역 보기"
+          }
+        }
+      }
+    },
+    "出発前に払った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid before the trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발 전에 냈어요"
+          }
+        }
+      }
+    },
+    "出発前に払ったもの" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid Before the Trip"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출발 전에 낸 것"
           }
         }
       }
@@ -2504,6 +4520,22 @@
         }
       }
     },
+    "割り勘しない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Split"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더치페이 안 함"
+          }
+        }
+      }
+    },
     "労働者の日" : {
       "localizations" : {
         "en" : {
@@ -2584,6 +4616,22 @@
         }
       }
     },
+    "受け取った" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받았어요"
+          }
+        }
+      }
+    },
     "受け取った人は「計画」の「共有に参加」でコードを入れる" : {
       "localizations" : {
         "en" : {
@@ -2648,6 +4696,22 @@
         }
       }
     },
+    "同じ額ずつに戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split evenly again"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "똑같이 나누기로 되돌리기"
+          }
+        }
+      }
+    },
     "名前を入れてください" : {
       "localizations" : {
         "en" : {
@@ -2660,6 +4724,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이름을 넣어 주세요"
+          }
+        }
+      }
+    },
+    "名前を長押しすると、名前を変えたり外したりできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a name to rename or remove it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 길게 누르면 이름을 바꾸거나 뺄 수 있어요."
           }
         }
       }
@@ -2792,6 +4872,22 @@
         }
       }
     },
+    "左の丸を押して選ぶと、精算に入ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the circle on the left and choose who paid to include it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 동그라미를 눌러 고르면 정산에 들어가요."
+          }
+        }
+      }
+    },
     "左右にめくると、ほかの機能を見られます" : {
       "localizations" : {
         "en" : {
@@ -2804,6 +4900,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "좌우로 넘기면 다른 기능을 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "差し引き" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차감 합계"
           }
         }
       }
@@ -2916,6 +5028,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모리얼 데이"
+          }
+        }
+      }
+    },
+    "払ったものだけで精算する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settle only what's been paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 것만으로 정산하기"
+          }
+        }
+      }
+    },
+    "払ったものを入れると、ここに受け渡しが出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what you've paid and who owes whom will appear here."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 것을 넣으면 여기에 주고받을 금액이 나와요."
+          }
+        }
+      }
+    },
+    "払った人が決まっていない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer not set"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람 미정"
+          }
+        }
+      }
+    },
+    "払った人が決まっていない費用が %lld件あります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld costs have no payer yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람이 정해지지 않은 비용이 %lld건 있어요"
+          }
+        }
+      }
+    },
+    "払った人だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer only"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 사람만"
+          }
+        }
+      }
+    },
+    "払った合計" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Paid"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낸 금액 합계"
           }
         }
       }
@@ -3736,6 +5944,54 @@
         }
       }
     },
+    "済ませた精算" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already Settled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝낸 정산"
+          }
+        }
+      }
+    },
+    "済みにする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as Settled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정산 완료"
+          }
+        }
+      }
+    },
+    "渡した" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid back"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줬어요"
+          }
+        }
+      }
+    },
     "独立記念日" : {
       "localizations" : {
         "en" : {
@@ -3832,6 +6088,22 @@
         }
       }
     },
+    "空欄の人は、残りを同じ額ずつ分けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone left blank splits the rest evenly."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비워 둔 사람은 나머지를 똑같이 나눠요."
+          }
+        }
+      }
+    },
     "繰り返しが増えました" : {
       "localizations" : {
         "en" : {
@@ -3912,6 +6184,22 @@
         }
       }
     },
+    "表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기"
+          }
+        }
+      }
+    },
     "表示しない" : {
       "localizations" : {
         "en" : {
@@ -3988,6 +6276,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽은 내용을 확인하고 저장하기"
+          }
+        }
+      }
+    },
+    "誰が払った？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who paid?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 냈어요?"
+          }
+        }
+      }
+    },
+    "誰が誰に払うか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who Pays Whom"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 누구에게 낼까"
+          }
+        }
+      }
+    },
+    "誰の分？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For whom?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구 몫이에요?"
+          }
+        }
+      }
+    },
+    "負担" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부담"
           }
         }
       }
@@ -4120,6 +6472,22 @@
         }
       }
     },
+    "選ばなければ、まだ払っていない予定として、精算に入りません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no one is chosen, it stays a planned cost not paid yet and isn't included in Settle Up."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르지 않으면 아직 안 낸 예정 금액으로 보고 정산에 넣지 않아요."
+          }
+        }
+      }
+    },
     "都道府県を押して、そこで撮った写真を選ぶ" : {
       "localizations" : {
         "en" : {
@@ -4164,6 +6532,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금요일 저녁 7시~9시 회식"
+          }
+        }
+      }
+    },
+    "金額は、1人分を通貨のいちばん小さい単位で四捨五入しています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each person's share is rounded to the currency's smallest unit."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1인분 금액은 통화의 가장 작은 단위로 반올림해요."
+          }
+        }
+      }
+    },
+    "金額を決めて割り勘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split by set amounts"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액을 정해 더치페이"
           }
         }
       }

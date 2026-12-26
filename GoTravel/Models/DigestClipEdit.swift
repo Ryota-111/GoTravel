@@ -20,7 +20,8 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     /// 画面の真ん中に来る位置（写真の左上が 0、右下が 1）
     var focusX: Double = 0.5
     var focusY: Double = 0.5
-    /// 画面いっぱいに広げた大きさからの倍率（1〜`maxZoom`）
+    /// 画面いっぱいに広げた大きさからの倍率（`minZoom`〜`maxZoom`）。
+    /// 1 より小さくすると写真の端まで入り、余ったところは黒くなる（4.5。ご要望から）
     var zoom: Double = 1
     /// 動画を何秒目から使うか。nil なら真ん中（撮りはじめと撮り終わりはぶれやすい）
     var videoStart: Double?
@@ -42,7 +43,7 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
     static let videoLengthRange: ClosedRange<Double> = 0.5...10
 
     /// トリミングしていない
-    var isUncropped: Bool { zoom <= 1.0001 && abs(focusX - 0.5) < 0.0001 && abs(focusY - 0.5) < 0.0001 }
+    var isUncropped: Bool { abs(zoom - 1) < 0.0001 && abs(focusX - 0.5) < 0.0001 && abs(focusY - 0.5) < 0.0001 }
     /// 見え方（トリミングと動画の範囲）を変えていない。並べ替えは含めない
     var isUntrimmed: Bool { isUncropped && videoStart == nil && videoLength == nil && turns == 0 }
     /// 明るさ・コントラスト・あざやかさを変えていない
@@ -106,23 +107,54 @@ nonisolated struct DigestClipEdit: Codable, Equatable, Hashable {
         return CGSize(width: source.width * scale, height: source.height * scale)
     }
 
-    /// 写真の左上の位置（画面の左上から。上が 0 の向き）。画面に写真の外が見えないよう、端で止める
+    /// 写真の全体がちょうど画面に入る倍率（1 以下）。これより小さくはしない（4.5）
+    static func minZoom(of source: CGSize, in canvas: CGSize) -> Double {
+        guard source.width > 0, source.height > 0, canvas.width > 0, canvas.height > 0 else { return 1 }
+        let x = canvas.width / source.width, y = canvas.height / source.height
+        return min(x, y) / max(x, y)
+    }
+
+    /// 写真の全体が入っているか（縦横の比が画面と同じ写真では、いっぱいに広げた状態がそのまま全体）
+    func showsWhole(of source: CGSize, in canvas: CGSize) -> Bool {
+        zoom <= Self.minZoom(of: source, in: canvas) + 0.0001
+    }
+
+    /// 写真の全体を入れたもの
+    func fittingWhole(of source: CGSize, in canvas: CGSize) -> DigestClipEdit {
+        var edit = self
+        edit.zoom = Self.minZoom(of: source, in: canvas)
+        edit.focusX = 0.5
+        edit.focusY = 0.5
+        return edit
+    }
+
+    /// 動画に描くときの倍率。写真を少しずつ寄せる動き（motion）は、縮めたコマではかけない
+    /// （全体を入れたのに、寄るうちに端が切れてしまうため）。
+    /// 画面の形を変えたあとでも、全体より小さくはしない
+    func drawnZoom(motion: Double, source: CGSize, canvas: CGSize) -> Double {
+        zoom < 0.9999 ? max(zoom, Self.minZoom(of: source, in: canvas)) : zoom * motion
+    }
+
+    /// 写真の左上の位置（画面の左上から。上が 0 の向き）。写真のほうが大きい向きでは、画面に写真の外が
+    /// 見えないよう端で止める。写真のほうが小さい向きでは真ん中に置く
     static func origin(of source: CGSize, in canvas: CGSize, zoom: Double, focus: CGPoint) -> CGPoint {
         let size = filledSize(of: source, in: canvas, zoom: zoom)
         let x = canvas.width / 2 - focus.x * size.width
         let y = canvas.height / 2 - focus.y * size.height
-        return CGPoint(x: min(0, max(canvas.width - size.width, x)), y: min(0, max(canvas.height - size.height, y)))
+        func placed(_ value: CGFloat, _ room: CGFloat) -> CGFloat { room > 0 ? room / 2 : min(0, max(room, value)) }
+        return CGPoint(x: placed(x, canvas.width - size.width), y: placed(y, canvas.height - size.height))
     }
 
-    /// 画面に写真の外が見えない範囲に、真ん中の位置と倍率を収めたもの
+    /// 真ん中の位置と倍率を、動かせる範囲に収めたもの
     func clamped(source: CGSize, canvas: CGSize) -> DigestClipEdit {
         var edit = self
-        edit.zoom = min(max(zoom, 1), Self.maxZoom)
+        edit.zoom = min(max(zoom, Self.minZoom(of: source, in: canvas)), Self.maxZoom)
         let size = Self.filledSize(of: source, in: canvas, zoom: edit.zoom)
         guard size.width > 0, size.height > 0 else { return edit }
         let halfX = canvas.width / 2 / size.width, halfY = canvas.height / 2 / size.height
-        edit.focusX = min(max(focusX, halfX), 1 - halfX)
-        edit.focusY = min(max(focusY, halfY), 1 - halfY)
+        // 写真のほうが小さい向きには動かせない（真ん中のまま）
+        edit.focusX = halfX >= 0.5 ? 0.5 : min(max(focusX, halfX), 1 - halfX)
+        edit.focusY = halfY >= 0.5 ? 0.5 : min(max(focusY, halfY), 1 - halfY)
         return edit
     }
 

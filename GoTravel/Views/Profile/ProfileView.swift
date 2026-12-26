@@ -236,7 +236,7 @@ struct ProfileView: View {
                         // メールアドレスが無い人（Apple ID で共有しなかった人など）は、空の枠を出さない（3.8）
                         if let email = authVM.userEmail?.trimmingCharacters(in: .whitespacesAndNewlines), !email.isEmpty {
                             Text(email)
-                                .font(.system(size: 15, weight: .medium))
+                                .scaledFont(15, weight: .medium)
                                 .foregroundColor(themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 8)
@@ -385,23 +385,6 @@ struct ProfileView: View {
         .animation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.15), value: animateCards)
     }
 
-    // MARK: - CloudKit Test Card
-    private var cloudKitTestCard: some View {
-        NavigationLink(destination: CloudKitTestView()) {
-            GlassMenuCard(
-                icon: "icloud.fill",
-                title: String(localized: "CloudKit テスト"),
-                subtitle: String(localized: "iCloud接続確認、データ同期"),
-                gradientColors: [Color.purple, Color.pink]
-            )
-        }
-        .buttonStyle(CardButtonStyle())
-        .opacity(animateCards ? 1 : 0)
-        .scaleEffect(animateCards ? 1 : 0.8)
-        .offset(y: animateCards ? 0 : 30)
-        .animation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.45), value: animateCards)
-    }
-
 }
 
 // MARK: - Glass Menu Card
@@ -447,11 +430,11 @@ struct GlassMenuCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     // 半透明のカードの明るさから文字の色を決める（デフォルトカラーのダークモードでは黒）
                     Text(title)
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .scaledFont(18, weight: .bold, design: .rounded)
                         .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
 
                     Text(subtitle)
-                        .font(.system(size: 14, weight: .medium))
+                        .scaledFont(14, weight: .medium)
                         .foregroundColor(themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))
                         .lineLimit(1)
                 }
@@ -481,7 +464,7 @@ struct ProfileMenuGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
                     .foregroundColor(themeManager.currentTheme.secondaryTextOnScreen(for: colorScheme))
                     .padding(.leading, 6)
             }
@@ -529,7 +512,7 @@ struct ProfileMenuRow: View {
             // 文字の色は、行の地（半透明のカード）の明るさから決める。
             // デフォルトカラーのダークモードではカードが明るい灰色になるので、黒い文字になる
             Text(title)
-                .font(.system(size: 16, weight: .medium))
+                .scaledFont(16, weight: .medium)
                 .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
                 // 名前は1行に収め、狭いときは右の値のほうを省く（「書き出し・読み込み」が2行に折れていた。3.8）
                 .lineLimit(1)
@@ -537,7 +520,7 @@ struct ProfileMenuRow: View {
             Spacer(minLength: 8)
             if let value {
                 Text(value)
-                    .font(.system(size: 14))
+                    .scaledFont(14)
                     .foregroundColor(valueIsWarning
                                      ? ThemePreset.readableTint(.orange, on: cardSurface)
                                      : themeManager.currentTheme.secondaryTextOnCardBackground2(for: colorScheme))
@@ -1221,6 +1204,7 @@ struct HelpSupportView: View {
 struct AppSettingView: View {
     @ObservedObject var themeManager = ThemeManager.shared
     @AppStorage(TravelPlanDetailView.tabSwipeKey) private var switchesTabBySwipe = true
+    @State private var showsHomeLayout = false
     @Environment(\.colorScheme) var colorScheme
     @State private var animateCards = false
     /// 未購入のテーマが選ばれたとき、どれから開かれたかを覚えて購入画面を出す
@@ -1295,6 +1279,7 @@ struct AppSettingView: View {
                     .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1), value: animateCards)
 
                     operationSection
+                    homeLayoutSection
                         .padding(.horizontal)
                         .opacity(animateCards ? 1 : 0)
                         .offset(y: animateCards ? 0 : 20)
@@ -1393,6 +1378,36 @@ struct AppSettingView: View {
             endPoint: .bottomTrailing
         )
         .ignoresSafeArea()
+    }
+
+    // MARK: - ホーム（4.5）
+
+    private var homeLayoutSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("ホーム")
+                .font(.headline)
+                .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
+            Button { showsHomeLayout = true } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("ホームをカスタマイズ")
+                            .font(.subheadline.weight(.semibold))
+                        Text("旅行計画・行きたいイベント・予定計画を、出す・隠す・並べ替えられます。")
+                            .font(.caption)
+                            .opacity(0.75)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).opacity(0.5)
+                }
+                .foregroundColor(themeManager.currentTheme.textOnCardBackground2(for: colorScheme))
+                .padding()
+                .background(RoundedRectangle(cornerRadius: AppRadius.large).fill(themeManager.currentTheme.cardBackground2))
+                .overlay(RoundedRectangle(cornerRadius: AppRadius.large).stroke(themeManager.currentTheme.cardBorder, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+        .sheet(isPresented: $showsHomeLayout) { HomeLayoutView() }
     }
 
     // MARK: - 操作
@@ -1941,8 +1956,6 @@ struct TipRow: View {
         }
     }
 }
-
-
 
 /// Travory の連絡先と公式アカウント（2026-10 に開設）
 enum TravoryLinks {

@@ -97,7 +97,8 @@ final class TaskManager: NSObject, ObservableObject {
             }
             TaskEntity.create(from: task, userId: userId, context: context)
         }
-        CoreDataManager.shared.saveContext()
+        // 保存できなければ元データを残し、次の起動でやり直す（4.4.1）
+        guard CoreDataManager.shared.saveContext() else { return }
 
         UserDefaults.standard.set(true, forKey: migrationDoneKey)
         UserDefaults.standard.removeObject(forKey: legacyKey)

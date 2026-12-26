@@ -38,16 +38,6 @@ enum PlanReminder: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// 開始時刻を基準にするもの。時刻を持たない予定では選べない
-    var requiresTime: Bool {
-        switch self {
-        case .oneWeekBefore, .eveningBefore, .morningOfDay:
-            return false
-        case .oneHourBefore, .thirtyMinutesBefore, .tenMinutesBefore, .atStart:
-            return true
-        }
-    }
-
     // MARK: - 種別ごとの選択肢と既定値
 
     /// その予定で選べる通知。`allCases` の並び（早い順）を保つ

@@ -1160,20 +1160,6 @@ enum Prefecture: String, CaseIterable, Identifiable {
     var maskImage: UIImage? {
         UIImage(named: "prefecture_\(rawValue)")
     }
-
-    func generateMaskImage() -> UIImage? {
-        let size = mapSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-
-        return renderer.image { context in
-            let path = shapePath
-            let scaledPath = path.applying(CGAffineTransform(scaleX: size.width, y: size.height))
-
-            UIColor.white.setFill()
-            context.cgContext.addPath(scaledPath.cgPath)
-            context.cgContext.fillPath()
-        }
-    }
 }
 
 // MARK: - Prefecture Shape (No changes - kept as is)

@@ -92,6 +92,8 @@ struct MainTabView: View {
                 // 持ち物・お土産・やりたいことの「よく使う」候補。
                 // 旅行ごとではなくユーザーに紐づく
                 PackingPresetManager.shared.setup(userId: userId)
+                // 行きたいイベント（4.5）。ほかの端末で足した分のお知らせも、ここで入れる
+                EventWishStore.shared.setup(userId: userId)
 
                 // 写真の預け直し。
                 // `ProStore` は起動直後に所有状態を確かめるが、そのときまだ
@@ -147,6 +149,12 @@ struct MainTabView: View {
                 ReviewRequestManager.shared.checkDayAfterTrip(plans: travelPlanViewModel.travelPlans)
             }
         }
+        // 通知が許可されたら、それまでに作った分も入れる（4.4.1）
+        .onReceive(NotificationCenter.default.publisher(for: NotificationPermissionPrompt.granted)) { _ in
+            NotificationService.shared.scheduleAll(travelPlans: travelPlanViewModel.travelPlans,
+                                                   plans: plansViewModel.plans, tasks: TaskManager.shared.tasks)
+            EventWishStore.shared.rescheduleNotifications()
+        }
         // .ics を「Travory で開く」で受け取ったら、カレンダーのタブで確かめる
         .onChange(of: icsInbox.file?.id) { _, id in
             if id != nil { selectedTab = 1 }
@@ -161,6 +169,9 @@ struct MainTabView: View {
             // 前面に戻ったときも作り直す。旅行中のライブアクティビティは、アプリが前面にあるときしか
             // 新しく出せず、次の予定へ進めるのもアプリが動いているときだけなので
             updateWidgetSnapshot()
+
+            // 前に保存できなかった分（空き容量が無かったなど）があれば、保存し直す（4.4.1）
+            if phase == .active { CoreDataManager.shared.retryPendingSave() }
 
             // アプリに戻ってきたときに、同行者の編集を取り込む。
             // ホームの onAppear はバックグラウンドから戻っても呼ばれないため、

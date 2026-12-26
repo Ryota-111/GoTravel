@@ -50,6 +50,7 @@ enum DataExportService {
                 guard let id = entity.id, let name = entity.name, let kind = entity.kind else { return nil }
                 return .init(id: id, name: name, kind: kind, order: Int(entity.order), createdAt: entity.createdAt)
             }
+            export.events = ((try? EventWishEntity.fetchByUser(userId: userId, context: context)) ?? []).compactMap { $0.toEvent() }
             export.tasks = ((try? TaskEntity.fetchByUser(userId: userId, context: context)) ?? []).map { $0.toTaskItem() }
             export.albums = ((try? AlbumEntity.fetchByUser(userId: userId, context: context)) ?? []).map { $0.toAlbum() }
         }
@@ -286,6 +287,10 @@ enum DataExportService {
                 entity.userId = userId
             }
 
+            for event in export.events where (try? EventWishEntity.fetchById(id: event.id, context: context)) == nil {
+                EventWishEntity.create(from: event, userId: userId, context: context)
+            }
+
             for task in export.tasks where (try? TaskEntity.fetchById(id: task.id, context: context)) == nil {
                 TaskEntity.create(from: task, userId: userId, context: context)
             }
@@ -310,7 +315,11 @@ enum DataExportService {
             }
 
             if context.hasChanges {
-                try? context.save()
+                do {
+                    try context.save()
+                } catch {
+                    CoreDataManager.shared.reportSaveFailure(error)
+                }
             }
         }
 

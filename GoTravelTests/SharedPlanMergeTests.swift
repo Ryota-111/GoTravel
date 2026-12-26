@@ -51,6 +51,33 @@ struct SharedPlanMergeTests {
         #expect(decision.takenPlan != nil)
     }
 
+    @Test("ヘッダー写真だけを変えたときも送る（中身は同じでも、変えた写真を同行者に届ける）")
+    func pushesWhenOnlyCoverChanged() {
+        let local = makePlan(updatedAt: t(10))
+        let remote = makePlan(updatedAt: t(0))
+        let base = makePlan(updatedAt: t(0))
+
+        // 写真を変えていなければ、送るものは無い
+        guard case .doNothing = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me") else {
+            Issue.record("送るものが無いのに送ろうとした"); return
+        }
+        guard case .pushLocal(let sent) = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me",
+                                                                 hasUnsentCover: true) else {
+            Issue.record("変えた写真を送っていない"); return
+        }
+        #expect(sent.updatedAt == t(10))
+    }
+
+    @Test("前に送れなかったヘッダー写真は、更新時刻が同じでも次の同期で送る")
+    func pushesPendingCoverWithSameTimestamp() {
+        let plan = makePlan(updatedAt: t(0))
+        guard case .pushLocal(let sent) = SharedPlanMerge.decide(local: plan, remote: plan, base: plan, myUserId: "me",
+                                                                 hasUnsentCover: true) else {
+            Issue.record("変えた写真を送っていない"); return
+        }
+        #expect(sent.updatedAt > plan.updatedAt)
+    }
+
     @Test("相手のほうが新しければ取り込む")
     func takesRemoteWhenNewer() {
         let local = makePlan(updatedAt: t(0))
@@ -463,5 +490,102 @@ struct SharedPlanMergeTests {
         reordered.reorderMemos(displayedIds: ["m1", "mB", "mA"])
         #expect(reordered.isSharedContentEqual(to: ownerAfter))
         #expect(!reordered.isContentEqual(to: ownerAfter))
+    }
+
+    // MARK: - 1つしかない値（4.4.1）
+
+    @Test("「払ったものだけで精算する」は、変えた側にそろう（相手が別のところを直していても戻らない。4.5）")
+    func settlesPaidOnlyFollowsTheSideThatChanged() {
+        func plan(_ paidOnly: Bool?, title: String = "沖縄旅行", at time: Date) -> TravelPlan {
+            var plan = makePlan(title: title, updatedAt: time)
+            plan.split.budget = 1000
+            plan.split.settlesPaidOnly = paidOnly
+            return plan
+        }
+        let decision = SharedPlanMerge.decide(local: plan(true, at: t(5)), remote: plan(nil, title: "沖縄旅行（改）", at: t(10)),
+                                              base: plan(nil, at: t(0)), myUserId: "me")
+        #expect(decision.takenPlan?.split.settlesPaidOnly == true)
+        #expect(decision.takenPlan?.title == "沖縄旅行（改）")
+    }
+
+    /// 題名・日付・行き先を変えた計画
+    private func renamed(_ plan: TravelPlan, title: String, daysLater: Double = 0, destination: String? = nil,
+                         updatedAt: Date) -> TravelPlan {
+        var copy = plan
+        copy.title = title
+        copy.startDate = plan.startDate.addingTimeInterval(86_400 * daysLater)
+        copy.endDate = plan.endDate.addingTimeInterval(86_400 * daysLater)
+        if let destination { copy.destination = destination }
+        copy.updatedAt = updatedAt
+        return copy
+    }
+
+    @Test("相手が変えた題名・日付・行き先を、こちらが別のところを触っても古い値に戻さない")
+    func remoteSingleValuesSurvive() throws {
+        let base = makePlan(updatedAt: t(100))
+        let remote = renamed(base, title: "石垣島旅行", daysLater: 7, destination: "石垣島", updatedAt: t(200))
+        // まだ相手の変更が届いていない間に、やりたいことを1つ足した
+        var local = base
+        local.packingItems = [PackingItem(name: "海を見る", kind: .wish)]
+        local.updatedAt = t(300)
+
+        let decision = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me")
+        let pushed = try #require(decision.pushedPlan)
+        #expect(pushed.title == "石垣島旅行")
+        #expect(pushed.startDate == remote.startDate)
+        #expect(pushed.endDate == remote.endDate)
+        #expect(pushed.destination == "石垣島")
+        #expect(pushed.packingItems.map(\.name) == ["海を見る"])
+        // 手元にも相手の変更が入る
+        #expect(decision.takenPlan?.title == "石垣島旅行")
+    }
+
+    @Test("題名はこちら、日付は相手が変えたら、両方の変更が残る")
+    func singleValuesFromBothSides() throws {
+        let base = makePlan(updatedAt: t(100))
+        let local = renamed(base, title: "家族で沖縄", updatedAt: t(200))
+        let remote = renamed(base, title: base.title, daysLater: 3, updatedAt: t(300))
+
+        let merged = try #require(SharedPlanMerge.decide(local: local, remote: remote, base: base,
+                                                        myUserId: "me").pushedPlan)
+        #expect(merged.title == "家族で沖縄")
+        #expect(merged.startDate == remote.startDate)
+    }
+
+    @Test("同じ値を両方が変えたら、新しいほうを採る")
+    func bothChangedTakesNewer() {
+        let base = makePlan(updatedAt: t(100))
+        let local = renamed(base, title: "こちら", updatedAt: t(300))
+        let remote = renamed(base, title: "相手", updatedAt: t(200))
+        #expect(SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me").pushedPlan?.title == "こちら")
+    }
+
+    @Test("前回の控えで日付の1秒より細かい部分が落ちていても、変えたことにしない")
+    func subsecondDatesAreNotChanges() {
+        let base = makePlan(updatedAt: t(100))
+        // 控えに書く前の計画は、日付に1秒より細かい部分がある
+        var local = base
+        local.startDate = base.startDate.addingTimeInterval(0.4)
+        local.packingItems = [PackingItem(name: "海を見る", kind: .wish)]
+        local.updatedAt = t(300)
+        let remote = renamed(base, title: base.title, daysLater: 7, updatedAt: t(200))
+        let pushed = SharedPlanMerge.decide(local: local, remote: remote, base: base, myUserId: "me").pushedPlan
+        #expect(pushed?.startDate == remote.startDate)
+    }
+
+    @Test("相手が日付をずらしたら、日程の日付も相手に合わせる")
+    func dayDatesFollowMergedDates() throws {
+        var base = makePlan(updatedAt: t(100))
+        base.daySchedules = [makeDay([makeItem(id: "a", title: "首里城", hour: 9)])]
+        var remote = renamed(base, title: base.title, daysLater: 7, updatedAt: t(200))
+        remote.daySchedules[0].date = remote.startDate
+        var local = base
+        local.daySchedules[0].scheduleItems.append(makeItem(id: "b", title: "夕食", hour: 18))
+        local.updatedAt = t(300)
+
+        let pushed = try #require(SharedPlanMerge.decide(local: local, remote: remote, base: base,
+                                                        myUserId: "me").pushedPlan)
+        #expect(pushed.daySchedules.first?.date == remote.startDate)
+        #expect(Set(pushed.daySchedules.first?.scheduleItems.map(\.id) ?? []) == ["a", "b"])
     }
 }

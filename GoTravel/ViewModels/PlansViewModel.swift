@@ -92,7 +92,7 @@ final class PlansViewModel: NSObject, ObservableObject {
 
         for plan in due {
             guard let userId = plan.userId,
-                  let nextStart = plan.recurrence.nextDate(after: plan.startDate) else { continue }
+                  let (nextStart, nextRecurrence) = plan.recurrence.next(after: plan.startDate) else { continue }
 
             // 同じ予定が既にあるなら作らない（別の端末で作られている場合）
             let exists = plans.contains { other in
@@ -116,6 +116,7 @@ final class PlansViewModel: NSObject, ObservableObject {
             next.updatedAt = nil
             next.createdAt = Date()
             next.startDate = nextStart
+            next.recurrence = nextRecurrence
             next.endDate = calendar.date(byAdding: .day, value: span, to: nextStart) ?? nextStart
             next.scheduleItems = plan.scheduleItems.map { item in
                 var copy = item

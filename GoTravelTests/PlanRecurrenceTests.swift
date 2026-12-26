@@ -87,3 +87,55 @@ struct PlanReminderChoiceTests {
         #expect(plan.effectiveReminders.isEmpty)
     }
 }
+
+/// 短い月で早めた回のあと、本当の日に戻る（4.4.1）
+struct PlanRecurrenceMonthEndTests {
+
+    private func occurrences(_ recurrence: PlanRecurrence, from start: String, count: Int) -> [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        var date = formatter.date(from: start)!
+        // 保存して読み直しても続くことも、いっしょに確かめる
+        var current = recurrence
+        return (0..<count).compactMap { _ in
+            guard let next = current.next(after: date, calendar: calendar) else { return nil }
+            date = next.date
+            current = PlanRecurrence(rawValue: next.recurrence.rawValue)!
+            return formatter.string(from: date)
+        }
+    }
+
+    @Test("31日の毎月は、短い月のあとに31日へ戻る")
+    func monthEndReturns() {
+        #expect(occurrences(.monthly, from: "2027-01-31", count: 4) == ["2027-02-28", "2027-03-31", "2027-04-30", "2027-05-31"])
+        #expect(occurrences(PlanRecurrence(unit: .month, interval: 3), from: "2027-08-31", count: 3)
+                == ["2027-11-30", "2028-02-29", "2028-05-31"])
+        // 28日の予定は、28日のまま
+        #expect(occurrences(.monthly, from: "2027-02-28", count: 2) == ["2027-03-28", "2027-04-28"])
+    }
+
+    @Test("2月29日の毎年は、うるう年に29日へ戻る")
+    func leapDayReturns() {
+        #expect(occurrences(.yearly, from: "2028-02-29", count: 4) == ["2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29"])
+    }
+
+    @Test("早めた回の日付を自分で直したら、その日で続ける")
+    func movedOccurrenceKeepsItsDay() {
+        #expect(occurrences(PlanRecurrence(unit: .month, anchorDay: 31), from: "2027-02-10", count: 2) == ["2027-03-10", "2027-04-10"])
+    }
+
+    @Test("覚えている日は、同じ繰り返しかどうかの比較に使わない。いらない回には書かない")
+    func anchorIsHidden() {
+        let anchored = PlanRecurrence(unit: .month, anchorDay: 31)
+        #expect(anchored == .monthly)
+        #expect(anchored.rawValue == "monthly:1@31")
+        #expect(PlanRecurrence.monthly.rawValue == "monthly")
+        #expect(PlanRecurrence(rawValue: "monthly:2") == PlanRecurrence(unit: .month, interval: 2))
+        #expect(PlanRecurrence(unit: .week, anchorDay: 31).anchorDay == nil)
+    }
+}

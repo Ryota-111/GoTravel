@@ -245,28 +245,37 @@ final class PhotoSyncService: ObservableObject {
                     )
                 else { continue }
 
-                for fileName in Self.localFileNames(in: folder) where !stored.contains(fileName) {
-                    let url = folder.url().appendingPathComponent(fileName)
-                    guard let data = try? Data(contentsOf: url) else { continue }
+                let waiting = Self.localFileNames(in: folder).filter { !stored.contains($0) }
+                // 数枚ずつ保存して、そのたびにメモリから下ろす（4.4.1）。以前はフォルダの写真を全部
+                // メモリに載せてから保存していて、写真の多い人では iOS に止められるおそれがあった。
+                // 途中で止まっても、保存できた分は次の起動でとばせる
+                for start in stride(from: 0, to: waiting.count, by: Self.backfillBatchSize) {
+                    let batch = waiting[start..<min(start + Self.backfillBatchSize, waiting.count)]
+                    let succeeded = autoreleasepool { () -> Bool in
+                        for fileName in batch {
+                            let url = folder.url().appendingPathComponent(fileName)
+                            guard let data = try? Data(contentsOf: url) else { continue }
 
-                    let asset = PhotoAssetEntity(context: context)
-                    asset.id = UUID().uuidString
-                    asset.fileName = fileName
-                    asset.folder = folder.rawValue
-                    asset.userId = userId
-                    asset.createdAt = Date()
-                    asset.imageData = data
-                    added += 1
-                }
-
-                // フォルダごとに保存する。まとめて保存すると、途中で落ちたときに
-                // 何も預けられていない状態に戻ってしまう
-                if context.hasChanges {
-                    do {
-                        try context.save()
-                    } catch {
-                        self?.log("\(folder.rawValue) の追いつかせに失敗: \(error)")
+                            let asset = PhotoAssetEntity(context: context)
+                            asset.id = UUID().uuidString
+                            asset.fileName = fileName
+                            asset.folder = folder.rawValue
+                            asset.userId = userId
+                            asset.createdAt = Date()
+                            asset.imageData = data
+                            added += 1
+                        }
+                        defer { context.reset() }
+                        do {
+                            if context.hasChanges { try context.save() }
+                            return true
+                        } catch {
+                            self?.log("\(folder.rawValue) の追いつかせに失敗: \(error)")
+                            return false
+                        }
                     }
+                    // 空き容量が無いなど。続けても失敗するだけなので、次の起動でやり直す
+                    guard succeeded else { return }
                 }
             }
 
@@ -275,6 +284,9 @@ final class PhotoSyncService: ObservableObject {
     }
 
     // MARK: - Helpers
+
+    /// 一度にメモリに載せる枚数（1枚はおよそ 1MB まで）
+    private static let backfillBatchSize = 8
 
     private static func key(_ fileName: String, _ folder: PhotoFolder) -> String {
         "\(folder.rawValue)/\(fileName)"

@@ -80,10 +80,6 @@ final class WeatherService {
         let precipitation: Double
         let uvIndex: Int
 
-        var temperatureRange: String {
-            "\(Int(lowTemperature))° / \(Int(highTemperature))°"
-        }
-
         var precipitationText: String {
             "\(Int(precipitation * 100))%"
         }
@@ -216,93 +212,6 @@ final class WeatherService {
     }
 
     // MARK: - Fetch Daily Weather
-    func fetchDayWeather(latitude: Double, longitude: Double, date: Date) async throws -> DayWeather {
-        let roundedLatitude = round(latitude * 1000000) / 1000000
-        let roundedLongitude = round(longitude * 1000000) / 1000000
-        let today = Date.todayInLocalTimezone
-        let requestDate = date.startOfDayInLocalTimezone
-
-        guard isNetworkAvailable else {
-            throw WeatherError.networkError
-        }
-
-        guard roundedLatitude >= -90 && roundedLatitude <= 90 else {
-            throw WeatherError.invalidCoordinates
-        }
-
-        guard roundedLongitude >= -180 && roundedLongitude <= 180 else {
-            throw WeatherError.invalidCoordinates
-        }
-
-        let daysUntilDate = Calendar.current.dateComponents([.day], from: today, to: requestDate).day ?? 0
-
-        guard daysUntilDate >= -90 else {
-            throw WeatherError.dateTooFarInPast
-        }
-
-        guard daysUntilDate <= Self.availableDaysBefore else {
-            throw WeatherError.dateTooFarInFuture
-        }
-
-        let location = CLLocation(latitude: roundedLatitude, longitude: roundedLongitude)
-
-        do {
-            let forecast = try await service.weather(
-                for: location,
-                including: .daily
-            )
-
-            let calendar = Calendar.current
-            guard let dayWeather = forecast.first(where: { weatherDay in
-                calendar.isDate(weatherDay.date, inSameDayAs: requestDate)
-            }) else {
-                throw WeatherError.noDataAvailable
-            }
-
-            return DayWeather(
-                date: date,
-                condition: dayWeather.condition.japaneseDescription,
-                symbolName: dayWeather.symbolName,
-                highTemperature: dayWeather.highTemperature.value,
-                lowTemperature: dayWeather.lowTemperature.value,
-                precipitation: dayWeather.precipitationChance,
-                uvIndex: dayWeather.uvIndex.value
-            )
-        } catch {
-            // Check for authentication errors
-            let errorString = "\(error)"
-            Self.logger.error("""
-                天気の取得に失敗 lat=\(roundedLatitude, privacy: .public) \
-                lng=\(roundedLongitude, privacy: .public) \
-                error=\(errorString, privacy: .public)
-                """)
-
-            // HTTP 404 - リソースが見つからない（座標が無効または天気データが利用できない場所）
-            if errorString.contains("404") {
-                throw WeatherError.locationNotAvailable
-            }
-
-            // HTTP 400 with MISSING JWT
-            if errorString.contains("400") || errorString.contains("MISSING JWT") {
-                throw WeatherError.authenticationError(errorString)
-            }
-
-            if errorString.contains("WDSJWTAuthenticatorServiceListener") ||
-               errorString.contains("error 2") ||
-               errorString.contains("authentication") {
-                throw WeatherError.authenticationError(errorString)
-            }
-
-            // Check for network errors
-            if errorString.contains("network") ||
-               errorString.contains("No network route") ||
-               errorString.contains("NSURLErrorDomain") {
-                throw WeatherError.networkError
-            }
-
-            throw WeatherError.unknownError(error)
-        }
-    }
 
     /// TravelPlanの目的地の天気予報を取得（開始日から終了日まで）
     /// - Parameters:
@@ -413,20 +322,6 @@ final class WeatherService {
             }
             throw WeatherError.unknownError(error)
         }
-    }
-
-    /// ScheduleItemの場所の天気予報を取得
-    /// - Parameters:
-    ///   - scheduleItem: スケジュールアイテム
-    ///   - date: 予報を取得する日付
-    /// - Returns: その場所の天気情報、座標がない場合はnil
-    func fetchWeatherForScheduleItem(_ scheduleItem: ScheduleItem, date: Date) async throws -> DayWeather? {
-        guard let latitude = scheduleItem.latitude,
-              let longitude = scheduleItem.longitude else {
-            return nil
-        }
-
-        return try await fetchDayWeather(latitude: latitude, longitude: longitude, date: date)
     }
 }
 

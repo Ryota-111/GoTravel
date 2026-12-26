@@ -42,7 +42,7 @@ struct PlanCategoryPicker: View {
                         .fill(manager.category(for: categoryId)?.color ?? accentColor.opacity(0.4))
                         .frame(width: 10, height: 10)
                     Text(manager.name(for: categoryId))
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(accentColor)
                     if manager.category(for: categoryId)?.isShared == true {
                         Image(systemName: "person.2.fill")

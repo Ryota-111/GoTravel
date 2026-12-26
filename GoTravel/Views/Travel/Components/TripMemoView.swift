@@ -41,7 +41,7 @@ struct TripMemoView: View {
         VStack(alignment: .leading, spacing: 10) {
             if currentPlan.isShared {
                 Label("「みんなのメモ」は同行者も見て書けます。「自分だけのメモ」は自分だけに見えます", systemImage: "person.2.fill")
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -69,7 +69,7 @@ struct TripMemoView: View {
 
             if memos.isEmpty {
                 Text("旅行のメモを自由に書けます（例：集合場所、駐車場、気をつけること）")
-                    .font(.system(size: 14))
+                    .scaledFont(14)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                     .padding(.top, 6)
             }
@@ -124,7 +124,7 @@ struct TripMemoView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(isPrivate ? themeManager.currentTheme.secondaryText : accent)
                 Text(title)
-                    .font(.system(size: 14, weight: .bold))
+                    .scaledFont(14, weight: .bold)
                     .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
                 Spacer(minLength: 0)
                 if reordering == nil {
@@ -199,7 +199,7 @@ struct TripMemoView: View {
     private func reorderCard(_ memo: TripMemo) -> some View {
         HStack(spacing: 10) {
             Text(memo.displayTitle)
-                .font(.system(size: 15, weight: .semibold))
+                .scaledFont(15, weight: .semibold)
                 .foregroundColor(textColor)
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -257,7 +257,7 @@ struct TripMemoView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Text(memo.displayTitle)
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(textColor)
                     .lineLimit(1)
                 Spacer()
@@ -270,7 +270,7 @@ struct TripMemoView: View {
             }
             if !memo.bodyBelowTitle.isEmpty {
                 Text(memo.bodyBelowTitle)
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .foregroundColor(textColor.opacity(0.8))
                     .lineLimit(4)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -81,6 +81,7 @@ final class AlbumManager: NSObject, ObservableObject {
     }
 
     private func updateAlbums() {
+        mergeDuplicateDefaultAlbums()
         albums = fetchedResultsController?.fetchedObjects?.map { $0.toAlbum() } ?? []
     }
 
@@ -116,7 +117,8 @@ final class AlbumManager: NSObject, ObservableObject {
             }
             _ = AlbumEntity.create(from: album, context: context)
         }
-        CoreDataManager.shared.saveContext()
+        // 保存できなければ元データを残し、次の起動でやり直す（4.4.1）
+        guard CoreDataManager.shared.saveContext() else { return }
 
         UserDefaults.standard.set(true, forKey: migrationDoneKey)
 
@@ -261,14 +263,6 @@ final class AlbumManager: NSObject, ObservableObject {
         }
     }
 
-    func addPhoto(_ image: UIImage, to album: Album) {
-        addPhotos([image], to: album.id)
-    }
-
-    func removePhoto(fileName: String, from album: Album) {
-        removePhotos(fileNames: [fileName], from: album.id)
-    }
-
     /// 複数枚をまとめて削除する（保存は1回で済ませる）
     /// - Parameter propagatesToSharing: 共有した旅行のアルバムなら、共有のほうにも伝える（3.8）。
     ///   共有から外れた写真を手元から外すときは false
@@ -286,25 +280,6 @@ final class AlbumManager: NSObject, ObservableObject {
         let targets = Set(fileNames)
         mutateAlbum(id: albumId) { album in
             album.photoFileNames.removeAll { targets.contains($0) }
-        }
-    }
-
-    /// 写真の並び替え
-    func reorderPhotos(in albumId: String, from source: IndexSet, to destination: Int) {
-        mutateAlbum(id: albumId) { album in
-            album.photoFileNames.move(fromOffsets: source, toOffset: destination)
-        }
-    }
-
-    /// 写真を別のアルバムへ移す
-    func movePhoto(fileName: String, from sourceAlbumId: String, to destinationAlbumId: String) {
-        guard sourceAlbumId != destinationAlbumId else { return }
-
-        mutateAlbum(id: sourceAlbumId) { album in
-            album.photoFileNames.removeAll { $0 == fileName }
-        }
-        mutateAlbum(id: destinationAlbumId) { album in
-            album.photoFileNames.append(fileName)
         }
     }
 
@@ -473,20 +448,6 @@ final class AlbumManager: NSObject, ObservableObject {
         return fileNames.count
     }
 
-    func removeJapanPhoto(_ fileName: String, from albumId: String) {
-        removeJapanPhotos([fileName], from: albumId)
-    }
-
-    /// まとめて消す。アルバムの保存は1回にする（1枚ずつ保存すると同期が枚数ぶん走る）
-    func removeJapanPhotos(_ fileNames: [String], from albumId: String) {
-        guard !fileNames.isEmpty else { return }
-        fileNames.forEach(JapanPhotoManager.shared.removeFile)
-        let targets = Set(fileNames)
-        mutateAlbum(id: albumId) { album in
-            album.photoFileNames.removeAll { targets.contains($0) }
-        }
-    }
-
     /// 並びからだけ外す（ファイルは残す）。「元に戻す」のため、外した写真と元の位置を返す（4.2）
     func detachPhotoMapPhotos(_ fileNames: [String], from albumId: String) -> [(fileName: String, index: Int)] {
         guard let album = albums.first(where: { $0.id == albumId }) ?? fetchAlbum(id: albumId) else { return [] }
@@ -571,6 +532,44 @@ final class AlbumManager: NSObject, ObservableObject {
     }
 
     // MARK: - Default Albums
+
+    /// 同じ種類の既定のアルバムが2つ以上あれば、1つにまとめる（4.4.1）。
+    ///
+    /// 機種変更や入れ直しの直後は、前のアルバムが iCloud から届く前に既定のフォトマップを作ってしまい、
+    /// 届いたあとに2つ並んでいた（既定のアルバムは消せないので、直しようもなかった）。
+    /// いちばん古いものを残し、ほかの写真は足し合わせる。写真のファイルは消さない
+    private func mergeDuplicateDefaultAlbums() {
+        let entities = fetchedResultsController?.fetchedObjects ?? []
+        guard let merge = Self.duplicateDefaultMerge(entities.map { $0.toAlbum() }) else { return }
+        for album in merge.kept {
+            entities.first { $0.id == album.id }?.update(from: album)
+        }
+        for id in merge.removedIds {
+            entities.filter { $0.id == id }.forEach(context.delete)
+        }
+        CoreDataManager.shared.saveContext()
+    }
+
+    /// 残すアルバム（写真を足し合わせた姿。変わったものだけ）と、消すアルバム。二重が無ければ nil。
+    /// 2台で同時に動いても同じ答えになるよう、並びは作った時刻と id だけで決める
+    static func duplicateDefaultMerge(_ albums: [Album]) -> (kept: [Album], removedIds: [String])? {
+        var kept: [Album] = []
+        var removedIds: [String] = []
+        for (_, group) in Dictionary(grouping: albums.filter(\.isDefaultAlbum), by: \.type) where group.count > 1 {
+            let sorted = group.sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
+            var keeper = sorted[0]
+            for other in sorted.dropFirst() where other.id != keeper.id {
+                let existing = Set(keeper.photoFileNames)
+                keeper.photoFileNames += other.photoFileNames.filter { !existing.contains($0) }
+                removedIds.append(other.id)
+            }
+            if keeper.photoFileNames != sorted[0].photoFileNames {
+                keeper.updatedAt = Date()
+                kept.append(keeper)
+            }
+        }
+        return removedIds.isEmpty ? nil : (kept, removedIds)
+    }
 
     private func initializeDefaultAlbums(userId: String) {
         // 種別で判定するのでタイトルを変更されても重複作成されない。

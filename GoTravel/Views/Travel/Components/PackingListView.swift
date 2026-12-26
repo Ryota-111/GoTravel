@@ -150,7 +150,7 @@ struct PackingListView: View {
                 .font(.system(size: 11, weight: .semibold))
 
             Text(kind.sharingNote)
-                .font(.system(size: 12))
+                .scaledFont(12)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
@@ -212,7 +212,7 @@ struct PackingListView: View {
             // お土産だけメモを書ける
             if kind.usesNote {
                 TextField(kind.notePlaceholder, text: $newItemNote)
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .submitLabel(.done)
                     .onSubmit(addItem)
                     .foregroundColor(textColor)
@@ -239,7 +239,7 @@ struct PackingListView: View {
     private var addNameRow: some View {
         HStack(spacing: 10) {
             TextField(kind.addPlaceholder, text: $newItemName)
-                .font(.system(size: 15))
+                .scaledFont(15)
                 .focused($isInputFocused)
                 .submitLabel(.done)
                 // 続けて入力することが多いので、確定で追加してそのまま次を打てるようにする
@@ -273,7 +273,7 @@ struct PackingListView: View {
                     .font(.system(size: 12))
                     .foregroundColor(themeManager.currentTheme.secondaryText)
                 TextField("渡す相手（例: お母さん・会社）", text: $newItemRecipient)
-                    .font(.system(size: 13))
+                    .scaledFont(13)
                     .submitLabel(.done)
                     .onSubmit(addItem)
                     .foregroundColor(textColor)
@@ -383,7 +383,7 @@ struct PackingListView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(isShared ? accent : themeManager.currentTheme.secondaryText)
                 Text(title)
-                    .font(.system(size: 14, weight: .bold))
+                    .scaledFont(14, weight: .bold)
                     .foregroundColor(themeManager.currentTheme.adaptiveText(for: colorScheme))
                 if !sectionItems.isEmpty {
                     Text("\(sectionItems.filter(\.isChecked).count)/\(sectionItems.count)")
@@ -449,7 +449,7 @@ struct PackingListView: View {
                                 .padding(.leading, 14)
                                 .draggable(item.id) {
                                     Text(item.name)
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .scaledFont(15, weight: .semibold)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 10)
                                         .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(cardFill))
@@ -526,7 +526,7 @@ struct PackingListView: View {
                         .font(.system(size: 12))
                         .foregroundColor(accent)
                     Text(group.recipient ?? String(localized: "相手なし"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold)
                         .foregroundColor(textColor)
                         .lineLimit(1)
                     Spacer(minLength: 4)
@@ -641,7 +641,7 @@ struct PackingListView: View {
 
             Button(action: addSelectedPresets) {
                 Text(selectedPresets.isEmpty ? String(localized: "追加するものを選んでください") : String(localized: "\(selectedPresets.count)件を追加"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundColor(selectedPresets.isEmpty
                                      ? themeManager.currentTheme.secondaryText
                                      : ThemePreset.readableText(on: accent))
@@ -835,7 +835,7 @@ struct PackingItemRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .font(.system(size: 15))
+                    .scaledFont(15)
                     .foregroundColor(item.isChecked ? themeManager.currentTheme.secondaryText : textColor)
                     .strikethrough(item.isChecked, color: themeManager.currentTheme.secondaryText)
                     .lineLimit(2)
@@ -844,7 +844,7 @@ struct PackingItemRow: View {
                 // お土産のメモ（3.4 までは「誰に」もここ）。入っているときだけ出す
                 if let note = item.note, !note.isEmpty {
                     Text(note)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(1)
                 }
@@ -855,7 +855,7 @@ struct PackingItemRow: View {
             // みんなで持っていく物の担当（3.7）
             if let assignee = assigneeName {
                 Label(assignee, systemImage: "person.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                    .scaledFont(11, weight: .semibold)
                     .lineLimit(1)
                     .foregroundColor(accent)
                     .padding(.horizontal, 8)

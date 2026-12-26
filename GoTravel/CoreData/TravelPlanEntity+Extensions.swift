@@ -73,14 +73,6 @@ extension TravelPlanEntity {
         request.fetchLimit = 1
         return try context.fetch(request).first
     }
-
-    /// 共有コードで検索
-    static func fetchByShareCode(shareCode: String, context: NSManagedObjectContext) throws -> TravelPlanEntity? {
-        let request = fetchRequest()
-        request.predicate = NSPredicate(format: "shareCode == %@", shareCode)
-        request.fetchLimit = 1
-        return try context.fetch(request).first
-    }
 }
 
 // MARK: - Conversion: Entity ⇔ TravelPlan
@@ -88,29 +80,10 @@ extension TravelPlanEntity {
 extension TravelPlanEntity {
     /// TravelPlan構造体に変換
     func toTravelPlan() -> TravelPlan {
-        // daySchedulesをデコード
-        var daySchedules: [DaySchedule] = []
-        if let data = daySchedulesData {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            daySchedules = (try? decoder.decode([DaySchedule].self, from: data)) ?? []
-        }
-
-        // packingItemsをデコード
-        var packingItems: [PackingItem] = []
-        if let data = packingItemsData {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            packingItems = (try? decoder.decode([PackingItem].self, from: data)) ?? []
-        }
-
-        // reservationsをデコード
-        var reservations: [Reservation] = []
-        if let data = reservationsData {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            reservations = (try? decoder.decode([Reservation].self, from: data)) ?? []
-        }
+        // 1件読めないだけで全件が空にならないよう、1件ずつ読む（4.4.1）
+        let daySchedules = PreservingJSON.decode(DaySchedule.self, from: daySchedulesData)
+        let packingItems = PreservingJSON.decode(PackingItem.self, from: packingItemsData)
+        let reservations = PreservingJSON.decode(Reservation.self, from: reservationsData)
 
         // sharedWithをデコード
         var sharedWith: [String] = []
@@ -184,11 +157,12 @@ extension TravelPlanEntity {
         self.updatedAt = plan.updatedAt
         self.customSplitCount = plan.customSplitCount.map { NSNumber(value: $0) }
         self.memoText = plan.memo
-        self.memosJSON = TripMemoLegacy.encode(plan.memos)
+        // 読めない項目が入っていたら、空で上書きせずに残す（4.4.1、`PreservingJSON`）
+        self.memosJSON = PreservingJSON.encode(plan.memos, keeping: memosJSON)
         // 何も無ければ書かない（前に書いてあれば消す）。割り勘を使わない旅行で欄を作らないため
-        let splitJSON = TripSplit.encode(plan.split)
+        let splitJSON = TripSplit.encode(plan.split) ?? (TripSplit.isReadable(self.splitJSON) ? nil : self.splitJSON)
         if splitJSON != self.splitJSON { self.splitJSON = splitJSON }
-        let wishPlacesJSON = WishPlace.encode(plan.wishPlaces)
+        let wishPlacesJSON = PreservingJSON.encode(plan.wishPlaces, keeping: self.wishPlacesJSON)
         if wishPlacesJSON != self.wishPlacesJSON { self.wishPlacesJSON = wishPlacesJSON }
 
         // sharedWithをエンコード（空になった場合もクリアして反映する）
@@ -199,32 +173,9 @@ extension TravelPlanEntity {
             self.sharedWithData = nil
         }
 
-        // daySchedulesをエンコード
-        if !plan.daySchedules.isEmpty {
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            self.daySchedulesData = try? encoder.encode(plan.daySchedules)
-        } else {
-            self.daySchedulesData = nil
-        }
-
-        // reservationsをエンコード
-        if !plan.reservations.isEmpty {
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            self.reservationsData = try? encoder.encode(plan.reservations)
-        } else {
-            self.reservationsData = nil
-        }
-
-        // packingItemsをエンコード
-        if !plan.packingItems.isEmpty {
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            self.packingItemsData = try? encoder.encode(plan.packingItems)
-        } else {
-            self.packingItemsData = nil
-        }
+        self.daySchedulesData = PreservingJSON.encode(plan.daySchedules, keeping: daySchedulesData)
+        self.reservationsData = PreservingJSON.encode(plan.reservations, keeping: reservationsData)
+        self.packingItemsData = PreservingJSON.encode(plan.packingItems, keeping: packingItemsData)
     }
 
     /// TravelPlan構造体から新しいEntityを作成

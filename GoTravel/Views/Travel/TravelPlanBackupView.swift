@@ -150,7 +150,7 @@ private struct BackupPlanDetailView: View {
                 } label: {
                     VStack(spacing: 6) {
                         Text(item.rawValue.localizedForDisplay)
-                            .font(.system(size: 16, weight: tab == item ? .bold : .regular))
+                            .scaledFont(16, weight: tab == item ? .bold : .regular)
                             .foregroundColor(tab == item ? palette.text : palette.subText)
                         Capsule()
                             .fill(tab == item ? palette.accent : Color.clear)
@@ -199,12 +199,12 @@ private struct BackupPlanDetailView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Text("Day \(day)")
-                                .font(.system(size: 13, weight: .bold))
+                                .scaledFont(13, weight: .bold)
                             Text(BackupFormat.day(plan.date(forDay: day)))
-                                .font(.system(size: 10))
+                                .scaledFont(10)
                                 .opacity(0.8)
                             Text("\(count)件")
-                                .font(.system(size: 10, weight: .medium))
+                                .scaledFont(10, weight: .medium)
                                 .monospacedDigit()
                                 .opacity(count == 0 ? 0.5 : 0.9)
                         }
@@ -227,11 +227,11 @@ private struct BackupPlanDetailView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(item.timeText)
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                     .monospacedDigit()
                 if let end = item.endTimeColumnText {
                     Text(end)
-                        .font(.system(size: 11, weight: .semibold))
+                        .scaledFont(11, weight: .semibold)
                         .monospacedDigit()
                         .opacity(0.75)
                 }
@@ -255,23 +255,23 @@ private struct BackupPlanDetailView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(16, weight: .semibold)
                     .foregroundColor(palette.text)
                 if let location = item.location, !location.isEmpty {
                     Label(location, systemImage: "mappin.circle.fill")
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(palette.subText)
                 }
                 if let notes = item.notes, !notes.isEmpty {
                     Text(notes)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(palette.subText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let cost = item.displayCost, cost > 0 {
                     Text(plan.money(cost)
                          + (item.costNote.map { "　\($0)" } ?? ""))
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(palette.subText)
                 }
             }
@@ -346,7 +346,7 @@ private struct BackupPlanDetailView: View {
                                 .font(.caption2)
                                 .foregroundColor(palette.subText)
                             Text(number)
-                                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                                .scaledFont(18, weight: .bold, design: .monospaced)
                                 .foregroundColor(palette.text)
                         }
                         Spacer()
@@ -375,12 +375,12 @@ private struct BackupPlanDetailView: View {
     private func routeEnd(_ place: String?, _ time: Date?, _ zone: TimeZone) -> some View {
         VStack(spacing: 2) {
             Text(place ?? "-")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(palette.text)
                 .lineLimit(1)
             if let time {
                 Text(ScheduleClock.timeText(time, in: zone))
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .scaledFont(17, weight: .bold, design: .rounded)
                     .foregroundColor(palette.text)
             }
         }

@@ -20,6 +20,8 @@ struct AddPlanView: View {
     var initialCategoryId: String? = nil
     /// すぐ作る画面（`QuickAddPlanSheet`）で入れた内容（4.4）。「詳しく入れる」から続けたときに入る
     var draft: Plan? = nil
+    /// 下書きの日付がまだ決まっていないとき（行きたいイベントを予定にするとき。4.5）。日付を選ぶところから始める
+    var startsAtDate = false
     var onSave: (Plan) -> Void
 
     // Wizard state
@@ -324,7 +326,7 @@ struct AddPlanView: View {
     private func stepHeading(_ stepName: String, question: String, sub: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("ステップ \(currentStep + 1) · \(stepName)")
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(effectivePlanColor)
 
             Text(question)
@@ -334,7 +336,7 @@ struct AddPlanView: View {
 
             if let sub {
                 Text(sub)
-                    .font(.system(size: 14))
+                    .scaledFont(14)
                     .foregroundColor(uiAccentColor.opacity(0.55))
             }
         }
@@ -399,7 +401,7 @@ struct AddPlanView: View {
             if isOptionalStep && !isLastStep {
                 Button(action: goForward) {
                     Text("この項目をとばす")
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(14, weight: .semibold)
                         .foregroundColor(uiAccentColor.opacity(0.5))
                 }
             }
@@ -455,7 +457,7 @@ struct AddPlanView: View {
                         Image(systemName: "arrow.turn.down.right")
                             .font(.system(size: 10, weight: .bold))
                         Text(selectedPlanType.inputSummary)
-                            .font(.system(size: 13))
+                            .scaledFont(13)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundColor(uiAccentColor.opacity(0.55))
@@ -470,7 +472,7 @@ struct AddPlanView: View {
                 // ここが今答える場所だと一目で分かる
                 VStack(alignment: .leading, spacing: 10) {
                     Text("名前")
-                        .font(.system(size: 12, weight: .bold))
+                        .scaledFont(12, weight: .bold)
                         .foregroundColor(uiAccentColor.opacity(0.5))
 
                     ZStack(alignment: .leading) {
@@ -515,14 +517,14 @@ struct AddPlanView: View {
             // カテゴリ（カレンダー）。作っている人だけに出る（3.0）
             if !PlanCategoryManager.shared.categories.isEmpty {
                 Text("カテゴリ")
-                    .font(.system(size: 12, weight: .bold))
+                    .scaledFont(12, weight: .bold)
                     .foregroundColor(uiAccentColor.opacity(0.5))
                 PlanCategoryPicker(categoryId: $selectedCategoryId, tagIDs: $selectedTagIDs, accentColor: uiAccentColor)
                     .padding(.bottom, 6)
             }
 
             Text("タグ")
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(uiAccentColor.opacity(0.5))
 
             PlanTagPicker(selectedIDs: $selectedTagIDs, accentColor: uiAccentColor, categoryId: selectedCategoryId)
@@ -534,7 +536,7 @@ struct AddPlanView: View {
     private var recurrenceField: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("繰り返し")
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(uiAccentColor.opacity(0.5))
 
             RecurrencePicker(selection: $recurrence, textColor: uiAccentColor, fillColor: filledPlanColor,
@@ -554,7 +556,7 @@ struct AddPlanView: View {
     private var reminderField: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("通知")
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(uiAccentColor.opacity(0.5))
 
             ReminderPicker(
@@ -625,7 +627,7 @@ struct AddPlanView: View {
                     .foregroundColor(isSelected ? onColor : cardColor)
 
                 Text(title)
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                     .lineLimit(1)
                     .foregroundColor(isSelected ? onColor : uiAccentColor.opacity(0.7))
             }
@@ -665,7 +667,7 @@ struct AddPlanView: View {
             .padding(.horizontal, 20)
 
             Text("最初の年から数えて「何回目か」を出します。")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundColor(uiAccentColor.opacity(0.55))
                 .padding(.horizontal, 24)
 
@@ -702,11 +704,11 @@ struct AddPlanView: View {
             Group {
                 if endDate < startDate {
                     Label("終了日は開始日以降にしてください", systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 13))
+                        .scaledFont(13)
                         .foregroundColor(themeManager.currentTheme.error)
                 } else {
                     Text(nightsText)
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(13, weight: .semibold)
                         .foregroundColor(effectivePlanColor)
                 }
             }
@@ -810,10 +812,10 @@ struct AddPlanView: View {
         )) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("時間未定")
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(15, weight: .bold)
                     .foregroundColor(uiAccentColor)
                 Text("時間を決めずに、日付だけで入れます")
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(uiAccentColor.opacity(0.5))
             }
         }
@@ -837,7 +839,7 @@ struct AddPlanView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 11, weight: .bold))
                 Text("終わりの時間を追加")
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(13, weight: .semibold)
             }
             .foregroundColor(effectivePlanColor)
             .padding(.horizontal, 14)
@@ -882,7 +884,7 @@ struct AddPlanView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(label)
-                            .font(.system(size: 12, weight: .bold))
+                            .scaledFont(12, weight: .bold)
                             .foregroundColor(uiAccentColor.opacity(0.5))
 
                         Text(fieldValueText(date.wrappedValue, components: components))
@@ -891,7 +893,7 @@ struct AddPlanView: View {
 
                         if components == .date {
                             Text(Self.weekdayFormatter.string(from: date.wrappedValue))
-                                .font(.system(size: 12))
+                                .scaledFont(12)
                                 .foregroundColor(uiAccentColor.opacity(0.5))
                         }
                     }
@@ -1184,7 +1186,7 @@ struct AddPlanView: View {
             if let endTime = draft.endTime { dailyEndTime = endTime }
         }
         // 記念日は日付で終わるので日付から。ほかは場所から
-        currentStep = draft.planType == .anniversary ? 1 : 2
+        currentStep = draft.planType == .anniversary || startsAtDate ? 1 : 2
     }
 
     private func applyHistory(_ entry: HistoryEntry) {

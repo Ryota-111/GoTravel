@@ -145,6 +145,7 @@ final class AuthViewModel: ObservableObject {
             PlanTagManager.shared.deleteAllData(userId: userId)
             PlanCategoryManager.shared.deleteAllData(userId: userId)
             CoreDataManager.shared.deleteAllUserData(userId: userId)
+            EventWishStore.shared.reset()
         }
 
         let deletedUserId = userId
@@ -167,6 +168,8 @@ final class AuthViewModel: ObservableObject {
 
             // プロフィールデータを削除
             self.userDefaults.removeObject(forKey: "profile_v1")
+            // 買い切りの控えも、その人の ID を持っているので消す（買ったアカウントなら、また確かめられる）
+            LifetimeProof.store(nil)
 
             // 消した旅行の通知が鳴ったり、ウィジェットに出続けたりしないようにする。
             // 画面がログインに切り替わったあと（一覧が空になったあと）に行う

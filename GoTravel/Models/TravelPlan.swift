@@ -541,10 +541,6 @@ struct TravelPlan: Identifiable, Codable {
         return !isShared && self.userId == userId
     }
 
-    func isSharedWithUser(userId: String) -> Bool {
-        return sharedWith.contains(userId) || isOwner(userId: userId)
-    }
-
     /// 何日目が何月何日か。
     ///
     /// `DaySchedule` も自分で日付を持っているが、そちらは信用しないこと。

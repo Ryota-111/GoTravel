@@ -338,7 +338,7 @@ struct CreateAlbumView: View {
                     .overlay(alignment: .topTrailing) {
                         if isLocked {
                             Text("Pro")
-                                .font(.system(size: 8, weight: .heavy))
+                                .scaledFont(8, weight: .heavy)
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)

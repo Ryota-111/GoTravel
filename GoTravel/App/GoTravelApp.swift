@@ -23,8 +23,6 @@ struct GoTravelApp: App {
         DemoDataSeeder.seedIfRequested()
         #endif
 
-        NotificationService.shared.requestAuthorization { _ in }
-
         // 前回の退会で、通信できずに片付けきれなかった共有レコードがあれば続ける
         AccountDeletionCleanup.resumeIfNeeded()
 

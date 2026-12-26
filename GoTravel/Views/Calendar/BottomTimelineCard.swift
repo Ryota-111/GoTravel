@@ -202,7 +202,7 @@ struct BottomTimelineCard: View {
                 Image(systemName: "plus")
                     .font(.system(size: 12, weight: .bold))
                 Text("この日に追加")
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, weight: .semibold)
             }
             .foregroundColor(themeManager.currentTheme.secondaryText)
             .frame(maxWidth: .infinity)
@@ -361,10 +361,11 @@ struct TimelineItemCard: View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(formatTimeOrDate(item.time, type: item.type, hasTime: item.hasTime))
-                    .font(.system(size: 13, weight: .bold))
+                    .scaledFont(13, weight: .bold)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    // 文字を大きくしていても「12月22日」が切れないように
+                    .minimumScaleFactor(0.5)
                     .foregroundColor(state == .past
                                      ? themeManager.currentTheme.secondaryText.opacity(0.6)
                                      : themeManager.currentTheme.secondaryText)
@@ -373,7 +374,7 @@ struct TimelineItemCard: View {
                 // 「14:00 〜 15:30」と1行にすると52ptの時刻欄に収まらない
                 if let endTimeText {
                     Text("〜" + endTimeText)
-                        .font(.system(size: 11))
+                        .scaledFont(11)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -409,7 +410,7 @@ struct TimelineItemCard: View {
                         .foregroundColor(markColor)
 
                     Text(item.title)
-                        .font(.system(size: 15, weight: state == .now ? .bold : .semibold))
+                        .scaledFont(15, weight: state == .now ? .bold : .semibold)
                         .foregroundColor(state == .past
                                          ? themeManager.currentTheme.secondaryText
                                          : (colorScheme == .dark ? themeManager.currentTheme.accent2 : themeManager.currentTheme.accent1))
@@ -420,7 +421,7 @@ struct TimelineItemCard: View {
 
                 if let subtitle = item.subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.system(size: 12))
+                        .scaledFont(12)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .lineLimit(2)
                 }
@@ -442,7 +443,7 @@ struct TimelineItemCard: View {
     private var tagChip: some View {
         if let tag = planTags.first {
             Text(tag.name)
-                .font(.system(size: 10, weight: .bold))
+                .scaledFont(10, weight: .bold)
                 .lineLimit(1)
                 .foregroundColor(state == .past ? themeManager.currentTheme.secondaryText : tag.color)
                 .padding(.horizontal, 7)
@@ -454,7 +455,7 @@ struct TimelineItemCard: View {
 
             if planTags.count > 1 {
                 Text("+\(planTags.count - 1)")
-                    .font(.system(size: 10, weight: .bold))
+                    .scaledFont(10, weight: .bold)
                     .foregroundColor(themeManager.currentTheme.secondaryText)
             }
         }

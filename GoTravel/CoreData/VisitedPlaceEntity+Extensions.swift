@@ -50,22 +50,6 @@ extension VisitedPlaceEntity {
         request.fetchLimit = 1
         return try context.fetch(request).first
     }
-
-    /// カテゴリーでフィルタリング
-    static func fetchByCategory(category: PlaceCategory, userId: String, context: NSManagedObjectContext) throws -> [VisitedPlaceEntity] {
-        let request = fetchRequest()
-        request.predicate = NSPredicate(format: "userId == %@ AND category == %@", userId, category.rawValue)
-        request.sortDescriptors = [NSSortDescriptor(key: "visitedAt", ascending: false)]
-        return try context.fetch(request)
-    }
-
-    /// TravelPlanIDでフィルタリング
-    static func fetchByTravelPlan(travelPlanId: String, context: NSManagedObjectContext) throws -> [VisitedPlaceEntity] {
-        let request = fetchRequest()
-        request.predicate = NSPredicate(format: "travelPlanId == %@", travelPlanId)
-        request.sortDescriptors = [NSSortDescriptor(key: "visitedAt", ascending: false)]
-        return try context.fetch(request)
-    }
 }
 
 // MARK: - Conversion: Entity ⇔ VisitedPlace

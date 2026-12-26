@@ -58,7 +58,7 @@ struct FloatingAddMenu: View {
                         .font(MemoryFont.hand(16))
                         .foregroundStyle(MemoryColor.softInk)
                     Text(entry.title)
-                        .font(.system(size: 14, weight: .bold))
+                        .scaledFont(14, weight: .bold)
                         .foregroundStyle(MemoryColor.ink)
                 }
                 .padding(.leading, 16)

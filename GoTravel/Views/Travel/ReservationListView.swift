@@ -301,7 +301,7 @@ struct ReservationListView: View {
                     .foregroundColor(accent)
                 if let duration = durationText(reservation) {
                     Text(duration)
-                        .font(.system(size: 10))
+                        .scaledFont(10)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
@@ -319,21 +319,21 @@ struct ReservationListView: View {
     private func endpoint(place: String?, time: Date?, zone: TimeZone, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
             Text(place ?? "-")
-                .font(.system(size: 14, weight: .semibold))
+                .scaledFont(14, weight: .semibold)
                 .foregroundColor(textColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
             if let time {
                 Text(ScheduleClock.timeText(time, in: zone))
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .scaledFont(17, weight: .bold, design: .rounded)
                     .foregroundColor(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 if let label = ScheduleClock.zoneLabel(zone, at: time, destination: destinationTimeZone) {
                     Text(label)
-                        .font(.system(size: 10, weight: .semibold))
+                        .scaledFont(10, weight: .semibold)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                 }
             }
@@ -382,10 +382,10 @@ struct ReservationListView: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("予約番号")
-                        .font(.system(size: 10))
+                        .scaledFont(10)
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                     Text(number)
-                        .font(.system(size: 17, weight: .bold, design: .monospaced))
+                        .scaledFont(17, weight: .bold, design: .monospaced)
                         .foregroundColor(textColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -434,10 +434,10 @@ private struct FlowDetailChips: View {
             ForEach(chips, id: \.0) { label, value in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label)
-                        .font(.system(size: 10))
+                        .scaledFont(10)
                         .foregroundColor(secondary)
                     Text(value)
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(14, weight: .semibold)
                         .foregroundColor(textColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

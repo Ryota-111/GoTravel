@@ -21,7 +21,7 @@ struct PlanEventSectionView: View {
 
                     // 何件あるかは、下まで数えないと分からなかった
                     Text("\(plans.count)")
-                        .font(.system(size: 11, weight: .bold))
+                        .scaledFont(11, weight: .bold)
                         .monospacedDigit()
                         .foregroundColor(themeManager.currentTheme.secondaryText)
                         .padding(.horizontal, 8)

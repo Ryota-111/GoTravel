@@ -22,10 +22,6 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         authorizationStatus = manager.authorizationStatus
     }
 
-    func requestPermission() {
-        manager.requestWhenInUseAuthorization()
-    }
-
     /// 現在地を1回だけ取得する。許可がまだなら先に許可を求める
     func requestCurrentLocation() {
         didFailToLocate = false
@@ -403,26 +399,6 @@ struct MapHomeView: View {
 }
 
 // MARK: - Info Chip Component
-struct InfoChip: View {
-    let icon: String
-    let text: String
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.caption)
-            Text(text)
-                .font(.caption)
-                .lineLimit(1)
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(color)
-        .cornerRadius(AppRadius.medium)
-    }
-}
 
 extension CLLocationCoordinate2D: @retroactive Equatable {
     public static func == (lhs: CLLocationCoordinate2D, rhs: CLLocationCoordinate2D) -> Bool {

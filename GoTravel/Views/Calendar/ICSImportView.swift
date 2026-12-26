@@ -151,7 +151,7 @@ struct ICSImportView: View {
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                         Text(candidate.plan.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(15, weight: .semibold)
                             .foregroundColor(.primary)
                             .lineLimit(2)
                     }

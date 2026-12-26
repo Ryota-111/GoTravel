@@ -39,8 +39,16 @@ extension TravelPlan {
     ///
     /// - Parameter previous: 直す前の予約。行程の側で名前やメモを書き換えたかどうかを、
     ///   「前の予約から作られたはずの名前」と比べて見分けるのに使う
-    mutating func syncScheduleItems(for reservation: Reservation, previous: Reservation? = nil, isOn: Bool) {
+    /// - Parameter keepsUnplaced: 予約の日付が旅行の期間から外れていても、行程にある予定を消さずに元の日へ残すか。
+    ///   行程の側から直したとき（予約番号・名前など）に使う。旅行の日程を動かすと予約の日付は元のまま残るので、
+    ///   期間の外とみなすと、直しただけで予定が行程から消えていた（4.4.1、ご報告から）
+    mutating func syncScheduleItems(for reservation: Reservation, previous: Reservation? = nil, isOn: Bool,
+                                    keepsUnplaced: Bool = false) {
         let existing = scheduleItems(forReservation: reservation.id)
+        let existingDays = Dictionary(
+            daySchedules.flatMap { day in day.scheduleItems.map { ($0.id, day.dayNumber) } },
+            uniquingKeysWith: { first, _ in first }
+        )
         removeScheduleItems(forReservation: reservation.id)
         guard isOn else { return }
 
@@ -67,10 +75,33 @@ extension TravelPlan {
                     ?? previousGenerated.first { $0.reservationPart == fresh.reservationPart }
                 item = Self.merge(current: departure, fresh: fresh, previouslyGenerated: generated, currency: currencyCode)
             }
-            if let dayNumber = dayNumber(forDate: item.time, in: item.timeZone) {
-                addScheduleItem(item, onDay: dayNumber)
+            let target = dayNumber(forDate: item.time, in: item.timeZone)
+            if let currentDay = existingDays[item.id],
+               target == currentDay + (item.dayShift ?? 0) || (target == nil && keepsUnplaced) {
+                // 日が変わっていない予定は、その日のまま（「24:30」のように日をまたぐ予定も、元の日の最後に残す）
+                addScheduleItem(item, onDay: currentDay)
+            } else if let target {
+                item.dayShift = nil
+                addScheduleItem(item, onDay: target)
             }
         }
+    }
+
+    /// 予定の時刻の日付を、行程で入っている日に合わせたもの。時:分とかかる時間は変えない。
+    ///
+    /// 行程の予定は「何日目の何時」で決まり、`time` の持つ日付は当てにならない
+    /// （「予定を足す」で作ると入力した日の日付、旅行の日程を動かすと前の日付が残る）。
+    /// そのまま予約の日時にすると、予約が入力した日になり、行程からも消えていた（4.4.1、ご報告から）。
+    /// **行程の時刻を予約に渡すときは、必ずこれを通す**
+    private func datedForItsDay(_ item: ScheduleItem) -> ScheduleItem {
+        guard let day = daySchedules.first(where: { $0.scheduleItems.contains { $0.id == item.id } }) else { return item }
+        // 旅行の日付は、`dayNumber(forDate:in:)` と同じ時計で読む
+        let home = ScheduleClock.calendar(in: ScheduleClock.homeTimeZone)
+        guard let date = home.date(byAdding: .day, value: day.dayNumber - 1, to: startDate) else { return item }
+        var dated = item
+        dated.time = item.occurrence(onDay: home.dateComponents([.year, .month, .day], from: date))
+        dated.endTime = item.endTime.map { dated.time.addingTimeInterval($0.timeIntervalSince(item.time)) }
+        return dated
     }
 
     /// 行程の側で予定を直したとき、元の予約にも戻す。
@@ -146,10 +177,40 @@ extension TravelPlan {
     /// たとえばチェックインを1日ずらすと、チェックアウトの予定も1日ずれる
     mutating func syncReservationFromItinerary(editedItem: ScheduleItem, reservationId: String) {
         let before = reservations.first { $0.id == reservationId }
-        syncReservation(fromScheduleItem: editedItem)
+        syncReservation(fromScheduleItem: realigningReservation(reservationId, with: editedItem))
         syncReservationCost(fromScheduleItemsOf: reservationId)
         guard let before, let after = reservations.first(where: { $0.id == reservationId }), after != before else { return }
-        syncScheduleItems(for: after, previous: before, isOn: true)
+        syncScheduleItems(for: after, previous: before, isOn: true, keepsUnplaced: true)
+    }
+
+    /// 旅行の日程を動かして予約の日付だけが前のまま残っていたら、予約をまるごと、行程で入っている日に合わせる。
+    /// 出発と到着・チェックインとチェックアウトの間は変えない。戻り値は、日付を合わせた予定。
+    ///
+    /// 予定の日付が予約の側の日付と違えば、日付を動かした編集なので、そのまま使う
+    private mutating func realigningReservation(_ reservationId: String, with item: ScheduleItem) -> ScheduleItem {
+        guard let index = reservations.firstIndex(where: { $0.id == reservationId }) else { return item }
+        let dated = datedForItsDay(item)
+        let days = ScheduleClock.dateDifference(from: item.time, in: item.timeZone, to: dated.time, in: item.timeZone)
+        guard days != 0 else { return item }
+
+        let reservation = reservations[index]
+        let clock = ScheduleClock.calendar(in: item.timeZone)
+        let part = Self.withParts(scheduleItems(forReservation: reservationId), kind: reservation.kind)
+            .first { $0.item.id == item.id }?.part
+        let reservationDate: Date?
+        switch part {
+        case .arrival: reservationDate = reservation.arrivalDate
+        case .end: reservationDate = reservation.endDate
+        default: reservationDate = reservation.date
+        }
+        let keepsDate = reservationDate.map { clock.isDate($0, inSameDayAs: item.time) } ?? true
+        guard keepsDate || dayNumber(forDate: item.time, in: item.timeZone) == nil else { return item }
+
+        func shifted(_ date: Date?) -> Date? { date.flatMap { clock.date(byAdding: .day, value: days, to: $0) } }
+        reservations[index].date = shifted(reservation.date)
+        reservations[index].arrivalDate = shifted(reservation.arrivalDate)
+        reservations[index].endDate = shifted(reservation.endDate)
+        return dated
     }
 
     // MARK: - 中身
@@ -296,10 +357,10 @@ extension TravelPlan {
               item.reservationId == nil,
               // 予約は時刻が決まっているもの。時間未定の移動は、時間を決めてから
               !item.hasUndecidedTime,
-              let reservation = Reservation(moveItem: item, confirmationNumber: confirmationNumber) else { return nil }
+              let reservation = Reservation(moveItem: datedForItsDay(item), confirmationNumber: confirmationNumber) else { return nil }
         reservations.append(reservation)
         link(scheduleItemID: itemID, to: reservation)
-        syncScheduleItems(for: reservation, isOn: true)
+        syncScheduleItems(for: reservation, isOn: true, keepsUnplaced: true)
         return reservation.id
     }
 
@@ -311,6 +372,6 @@ extension TravelPlan {
         guard reservations[index].confirmationNumber != value else { return }
         let before = reservations[index]
         reservations[index].confirmationNumber = value
-        syncScheduleItems(for: reservations[index], previous: before, isOn: true)
+        syncScheduleItems(for: reservations[index], previous: before, isOn: true, keepsUnplaced: true)
     }
 }

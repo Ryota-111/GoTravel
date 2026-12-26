@@ -576,4 +576,106 @@ extension ReservationItinerarySyncTests {
         let decoded = try JSONDecoder().decode(Reservation.self, from: JSONEncoder().encode(train))
         #expect(decoded.itineraryAsMove == true)
     }
+
+    // MARK: 予定の時刻が持っている日付のずれ（4.4.1、ご報告から）
+
+    @Test("入力した日の日付のまま持っている移動に予約番号を入れても、その日の行程に残り、予約もその日になる")
+    func reservationNumberKeepsTheDayOfTheMove() throws {
+        var trip = plan()
+        // 「予定を足す」で作った予定の時刻は、旅行の日ではなく入力した日の日付を持っている
+        var move = busMove()
+        let clock = ScheduleClock.calendar(in: tokyo)
+        move.time = clock.date(byAdding: .day, value: -40, to: move.time)!
+        move.endTime = clock.date(byAdding: .day, value: -40, to: move.endTime!)!
+        trip.daySchedules[1].scheduleItems = [move]
+
+        let made = trip.makeReservation(fromMoveItemID: "m", confirmationNumber: "B-778")
+        let id = try #require(made)
+        #expect(trip.reservations[0].date == date(7, 9))
+        #expect(trip.reservations[0].arrivalDate == date(7, 9, 40))
+        #expect(trip.daySchedules[1].scheduleItems.map(\.id) == ["m"])
+        #expect(trip.scheduleItems(forReservation: id).count == 1)
+    }
+
+    @Test("海外の時計の移動・日付をまたぐ移動でも、予約はその予定の実際の日になる")
+    func reservationDateFollowsZoneAndNextDay() throws {
+        let paris = TimeZone(identifier: "Europe/Paris")!
+        let clock = ScheduleClock.calendar(in: paris)
+        var trip = plan()
+        var move = busMove()
+        move.timeZoneIdentifier = paris.identifier
+        move.time = clock.date(from: DateComponents(year: 2026, month: 8, day: 20, hour: 0, minute: 30))!
+        move.endTime = clock.date(from: DateComponents(year: 2026, month: 8, day: 20, hour: 2, minute: 0))!
+        move.dayShift = 1
+        trip.daySchedules[0].scheduleItems = [move]
+        _ = trip.makeReservation(fromMoveItemID: "m", confirmationNumber: "X")
+        let expected = clock.date(from: DateComponents(year: 2026, month: 10, day: 7, hour: 0, minute: 30))!
+        #expect(trip.reservations[0].date == expected)
+        // 「24:30」の予定は、1日目の最後に並んだまま
+        #expect(trip.daySchedules[0].scheduleItems.map(\.id) == ["m"])
+        #expect(trip.daySchedules[0].scheduleItems.first?.dayShift == 1)
+    }
+
+    @Test("予約の日付が旅行の期間から外れていても、行程から予約番号や名前を直しただけで予定は消えない")
+    func itineraryEditsNeverDropItems() throws {
+        var trip = plan()
+        trip.daySchedules[0].scheduleItems = [busMove()]
+        let made = trip.makeReservation(fromMoveItemID: "m", confirmationNumber: "B-778")
+        let id = try #require(made)
+        // 旅行ごと30日あとにずらす（予定は日番号のまま。予約と予定の時刻は元の日付のまま残る）
+        let clock = ScheduleClock.calendar(in: tokyo)
+        trip.startDate = clock.date(byAdding: .day, value: 30, to: trip.startDate)!
+        trip.endDate = clock.date(byAdding: .day, value: 30, to: trip.endDate)!
+        trip.realignDayScheduleDates()
+
+        trip.setConfirmationNumber("B-779", forReservation: id)
+        #expect(trip.daySchedules[0].scheduleItems.map(\.id) == ["m"])
+        #expect(trip.daySchedules[0].scheduleItems.first?.notes == "予約番号 B-779\n前の方の席がいい")
+
+        var edited = try #require(trip.daySchedules[0].scheduleItems.first)
+        edited.title = "清水寺へ"
+        editItem(in: &trip, id: "m") { $0 = edited }
+        trip.syncReservationFromItinerary(editedItem: edited, reservationId: id)
+        trip.setConfirmationNumber("B-780", forReservation: id)
+        #expect(trip.daySchedules[0].scheduleItems.map(\.id) == ["m"])
+        #expect(trip.daySchedules[0].scheduleItems.first?.title == "清水寺へ")
+        #expect(trip.reservations[0].date == clock.date(byAdding: .day, value: 30, to: date(6, 9)))
+    }
+
+    @Test("旅行の日程を動かしたあとに宿のチェックインの時刻を直すと、予約が新しい日程に合い、泊数は変わらない")
+    func editAfterTripMoveRealignsReservation() throws {
+        var trip = plan()
+        let stay = hotel()
+        trip.reservations = [stay]
+        trip.syncScheduleItems(for: stay, isOn: true)
+        let clock = ScheduleClock.calendar(in: tokyo)
+        // 1日だけずらすと、前の日付も旅行の期間に入る
+        trip.startDate = clock.date(byAdding: .day, value: 1, to: trip.startDate)!
+        trip.endDate = clock.date(byAdding: .day, value: 1, to: trip.endDate)!
+        trip.realignDayScheduleDates()
+
+        var checkIn = try #require(trip.daySchedules[0].scheduleItems.first)
+        checkIn.time = checkIn.time.addingTimeInterval(60 * 60)
+        editItem(in: &trip, id: checkIn.id) { $0 = checkIn }
+        trip.syncReservationFromItinerary(editedItem: checkIn, reservationId: stay.id)
+
+        #expect(trip.reservations[0].date == date(7, 16))
+        #expect(trip.daySchedules[0].scheduleItems.map(\.id) == [checkIn.id])
+        #expect(trip.scheduleItems(forReservation: stay.id).count == 2)
+        #expect(clock.dateComponents([.day], from: clock.startOfDay(for: trip.reservations[0].date!),
+                                     to: clock.startOfDay(for: trip.reservations[0].endDate!)).day == 2)
+    }
+
+    @Test("予約の画面で日付を旅行の期間の外へ変えたときは、これまでどおり行程から外れる")
+    func reservationMovedOutsideTripLeavesItinerary() {
+        var trip = plan()
+        let before = hotel()
+        trip.syncScheduleItems(for: before, isOn: true)
+        #expect(!trip.scheduleItems(forReservation: before.id).isEmpty)
+        var after = before
+        after.date = date(20, 15)
+        after.endDate = date(21, 10)
+        trip.syncScheduleItems(for: after, previous: before, isOn: true)
+        #expect(trip.scheduleItems(forReservation: before.id).isEmpty)
+    }
 }

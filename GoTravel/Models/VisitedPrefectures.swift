@@ -69,13 +69,6 @@ final class VisitedPrefectureStore: ObservableObject {
         save()
     }
 
-    /// 年を外す（県は残す。年がすべて無くなれば「年は分からない」）
-    func removeYear(_ year: Int, from prefecture: Prefecture) {
-        guard records[prefecture] != nil else { return }
-        records[prefecture]?.remove(year)
-        save()
-    }
-
     /// 「行ったことにする」を取り消す。その年を外し、年が1つも残らなければ県ごと外す
     func undo(_ prefecture: Prefecture, years: Set<Int>) {
         guard var current = records[prefecture] else { return }

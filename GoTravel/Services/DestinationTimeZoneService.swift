@@ -18,13 +18,6 @@ final class DestinationTimeZoneService {
 
     private init() {}
 
-    /// 覚えてある時間帯。まだ引いていなければ nil
-    func cachedTimeZone(for plan: TravelPlan) -> TimeZone? {
-        guard let key = Self.key(for: plan),
-              let identifier = cache[key] else { return nil }
-        return TimeZone(identifier: identifier)
-    }
-
     /// 目的地の時間帯。座標が無い・引けなかったときは nil
     func timeZone(for plan: TravelPlan) async -> TimeZone? {
         guard let latitude = plan.latitude, let longitude = plan.longitude else { return nil }

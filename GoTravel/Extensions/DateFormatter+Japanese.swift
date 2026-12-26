@@ -22,13 +22,6 @@ extension DateFormatter {
         return formatter
     }
 
-    static var japaneseDateShort: DateFormatter {
-        let formatter = DateFormatter.japanese
-        formatter.dateStyle = .short
-        formatter.timeStyle = .none
-        return formatter
-    }
-
     /// 「8/27」。狭い場所に日付を添えるとき用
     static var japaneseMonthDayCompact: DateFormatter {
         let formatter = DateFormatter.japanese
@@ -36,23 +29,9 @@ extension DateFormatter {
         return formatter
     }
 
-    static var japaneseDateLong: DateFormatter {
-        let formatter = DateFormatter.japanese
-        formatter.dateStyle = .long
-        formatter.timeStyle = .none
-        return formatter
-    }
-
     static var japaneseTime: DateFormatter {
         let formatter = DateFormatter.japanese
         formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter
-    }
-
-    static var japaneseDateTime: DateFormatter {
-        let formatter = DateFormatter.japanese
-        formatter.dateStyle = .medium
         formatter.timeStyle = .short
         return formatter
     }
@@ -77,12 +56,6 @@ extension DateFormatter {
 }
 
 extension Date {
-    func japaneseFormatted(_ style: DateFormatter.Style = .medium) -> String {
-        let formatter = DateFormatter.japanese
-        formatter.dateStyle = style
-        formatter.timeStyle = .none
-        return formatter.string(from: self)
-    }
 
     func japaneseMonthDay() -> String {
         DateFormatter.japaneseMonthDay.string(from: self)

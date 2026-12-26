@@ -220,7 +220,7 @@ struct CategoryEditorView: View {
             }
 
             Text(trimmedName.isEmpty ? String(localized: "カテゴリー名") : trimmedName)
-                .font(.system(size: 12, weight: .bold))
+                .scaledFont(12, weight: .bold)
                 .foregroundColor(selectedColor)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)

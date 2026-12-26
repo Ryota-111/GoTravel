@@ -116,9 +116,8 @@ final class PlaceCategoryManager: NSObject, ObservableObject {
             }
             _ = PlaceCategoryEntity.create(from: category, userId: userId, context: context)
         }
-        if !custom.isEmpty {
-            CoreDataManager.shared.saveContext()
-        }
+        // 保存できなければ元データを残し、次の起動でやり直す（4.4.1）
+        guard CoreDataManager.shared.saveContext() else { return }
 
         UserDefaults.standard.set(true, forKey: migrationDoneKey)
 

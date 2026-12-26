@@ -46,7 +46,7 @@ extension CloudKitService {
     }
 
     /// 共有したカテゴリを公開・更新する
-    func publishSharedCategory(_ category: SharedCategoryRecord) async throws {
+    func publishSharedCategory(_ category: SharedCategoryRecord, basis: SharedPublishBasis) async throws {
         let id = Self.categoryRecordID(category.id)
         func apply(_ record: CKRecord) {
             record["name"] = category.name
@@ -57,14 +57,27 @@ extension CloudKitService {
             record["tagsJSON"] = (try? JSONEncoder().encode(category.tags)).flatMap { String(data: $0, encoding: .utf8) }
             record["updatedAt"] = category.updatedAt ?? Date()
         }
-        let record = (try? await publicDB.record(for: id)) ?? CKRecord(recordType: Self.sharedCategoryRecordType, recordID: id)
-        apply(record)
-        do {
-            _ = try await publicDB.save(record)
-        } catch let ckError as CKError where ckError.code == .serverRecordChanged {
-            guard let server = ckError.serverRecord else { throw ckError }
-            apply(server)
-            _ = try await publicDB.save(server)
+        try await saveSharedRecord(id, type: Self.sharedCategoryRecordType, basis: basis, in: publicDB, apply: apply)
+    }
+
+    /// 共有したカテゴリの一部だけを書き換える（参加する・抜ける。4.4.1）。
+    /// 書く直前にほかの人が保存していたら、取り直してやり直す。もう無ければ nil
+    @discardableResult
+    func updateSharedCategory(categoryId: String,
+                              _ change: (inout SharedCategoryRecord) -> Void) async throws -> SharedCategoryRecord? {
+        var attempt = 0
+        while true {
+            guard let current = try await fetchSharedCategory(categoryId: categoryId) else { return nil }
+            var updated = current
+            change(&updated)
+            guard updated != current else { return current }
+            updated.updatedAt = Date()
+            do {
+                try await publishSharedCategory(updated, basis: .updatedAt(current.updatedAt))
+                return updated
+            } catch CloudKitError.changedOnServer where attempt < 3 {
+                attempt += 1
+            }
         }
     }
 
@@ -133,6 +146,12 @@ extension CloudKitService {
         record["scheduleItemsJSON"] = (try? encoder.encode(plan.scheduleItems)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
+    /// この版で全部読めるか（考え方は旅行計画の `checkReadable` と同じ。4.4.1）
+    private static func isReadable(_ record: CKRecord) -> Bool {
+        PreservingJSON.isFullyReadable(PlannedPlace.self, record["placesJSON"] as? String)
+            && PreservingJSON.isFullyReadable(PlanScheduleItem.self, record["scheduleItemsJSON"] as? String)
+    }
+
     private static func parsePlan(_ record: CKRecord) -> Plan? {
         guard record.recordID.recordName.hasPrefix("sharedplan_"),
               let title = record["title"] as? String,
@@ -166,25 +185,19 @@ extension CloudKitService {
                       updatedAt: record["updatedAt"] as? Date)
     }
 
-    /// カテゴリの予定を公開・更新する。同時に保存して競合したら、最新のレコードに載せ直す
-    func publishSharedPlan(_ plan: Plan) async throws {
-        let recordID = Self.planRecordID(plan.id)
-        let record = (try? await publicDB.record(for: recordID))
-            ?? CKRecord(recordType: Self.sharedSchedulePlanRecordType, recordID: recordID)
-        Self.apply(plan, to: record)
-        do {
-            _ = try await publicDB.save(record)
-        } catch let ckError as CKError where ckError.code == .serverRecordChanged {
-            guard let server = ckError.serverRecord else { throw ckError }
-            Self.apply(plan, to: server)
-            _ = try await publicDB.save(server)
-        }
+    /// カテゴリの予定を公開・更新する。`basis` の考え方は `publishSharedTravelPlan` と同じ
+    func publishSharedPlan(_ plan: Plan, basis: SharedPublishBasis) async throws {
+        try await saveSharedRecord(Self.planRecordID(plan.id), type: Self.sharedSchedulePlanRecordType,
+                                   basis: basis, in: publicDB) { Self.apply(plan, to: $0) }
         Self.shareLogger.notice("予定を公開 planId=\(plan.id, privacy: .public)")
     }
 
     func fetchSharedPlan(planId: String) async throws -> Plan? {
         do {
-            return Self.parsePlan(try await publicDB.record(for: Self.planRecordID(planId)))
+            let record = try await publicDB.record(for: Self.planRecordID(planId))
+            // 「無い」とは分けて投げる。nil を返すと、消されたとみなして手元の予定も消してしまう
+            guard Self.isReadable(record), let plan = Self.parsePlan(record) else { throw CloudKitError.unreadableRecord }
+            return plan
         } catch let ckError as CKError where ckError.code == .unknownItem {
             return nil
         }
@@ -199,7 +212,7 @@ extension CloudKitService {
             (results, cursor) = try await publicDB.records(continuingMatchFrom: next)
             records += results.compactMap { try? $0.1.get() }
         }
-        return records.compactMap(Self.parsePlan)
+        return records.filter(Self.isReadable).compactMap(Self.parsePlan)
     }
 
     func deleteSharedPlan(planId: String) async throws {

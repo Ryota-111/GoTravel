@@ -8,7 +8,6 @@ import os
 final class TravelPlanViewModel: NSObject, ObservableObject {
     // MARK: - Published Properties
     @Published var travelPlans: [TravelPlan] = []
-    @Published var planImages: [String: UIImage] = [:] // planId: image
     @Published var isLoading: Bool = false
 
     /// 共有計画ごとの同期の様子。画面に出すために持つ。
@@ -40,7 +39,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         // 届いたら表紙の写真を読み直す（読み直さないと、最初に読めなかった旅行は写真が無いままになる）
         NotificationCenter.default.publisher(for: PhotoSyncService.photosMayHaveArrived)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.loadLocalImages() }
+            .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }
 
@@ -101,9 +100,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             SyncDiagnosticsLog.recordPlanCount(travelPlans.count)
         }
 
-        // ローカル画像を読み込み
-        loadLocalImages()
-
         // 端末に控えを書き出す（iCloud が外れても読めるように。`TravelPlanBackupStore`）
         scheduleBackup()
 
@@ -129,18 +125,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         }
         backupWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
-    }
-
-    /// ローカルファイルシステムから画像を読み込む
-    private func loadLocalImages() {
-        for plan in travelPlans {
-            guard let fileName = plan.localImageFileName,
-                  let planId = plan.id else { continue }
-
-            if let image = FileManager.documentsImage(named: fileName) {
-                planImages[planId] = image
-            }
-        }
     }
 
     // MARK: - CRUD Operations
@@ -303,28 +287,17 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             DispatchQueue.main.async { self.loadRecentlyDeleted() }
         }
 
-        // 共有中プランのパブリックDB側の処理
+        // 共有中プランのパブリックDB側の処理。圏外でも、つながったときに片付くように控えておく（4.4.1）
         if plan.isShared {
             if let userId = userId, !plan.isOwner(userId: userId) {
-                // メンバーが削除 → 自分をメンバーから外すだけ。
-                // **相手の最新から外す。** 手元の計画を土台にすると、
-                // まだ取り込んでいない他の人の編集を古い内容で上書きしてしまう
+                // メンバーが削除 → 自分をメンバーから外すだけ。計画の中身には触らない（ほかの人の編集を消さないため）。
                 // アルバムに載せた自分の写真も、みんなのアルバムから消す（3.8）
-                Task { @MainActor in SharedAlbumSync.shared.didLeave(planId: planId, userId: userId) }
-                Task {
-                    guard var updated = try? await CloudKitService.shared
-                        .fetchSharedTravelPlan(planId: planId) else { return }
-                    updated.sharedWith.removeAll { $0 == userId }
-                    updated.lastEditedBy = userId
-                    updated.updatedAt = Date()
-                    try? await CloudKitService.shared.publishSharedTravelPlan(updated)
-                }
+                let photoKeys = SharedAlbumSync.shared.didLeave(planId: planId, userId: userId)
+                SharedRemovalQueue.shared.add(.init(kind: .joinedPlan, id: planId, userId: userId, photoKeys: photoKeys))
             } else {
                 // オーナーが削除 → 共有レコード自体を削除。アルバムに載った写真も消す（3.8）
-                Task {
-                    try? await CloudKitService.shared.deleteSharedTravelPlan(planId: planId)
-                }
-                Task { @MainActor in SharedAlbumSync.shared.didStopSharing(planId: planId) }
+                SharedAlbumSync.shared.didStopSharing(planId: planId)
+                SharedRemovalQueue.shared.add(.init(kind: .ownedPlan, id: planId, userId: userId ?? plan.userId ?? ""))
             }
         }
     }
@@ -442,36 +415,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             // この旅行に紐づくアルバムも一緒に片付ける（travelPlanIdが宙に浮くのを防ぐ）
             DispatchQueue.main.async {
                 AlbumManager.shared.deleteAlbums(forTravelPlanId: planId)
-                self.planImages[planId] = nil
             }
         }
         context.delete(entity)
-    }
-
-    // MARK: - Image Loading
-
-    /// 特定のTravelPlanの画像を取得（ローカルファイルから）
-    func loadImage(for planId: String) async -> UIImage? {
-        // キャッシュをチェック
-        if let cached = planImages[planId] {
-            return cached
-        }
-
-        // プランを検索して画像ファイル名を取得
-        guard let plan = travelPlans.first(where: { $0.id == planId }),
-              let fileName = plan.localImageFileName else {
-            return nil
-        }
-
-        // ローカルファイルから読み込み
-        if let image = FileManager.documentsImage(named: fileName) {
-            await MainActor.run {
-                self.planImages[planId] = image
-            }
-            return image
-        }
-
-        return nil
     }
 
     // MARK: - Sharing Methods
@@ -481,15 +427,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
     // 共有プランは publishSharedTravelPlan / fetchSharedTravelPlans で
     // パブリックDBと双方向に同期する。
 
-    /// 共有停止時に飛ばした削除のうち、まだ完了していないもの。
-    ///
-    /// 削除は投げっぱなしのTaskなので、直後に共有を作り直すと
-    /// 新レコードの公開と旧レコードの削除が同じレコードID
-    /// （shared_<planId>）に対して並走する。削除が後から着弾すると
-    /// **発行したばかりのコードのレコードが消える**ため、
-    /// 公開の前に必ずここを待つ
-    private var pendingShareDeletions: [String: Task<Void, Never>] = [:]
-
     /// 共有コードを設定してプランをパブリックDBに公開
     ///
     /// 公開に**成功してから**ローカルを共有状態にする。
@@ -498,10 +435,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
     /// （参加側には「共有コードに一致する旅行計画が見つかりませんでした」と出る）。
     @MainActor
     func updateShareCode(planId: String, shareCode: String, userId: String) async throws {
-        // 直前の共有停止の削除がまだ残っていれば、先に完了させる
-        if let pendingDeletion = pendingShareDeletions.removeValue(forKey: planId) {
-            await pendingDeletion.value
-        }
+        // 前の共有の片付けがまだ残っていれば、先に終わらせる。公開のあとに片付けが届くと、
+        // **発行したばかりのコードのレコードが消える**ため（レコードIDはどちらも shared_<planId>）
+        try await SharedRemovalQueue.shared.finish(id: planId)
 
         guard var plan = travelPlans.first(where: { $0.id == planId }) else {
             Logger(subsystem: "com.gmail.taismryotasis.Travory", category: "sharing")
@@ -525,7 +461,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         plan.updatedAt = Date()
 
         // 先にパブリックDBへ公開する。失敗したらローカルは共有状態にしない
-        try await CloudKitService.shared.publishSharedTravelPlan(plan)
+        try await CloudKitService.shared.publishSharedTravelPlan(plan, basis: .overwrite)
         writeDefaultMemberName(planId: planId, userId: userId)
 
         // update() 内の再公開は保存済みレコードへの上書きになるだけなので無害
@@ -550,12 +486,10 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         // 共有を作り直したときに、前の共有のときの基準が効いてしまうのを防ぐ
         SharedPlanBaseStore.remove(planId: planId)
 
-        // 削除は待たずに返すが、再発行時に順序を保証できるよう覚えておく
-        pendingShareDeletions[planId] = Task {
-            try? await CloudKitService.shared.deleteSharedTravelPlan(planId: planId)
-        }
         // アルバムに載った写真も、全員分消す（3.8）
         SharedAlbumSync.shared.didStopSharing(planId: planId)
+        // 片付けは待たずに返す。圏外でも、つながったときに片付く（4.4.1）
+        SharedRemovalQueue.shared.add(.init(kind: .ownedPlan, id: planId, userId: userId))
     }
 
     /// 写し間違いの救済候補。O↔0・I↔1 は見た目が紛らわしく、
@@ -586,6 +520,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                     }
                 }
 
+                if let planId = foundPlan?.id { _ = await MainActor.run { self.joiningPlanIds.insert(planId) } }
+                defer { if let planId = foundPlan?.id { Task { @MainActor in self.joiningPlanIds.remove(planId) } } }
+
                 guard var plan = foundPlan else {
                     await MainActor.run {
                         completion(.failure(APIClientError.notFound))
@@ -595,10 +532,14 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
 
                 // 現在のユーザーをsharedWith配列に追加してパブリックDBへ反映
                 if !plan.sharedWith.contains(userId) {
-                    plan.sharedWith.append(userId)
-                    plan.lastEditedBy = userId
-                    plan.updatedAt = Date()
-                    try await CloudKitService.shared.publishSharedTravelPlan(plan)
+                    guard let planId = plan.id else { throw APIClientError.notFound }
+                    // 前に抜けたときの片付けが残っていれば、先に終わらせる（参加したあとに外れてしまうため）
+                    try await SharedRemovalQueue.shared.finish(id: planId)
+                    try await CloudKitService.shared.addSharedMember(planId: planId, userId: userId)
+                    guard let joined = try await CloudKitService.shared.fetchSharedTravelPlan(planId: planId) else {
+                        throw APIClientError.notFound
+                    }
+                    plan = joined
                 }
 
                 // 自分のローカルストアにコピーを保存（一覧に表示される）。
@@ -607,7 +548,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                 let adopted = SharedPlanMerge
                     .decide(local: nil, remote: plan, myUserId: userId)
                     .takenPlan ?? plan
-                try await self.saveSharedPlanLocally(adopted)
+                try await self.saveSharedPlanLocally(adopted, takesOutOfTrash: true)
                 SharedPlanBaseStore.save(plan)
                 if let planId = plan.id {
                     await MainActor.run {
@@ -652,14 +593,11 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         #endif
         syncStates[planId] = .syncing
         do {
-            guard let remote = try await CloudKitService.shared
-                .fetchSharedTravelPlan(planId: planId) else {
+            guard let tookRemote = try await fetchAndReconcile(planId: planId, userId: userId) else {
                 // 共有が解除された、または相手が計画ごと消した
                 syncStates[planId] = .unshared
                 return
             }
-
-            let tookRemote = try await reconcile(remote: remote, userId: userId)
             SharedPlanBaseStore.markSynced(planId: planId)
             lastSharedSyncAt[planId] = Date()
             syncStates[planId] = tookRemote ? .updated : .upToDate
@@ -670,6 +608,23 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                 error=\(String(describing: error), privacy: .public)
                 """)
             syncStates[planId] = .failed
+        }
+    }
+
+    /// 相手の最新を取って突き合わせる。書く直前にほかの人が保存していたら、取り直してやり直す（4.4.1）。
+    /// 戻り値は取り込んだかどうか。共有が無くなっていたら nil
+    @MainActor
+    private func fetchAndReconcile(planId: String, userId: String) async throws -> Bool? {
+        var attempt = 0
+        while true {
+            guard let remote = try await CloudKitService.shared.fetchSharedTravelPlan(planId: planId) else { return nil }
+            do {
+                return try await reconcile(remote: remote, userId: userId)
+            } catch CloudKitError.changedOnServer where attempt < 3 {
+                attempt += 1
+            } catch CloudKitError.recordNotFound {
+                return nil
+            }
         }
     }
 
@@ -780,8 +735,6 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                 // 写真のファイル名は端末の中の話なので、送り返さずに手元だけ書き換える
                 try await saveSharedPlanLocally(updated)
                 if let oldFileName { try? FileManager.removeDocumentFile(named: oldFileName) }
-                // カードと詳細の写真はここから読むので、すぐ差し替える
-                planImages[planId] = UIImage(data: data)
                 SharedCoverPhoto.setAdopted(version, planId: planId)
                 CloudKitService.shareLogger.notice("ヘッダー写真を取り込み planId=\(planId, privacy: .public)")
             } catch {
@@ -821,7 +774,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         switch SharedPlanMerge.decide(local: local,
                                       remote: remote,
                                       base: base,
-                                      myUserId: userId) {
+                                      myUserId: userId,
+                                      hasUnsentCover: SharedCoverPhoto.isChanged(planId: planId)
+                                          && local.map(SharedCoverPhoto.hasLocalPhoto) == true) {
         case .takeRemote(let merged):
             guard localIsUnchanged() else { return false }
             try await saveSharedPlanLocally(merged)
@@ -834,7 +789,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
 
         case .pushLocal(let plan):
             // 送れなかったときは「前回」を進めない。次の同期で同じ差分をもう一度送る
-            try await CloudKitService.shared.publishSharedTravelPlan(plan)
+            try await CloudKitService.shared.publishSharedTravelPlan(plan, basis: .updatedAt(remote.updatedAt))
             // 送ったぶんは相手も持っている状態になる
             SharedPlanBaseStore.save(plan)
             CloudKitService.shareLogger.notice(
@@ -842,7 +797,7 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
             return false
 
         case .takeAndPush(let merged):
-            try await CloudKitService.shared.publishSharedTravelPlan(merged)
+            try await CloudKitService.shared.publishSharedTravelPlan(merged, basis: .updatedAt(remote.updatedAt))
             guard localIsUnchanged() else { return false }
             try await saveSharedPlanLocally(merged)
             SharedPlanBaseStore.save(merged)
@@ -861,12 +816,16 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
 
     /// パブリックDBから共有プランの最新状態を取得してローカルにマージ
     func refreshSharedPlans(userId: String) async {
+        // やめた共有の片付けが残っていれば、先に済ませる（圏外で消した旅行など。4.4.1）
+        await SharedRemovalQueue.shared.run()
+
         let startedAt = Date()
         do {
             let remotePlans = try await CloudKitService.shared.fetchSharedTravelPlans(memberId: userId)
 
             for remote in remotePlans {
-                guard let planId = remote.id else { continue }
+                guard let planId = remote.id,
+                      await !isLeftBehind(remote, planId: planId, userId: userId) else { continue }
                 await runSerialized(planId: planId) {
                     // 一覧を取ってから順番が回ってくるまでに、この計画だけの同期が
                     // 済んでいれば、手元の remote はもう古い。取り直す
@@ -877,6 +836,9 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                     do {
                         try await self.reconcile(remote: remote, userId: userId)
                         SharedPlanBaseStore.markSynced(planId: planId)
+                    } catch CloudKitError.changedOnServer {
+                        // 一覧を取ったあとに、ほかの人が保存していた。この計画だけ取り直す
+                        await self.syncSharedPlan(planId: planId, userId: userId)
                     } catch {
                         CloudKitService.shareLogger.error("""
                             共有の同期に失敗 planId=\(planId, privacy: .public) \
@@ -893,11 +855,30 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
         }
     }
 
+    /// 参加の手続きをしている最中の旅行
+    @MainActor private var joiningPlanIds: Set<String> = []
+
+    /// 自分ではもう消した・抜けたのに、サーバーに残っている共有か。残っていたら片付けを控え、手元には取り込まない。
+    ///
+    /// ゴミ箱に入れた旅行もここで拾う。4.4 までに圏外で消した旅行は控えが無く、
+    /// 取り込み続けると、30日たってゴミ箱から消えたあとに一覧へ戻ってしまう
+    @MainActor
+    private func isLeftBehind(_ remote: TravelPlan, planId: String, userId: String) -> Bool {
+        if SharedRemovalQueue.shared.contains(id: planId) { return true }
+        guard !joiningPlanIds.contains(planId),
+              let entity = try? TravelPlanEntity.fetchById(id: planId, context: context),
+              entity.deletedAt != nil else { return false }
+        SharedRemovalQueue.shared.add(.init(kind: remote.isOwner(userId: userId) ? .ownedPlan : .joinedPlan,
+                                            id: planId, userId: userId))
+        return true
+    }
+
     /// 共有プランをローカルのCore Dataに保存（新規 or 上書き）。
     ///
     /// **渡ってくる時点でマージは済んでいる**（`SharedPlanMerge.decide`）。
     /// ここは保存だけを担当する
-    private func saveSharedPlanLocally(_ plan: TravelPlan) async throws {
+    /// - Parameter takesOutOfTrash: 参加し直したとき。前に抜けてゴミ箱に入ったままだと、一覧に出てこない
+    private func saveSharedPlanLocally(_ plan: TravelPlan, takesOutOfTrash: Bool = false) async throws {
         let localPlan = plan
 
         // 一覧への反映（NSFetchedResultsController 経由）を待たずに手元を差し替える。
@@ -915,10 +896,16 @@ final class TravelPlanViewModel: NSObject, ObservableObject {
                     if let planId = localPlan.id,
                        let entity = try TravelPlanEntity.fetchById(id: planId, context: self.context) {
                         entity.update(from: localPlan)
+                        if takesOutOfTrash { entity.deletedAt = nil }
                     } else {
                         _ = TravelPlanEntity.create(from: localPlan, context: self.context)
                     }
                     CoreDataManager.shared.saveContext()
+                    // 同行者が日付や題名を変えたら、お知らせも入れ直す。参加した旅行にも入る（4.4.1。
+                    // 以前は自分で保存したときしか入れ直さず、前の日付のまま鳴っていた）
+                    DispatchQueue.main.async {
+                        NotificationService.shared.scheduleTravelPlanNotifications(for: localPlan)
+                    }
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)

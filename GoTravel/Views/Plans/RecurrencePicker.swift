@@ -30,7 +30,7 @@ struct RecurrencePicker: View {
                         }
                     } label: {
                         Text(choice.displayName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(14, weight: .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundColor(isSelected ? .white : textColor.opacity(0.7))
@@ -53,7 +53,7 @@ struct RecurrencePicker: View {
 
             if selection != .none {
                 Text(footnote)
-                    .font(.system(size: 12))
+                    .scaledFont(12)
                     .foregroundColor(textColor.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -64,7 +64,7 @@ struct RecurrencePicker: View {
     private var intervalRow: some View {
         HStack(spacing: 10) {
             Text("間隔")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold)
                 .foregroundColor(textColor.opacity(0.6))
             Spacer()
             stepButton("minus", enabled: selection.interval > 1) {
@@ -72,7 +72,7 @@ struct RecurrencePicker: View {
             }
             .accessibilityLabel("間隔を短くする")
             Text(selection.displayName)
-                .font(.system(size: 15, weight: .bold))
+                .scaledFont(15, weight: .bold)
                 .monospacedDigit()
                 .foregroundColor(textColor)
                 .frame(minWidth: 76)

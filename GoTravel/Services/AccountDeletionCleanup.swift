@@ -219,13 +219,13 @@ enum AccountDeletionCleanup {
 
         for categoryId in records.joinedCategoryIds {
             do {
-                guard var record = try await cloud.fetchSharedCategory(categoryId: categoryId) else { continue }
+                guard let record = try await cloud.fetchSharedCategory(categoryId: categoryId) else { continue }
                 if record.ownerId == userId {
                     try await removeOwnedCategory(categoryId: categoryId)
                 } else if record.sharedWith.contains(userId) {
-                    record.sharedWith.removeAll { $0 == userId }
-                    record.updatedAt = Date()
-                    try await cloud.publishSharedCategory(record)
+                    try await cloud.updateSharedCategory(categoryId: categoryId) {
+                        $0.sharedWith.removeAll { $0 == userId }
+                    }
                 }
             } catch {
                 remaining.joinedCategoryIds.append(categoryId)
@@ -239,7 +239,7 @@ enum AccountDeletionCleanup {
     /// 持ち主としてカテゴリの共有を消す。
     /// カテゴリを先に消す（予定を先に消すと、その間に同期した友達の端末で
     /// 「誰かが予定を消した」とみなされ、友達の手元の予定まで消える。`SharedCategoryService.stopSharing`）
-    private static func removeOwnedCategory(categoryId: String) async throws {
+    static func removeOwnedCategory(categoryId: String) async throws {
         let cloud = CloudKitService.shared
         // 予定の一覧は先に取っておく。取れなかったときは何も消さずに、次の起動でやり直す
         let plans = try await cloud.fetchSharedPlans(categoryId: categoryId)

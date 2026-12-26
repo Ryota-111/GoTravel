@@ -68,10 +68,25 @@ struct PlanRecurrence: Hashable, Codable, RawRepresentable {
     let unit: Unit?
     /// 何日・何週・何か月・何年ごとか（平日は1だけ）
     let interval: Int
+    /// 本当は何日か（31日・30日・29日）。短い月に合わせて早めた回だけが持つ（4.4.1）。
+    ///
+    /// 次の回は前の回の日付から決めるので、これが無いと 1/31 → 2/28 → 3/28 と、短い月のあとずっとずれたままになる
+    /// （2/29 の毎年は、うるう年でも 2/28 のままになる）。同じ繰り返しかどうかの比較には使わない
+    let anchorDay: Int?
 
-    init(unit: Unit?, interval: Int = 1) {
+    init(unit: Unit?, interval: Int = 1, anchorDay: Int? = nil) {
         self.unit = unit
+        self.anchorDay = (unit == .month || unit == .year) ? anchorDay.flatMap { (29...31).contains($0) ? $0 : nil } : nil
         self.interval = (unit == nil || unit == .weekday) ? 1 : max(1, min(interval, 99))
+    }
+
+    static func == (lhs: PlanRecurrence, rhs: PlanRecurrence) -> Bool {
+        lhs.unit == rhs.unit && lhs.interval == rhs.interval
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(unit)
+        hasher.combine(interval)
     }
 
     static let none = PlanRecurrence(unit: nil)
@@ -95,6 +110,7 @@ struct PlanRecurrence: Hashable, Codable, RawRepresentable {
     // 1回ごとの毎週・毎月・毎年は今までと同じ "weekly" などにする（前の版でも読める）。
     // 毎日は "daily"、平日は "weekdays"、間を空けるときは "weekly:2" のように後ろに間隔を付ける。
     // 前の版はこれを知らないので繰り返さない予定として読む（次の回はこの版の端末が作る）
+    // 短い月に合わせて早めた回だけ "monthly:1@31" のように本当の日を付ける（4.4.1。4.4 は "monthly" として読む）
 
     var rawValue: String {
         guard let unit else { return "none" }
@@ -106,19 +122,22 @@ struct PlanRecurrence: Hashable, Codable, RawRepresentable {
         case .month: base = "monthly"
         case .year: base = "yearly"
         }
+        if let anchorDay { return "\(base):\(interval)@\(anchorDay)" }
         return interval == 1 ? base : "\(base):\(interval)"
     }
 
     init?(rawValue: String) {
         let parts = rawValue.split(separator: ":", maxSplits: 1).map(String.init)
-        let interval = parts.count == 2 ? Int(parts[1]) ?? 1 : 1
+        let details = parts.count == 2 ? parts[1].split(separator: "@", maxSplits: 1).map(String.init) : []
+        let interval = details.first.flatMap(Int.init) ?? 1
+        let anchorDay = details.count == 2 ? Int(details[1]) : nil
         switch parts.first ?? "" {
         case "none", "": self = .none
         case "daily": self.init(unit: .day, interval: interval)
         case "weekdays": self = .weekdays
         case "weekly": self.init(unit: .week, interval: interval)
-        case "monthly": self.init(unit: .month, interval: interval)
-        case "yearly": self.init(unit: .year, interval: interval)
+        case "monthly": self.init(unit: .month, interval: interval, anchorDay: anchorDay)
+        case "yearly": self.init(unit: .year, interval: interval, anchorDay: anchorDay)
         default: return nil
         }
     }
@@ -167,9 +186,33 @@ struct PlanRecurrence: Hashable, Codable, RawRepresentable {
             }
             return next
         case .week: return calendar.date(byAdding: .weekOfYear, value: interval, to: date)
-        case .month: return calendar.date(byAdding: .month, value: interval, to: date)
-        case .year: return calendar.date(byAdding: .year, value: interval, to: date)
+        case .month: return anchored(calendar.date(byAdding: .month, value: interval, to: date), from: date, calendar: calendar)
+        case .year: return anchored(calendar.date(byAdding: .year, value: interval, to: date), from: date, calendar: calendar)
         }
+    }
+
+    /// 次の回の日付と、次の回が持つ繰り返し。短い月に合わせて早めたら、本当の日を次の回に覚えさせる（4.4.1）
+    func next(after date: Date, calendar: Calendar = .current) -> (date: Date, recurrence: PlanRecurrence)? {
+        guard let next = nextDate(after: date, calendar: calendar) else { return nil }
+        let wanted = intendedDay(of: date, calendar: calendar)
+        let isShortened = calendar.component(.day, from: next) < wanted
+        return (next, PlanRecurrence(unit: unit, interval: interval, anchorDay: isShortened ? wanted : nil))
+    }
+
+    /// この回の、本当の日。覚えている日を使うのは、日付が月の最後の日のままのときだけ
+    /// （早めた回の日付を自分で別の日に直したら、その日で続ける）
+    private func intendedDay(of date: Date, calendar: Calendar) -> Int {
+        let day = calendar.component(.day, from: date)
+        guard let anchorDay, anchorDay > day,
+              let days = calendar.range(of: .day, in: .month, for: date), day == days.upperBound - 1 else { return day }
+        return anchorDay
+    }
+
+    /// 早めた回の次は、その月にあれば本当の日に戻す
+    private func anchored(_ next: Date?, from date: Date, calendar: Calendar) -> Date? {
+        guard let next, let days = calendar.range(of: .day, in: .month, for: next) else { return next }
+        let day = min(intendedDay(of: date, calendar: calendar), days.upperBound - 1)
+        return calendar.date(byAdding: .day, value: day - calendar.component(.day, from: next), to: next)
     }
 }
 

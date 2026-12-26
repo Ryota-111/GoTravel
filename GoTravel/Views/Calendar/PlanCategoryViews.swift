@@ -270,7 +270,7 @@ struct PlanCategoryShareSection: View {
         Section {
             if let category, category.isShared, let code = category.shareCode {
                 Text(code)
-                    .font(.system(size: 22, weight: .bold, design: .monospaced))
+                    .scaledFont(22, weight: .bold, design: .monospaced)
                     .frame(maxWidth: .infinity)
                     .textSelection(.enabled)
                 Button {
