@@ -383,7 +383,7 @@ enum TripDigestComposer {
             .cropped(to: CGRect(origin: .zero, size: canvas))
     }
 
-    /// 1コマの絵：トリミングして画面いっぱいに広げ、色味をかける。motion は写真を少しずつ寄せる倍率
+    /// 1コマの絵：トリミングして画面に置き（余ったところは黒）、色味をかける。motion は写真を少しずつ寄せる倍率
     static func frameImage(_ source: CIImage, edit: DigestClipEdit = DigestClipEdit(), look: DigestLook = .natural,
                            motion: Double = 1) -> CIImage {
         frameImage(source, edit: edit, look: look, motion: motion, canvas: renderSize)
@@ -391,7 +391,8 @@ enum TripDigestComposer {
 
     nonisolated static func frameImage(_ source: CIImage, edit: DigestClipEdit, look: DigestLook,
                                        motion: Double, canvas: CGSize) -> CIImage {
-        let filled = fill(rotated(edit.adjusted(standardRange(source)), turns: edit.turns), zoom: edit.zoom * motion,
+        let upright = rotated(edit.adjusted(standardRange(source)), turns: edit.turns)
+        let filled = fill(upright, zoom: edit.drawnZoom(motion: motion, source: upright.extent.size, canvas: canvas),
                           focus: CGPoint(x: edit.focusX, y: edit.focusY), canvas: canvas)
         // 色味には画面の大きさで切ってから渡す（光もれ・ほこりは絵の大きさから位置を決める）
         let rect = CGRect(origin: .zero, size: canvas)

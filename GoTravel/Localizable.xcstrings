@@ -209,6 +209,22 @@
         }
       }
     },
+    "全体を入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 넣기"
+          }
+        }
+      }
+    },
     "場所を外す" : {
       "localizations" : {
         "en" : {
@@ -253,6 +269,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "누르면 고칠 수 있어요"
+          }
+        }
+      }
+    },
+    "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」で端まで入ります。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to choose what to show, and pinch to resize. “Fit all” shows the whole frame. Use the strip below to choose which part of the video to use. Change the direction with “Rotate”."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손가락으로 움직여 보여 줄 곳을 맞추고, 두 손가락으로 크기를 바꿀 수 있어요. ‘전체’를 누르면 끝까지 들어가요. 아래 띠에서 동영상의 어디부터 어디까지 쓸지 고를 수 있어요. 방향은 ‘회전’으로 바꿔요."
+          }
+        }
+      }
+    },
+    "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」を押すと端まで入り、余ったところは黒くなります。向きは「回転」で変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to choose what to show, and pinch to resize. “Fit all” shows the whole photo with black bars in the empty space. Change the direction with “Rotate”."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손가락으로 움직여 보여 줄 곳을 맞추고, 두 손가락으로 크기를 바꿀 수 있어요. ‘전체’를 누르면 끝까지 들어가고 남는 곳은 검은색이 돼요. 방향은 ‘회전’으로 바꿔요."
           }
         }
       }

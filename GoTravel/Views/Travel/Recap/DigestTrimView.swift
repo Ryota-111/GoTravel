@@ -67,8 +67,8 @@ struct DigestTrimView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal, 24)
             if mode == .crop {
-                Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
-                     : String(localized: "指で動かして見せたいところを枠に入れ、2本指で広げると大きくできます。向きは「回転」で変えられます。"))
+                Text(isVideo ? String(localized: "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」で端まで入ります。下の帯で、動画のどこからどこまで使うかを選べます。向きは「回転」で変えられます。")
+                     : String(localized: "指で動かして見せたいところを枠に入れ、2本指で大きさを変えられます。「全体」を押すと端まで入り、余ったところは黒くなります。向きは「回転」で変えられます。"))
                     .font(.footnote)
                     .foregroundColor(.white.opacity(0.65))
                     .multilineTextAlignment(.center)
@@ -115,6 +115,17 @@ struct DigestTrimView: View {
                     }
                 }
                 .disabled(mode == .adjust ? edit.isUnadjusted : edit.isUntrimmed)
+            }
+            ToolbarItem(placement: .bottomBar) {
+                // 端まで全部入れる・画面いっぱいに広げる（4.5。ご要望から）
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { toggleWhole() }
+                } label: {
+                    // 説明文で「全体」と呼んでいるので、アイコンではなく文字で出す
+                    Text(showsWhole ? String(localized: "いっぱい") : String(localized: "全体"))
+                }
+                .disabled(!canShowWhole || mode == .adjust)
+                .accessibilityLabel(showsWhole ? String(localized: "いっぱいに広げる") : String(localized: "全体を入れる"))
             }
             ToolbarItem(placement: .bottomBar) {
                 // 横に撮った写真が縦に入っているときなどに（3.9.1。ご要望から）
@@ -213,11 +224,37 @@ struct DigestTrimView: View {
         let next = edit.rotatedRight()
         guard let source else { edit = next; return }
         let canvas = TripDigestComposer.renderSize
-        edit = next.clamped(source: next.rotatedSize(source.size), canvas: canvas)
+        // 全体を入れていたら、回したあとも全体を入れる（回すと、全体が入る倍率も変わる）
+        if edit.zoom < 0.9999, edit.showsWhole(of: edit.rotatedSize(source.size), in: canvas) {
+            edit = next.fittingWhole(of: next.rotatedSize(source.size), in: canvas)
+        } else {
+            edit = next.clamped(source: next.rotatedSize(source.size), canvas: canvas)
+        }
+    }
+
+    /// 写真の縦横の比が画面と違い、端まで入れると余りができるか
+    private var canShowWhole: Bool {
+        guard let source else { return false }
+        return DigestClipEdit.minZoom(of: edit.rotatedSize(source.size), in: TripDigestComposer.renderSize) < 0.999
+    }
+
+    private var showsWhole: Bool {
+        guard let source, canShowWhole else { return false }
+        return edit.showsWhole(of: edit.rotatedSize(source.size), in: TripDigestComposer.renderSize)
+    }
+
+    private func toggleWhole() {
+        guard let source else { return }
+        if showsWhole {
+            edit.zoom = 1
+        } else {
+            edit = edit.fittingWhole(of: edit.rotatedSize(source.size), in: TripDigestComposer.renderSize)
+        }
     }
 
     private var cropFrame: some View {
-        Color(white: 0.12)
+        // 余ったところは、動画と同じ黒で見せる
+        Color(white: source == nil ? 0.12 : 0)
             .aspectRatio(TripDigestComposer.aspectRatio, contentMode: .fit)
             .overlay {
                 GeometryReader { geo in
@@ -230,6 +267,8 @@ struct DigestTrimView: View {
                             .resizable()
                             .frame(width: size.width, height: size.height)
                             .position(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
+                            // 縮めて余った黒いところでも、指で動かせるように
+                            .contentShape(Rectangle())
                             .gesture(drag(canvas: canvas, source: source.size)
                                 .simultaneously(with: pinch(canvas: canvas, source: source.size)))
                     } else {
